@@ -272,7 +272,7 @@ pub fn resistor_color_code(
     }
     let low = 10_u32.pow(n_digits - 1);
     let high = low * 10;
-    for exp in -2..=9 {
+    for exp in -2_i32..=9 {
         let d = libm::round(if exp >= 0 {
             value / pow10(exp.unsigned_abs())
         } else {
