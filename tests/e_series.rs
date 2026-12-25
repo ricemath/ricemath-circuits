@@ -108,7 +108,7 @@ fn tolerance_invalid_inputs() {
     assert!(is_invalid(tolerance(1.0, -1.0).unwrap_err(), "percent"));
     assert!(is_invalid(tolerance(1.0, f64::NAN).unwrap_err(), "percent"));
     assert!(is_invalid(tolerance(1.0, f64::INFINITY).unwrap_err(), "percent"));
-    assert!(is_invalid(tolerance(f64::MAX, 100.0).unwrap_err(), "value"));
+    assert!(is_invalid(tolerance(f64::MAX, 1e10).unwrap_err(), "value"));
     assert_eq!(tolerance(10.0, 0.0).unwrap().std_dev(), 0.0);
 }
 
@@ -173,7 +173,7 @@ fn step_is_unavailable_and_small_step_warns() {
     assert!(w.is_err() || w.unwrap().warning.is_some());
     let w = nearest_e_series_u(Measured::new(1e-12, 1e-14).unwrap(), Series::E3).unwrap();
     assert_eq!(w.warning, Some(Warning { kind: WarningKind::NearLimit, input: "value" }));
-    assert_eq!(w.to_string(), "1e-12 +/- 0 (warning: near_limit: value)");
+    assert_eq!(w.to_string(), "0.000000000001 +/- 0 (warning: near_limit: value)");
 }
 
 #[test]

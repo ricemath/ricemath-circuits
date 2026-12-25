@@ -32,7 +32,8 @@ def table_for(name):
 
 
 def cands(name, exp):
-    return sorted(Fraction(d, 100) * Fraction(10) ** e for e in range(exp - 1, exp + 2) for d in table_for(name))
+    # A series value is the f64 nearest to its decimal value.
+    return sorted(Fraction(float(Fraction(d, 100) * Fraction(10) ** e)) for e in range(exp - 1, exp + 2) for d in table_for(name))
 
 
 def fl(x):
