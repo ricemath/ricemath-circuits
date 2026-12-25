@@ -7,6 +7,7 @@ export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_wasm.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -76,4 +77,9 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --target wasm32-unknown-unknown --release
+cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
+tsc -p wasm/js
+node wasm/js/test/replay.mjs
 printf '\nGATE GREEN\n'

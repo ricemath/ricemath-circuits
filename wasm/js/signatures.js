@@ -721,7 +721,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ]
  },
@@ -3884,7 +3885,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ]
  },

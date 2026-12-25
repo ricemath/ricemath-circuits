@@ -85,7 +85,7 @@ test("the fixtures of tests/data give the same results under Node as in Rust", (
     assert.equal(r.top, Number(f[5]));
     assert.equal(r.bottom, Number(f[6]));
   }
-  for (const f of rows.filter((r) => r[0] === "pair" && r.length >= 6 && /^E\d+$/.test(r[1]))) {
+  for (const f of rows.filter((r) => r[0] === "pair" && ["single", "series", "parallel"].includes(r[3]))) {
     const r = circuits.resistorBestPair(Number(f[2]), f[1]);
     assert.equal(r.kind, f[3]);
   }

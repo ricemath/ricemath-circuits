@@ -93,6 +93,8 @@ def signature(sym, params, funcs, sizes):
                 out = {"n": "colors", "t": "colors", "count": "bands"}
             elif name == "out" and base == "is_e_series":
                 out["t"] = "bool"
+            elif name == "out" and base in ("delta_to_wye", "wye_to_delta"):
+                out = {"n": "out", "t": "f64sOut", "count": 3}
             elif name in ("gradient",):
                 out = {"n": "gradient", "t": "f64sOut", "count": n}
             elif name == "jacobian":

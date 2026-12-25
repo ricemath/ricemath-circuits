@@ -41,7 +41,7 @@
 | `dbmFromWatt` | `watt` | `number` |
 | `dbmFromWattPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `dbmFromWattU` | `watt` | `Uncertain` |
-| `deltaToWye` | `rAb, rBc, rCa` | `number` |
+| `deltaToWye` | `rAb, rBc, rCa` | `number[]` |
 | `deltaToWyePropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `deltaToWyeU` | `rAb, rBc, rCa` | `Uncertain[]` |
 | `dividerBestPair` | `ratio, series, totalMin, totalMax` | `{ top: number; bottom: number }` |
@@ -189,7 +189,7 @@
 | `wireResistance` | `lengthM, areaM2, resistivityOhmM` | `number` |
 | `wireResistancePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `wireResistanceU` | `lengthM, areaM2, resistivityOhmM` | `Uncertain` |
-| `wyeToDelta` | `rA, rB, rC` | `number` |
+| `wyeToDelta` | `rA, rB, rC` | `number[]` |
 | `wyeToDeltaPropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `wyeToDeltaU` | `rA, rB, rC` | `Uncertain[]` |
 <!-- functions:end -->

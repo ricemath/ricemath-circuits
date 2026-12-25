@@ -75,7 +75,7 @@ export function dbFromPowerRatioU(ratio: Measured): Uncertain;
 export function dbmFromWatt(watt: number): number;
 export function dbmFromWattPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function dbmFromWattU(watt: Measured): Uncertain;
-export function deltaToWye(rAb: number, rBc: number, rCa: number): number;
+export function deltaToWye(rAb: number, rBc: number, rCa: number): number[];
 export function deltaToWyePropagate(input: PropagateInput): { result: Uncertain[]; jacobian: number[] };
 export function deltaToWyeU(rAb: Measured, rBc: Measured, rCa: Measured): Uncertain[];
 export function dividerBestPair(ratio: number, series: Series, totalMin: number, totalMax: number): { top: number; bottom: number };
@@ -223,6 +223,6 @@ export function wheatstoneVoltageU(vIn: Measured, r1: Measured, r2: Measured, r3
 export function wireResistance(lengthM: number, areaM2: number, resistivityOhmM: number): number;
 export function wireResistancePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function wireResistanceU(lengthM: Measured, areaM2: Measured, resistivityOhmM: Measured): Uncertain;
-export function wyeToDelta(rA: number, rB: number, rC: number): number;
+export function wyeToDelta(rA: number, rB: number, rC: number): number[];
 export function wyeToDeltaPropagate(input: PropagateInput): { result: Uncertain[]; jacobian: number[] };
 export function wyeToDeltaU(rA: Measured, rB: Measured, rC: Measured): Uncertain[];
