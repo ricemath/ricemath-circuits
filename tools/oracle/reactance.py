@@ -14,8 +14,10 @@ import mpmath
 from mpmath import atan, atan2, exp, mpc, mpf, pi, sqrt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-mpmath.mp.prec = 170
-from networks import derivs, series_values  # noqa: E402  (shared oracle helpers)
+from networks import (  # importing networks sets the 170-bit precision
+    derivs,
+    series_values,
+)
 
 
 def fl(x) -> str:
