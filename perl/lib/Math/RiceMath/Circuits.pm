@@ -139,7 +139,7 @@ sub _put {
     }
     elsif ( $kind eq 'measureds' ) {
         my @items = map { _pair( $_, $name ) } _list( $value, $name );
-        ( $buffer, $count ) = ( pack( 'd*', @items ), scalar @items / 2 );
+        ( $buffer, $count ) = ( pack( 'd*', @items ), @items / 2 );
     }
     elsif ( $kind eq 'text' ) {
         _fail( 'invalid', $name, 'must be a string' ) if !defined $value || ref $value;
@@ -278,7 +278,8 @@ sub e_series_values_call {
     $function{$symbol} ||= $platypus->function( $symbol => [qw(sint32 opaque size_t opaque opaque)] => 'sint32' );
     my $status = $function{$symbol}->call( $code, _pointer($out), $capacity, _pointer($needed), _pointer($detail) );
     _raise( $status, $detail ) if $status != 0;
-    return [ unpack 'S' . unpack( 'Q', $needed ), $out ];
+    my $length = unpack 'Q', $needed;
+    return [ unpack "S$length", $out ];
 }
 
 1;
