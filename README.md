@@ -8,6 +8,11 @@ The library is `no_std`, so it needs no standard library. The library also runs 
 
 C programs can use the library through the `capi/` folder; see docs/c-api.md.
 
+Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/circuits`); see wasm/js/README.md.
+
+Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
+Fortran programs can use the module in `fortran/` (`ricemath_circuits`, built with fpm); see fortran/README.md.
+
 Status: not released. The functions are being written.
 
 The crate is `no_std`, uses `f64` only and does not allocate memory.

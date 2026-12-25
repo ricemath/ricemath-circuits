@@ -1,0 +1,306 @@
+--  Replays the fixtures of tests/data against the Ada library.
+--  Usage: circuits_replay [--perturb] fixture.tsv ...
+--  Each result must agree with the fixture (the Rust result) at a relative 1e-13.
+--  Each fixture function must also refuse a non-finite first input with an error
+--  that has the kind "invalid:" and the argument name. With --perturb the first
+--  expected value is changed on purpose, so the run must fail and name the fixture.
+--  Exit 0: all agree. Exit 1: a line "MISMATCH <file>:<line> <name> ..." is printed.
+with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
+with Replay_Table;
+with Ricemath_Circuits;
+
+procedure Circuits_Replay is
+   use Ricemath_Circuits;
+
+   Value_Tolerance : constant Long_Float := 1.0e-13;
+   Max_Values      : constant := 16;
+   type Values is array (1 .. Max_Values) of Long_Float;
+
+   function To_Real is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+   Not_A_Number : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
+
+   Failures : Natural := 0;
+   Checked  : Natural := 0;
+   Perturb  : Boolean := False;
+   Where    : String (1 .. 400);
+   Where_Last : Natural := 0;
+
+   procedure Mismatch (Text : String) is
+   begin
+      Ada.Text_IO.Put_Line ("MISMATCH " & Where (1 .. Where_Last) & " " & Text);
+      Failures := Failures + 1;
+   end Mismatch;
+
+   --  Field N (from 1) of a tab separated line; empty when there is none.
+   function Field (Line : String; N : Positive) return String is
+      First : Positive := Line'First;
+      Count : Positive := 1;
+   begin
+      for I in Line'Range loop
+         if Line (I) = ASCII.HT then
+            if Count = N then
+               return Line (First .. I - 1);
+            end if;
+            Count := Count + 1;
+            First := I + 1;
+         end if;
+      end loop;
+      return (if Count = N then Line (First .. Line'Last) else "");
+   end Field;
+
+   --  Ada needs a point in a real literal: "1e-08" becomes "1.0e-08".
+   function Number (Text : String) return Long_Float is
+      E : constant Natural := Ada.Strings.Fixed.Index (Text, "e");
+   begin
+      if E > 0 and then Ada.Strings.Fixed.Index (Text, ".") = 0 then
+         return Long_Float'Value (Text (Text'First .. E - 1) & ".0" & Text (E .. Text'Last));
+      elsif Ada.Strings.Fixed.Index (Text, ".") = 0 then
+         return Long_Float'Value (Text & ".0");
+      end if;
+      return Long_Float'Value (Text);
+   end Number;
+
+   --  The numbers of a space separated field.
+   procedure Split (Text : String; V : out Values; Count : out Natural) is
+      First : Positive := Text'First;
+   begin
+      V := [others => 0.0];
+      Count := 0;
+      for I in Text'First .. Text'Last + 1 loop
+         if I > Text'Last or else Text (I) = ' ' then
+            if I > First then
+               Count := Count + 1;
+               V (Count) := Number (Text (First .. I - 1));
+            end if;
+            First := I + 1;
+         end if;
+      end loop;
+   end Split;
+
+   --  Calls a function of the library by its Rust name; the results go to Out_V.
+   procedure Call (Name : String; V : Values; Out_V : out Values; Count : out Natural) is
+      procedure One (X : Long_Float) is
+      begin
+         Out_V (1) := X;
+         Count := 1;
+      end One;
+      procedure Z (I : Impedance) is
+      begin
+         Out_V (1 .. 4) := [I.Real, I.Imag, I.Magnitude, I.Phase_Rad];
+         Count := 4;
+      end Z;
+      procedure T (X : Triple) is
+      begin
+         Out_V (1 .. 3) := [X (1), X (2), X (3)];
+         Count := 3;
+      end T;
+   begin
+      Out_V := [others => 0.0];
+      if Name = "ohms_law_voltage" then One (Ohms_Law_Voltage (V (1), V (2)));
+      elsif Name = "ohms_law_current" then One (Ohms_Law_Current (V (1), V (2)));
+      elsif Name = "ohms_law_resistance" then One (Ohms_Law_Resistance (V (1), V (2)));
+      elsif Name = "power_from_voltage" then One (Power_From_Voltage (V (1), V (2)));
+      elsif Name = "power_from_current" then One (Power_From_Current (V (1), V (2)));
+      elsif Name = "voltage_divider" then One (Voltage_Divider (V (1), V (2), V (3)));
+      elsif Name = "current_divider" then One (Current_Divider (V (1), V (2), V (3)));
+      elsif Name = "voltage_divider_loaded" then
+         One (Voltage_Divider_Loaded (V (1), V (2), V (3), V (4)));
+      elsif Name = "wheatstone_voltage" then
+         One (Wheatstone_Voltage (V (1), V (2), V (3), V (4), V (5)));
+      elsif Name = "wheatstone_unknown" then One (Wheatstone_Unknown (V (1), V (2), V (3)));
+      elsif Name = "delta_to_wye" then T (Delta_To_Wye (V (1), V (2), V (3)));
+      elsif Name = "wye_to_delta" then T (Wye_To_Delta (V (1), V (2), V (3)));
+      elsif Name = "reactance_capacitor" then One (Reactance_Capacitor (V (1), V (2)));
+      elsif Name = "reactance_inductor" then One (Reactance_Inductor (V (1), V (2)));
+      elsif Name = "impedance_rlc_series" then
+         Z (Impedance_Rlc_Series (V (1), V (2), V (3), V (4)));
+      elsif Name = "impedance_rlc_parallel" then
+         Z (Impedance_Rlc_Parallel (V (1), V (2), V (3), V (4)));
+      elsif Name = "rc_time_constant" then One (Rc_Time_Constant (V (1), V (2)));
+      elsif Name = "rl_time_constant" then One (Rl_Time_Constant (V (1), V (2)));
+      elsif Name = "rc_charge_voltage" then One (Rc_Charge_Voltage (V (1), V (2), V (3), V (4)));
+      elsif Name = "rc_discharge_voltage" then
+         One (Rc_Discharge_Voltage (V (1), V (2), V (3), V (4)));
+      elsif Name = "rc_time_to_voltage" then
+         One (Rc_Time_To_Voltage (V (1), V (2), V (3), V (4)));
+      elsif Name = "rc_cutoff_hz" then One (Rc_Cutoff_Hz (V (1), V (2)));
+      elsif Name = "rl_cutoff_hz" then One (Rl_Cutoff_Hz (V (1), V (2)));
+      elsif Name = "rc_lowpass_gain" then One (Rc_Lowpass_Gain (V (1), V (2), V (3)));
+      elsif Name = "rc_highpass_gain" then One (Rc_Highpass_Gain (V (1), V (2), V (3)));
+      elsif Name = "rc_lowpass_phase_rad" then One (Rc_Lowpass_Phase_Rad (V (1), V (2), V (3)));
+      elsif Name = "rc_highpass_phase_rad" then One (Rc_Highpass_Phase_Rad (V (1), V (2), V (3)));
+      elsif Name = "lc_resonance_hz" then One (Lc_Resonance_Hz (V (1), V (2)));
+      elsif Name = "quality_factor_series" then One (Quality_Factor_Series (V (1), V (2), V (3)));
+      elsif Name = "quality_factor_parallel" then
+         One (Quality_Factor_Parallel (V (1), V (2), V (3)));
+      elsif Name = "bandwidth_hz" then One (Bandwidth_Hz (V (1), V (2)));
+      elsif Name = "capacitor_energy_j" then One (Capacitor_Energy_J (V (1), V (2)));
+      elsif Name = "inductor_energy_j" then One (Inductor_Energy_J (V (1), V (2)));
+      elsif Name = "led_resistor" then One (Led_Resistor (V (1), V (2), V (3)));
+      elsif Name = "led_resistor_power_w" then One (Led_Resistor_Power_W (V (1), V (2), V (3)));
+      elsif Name = "timer_555_astable" then
+         declare
+            R : constant Astable_555 := Timer_555_Astable (V (1), V (2), V (3));
+         begin
+            Out_V (1 .. 5) := [R.Time_High_S, R.Time_Low_S, R.Period_S, R.Frequency_Hz, R.Duty];
+            Count := 5;
+         end;
+      elsif Name = "timer_555_monostable" then One (Timer_555_Monostable (V (1), V (2)));
+      elsif Name = "opamp_gain_inverting" then One (Opamp_Gain_Inverting (V (1), V (2)));
+      elsif Name = "opamp_gain_noninverting" then One (Opamp_Gain_Noninverting (V (1), V (2)));
+      elsif Name = "opamp_output_difference" then
+         One (Opamp_Output_Difference (V (1), V (2), V (3)));
+      elsif Name = "opamp_bandwidth_hz" then One (Opamp_Bandwidth_Hz (V (1), V (2)));
+      elsif Name = "db_from_power_ratio" then One (Db_From_Power_Ratio (V (1)));
+      elsif Name = "db_from_amplitude_ratio" then One (Db_From_Amplitude_Ratio (V (1)));
+      elsif Name = "power_ratio_from_db" then One (Power_Ratio_From_Db (V (1)));
+      elsif Name = "amplitude_ratio_from_db" then One (Amplitude_Ratio_From_Db (V (1)));
+      elsif Name = "dbm_from_watt" then One (Dbm_From_Watt (V (1)));
+      elsif Name = "watt_from_dbm" then One (Watt_From_Dbm (V (1)));
+      elsif Name = "battery_life_h" then One (Battery_Life_H (V (1), V (2)));
+      elsif Name = "awg" then
+         Out_V (1) := Awg_Diameter_Mm (Integer (V (1)));
+         Out_V (2) := Awg_Area_Mm2 (Integer (V (1)));
+         Count := 2;
+      elsif Name = "awgfrom" then One (Awg_From_Diameter_Mm (V (1)));
+      elsif Name = "res" then One (Wire_Resistance (V (1), V (2), V (3)));
+      elsif Name = "slice" then raise Program_Error with "slice goes through Call_Slice";
+      else
+         raise Program_Error with "no Ada call for " & Name;
+      end if;
+   end Call;
+
+   function Call_Slice (Name : String; V : Values; N : Natural) return Long_Float is
+      A : constant Real_Array := Real_Array (V (1 .. N));
+   begin
+      if Name = "series" then return Series (A);
+      elsif Name = "parallel" then return Parallel (A);
+      elsif Name = "capacitors_series" then return Capacitors_Series (A);
+      elsif Name = "capacitors_parallel" then return Capacitors_Parallel (A);
+      end if;
+      raise Program_Error with "no Ada call for " & Name;
+   end Call_Slice;
+
+   procedure Compare (Label : String; Got : Values; Want : Values; Count : Natural) is
+   begin
+      for I in 1 .. Count loop
+         declare
+            Expect : constant Long_Float :=
+              (if Perturb and then Checked = 0 and then I = 1 then Want (I) * 1.001 + 1.0
+               else Want (I));
+            Scale  : constant Long_Float := Long_Float'Max (abs Expect, Long_Float'Model_Epsilon);
+         begin
+            if not (abs (Got (I) - Expect) <= Value_Tolerance * Scale) then
+               Mismatch (Label & " output" & I'Image & " got" & Got (I)'Image
+                         & " want" & Expect'Image);
+            end if;
+         end;
+      end loop;
+      Checked := Checked + 1;
+   end Compare;
+
+   --  A fixture function must refuse a non-finite first input and name the argument.
+   procedure Check_Error (Name : String; V : Values) is
+      Arg  : constant String := Replay_Table.First_Arg (Name);
+      Bad  : Values := V;
+      Out_V : Values;
+      Count : Natural;
+   begin
+      if Arg = "" then
+         return;
+      end if;
+      Bad (1) := Not_A_Number;
+      Call (Name, Bad, Out_V, Count);
+      Mismatch (Name & " accepted a non-finite input");
+   exception
+      when E : Circuits_Error =>
+         declare
+            Text : constant String := Ada.Exceptions.Exception_Message (E);
+            Want : constant String := "invalid: `" & Arg & "`";
+         begin
+            if Text'Length < Want'Length
+              or else Text (Text'First .. Text'First + Want'Length - 1) /= Want
+            then
+               Mismatch (Name & " error [" & Text & "] want it to start [" & Want & "]");
+            end if;
+         end;
+   end Check_Error;
+
+   procedure Replay (Path : String) is
+      File    : Ada.Text_IO.File_Type;
+      Line_No : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Kind : constant String := Field (Line, 1);
+            Name : constant String := Field (Line, 2);
+            Inp, Want, Got : Values;
+            N, M, K : Natural;
+            Label : constant String := Path & ":" & Ada.Strings.Fixed.Trim (Natural'Image (Line_No + 1), Ada.Strings.Both);
+         begin
+            Line_No := Line_No + 1;
+            Where_Last := Label'Length + 1 + Name'Length;
+            Where (1 .. Where_Last) := Label & " " & Name;
+            if Kind = "fn" then
+               Split (Field (Line, 3), Inp, N);
+               Split (Field (Line, 4), Want, M);
+               Call (Name, Inp, Got, K);
+               Compare (Name, Got, Want, M);
+               Check_Error (Name, Inp);
+            elsif Kind = "slice" then
+               Split (Field (Line, 3), Inp, N);
+               Got (1) := Call_Slice (Name, Inp, N);
+               Split (Field (Line, 4), Want, M);
+               Compare (Name, Got, Want, 1);
+            elsif Kind = "adc" then
+               Split (Field (Line, 2) & " " & Field (Line, 3) & " " & Field (Line, 4)
+                      & " " & Field (Line, 5) & " " & Field (Line, 6), Want, M);
+               Got := [others => 0.0];
+               Got (1) := Long_Float (Adc_Code (Want (1), Want (2), Natural (Want (3))));
+               Got (2) := Adc_Voltage (Natural (Want (4)), Want (2), Natural (Want (3)));
+               Want (1) := Want (4);
+               Want (2) := Want (5);
+               Compare ("adc", Got, Want, 2);
+            elsif Kind = "awg" then
+               Split (Field (Line, 2) & " " & Field (Line, 3) & " " & Field (Line, 4), Want, M);
+               Call ("awg", Want, Got, K);
+               Want (1) := Want (2);
+               Want (2) := Want (3);
+               Compare ("awg", Got, Want, 2);
+            elsif Kind = "awgfrom" then
+               Split (Field (Line, 2) & " " & Field (Line, 3), Want, M);
+               Call ("awgfrom", Want, Got, K);
+               Want (1) := Want (2);
+               Compare ("awgfrom", Got, Want, 1);
+            elsif Kind = "res" then
+               Split (Field (Line, 2) & " " & Field (Line, 3) & " " & Field (Line, 4)
+                      & " " & Field (Line, 5), Want, M);
+               Call ("res", Want, Got, K);
+               Want (1) := Want (4);
+               Compare ("res", Got, Want, 1);
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+   end Replay;
+begin
+   for I in 1 .. Ada.Command_Line.Argument_Count loop
+      if Ada.Command_Line.Argument (I) = "--perturb" then
+         Perturb := True;
+      else
+         Replay (Ada.Command_Line.Argument (I));
+      end if;
+   end loop;
+   if Failures > 0 then
+      Ada.Command_Line.Set_Exit_Status (1);
+   else
+      Ada.Text_IO.Put_Line ("REPLAY OK" & Checked'Image & " rows");
+   end if;
+end Circuits_Replay;
