@@ -117,8 +117,9 @@ def generate(text):
     lines.append(TYPES)
     lines.append("  interface")
     for name, args in fns:
-        names = ", ".join(a[3] for a in args)
-        lines.append(f"    function rm_circuits_{name}({names}) bind(C, name=\"rm_circuits_{name}\") result(status)")
+        names = ", &\n      ".join(", ".join(a[3] for a in args[i:i + 4]) for i in range(0, len(args), 4))
+        lines.append(f"    function rm_circuits_{name}({names}) &")
+        lines.append(f"      bind(C, name=\"rm_circuits_{name}\") result(status)")
         lines.append("      import")
         for a in args:
             lines.append("      " + decl_for(name, a))
@@ -128,8 +129,8 @@ def generate(text):
     pub = [f"rm_circuits_{n}" for n, _ in fns]
     simple = [(n, a) for n, a in fns if plain(a)]
     pub += [f"circuits_{n}" for n, _ in simple]
-    for i in range(0, len(pub), 3):
-        lines.append("  public :: " + ", ".join(pub[i:i + 3]))
+    for i in range(0, len(pub), 2):
+        lines.append("  public :: " + ", ".join(pub[i:i + 2]))
     lines += ["", "contains", ""]
     for n, a in simple:
         ins = [x[3] for x in a[:-2]]
