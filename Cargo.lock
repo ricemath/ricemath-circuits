@@ -23,6 +23,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-circuits-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-circuits-capi",
+]
+
+[[package]]
 name = "ricemath-circuits-xll"
 version = "0.1.0"
 dependencies = [

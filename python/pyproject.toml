@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathcircuits"
+version = "0.1.0"
+description = "Everyday electronics formulas with tolerances: standard values, colour codes, dividers, filters and timers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Kevin J. Rice" }]
+keywords = ["electronics", "resistor", "circuit", "uncertainty"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathcircuits"]
+
+[tool.setuptools.package-data]
+pyrmathcircuits = ["py.typed", "*.so", "*.dylib", "*.dll"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["pyrmathcircuits/_functions.py", "pyrmathcircuits/_signatures.py"]
