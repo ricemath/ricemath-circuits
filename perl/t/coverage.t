@@ -17,8 +17,8 @@ open my $mod, '<', $module or die "cannot read $module";
 my $text = do { local $/ = undef; <$mod> };
 close $mod;
 
-cmp_ok( scalar @symbols, '>', 150, 'the header lists the C functions' );
 plan tests => 1 + 3 * @symbols;
+cmp_ok( scalar @symbols, '>', 150, 'the header lists the C functions' );
 my %exported = map { $_ => 1 } @Math::RiceMath::Circuits::EXPORT_OK;
 for my $name (@symbols) {
     ok( Math::RiceMath::Circuits->can($name), "$name has a Perl function" );

@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 22;
+use Test::More tests => 21;
 
 use Math::RiceMath::Circuits qw(rc_cutoff_hz adc_voltage parallel parallel_exact resistor_color_code
     resistor_best_pair bandwidth_hz_propagate series);
