@@ -1,5 +1,5 @@
 //! The Ada replay program and function coverage of the Ada port (ada/).
-//! Fixtures come from tests/data/ (written by tools/oracle/); the tables come from tools/gen_ada_tables.py.
+//! Fixtures come from tests/data/ (written by tools/oracle/); the tables come from `tools/gen_ada_tables.py`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
