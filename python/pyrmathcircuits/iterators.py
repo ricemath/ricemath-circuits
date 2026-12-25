@@ -10,7 +10,7 @@ STEP = 1e-6  # smaller than the gap between two values of any series
 
 
 def e_series_above_iter(value: float, series: str) -> Iterator[float]:
-    """Yields the series values at or above `value`, rising,, one after the other, until the library gives an error.
+    """Yields the series values at or above `value`, rising, one after the other, until the library gives an error.
 
     Units: same as `e_series_above` (the unit of `value`).
 
@@ -31,7 +31,7 @@ def e_series_above_iter(value: float, series: str) -> Iterator[float]:
 
 
 def e_series_below_iter(value: float, series: str) -> Iterator[float]:
-    """Yields the series values at or below `value`, falling,, one after the other, until the library gives an error.
+    """Yields the series values at or below `value`, falling, one after the other, until the library gives an error.
 
     Units: same as `e_series_below` (the unit of `value`).
 
