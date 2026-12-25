@@ -40,6 +40,7 @@ Most functions come in three forms: `name` gives a number, `name_u` takes number
 
 - `docs/pages/functions.md` lists each function with its units, range and errors.
 - `docs/pages/examples.md` has worked examples.
+- `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, exact numbers, warnings and linked inputs.
 - `docs/validation-report.json` shows the largest error of each function against independent reference values.
 
 ## Licence

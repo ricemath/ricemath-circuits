@@ -244,6 +244,7 @@ Source: https://github.com/ricemath/ricemath-circuits/tree/main/cobol
 def readme(funcs):
     blocked = by_value_structs(funcs)
     plain = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8").split("\n", 1)[1].strip()
+    plain = plain.replace("](../guide/", "](../docs/guide/")  # the page sits in docs/pages; this README sits in cobol/
     rows = ["| Function | Arguments |", "| --- | --- |"]
     for name, params in funcs.items():
         if name in blocked:
