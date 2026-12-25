@@ -118,6 +118,11 @@ case "$(cobc --version | head -n 1)" in
     *) echo "cobc must be GnuCOBOL 3 or later" >&2; exit 1 ;;
 esac
 python3 -I tools/gen_cobol.py --check
+# cobc output includes gmp.h; use the system C compiler, which finds it (a
+# toolchain earlier in PATH can lack the system include folders).
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then
+    export COB_CC=/usr/bin/gcc
+fi
 for COBOL_TEST in REPLAY API; do
     cobc -x -free -fstatic-call -I cobol/copy -o "$CAPI_TMP/cobol_$COBOL_TEST" "cobol/tests/$COBOL_TEST.cob" "$CAPI_LIB" -lm -lpthread -ldl
     "$CAPI_TMP/cobol_$COBOL_TEST"
