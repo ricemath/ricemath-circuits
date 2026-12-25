@@ -1,0 +1,7 @@
+name: resistor_from_mark
+signature: pub fn resistor_from_mark(text: &str) -> Result<f64, Error>
+forms: [resistor_from_mark]
+units: ohm
+valid_range: 3 or 4 characters, digits and at most one of R, K, M
+errors: Error::Invalid naming text
+example: docs/pages/functions.md

@@ -1,0 +1,7 @@
+name: wire_resistance
+signature: pub fn wire_resistance(length_m: f64, area_m2: f64, resistivity_ohm_m: f64) -> Result<f64, Error>
+forms: [wire_resistance, wire_resistance_u, wire_resistance_propagate]
+units: m, m^2, ohm m -> ohm
+valid_range: length and resistivity finite and not negative; area finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

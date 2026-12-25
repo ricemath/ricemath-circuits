@@ -1,0 +1,7 @@
+name: capacitor_from_mark
+signature: pub fn capacitor_from_mark(text: &str) -> Result<f64, Error>
+forms: [capacitor_from_mark]
+units: picofarad
+valid_range: 1 to 4 characters, digits and at most one of p, R, n, u
+errors: Error::Invalid naming text
+example: docs/pages/functions.md

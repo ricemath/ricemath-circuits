@@ -1,0 +1,7 @@
+name: awg_diameter_mm
+signature: pub fn awg_diameter_mm(gauge: i32) -> Result<f64, Error>
+forms: [awg_diameter_mm]
+units: mm
+valid_range: gauge from -3 (4/0) to 60
+errors: Error::Invalid naming gauge
+example: docs/pages/functions.md
