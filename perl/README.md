@@ -1,3 +1,69 @@
+# Math::RiceMath::Circuits
+
+Everyday electronics formulas for Perl. The library has standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface with `FFI::Platypus`.
+
+## Install
+
+You need Perl 5.14 or newer, the modules `FFI::Platypus` (2.00 or newer) and `FFI::CheckLib`, and the C library `libricemath_circuits_capi`.
+
+```sh
+cpanm --installdeps .
+perl Makefile.PL
+make
+make test
+make install
+```
+
+Put the C library next to `lib/Math/RiceMath/Circuits/Core.pm`, or in a folder of your system library path. To use another build of the library, set the environment variable `RICEMATH_CIRCUITS_LIB` to its path.
+
+## Example
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Circuits qw(rc_cutoff_hz resistor_color_code bandwidth_hz_u);
+
+printf "%.10g\n", rc_cutoff_hz( 10000.0, 1e-8 );
+print join( q{ }, @{ resistor_color_code( 4700.0, 5.0, 4 ) } ), "\n";
+my $bandwidth = bandwidth_hz_u( [ 1000.0, 10.0 ], [ 5.0, 0.1 ] );
+printf "%.6g %.6g %s\n", $bandwidth->{value}, $bandwidth->{std_dev}, $bandwidth->{warning};
+eval { rc_cutoff_hz( -1.0, 1e-8 ); 1 } or do {
+    my $error = $@;
+    print join( q{ }, $error->kind, $error->name, $error->reason ), "\n";
+};
+```
+
+Output:
+
+```text
+1591.549431
+yellow violet red gold
+200 4.47214 none
+invalid r must be above 0
+```
+
+## Values
+
+- Give the arguments in the order of the table below. A number is a Perl number. A list is an array reference. A series is `"E3"`, `"E6"`, `"E12"`, `"E24"`, `"E48"`, `"E96"` or `"E192"`. A colour is a name such as `"red"`, or `"none"`. Text (`resistor_from_mark`) is a string.
+- Units: an argument with no unit in its name is SI (ohm, volt, ampere, farad, henry, hertz, second, watt) or has no unit. An argument with a unit in its name (`frequency_hz`, `length_m`, `diameter_mm`, `current_a`) has that unit.
+- A value with a tolerance is a pair `[value, std_dev]`. A function that ends in `_u` takes such pairs and gives a hash `{value, std_dev, warning}`. The warning is `none`, `near_limit` or `outside_calibration`.
+- A function that ends in `_propagate` takes the other arguments, then `$values`, `$std_devs` and `$correlation`. The first two are array references. The last is `undef` (the inputs are independent) or n by n numbers (a flat list or a list of rows). It gives the result and the gradient.
+- A function with one result returns it. A function with several results returns a list in the order of the table. A result with fields is a hash reference.
+- `parallel_exact` takes whole numbers and gives the exact result as a numerator and a denominator.
+- The functions keep no global state.
+
+## Errors
+
+A rejected input makes the function die with an object of the class `Math::RiceMath::Circuits::Error`. Catch it with `eval`. The object has three fields. It turns into text (`kind: name: reason`) when you print it.
+
+- `kind`: `invalid` (a value outside its range, or a name that is not known), `length` (a list of the wrong size), `overflow` (a number that does not fit), `null` or `internal` (a fault of the library).
+- `name`: the name of the argument.
+- `reason`: the rule, in plain words.
+
+## Functions
+
+Every function of the C interface is here, with its `_u` and `_propagate` forms. The units and valid ranges of each function are in its POD (`perldoc Math::RiceMath::Circuits`). The words of the formulas are on the page of the functions of the library: `docs/pages/functions.md`.
+
 <!-- functions:begin (written by tools/gen_perl.py) -->
 | Function | Arguments | Result |
 | --- | --- | --- |
@@ -191,3 +257,7 @@
 | `wye_to_delta_propagate` | `values, std_devs, correlation` | a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers |
 | `wye_to_delta_u` | `r_a, r_b, r_c` | an array of hashes with value, std_dev and warning |
 <!-- functions:end -->
+
+## Release notes
+
+- 0.1.0: the first release. One Perl function for each function of the C interface, errors as objects with kind, name and reason, POD for each function.

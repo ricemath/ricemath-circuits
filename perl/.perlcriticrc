@@ -8,3 +8,13 @@ verbose = 8
 [-RegularExpressions::RequireDotMatchAnything]
 [-RegularExpressions::RequireLineBoundaryMatching]
 [-Documentation::RequirePodSections]
+# The library dies with an error object, not with a message, so Carp does not apply.
+[-ErrorHandling::RequireCarping]
+# Core.pm holds the record layout of the C struct; test files are scripts.
+[-Modules::ProhibitMultiplePackages]
+[-Modules::RequireExplicitPackage]
+[-Modules::RequireEndWithOne]
+# The readers of C structures are one table of cases.
+[-Subroutines::ProhibitExcessComplexity]
+[-ControlStructures::ProhibitCascadingIfElse]
+[-NamingConventions::ProhibitAmbiguousNames]
