@@ -12,7 +12,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.prec = 170
+setattr(mpmath.mp, "prec", 170)
 E24 = [d * 10 for d in (10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91)]
 TABLES = {"E6": E24[::4], "E12": E24[::2], "E24": E24}
 
@@ -30,47 +30,21 @@ def nstr(x) -> str:
     return str(mpmath.nstr(x, 40))
 
 
-# name: (formula over mp numbers returning a list of outputs, number of inputs, input sampler)
-def vdiv(v, a, b):
-    return [v * b / (a + b)]
-
-
-def loaded(v, a, b, l):
-    rb = b * l / (b + l)
-    return [v * rb / (a + rb)]
-
-
-def bridge(v, r1, r2, r3, r4):
-    return [v * (r3 / (r1 + r3) - r4 / (r2 + r4))]
-
-
-def unknown(r1, r2, r3):
-    return [r2 * r3 / r1]
-
-
-def d2w(ab, bc, ca):
-    s = ab + bc + ca
-    return [ab * ca / s, ab * bc / s, bc * ca / s]
-
-
-def w2d(a, b, c):
-    p = a * b + b * c + c * a
-    return [p / c, p / a, p / b]
-
-
+# name: (expressions over the inputs a, b, c, d, e giving the outputs, input kinds)
+VD = "[a * c / (b + c)]"
 FUNCS = {
-    "ohms_law_voltage": (lambda i, r: [i * r], "SP"),
-    "ohms_law_current": (lambda v, r: [v / r], "SP"),
-    "ohms_law_resistance": (lambda v, i: [v / i], "SP"),
-    "power_from_voltage": (lambda v, r: [v * v / r], "SP"),
-    "power_from_current": (lambda i, r: [i * i * r], "SP"),
-    "voltage_divider": (vdiv, "SPP"),
-    "current_divider": (vdiv, "SPP"),
-    "voltage_divider_loaded": (loaded, "SPPP"),
-    "wheatstone_voltage": (bridge, "SPPPP"),
-    "wheatstone_unknown": (unknown, "PPP"),
-    "delta_to_wye": (d2w, "PPP"),
-    "wye_to_delta": (w2d, "PPP"),
+    "ohms_law_voltage": ("[a * b]", "SP"),
+    "ohms_law_current": ("[a / b]", "SP"),
+    "ohms_law_resistance": ("[a / b]", "SP"),
+    "power_from_voltage": ("[a * a / b]", "SP"),
+    "power_from_current": ("[a * a * b]", "SP"),
+    "voltage_divider": (VD, "SPP"),
+    "current_divider": (VD, "SPP"),
+    "voltage_divider_loaded": ("[a * (c * d / (c + d)) / (b + c * d / (c + d))]", "SPPP"),
+    "wheatstone_voltage": ("[a * (d / (b + d) - e / (c + e))]", "SPPPP"),
+    "wheatstone_unknown": ("[b * c / a]", "PPP"),
+    "delta_to_wye": ("[a * c / (a + b + c), a * b / (a + b + c), b * c / (a + b + c)]", "PPP"),
+    "wye_to_delta": ("[(a*b + b*c + c*a) / c, (a*b + b*c + c*a) / a, (a*b + b*c + c*a) / b]", "PPP"),
 }
 
 
@@ -88,7 +62,8 @@ def derivs(f, args, k):
 
 
 def function_cases(rng, lines):
-    for name, (f, kinds) in FUNCS.items():
+    for name, (expr, kinds) in FUNCS.items():
+        f = eval("lambda a=0, b=0, c=0, d=0, e=0: " + expr)
         for _ in range(12):
             raw = [sample(rng, k) for k in kinds]
             args = [mp(x) for x in raw]
