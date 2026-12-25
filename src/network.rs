@@ -822,7 +822,7 @@ fn d2w_jac(v: &[f64; 3]) -> [[f64; 3]; 3] {
     let s2 = s * s;
     [
         [ca * (bc + ca) / s2, -ab * ca / s2, ab * (ab + bc) / s2],
-        [ab * (bc + ca) / s2, ab * (ab + ca) / s2, -ab * bc / s2],
+        [bc * (bc + ca) / s2, ab * (ab + ca) / s2, -ab * bc / s2],
         [-bc * ca / s2, ca * (ab + ca) / s2, bc * (ab + bc) / s2],
     ]
 }
