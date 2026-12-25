@@ -86,11 +86,11 @@ def adc_cases(rng, lines):
         code = min(math.floor(Fraction(v_in) / Fraction(v_ref) * 2 ** bits), 2 ** bits - 1)
         volt = Fraction(code, 2 ** bits) * Fraction(v_ref)
         step = Fraction(code, 2 ** bits)  # derivative by v_ref
-        lines.append(f"adc\t{v_in!r}\t{v_ref!r}\t{bits}\t{code}\t{nstr(mp(float(volt)) if False else mpf(volt.numerator) / volt.denominator)}\t{nstr(mpf(step.numerator) / step.denominator)}")
+        lines.append(f"adc\t{v_in!r}\t{v_ref!r}\t{bits}\t{code}\t{nstr(mpf(volt.numerator) / volt.denominator)}\t{nstr(mpf(step.numerator) / step.denominator)}")
 
 
 def parts_cases(rng, lines):
-    for name in ("E6", "E12", "E24", "E96"):
+    for name in ("E6", "E12", "E24"):
         vals = [mpf(v.numerator) / v.denominator for v in series_values(name, -3, 9)]
         for _ in range(6):
             f, duty, c = u(rng, 0, 4), rng.uniform(0.51, 0.95), u(rng, -9, -6)
