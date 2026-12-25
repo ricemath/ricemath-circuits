@@ -30,6 +30,7 @@ Copy no sentence and no page of a source. A fetched document goes to docs/source
 A function specification is spec/functions/<name>.yaml. Other data files in spec/ end in .tsv or .md, never in .yaml.
 Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
+The folder `matlab/` is generated from `capi/include/ricemath_circuits.h` by `tools/gen_matlab.py` (gateway and page are committed; the `.m` files are written at build time and are not committed). `tools/build_matlab.sh` builds the MEX gateway and runs `matlab/tests/run_tests.m` under Octave.
 
 ## Ada
 
