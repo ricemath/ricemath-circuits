@@ -1,0 +1,7 @@
+name: power_from_current
+signature: pub fn power_from_current(current: f64, resistance: f64) -> Result<f64, Error>
+forms: [power_from_current, power_from_current_u, power_from_current_propagate]
+units: A, ohm -> W
+valid_range: current finite; resistance finite and not negative
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

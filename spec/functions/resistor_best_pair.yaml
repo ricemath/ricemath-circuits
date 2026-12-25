@@ -1,0 +1,7 @@
+name: resistor_best_pair
+signature: pub fn resistor_best_pair(value: f64, series: Series) -> Result<ResistorPair, Error>
+forms: [resistor_best_pair]
+units: ohm
+valid_range: value finite, from 1e-12 to 1e15
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

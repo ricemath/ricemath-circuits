@@ -1,0 +1,7 @@
+name: wheatstone_unknown
+signature: pub fn wheatstone_unknown(r1: f64, r2: f64, r3: f64) -> Result<f64, Error>
+forms: [wheatstone_unknown, wheatstone_unknown_u, wheatstone_unknown_propagate]
+units: ohm x3 -> ohm
+valid_range: each resistance finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

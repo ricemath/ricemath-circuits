@@ -28,10 +28,10 @@ pub enum Series {
     E192,
 }
 
-const MIN_VALUE: f64 = 1.0 / 1e12;
-const MAX_VALUE: f64 = 1e15;
-const MIN_EXP: i32 = -12;
-const MAX_EXP: i32 = 15;
+pub(crate) const MIN_VALUE: f64 = 1.0 / 1e12;
+pub(crate) const MAX_VALUE: f64 = 1e15;
+pub(crate) const MIN_EXP: i32 = -12;
+pub(crate) const MAX_EXP: i32 = 15;
 
 /// 10 to the power `k`, exact for `k` up to 22.
 fn pow10(k: u32) -> f64 {
@@ -43,7 +43,7 @@ fn pow10(k: u32) -> f64 {
 }
 
 /// The value `digits / 100 * 10^exp` with one rounding.
-fn scale(digits: u16, exp: i32) -> f64 {
+pub(crate) fn scale(digits: u16, exp: i32) -> f64 {
     if exp >= 2 {
         f64::from(digits) * pow10((exp - 2).unsigned_abs())
     } else {

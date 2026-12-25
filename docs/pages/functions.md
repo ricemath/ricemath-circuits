@@ -20,3 +20,23 @@ part (ohm, farad, henry); valid values are 1e-12 to 1e15. This library has no se
 
 The `_u` and `_propagate` forms of the three step functions have a derivative of 0. Within two standard deviations of a
 step the result is `Unavailable`. Each function has a tested example in its doc comment (`cargo test --doc`).
+
+## Networks, dividers and the best pair
+
+Units: ohm, volt, ampere, watt, farad. Each function with a real input has `name`, `name_u` and `name_propagate`,
+except where a line says otherwise. All forms refuse a value that is not finite and name the argument; each doc
+comment has a tested example.
+
+- `ohms_law_voltage(current, resistance)`: I R (V). Errors: `current`, `resistance` (not negative).
+- `ohms_law_current(voltage, resistance)`: V / R (A). Errors: `resistance` above 0.
+- `ohms_law_resistance(voltage, current)`: V / I (ohm). Errors: `current` above 0.
+- `power_from_voltage(voltage, resistance)`: V^2 / R (W). `power_from_current(current, resistance)`: I^2 R (W).
+- `series(values)`, `parallel(values)`, `capacitors_series(values)`, `capacitors_parallel(values)`: sum, or one over the sum of the reciprocals. A slice has a `_u` form (independent inputs) and no `_propagate` form (`spec/uncertainty.md` section 2). Errors: `values`.
+- `parallel_exact(values)`: integers in, the exact parallel value as `(numerator, denominator)` in lowest terms; an error on 0, an empty slice or an overflow of `u64`. Example: `[2, 3]` gives `(6, 5)`.
+- `voltage_divider(v_in, r_top, r_bottom)`: v_in r_bottom / (r_top + r_bottom).
+- `voltage_divider_loaded(v_in, r_top, r_bottom, r_load)`: the divider with a load across `r_bottom`.
+- `current_divider(i_in, r_branch, r_other)`: the current in `r_branch`: i_in r_other / (r_branch + r_other).
+- `divider_best_pair(ratio, series, total_min, total_max)`: `(r_top, r_bottom)` of the series with the smallest relative error of `r_bottom / (r_top + r_bottom)` and a total in range; an equal error takes the smaller total. No `_u` or `_propagate` form (a step function; see `docs/expansion/networks.md`).
+- `resistor_best_pair(value, series)`: one part, two in series or two in parallel; the result is a `ResistorPair` (`kind`, `first`, `second`, `value`). An equal error takes fewer parts. No `_u` or `_propagate` form.
+- `wheatstone_voltage(v_in, r1, r2, r3, r4)`: v_in (r3 / (r1 + r3) - r4 / (r2 + r4)); balance when r1 / r3 = r2 / r4. `wheatstone_unknown(r1, r2, r3)`: r2 r3 / r1.
+- `delta_to_wye(r_ab, r_bc, r_ca)` and `wye_to_delta(r_a, r_b, r_c)`: three results. The `_u` forms give three `Uncertain` numbers; the `_propagate` forms give a `PropagatedSet` with the Jacobian (the results are correlated).

@@ -1,0 +1,7 @@
+name: ohms_law_resistance
+signature: pub fn ohms_law_resistance(voltage: f64, current: f64) -> Result<f64, Error>
+forms: [ohms_law_resistance, ohms_law_resistance_u, ohms_law_resistance_propagate]
+units: V, A -> ohm
+valid_range: voltage finite; current finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

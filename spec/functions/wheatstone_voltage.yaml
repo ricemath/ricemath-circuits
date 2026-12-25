@@ -1,0 +1,7 @@
+name: wheatstone_voltage
+signature: pub fn wheatstone_voltage(v_in: f64, r1: f64, r2: f64, r3: f64, r4: f64) -> Result<f64, Error>
+forms: [wheatstone_voltage, wheatstone_voltage_u, wheatstone_voltage_propagate]
+units: V, ohm x4 -> V
+valid_range: v_in finite; each resistance finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

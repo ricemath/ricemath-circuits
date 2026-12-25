@@ -1,0 +1,7 @@
+name: capacitors_parallel
+signature: pub fn capacitors_parallel(values: &[f64]) -> Result<f64, Error>
+forms: [capacitors_parallel, capacitors_parallel_u]
+units: farad
+valid_range: at least one value; each finite and not negative
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

@@ -8,6 +8,8 @@
 mod color;
 mod error;
 mod marks;
+mod network;
+mod pairs;
 mod propagate;
 mod series;
 mod series_table;
@@ -45,3 +47,19 @@ pub use wire::{
     awg_area_mm2, awg_diameter_mm, awg_from_diameter_mm, awg_from_diameter_mm_propagate,
     awg_from_diameter_mm_u, wire_resistance, wire_resistance_propagate, wire_resistance_u,
 };
+
+pub use network::{
+    PropagatedSet, capacitors_parallel, capacitors_parallel_u, capacitors_series,
+    capacitors_series_u, current_divider, current_divider_propagate, current_divider_u,
+    delta_to_wye, delta_to_wye_propagate, delta_to_wye_u, ohms_law_current,
+    ohms_law_current_propagate, ohms_law_current_u, ohms_law_resistance,
+    ohms_law_resistance_propagate, ohms_law_resistance_u, ohms_law_voltage,
+    ohms_law_voltage_propagate, ohms_law_voltage_u, parallel, parallel_exact, parallel_u,
+    power_from_current, power_from_current_propagate, power_from_current_u, power_from_voltage,
+    power_from_voltage_propagate, power_from_voltage_u, series, series_u, voltage_divider,
+    voltage_divider_loaded, voltage_divider_loaded_propagate, voltage_divider_loaded_u,
+    voltage_divider_propagate, voltage_divider_u, wheatstone_unknown, wheatstone_unknown_propagate,
+    wheatstone_unknown_u, wheatstone_voltage, wheatstone_voltage_propagate, wheatstone_voltage_u,
+    wye_to_delta, wye_to_delta_propagate, wye_to_delta_u,
+};
+pub use pairs::{PairKind, ResistorPair, divider_best_pair, resistor_best_pair};

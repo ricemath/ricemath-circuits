@@ -1,0 +1,7 @@
+name: wye_to_delta
+signature: pub fn wye_to_delta(r_a: f64, r_b: f64, r_c: f64) -> Result<[f64; 3], Error>
+forms: [wye_to_delta, wye_to_delta_u, wye_to_delta_propagate]
+units: ohm x3 -> ohm x3
+valid_range: each resistance finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md
