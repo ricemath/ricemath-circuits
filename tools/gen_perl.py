@@ -122,7 +122,7 @@ def build():
         pod += build_function(n, sigs[n], sigs)
     head = ["package Math::RiceMath::Circuits::Functions;", "",
             "# One function for each entry of the call table. Written by tools/gen_perl.py. Do not edit by hand.", "",
-            "use strict;", "use warnings;", "use Exporter 'import';",
+            "use strict;", "use warnings;", "use parent 'Exporter';",
             "use Math::RiceMath::Circuits::Signatures qw(%SIGNATURE);", "",
             "our $VERSION = '0.1.0';", "our ( @EXPORT_OK, %EXPORT_TAGS );", "",
             "# A function is built from its table entry: a closure over the entry, named in this package.",

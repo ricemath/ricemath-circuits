@@ -3,6 +3,7 @@ package Math::RiceMath::Circuits;
 use strict;
 use warnings;
 use Carp ();
+use Exporter ();
 use FFI::CheckLib ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -50,7 +51,7 @@ my ( $ffi, %function );
 
 sub import {
     my ( $class, @names ) = @_;
-    return Math::RiceMath::Circuits::Functions->export_to_level( 1, $class, @names );
+    return Exporter::export_to_level( 'Math::RiceMath::Circuits::Functions', 1, $class, @names );
 }
 
 sub _fail {
@@ -240,10 +241,20 @@ sub call {
     my $platypus = _platypus();
     my ( @c_args, @keep, %named );
     my @args = @{ $sig->{args} };
-    _fail( 'length', 'arguments', 'expected ' . scalar @args . ' arguments' ) if @given != @args;
-    for my $i ( 0 .. $#args ) {
-        $named{ $args[$i]{n} } = $given[$i];
-        push @c_args, $args[$i]{t} eq 'group' ? _group( $args[$i], $given[$i], \@keep ) : _put( $args[$i], $given[$i], \@keep );
+    my $wanted = 0;
+    $wanted += $_->{t} eq 'group' ? 3 : 1 for @args;
+    _fail( 'length', 'arguments', "expected $wanted arguments" ) if @given > $wanted;
+    for my $spec (@args) {
+        if ( $spec->{t} eq 'group' ) {
+            my @three = splice @given, 0, 3;
+            $named{ $spec->{n} } = \@three;
+            push @c_args, _group( $spec, \@three, \@keep );
+        }
+        else {
+            my $value = shift @given;
+            $named{ $spec->{n} } = $value;
+            push @c_args, _put( $spec, $value, \@keep );
+        }
     }
     my @outs;
     for my $spec ( @{ $sig->{outs} } ) {

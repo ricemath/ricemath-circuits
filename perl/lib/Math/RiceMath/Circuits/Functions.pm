@@ -4,7 +4,7 @@ package Math::RiceMath::Circuits::Functions;
 
 use strict;
 use warnings;
-use Exporter 'import';
+use parent 'Exporter';
 use Math::RiceMath::Circuits::Signatures qw(%SIGNATURE);
 
 our $VERSION = '0.1.0';
