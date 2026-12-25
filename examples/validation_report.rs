@@ -1,5 +1,6 @@
 //! Prints one line per function: name, number of cases, largest relative error against the fixtures.
 //! Run by `tools/validation_report.py`, which writes `docs/validation-report.json`.
+#![allow(clippy::wildcard_imports, clippy::float_cmp, clippy::too_many_lines)]
 use ricemath_circuits::*;
 use std::collections::BTreeMap;
 
@@ -14,7 +15,13 @@ fn z(i: Impedance) -> Vec<f64> {
 }
 
 fn astable(t: Astable555) -> Vec<f64> {
-    vec![t.time_high_s, t.time_low_s, t.period_s, t.frequency_hz, t.duty]
+    vec![
+        t.time_high_s,
+        t.time_low_s,
+        t.period_s,
+        t.frequency_hz,
+        t.duty,
+    ]
 }
 
 fn eval(name: &str, v: &[f64]) -> Out {
@@ -98,7 +105,11 @@ fn main() {
         }
         let want = nums(f[3]);
         let got = eval(f[1], &nums(f[2])).expect("fixture input is valid");
-        let err = got.iter().zip(&want).map(|(g, w)| rel(*g, *w)).fold(0.0, f64::max);
+        let err = got
+            .iter()
+            .zip(&want)
+            .map(|(g, w)| rel(*g, *w))
+            .fold(0.0, f64::max);
         note(&mut map, f[1], err);
     }
     for line in ESERIES.lines().filter(|l| l.starts_with("case\t")) {

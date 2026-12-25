@@ -16,7 +16,10 @@ fn led_resistor_example() {
     let ohm = led_resistor(5.0, 2.0, 0.02).unwrap();
     let standard = nearest_e_series(ohm, Series::E12).unwrap();
     let out = format!("{ohm} {standard}");
-    page_has("let standard = nearest_e_series(ohm, Series::E12).unwrap();", &out);
+    page_has(
+        "let standard = nearest_e_series(ohm, Series::E12).unwrap();",
+        &out,
+    );
     assert_eq!(out, "150 150");
 }
 

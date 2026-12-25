@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+First release.
 
 - Initial dependency-free crate seed, documented identity function and offline gate.
 - Types `Measured`, `Uncertain`, `Error`, `tolerance`, and the E series (E3 to E192) with nearest, below, above and membership functions.
@@ -8,3 +10,4 @@
 - Ohm's law, series and parallel (also exact), dividers, Wheatstone bridge, delta and wye, and the best pair of standard parts, with `_u` and `_propagate` forms.
 - Reactance, impedance (series and parallel RLC), RC and RL time constants, RC charge and discharge, cutoff, filter gain and phase, resonance, quality factor, bandwidth, stored energy and `rc_pair_for_cutoff`, with `_u` and `_propagate` forms.
 - LED resistor, 555 timer (astable, monostable, standard parts), operational amplifier gain and bandwidth, decibel and dBm, converter code and voltage and battery life, with `_u` and `_propagate` forms.
+- User pages (`docs/pages/functions.md`, `docs/pages/examples.md`), a validation report (`docs/validation-report.json`, made by `tools/validation_report.py`) and the release files.

@@ -6,6 +6,7 @@ export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
+python3 -I tools/check_release_files.py
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -53,4 +54,5 @@ nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
+nice -n 10 python3 -I tools/validation_report.py --check
 printf '\nGATE GREEN\n'
