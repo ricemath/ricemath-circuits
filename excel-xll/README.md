@@ -124,5 +124,5 @@ value. Use the library from another language for them.
 
 ## Release notes
 
-Version 0.1.0 (not released): the first version, with 52 worksheet functions, `RM.CIRCUITS.LAST_ERROR` and help text for
-each input.
+Version 0.1.0 (not released): the first version, with 54 worksheet functions (one of them is `RM.CIRCUITS.LAST_ERROR`)
+and help text for each input.
