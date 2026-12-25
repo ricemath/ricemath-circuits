@@ -1,19 +1,19 @@
-capacitor_from_mark	standard not read
-e_series_above	standard not read
-e_series_above_propagate	standard not read
-e_series_above_u	standard not read
-e_series_below	standard not read
-e_series_below_propagate	standard not read
-e_series_below_u	standard not read
-e_series_values	standard not read
-is_e_series	standard not read
-nearest_e_series	standard not read
-nearest_e_series_propagate	standard not read
-nearest_e_series_u	standard not read
+capacitor_from_mark	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_above	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_above_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_above_u	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_below	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_below_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_below_u	only a paid standard; closed by the owner's decision of 2026-12-25
+e_series_values	only a paid standard; closed by the owner's decision of 2026-12-25
+is_e_series	only a paid standard; closed by the owner's decision of 2026-12-25
+nearest_e_series	only a paid standard; closed by the owner's decision of 2026-12-25
+nearest_e_series_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
+nearest_e_series_u	only a paid standard; closed by the owner's decision of 2026-12-25
 rc_pair_for_cutoff	A plain scan of the series with no published source; no source was read.
-resistor_color_code	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
-resistor_color_code_propagate	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
-resistor_color_code_u	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
-resistor_from_colors	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
-resistor_from_mark	standard not read
-series_tolerance_percent	standard not read
+resistor_color_code	only a paid standard; closed by the owner's decision of 2026-12-25
+resistor_color_code_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
+resistor_color_code_u	only a paid standard; closed by the owner's decision of 2026-12-25
+resistor_from_colors	only a paid standard; closed by the owner's decision of 2026-12-25
+resistor_from_mark	only a paid standard; closed by the owner's decision of 2026-12-25
+series_tolerance_percent	only a paid standard; closed by the owner's decision of 2026-12-25

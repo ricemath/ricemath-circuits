@@ -93,6 +93,7 @@ fn above_checked(value: f64, series: Series) -> f64 {
     scale(100, exp + 1)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The mantissa digits of a series, from 100 up (the mantissa times 100).
 ///
 /// Units: none. Valid range: every [`Series`]. Errors: none.
@@ -125,6 +126,7 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
     }
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The largest value of the series that is at most `value`.
 ///
 /// Units: any (ohm, farad, ...). Valid range: `value` finite, from 1e-12 to 1e15.
@@ -153,6 +155,7 @@ pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
     Ok(below_checked(value, series))
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The smallest value of the series that is at least `value`.
 ///
 /// Units: any. Valid range: `value` finite, from 1e-12 to 1e15. Errors: `Error::Invalid` naming `value`.
@@ -180,6 +183,7 @@ pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
     Ok(above_checked(value, series))
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The value of the series nearest to `value` by ratio (a tie gives the lower value).
 ///
 /// Units: any. Valid range: `value` finite, from 1e-12 to 1e15. Errors: `Error::Invalid` naming `value`.
@@ -213,6 +217,7 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
     })
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// Tells whether `value` is a value of the series, in any decade from 1e-12 to 1e15.
 ///
 /// Units: any. Valid range: any `f64`. Errors: none; a value that is not finite or out of range gives `false`.
@@ -238,6 +243,7 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
     check_value(value).is_ok() && below_checked(value, series).to_bits() == value.to_bits()
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The usual tolerance of a part of the series, in percent: E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5.
 ///
 /// Units: percent. Valid range: every [`Series`]. Errors: none. The data is in `spec/e_series.tsv`.
@@ -337,6 +343,7 @@ fn step_u(
     step_propagate(plain, &[value.value()], &[value.std_dev()], None, series).map(|p| p.output)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`nearest_e_series`] for a measured value. The derivative is 0 except at the steps.
 ///
 /// # Errors
@@ -361,6 +368,7 @@ pub fn nearest_e_series_u(
     step_u(nearest_e_series, value, series)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`nearest_e_series`] with a standard deviation, a correlation matrix (1 by 1) and the gradient (always 0).
 ///
 /// # Errors
@@ -387,6 +395,7 @@ pub fn nearest_e_series_propagate(
     step_propagate(nearest_e_series, values, std_devs, correlation, series)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`e_series_below`] for a measured value. The derivative is 0 except at the steps.
 ///
 /// # Errors
@@ -411,6 +420,7 @@ pub fn e_series_below_u(
     step_u(e_series_below, value, series)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`e_series_below`] with a standard deviation, a correlation matrix and the gradient.
 ///
 /// # Errors
@@ -437,6 +447,7 @@ pub fn e_series_below_propagate(
     step_propagate(e_series_below, values, std_devs, correlation, series)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`e_series_above`] for a measured value. The derivative is 0 except at the steps.
 ///
 /// # Errors
@@ -461,6 +472,7 @@ pub fn e_series_above_u(
     step_u(e_series_above, value, series)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// [`e_series_above`] with a standard deviation, a correlation matrix and the gradient.
 ///
 /// # Errors

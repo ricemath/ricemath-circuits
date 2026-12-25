@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Source rule of 2026-12-25 in `AGENTS.md` (Sources): only free papers, government publications and open source works with a compatible licence. The 18 functions whose only named source is a paid standard (IEC 60062, IEC 60063) stay in `docs/missing-citations.txt` with that reason; their code has a comment. No result changes.
 - Perl package `Math::RiceMath::Circuits` in `perl/` (not published): FFI::Platypus calls to the C library, one function for each C function, `Math::RiceMath::Circuits::Error` with kind, name and reason, POD, Test::More tests that replay `tests/data`, a user page, and a gate step (`perl -c`, perlcritic, podchecker, `prove`).
 - Tests that start another program (`python3`, `gprbuild`, `gnatmake`, `/bin/sh`) print a `SKIP` line and pass when it is missing; `tests/tool_present/mod.rs` checks it. `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so a missing program fails the gate.
 
