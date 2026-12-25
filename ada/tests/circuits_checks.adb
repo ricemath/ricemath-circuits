@@ -23,67 +23,37 @@ procedure Circuits_Checks is
       end if;
    end Near;
 
-   procedure Expect_Error (Name : String; Text : String; Quoted : String) is
+   --  Run one call that must raise Circuits_Error with exactly this message.
+   procedure Want_Message (Name : String; Got : String; Want : String) is
    begin
-      Fail (Name & " raised nothing");
-   exception
-      when E : Circuits_Error =>
-         declare
-            M : constant String := Ada.Exceptions.Exception_Message (E);
-            Has : Boolean := False;
-         begin
-            for I in M'First .. M'Last - Quoted'Length + 1 loop
-               if M (I .. I + Quoted'Length - 1) = Quoted then
-                  Has := True;
-               end if;
-            end loop;
-            if M'Length < 8 or else M (M'First .. M'First + 7) /= "invalid:" or else not Has then
-               Fail (Name & " message " & M & " " & Text);
-            end if;
-         end;
-   end Expect_Error;
+      if Got /= Want then
+         Fail (Name & " message [" & Got & "] want [" & Want & "]");
+      end if;
+   end Want_Message;
 
-   X : Long_Float;
+   function Message_Of (Kind : Natural) return String is
+      X : Long_Float := 0.0;
+   begin
+      case Kind is
+         when 1 => X := Ohms_Law_Current (1.0, 0.0);
+         when 2 => X := Rc_Cutoff_Hz (-1.0, 1.0);
+         when 3 => X := Led_Resistor (1.0, 2.0, 0.02);
+         when 4 => X := Series ([Long_Float'Last, Long_Float'Last]);
+         when 5 => X := Long_Float (Adc_Code (1.0, 5.0, 25));
+         when others => null;
+      end case;
+      return "no error" & Long_Float'Image (X);
+   exception
+      when E : Circuits_Error => return Ada.Exceptions.Exception_Message (E);
+   end Message_Of;
+
 begin
    --  Invalid input: one exception, kind and argument name in the message.
-   begin
-      X := Ohms_Law_Current (1.0, 0.0);
-      Expect_Error ("ohms_law_current", "", "`resistance`");
-   exception
-      when Circuits_Error => null;
-   end;
-   declare
-      Ok : Boolean := False;
-   begin
-      begin
-         X := Rc_Cutoff_Hz (-1.0, 1.0);
-      exception
-         when E : Circuits_Error =>
-            Ok := Ada.Exceptions.Exception_Message (E) = "invalid: `r` must be above 0";
-      end;
-      if not Ok then
-         Fail ("rc_cutoff_hz message");
-      end if;
-      Ok := False;
-      begin
-         X := Led_Resistor (1.0, 2.0, 0.02);
-      exception
-         when E : Circuits_Error =>
-            Ok := Ada.Exceptions.Exception_Message (E) = "invalid: `v_supply` must be above v_forward";
-      end;
-      if not Ok then
-         Fail ("led_resistor message");
-      end if;
-      Ok := False;
-      begin
-         X := Series ([1.0, Long_Float'Last / 0.5 * 0.0 + Long_Float'Last, Long_Float'Last]);
-      exception
-         when Circuits_Error => Ok := True;
-      end;
-      if not Ok then
-         Fail ("series overflow");
-      end if;
-   end;
+   Want_Message ("ohms_law_current", Message_Of (1), "invalid: `resistance` must be above 0");
+   Want_Message ("rc_cutoff_hz", Message_Of (2), "invalid: `r` must be above 0");
+   Want_Message ("led_resistor", Message_Of (3), "invalid: `v_supply` must be above v_forward");
+   Want_Message ("series overflow", Message_Of (4), "invalid: `result` is not finite for these inputs");
+   Want_Message ("adc_code", Message_Of (5), "invalid: `bits` must be from 1 to 24");
 
    --  Edge values: zero, the smallest positive value, the largest finite value.
    Near ("ohms_law_voltage zero", Ohms_Law_Voltage (0.0, 5.0), 0.0);
