@@ -154,7 +154,7 @@ our %SPEC = (
     reactance_inductor_propagate => 'pv ps pc | unc g | values std_devs correlation | value gradient | 2 | 1',
     reactance_inductor_u => 'm m | unc | frequency_hz inductance_h | value | 0 | 1',
     resistor_best_pair => 'f i | rec:pair | value series | value | 0 | 1',
-    resistor_color_code => 'f f z | i32 | value tolerance_percent bands | value | 0 | 1',
+    resistor_color_code => 'f f z | colors | value tolerance_percent bands | colors | 0 | 1',
     resistor_color_code_propagate => 'pv ps pc f z | colors unc g | values std_devs correlation tolerance_percent bands | colors value gradient | 1 | 1',
     resistor_color_code_u => 'm f z | colors unc | value tolerance_percent bands | colors value | 0 | 1',
     resistor_from_colors => 'B | rec:resistor_colors | bands | value | 0 | 1',
@@ -415,7 +415,7 @@ C<e_series_values(series)>: the digits (mantissa times 100) of E3, E6, E12, E24,
 
 =item B<identity>($value)
 
-See the page of the functions in the documentation of the library.
+C<identity(value)>: gives the number back. It tests the call path.
 
 =item B<impedance_rlc_parallel>($frequency_hz, $r, $inductance_h, $capacitance_f)
 

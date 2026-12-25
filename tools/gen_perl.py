@@ -111,7 +111,7 @@ def build():
 
 
 def descriptions():
-    found = {}
+    found = {"identity": "C<identity(value)>: gives the number back. It tests the call path."}
     for line in PAGE.read_text().splitlines():
         if not line.startswith("- "):
             continue
