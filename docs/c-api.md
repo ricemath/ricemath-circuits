@@ -135,3 +135,11 @@ resistor: 150.0 ohm
 nearest E12: 150.0 ohm
 error 1: v_supply must be above v_forward
 ```
+
+## Use a prebuilt archive
+
+A version tag (`v*` or `c-v*`) makes the `c-release` workflow build one archive for each of five targets and attach them to the tag release with `SHA256SUMS.txt`. Nothing else publishes an archive.
+
+1. Download the archive for your target and `SHA256SUMS.txt`. Run `sha256sum -c SHA256SUMS.txt`.
+2. Unpack it. It holds `include/ricemath_circuits.h`, `lib/` (shared and static libraries; on Windows also `ricemath_circuits_capi.dll.lib`), and the licence files.
+3. Compile with `cc -std=c99 -I <dir>/include prog.c <dir>/lib/libricemath_circuits_capi.a -lm` (add `-ldl -lpthread` on Linux), or link the shared library with `-L <dir>/lib -lricemath_circuits_capi` and put `<dir>/lib` on `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).
