@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
-PATH="$HOME/.local/rlang/bin:$PATH"
+PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
