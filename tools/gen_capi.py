@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Writes capi/include/ricemath_circuits.h from the exports in capi/src/lib.rs.
+
+Usage: python3 -I tools/gen_capi.py [--check]   (--check fails when the committed header differs)
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "capi", "src", "lib.rs")
+HEADER = os.path.join(ROOT, "capi", "include", "ricemath_circuits.h")
+
+STRUCTS = {
+    "RmCircuitsDetail": "rm_circuits_detail_t",
+    "RmCircuitsMeasured": "rm_circuits_measured_t",
+    "RmCircuitsUncertain": "rm_circuits_uncertain_t",
+    "RmCircuitsAstable555": "rm_circuits_astable555_t",
+    "RmCircuitsImpedance": "rm_circuits_impedance_t",
+    "RmCircuitsPair": "rm_circuits_pair_t",
+    "RmCircuitsResistorColors": "rm_circuits_resistor_colors_t",
+}
+PRIM = {"f64": "double", "i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "u16": "uint16_t",
+        "u8": "uint8_t", "usize": "size_t"}
+
+
+def ctype(t):
+    t = t.strip()
+    m = re.fullmatch(r"\*(const|mut) (.+)", t)
+    if m:
+        inner = ctype(m.group(2))
+        return f"const {inner} *" if m.group(1) == "const" else f"{inner} *"
+    return STRUCTS.get(t) or PRIM[t]
+
+
+def decl(name, params):
+    """params: list of (name, rust type). Always returns int32_t."""
+    args = ", ".join(f"{ctype(t)}{'' if ctype(t).endswith('*') else ' '}{n}" for n, t in params)
+    return f"int32_t {name}({args});"
+
+
+def parse_params(text):
+    out = []
+    for part in re.split(r",\s*(?![^<>]*>)", " ".join(text.split())):
+        part = part.strip()
+        if part:
+            n, t = part.split(":", 1)
+            out.append((n.strip(), t.strip()))
+    return out
+
+
+DETAIL = ("detail", "*mut RmCircuitsDetail")
+
+
+def exports(src):
+    found = []
+    for m in re.finditer(r'pub unsafe extern "C" fn (rm_circuits_\w+)\((.*?)\) -> i32', src, re.S):
+        found.append((m.group(1), parse_params(m.group(2))))
+    for m in re.finditer(r"^scalar!\((rm_circuits_\w+), (\w+), (rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, "
+                         r"(\d+), \[([^\]]*)\]\);", src, re.M):
+        cp, _, cu, cg, n, args = m.groups()
+        args = [a.strip() for a in args.split(",")]
+        found.append((cp, [(a, "f64") for a in args] + [("out", "*mut f64"), DETAIL]))
+        found.append((cu, [(a, "RmCircuitsMeasured") for a in args] + [("out", "*mut RmCircuitsUncertain"), DETAIL]))
+        found.append((cg, [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
+                           ("out", "*mut RmCircuitsUncertain"), ("gradient", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^one_out!\((rm_circuits_\w+), \w+, \[([^\]]*)\]\);", src, re.M):
+        found.append((m.group(1), parse_params(m.group(2)) + [("out", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^slice_fn!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.M):
+        found.append((m.group(1), [("values", "*const f64"), ("len", "usize"), ("out", "*mut f64"), DETAIL]))
+        found.append((m.group(2), [("values", "*const RmCircuitsMeasured"), ("len", "usize"),
+                                   ("out", "*mut RmCircuitsUncertain"), DETAIL]))
+    for m in re.finditer(r"^series_fn!\((rm_circuits_\w+), \w+\);", src, re.M):
+        found.append((m.group(1), [("value", "f64"), ("series", "i32"), ("out", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^triple_fn!\((rm_circuits_\w+), \w+, \[(\w+), (\w+), (\w+)\]\);", src, re.M):
+        found.append((m.group(1), [(m.group(i), "f64") for i in (2, 3, 4)] + [("out", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^impedance_fn!\((rm_circuits_\w+), \w+\);", src, re.M):
+        found.append((m.group(1), [("frequency_hz", "f64"), ("r", "f64"), ("inductance_h", "f64"),
+                                   ("capacitance_f", "f64"), ("out", "*mut RmCircuitsImpedance"), DETAIL]))
+    return sorted(found)
+
+
+PROLOGUE = """/* ricemath_circuits.h: C interface of ricemath-circuits.
+ * Written by tools/gen_capi.py from capi/src/lib.rs. Do not edit by hand.
+ *
+ * Every function returns a status: 0 on success, else one of the RM_CIRCUITS_* kinds.
+ * The last argument is an optional detail (may be NULL). On an error the outputs are unchanged.
+ */
+#ifndef RICEMATH_CIRCUITS_H
+#define RICEMATH_CIRCUITS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define RM_CIRCUITS_OK 0
+#define RM_CIRCUITS_INVALID 1
+#define RM_CIRCUITS_LENGTH 2
+#define RM_CIRCUITS_OVERFLOW 3
+#define RM_CIRCUITS_NULL 4
+#define RM_CIRCUITS_INTERNAL 5
+
+typedef struct { int32_t kind; char argument[32]; char reason[96]; } rm_circuits_detail_t;
+typedef struct { double value; double std_dev; } rm_circuits_measured_t;
+/* warning: 0 none, 1 near limit, 2 outside calibration */
+typedef struct { double value; double std_dev; int32_t warning; } rm_circuits_uncertain_t;
+typedef struct { double time_high_s; double time_low_s; double period_s; double frequency_hz; double duty; } rm_circuits_astable555_t;
+typedef struct { double real; double imag; double magnitude; double phase_rad; } rm_circuits_impedance_t;
+/* kind: 0 single, 1 series, 2 parallel */
+typedef struct { int32_t kind; double first; double second; double value; } rm_circuits_pair_t;
+typedef struct { double value; double tolerance_percent; int32_t has_temp_coeff; double temp_coeff_ppm; } rm_circuits_resistor_colors_t;
+
+"""
+
+
+def build():
+    src = open(SRC, encoding="utf-8").read()
+    lines = [decl(n, p) for n, p in exports(src)]
+    return PROLOGUE + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
+
+
+def main():
+    text = build()
+    if "--check" in sys.argv:
+        current = open(HEADER, encoding="utf-8").read() if os.path.exists(HEADER) else ""
+        if current != text:
+            sys.exit("capi header differs from tools/gen_capi.py output: run python3 -I tools/gen_capi.py")
+        print(f"capi header: up to date ({text.count(chr(10))} lines)")
+        return
+    with open(HEADER, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+main()
