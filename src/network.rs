@@ -285,7 +285,7 @@ forms!(
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_circuits::power_from_current(0.1, 100.0).unwrap(), 1.0);
+/// assert_eq!(ricemath_circuits::power_from_current(0.5, 8.0).unwrap(), 2.0);
 /// ```
 pub fn power_from_current(current: f64, resistance: f64) -> Result<f64, Error> {
     check_all(&[current, resistance], &PI, &VR_L)?;

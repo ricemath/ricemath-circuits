@@ -42,7 +42,7 @@ fn each_value(series: Series, mut f: impl FnMut(f64)) {
 /// ```
 /// use ricemath_circuits::{Series, divider_best_pair};
 /// let (top, bottom) = divider_best_pair(0.5, Series::E12, 1000.0, 30000.0).unwrap();
-/// assert_eq!((top, bottom), (1000.0, 1000.0));
+/// assert_eq!((top, bottom), (560.0, 560.0));
 /// ```
 pub fn divider_best_pair(
     ratio: f64,
@@ -163,7 +163,11 @@ pub fn resistor_best_pair(value: f64, series: Series) -> Result<ResistorPair, Er
     }
     let mut best: Option<(f64, ResistorPair)> = None;
     let mut offer = |kind: PairKind, x: f64, y: f64| {
-        let (first, second) = if x <= y { (x, y) } else { (y, x) };
+        let (first, second) = if x <= y || kind == PairKind::Single {
+            (x, y)
+        } else {
+            (y, x)
+        };
         let found = match kind {
             PairKind::Single => first,
             PairKind::Series => first + second,
