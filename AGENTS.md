@@ -31,3 +31,7 @@ Copy no sentence and no page of a source. A fetched document goes to docs/source
 A function specification is spec/functions/<name>.yaml. Other data files in spec/ end in .tsv or .md, never in .yaml.
 Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
+
+## Ada
+
+The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words, no text about the development work. `tools/gate.sh` builds it with all warnings as errors and runs the Ada tests; it stops and names a missing tool (`gprbuild`, `gnatmake`).
