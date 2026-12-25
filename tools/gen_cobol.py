@@ -92,7 +92,7 @@ def replay(funcs):
            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. REPLAY.", "       DATA DIVISION.",
            "       WORKING-STORAGE SECTION.",
            "       COPY RMSTATUS.", "       COPY RMSTRUCT.",
-           "       01  RC          PIC S9(9) COMP-5.",
+           "       01  RC          PIC S9(9) COMP-5.", "       01  NO-DETAIL   USAGE POINTER VALUE NULL.",
            "       01  OUT-VALUE   USAGE COMP-2.",
            "       01  WANT-VALUE  USAGE COMP-2.",
            "       01  TINY        USAGE COMP-2.",
@@ -101,7 +101,7 @@ def replay(funcs):
            "       01  ROW-NAME    PIC X(60).",
            "       01  ROWS-RUN    PIC 9(6) VALUE 0.",
            "       01  ROWS-BAD    PIC 9(6) VALUE 0.",
-           "       01  CAPS.", "           05  ARG OCCURS 4 USAGE COMP-2.",
+           "       01  CAPS.", "           05  ARG OCCURS 8 USAGE COMP-2.",
            "       PROCEDURE DIVISION.", "       MAIN-PARA.",
            '           COMPUTE TINY = FUNCTION NUMVAL-F("1e-300")']
     for name, ins, want in rows:
@@ -114,7 +114,7 @@ def replay(funcs):
         for i in range(1, len(ins) + 1):
             out.append(f"               BY VALUE ARG({i})")
         out.append("               BY REFERENCE OUT-VALUE")
-        out.append("               BY VALUE 0 SIZE 8")
+        out.append("               BY VALUE NO-DETAIL")
         out.append("               RETURNING RC")
         out.append("           PERFORM CHECK-ROW")
     out += ["           DISPLAY \"replayed \" ROWS-RUN \" rows, bad \" ROWS-BAD",
@@ -124,7 +124,7 @@ def replay(funcs):
             "       CHECK-ROW.",
             "           ADD 1 TO ROWS-RUN",
             "           COMPUTE DIFF = FUNCTION ABS(OUT-VALUE - WANT-VALUE)",
-            "           COMPUTE LIMIT-VALUE = 1e-9 * FUNCTION ABS(WANT-VALUE) + TINY",
+            "           COMPUTE LIMIT-VALUE = 0.000000001 * FUNCTION ABS(WANT-VALUE) + TINY",
             "           IF RC NOT = RM-CIRCUITS-OK OR DIFF > LIMIT-VALUE",
             "               ADD 1 TO ROWS-BAD",
             "               DISPLAY \"MISMATCH \" ROW-NAME \" rc=\" RC \" got \" OUT-VALUE \" want \" WANT-VALUE",

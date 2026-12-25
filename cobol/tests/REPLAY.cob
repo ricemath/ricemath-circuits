@@ -6,6 +6,7 @@
        COPY RMSTATUS.
        COPY RMSTRUCT.
        01  RC          PIC S9(9) COMP-5.
+       01  NO-DETAIL   USAGE POINTER VALUE NULL.
        01  OUT-VALUE   USAGE COMP-2.
        01  WANT-VALUE  USAGE COMP-2.
        01  TINY        USAGE COMP-2.
@@ -15,7 +16,7 @@
        01  ROWS-RUN    PIC 9(6) VALUE 0.
        01  ROWS-BAD    PIC 9(6) VALUE 0.
        01  CAPS.
-           05  ARG OCCURS 4 USAGE COMP-2.
+           05  ARG OCCURS 8 USAGE COMP-2.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE TINY = FUNCTION NUMVAL-F("1e-300")
@@ -29,7 +30,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.796816895491323")
@@ -42,7 +43,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("18.27815467178162")
@@ -55,7 +56,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("20.265271960851837")
@@ -68,7 +69,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.3121381501138")
@@ -81,7 +82,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.746706268364202")
@@ -94,7 +95,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.419018286062558")
@@ -107,7 +108,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.205582205970057")
@@ -120,7 +121,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("18.280178843477174")
@@ -133,7 +134,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("20.07374620073584")
@@ -146,7 +147,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("19.985263973934625")
@@ -159,7 +160,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.367316861240095")
@@ -172,7 +173,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("12.315880551090324")
@@ -185,7 +186,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.264615785128338")
@@ -198,7 +199,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("20.652345484858383")
@@ -211,7 +212,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.002212308003298")
@@ -224,7 +225,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("18.12790196819084")
@@ -237,7 +238,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8.573269624330841")
@@ -250,7 +251,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("19.259884645334736")
@@ -263,7 +264,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("22.464247301692524")
@@ -276,7 +277,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("17.657486683083093")
@@ -289,7 +290,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.010409707107366")
@@ -302,7 +303,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.192080048974928")
@@ -315,7 +316,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("17.050403562032372")
@@ -328,7 +329,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6029.545004078133")
@@ -339,7 +340,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("695869.6323826766")
@@ -350,7 +351,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("167301.3924024294")
@@ -361,7 +362,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("493523.07913502055")
@@ -372,7 +373,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("297334.91955926904")
@@ -383,7 +384,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("858.8631582715815")
@@ -394,7 +395,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("15553.177952750058")
@@ -405,7 +406,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1696.1755405804026")
@@ -416,7 +417,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1754.0559268967406")
@@ -427,7 +428,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5755.3479668682185")
@@ -438,7 +439,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("503247.92252626986")
@@ -449,7 +450,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("443653.6675034165")
@@ -460,7 +461,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("26856.925289506224")
@@ -471,7 +472,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1724.6580989096428")
@@ -482,7 +483,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1967.916560736063")
@@ -493,7 +494,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("492.06314552828945")
@@ -504,7 +505,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("91971.40027742552")
@@ -515,7 +516,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("35775.154447738256")
@@ -526,7 +527,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("307224.5201583036")
@@ -537,7 +538,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2579.9136706583604")
@@ -548,7 +549,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("21660.666032780475")
@@ -559,7 +560,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("444823.5387626545")
@@ -570,7 +571,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("311934.9140247342")
@@ -581,7 +582,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("317.80111586564124")
@@ -592,7 +593,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3309.231484229686")
@@ -603,7 +604,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1000.8881398831546")
@@ -614,7 +615,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("270.94462346288924")
@@ -625,7 +626,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("189.4449369701902")
@@ -636,7 +637,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2092.674437820797")
@@ -647,7 +648,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("210.63283875393316")
@@ -658,7 +659,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("399.0187186330766")
@@ -669,7 +670,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("781097.2405348087")
@@ -680,7 +681,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3969.553977490562")
@@ -691,7 +692,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("141.70555260347084")
@@ -702,7 +703,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5134.782826875643")
@@ -713,7 +714,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("125883.18548842592")
@@ -724,7 +725,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.6646640892243072")
@@ -737,7 +738,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("38.13022087534168")
@@ -750,7 +751,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2442.6365064828924")
@@ -763,7 +764,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("39480.06615448147")
@@ -776,7 +777,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("944.7825844765389")
@@ -789,7 +790,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7433.364947212249")
@@ -802,7 +803,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.7296309147219746")
@@ -815,7 +816,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.3493594081966074")
@@ -828,7 +829,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10244.93833746389")
@@ -841,7 +842,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3222.9389236620987")
@@ -854,7 +855,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("577.2216083723512")
@@ -867,7 +868,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1376.610002260069")
@@ -880,7 +881,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("129112.20634776208")
@@ -891,7 +892,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("66854288.18643604")
@@ -902,7 +903,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("860339708.6247209")
@@ -913,7 +914,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2545906.20941002")
@@ -924,7 +925,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("610901.4285366359")
@@ -935,7 +936,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("474353171.4638514")
@@ -946,7 +947,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("13143069.809582584")
@@ -957,7 +958,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("100552.57675285224")
@@ -968,7 +969,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("12635951.906893032")
@@ -979,7 +980,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3656575.7868175465")
@@ -990,7 +991,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1983168.032488444")
@@ -1001,7 +1002,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1412306.9849569798")
@@ -1012,7 +1013,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0005591006212401645")
@@ -1021,7 +1022,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.11584680103844641")
@@ -1030,7 +1031,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7415.531238036678")
@@ -1039,7 +1040,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("410.2758733305076")
@@ -1048,7 +1049,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0008378999372934945")
@@ -1057,7 +1058,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("381530.02085786447")
@@ -1066,7 +1067,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("182151.9745264331")
@@ -1075,7 +1076,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00011225016533852938")
@@ -1084,7 +1085,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("263.54068756133125")
@@ -1093,7 +1094,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.006354849118521033")
@@ -1102,7 +1103,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.0904066154148075e-05")
@@ -1111,7 +1112,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.808585663328993")
@@ -1120,7 +1121,7 @@
            CALL "rm_circuits_db_from_power_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.2440691005630522e-06")
@@ -1129,7 +1130,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00035543148675315316")
@@ -1138,7 +1139,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.081304585543168e-05")
@@ -1147,7 +1148,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("750424.3915203854")
@@ -1156,7 +1157,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.000537311711391025")
@@ -1165,7 +1166,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4669.666689137326")
@@ -1174,7 +1175,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("28339.632457485393")
@@ -1183,7 +1184,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("17.651970679802854")
@@ -1192,7 +1193,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("299449.59343044367")
@@ -1201,7 +1202,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("14035.43472759508")
@@ -1210,7 +1211,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("187141.94205853564")
@@ -1219,7 +1220,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.9133754078923578")
@@ -1228,7 +1229,7 @@
            CALL "rm_circuits_db_from_amplitude_ratio" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-12.736375555987614")
@@ -1237,7 +1238,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("53.8118715867611")
@@ -1246,7 +1247,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-22.48300929397753")
@@ -1255,7 +1256,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-25.307626784922157")
@@ -1264,7 +1265,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-46.81634509970701")
@@ -1273,7 +1274,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("13.334894756231279")
@@ -1282,7 +1283,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.1602850670537066")
@@ -1291,7 +1292,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.1717981883513175")
@@ -1300,7 +1301,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-39.1004493389633")
@@ -1309,7 +1310,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-52.91130197977784")
@@ -1318,7 +1319,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("24.377113968531717")
@@ -1327,7 +1328,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("51.76581284360452")
@@ -1336,7 +1337,7 @@
            CALL "rm_circuits_power_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11.5367609758014")
@@ -1345,7 +1346,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("72.5246141401104")
@@ -1354,7 +1355,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-11.453740471926892")
@@ -1363,7 +1364,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("79.83446137288036")
@@ -1372,7 +1373,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-75.24126705807201")
@@ -1381,7 +1382,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-98.76776209846498")
@@ -1390,7 +1391,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("76.25992602413717")
@@ -1399,7 +1400,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-12.637430277462414")
@@ -1408,7 +1409,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-80.47298049531764")
@@ -1417,7 +1418,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.46691280713388")
@@ -1426,7 +1427,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("78.6266162374443")
@@ -1435,7 +1436,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.487130848993189")
@@ -1444,7 +1445,7 @@
            CALL "rm_circuits_amplitude_ratio_from_db" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.06106952108856223")
@@ -1453,7 +1454,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.020996875082533e-10")
@@ -1462,7 +1463,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.565615078486134e-10")
@@ -1471,7 +1472,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.8047389927998856e-08")
@@ -1480,7 +1481,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("44.080351072445474")
@@ -1489,7 +1490,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.965473796979931e-06")
@@ -1498,7 +1499,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.7513091458436746e-08")
@@ -1507,7 +1508,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.4755377610066413e-11")
@@ -1516,7 +1517,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.9457965523865844")
@@ -1525,7 +1526,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.030599222281607164")
@@ -1534,7 +1535,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0005766504900010011")
@@ -1543,7 +1544,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.896158750744184e-10")
@@ -1552,7 +1553,7 @@
            CALL "rm_circuits_dbm_from_watt" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-4.7827599466587145")
@@ -1561,7 +1562,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-52.126717687311775")
@@ -1570,7 +1571,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-51.99973606423823")
@@ -1579,7 +1580,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("55.88447317142405")
@@ -1588,7 +1589,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("34.48708252465775")
@@ -1597,7 +1598,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-85.03517179816431")
@@ -1606,7 +1607,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("48.91809934173884")
@@ -1615,7 +1616,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-9.101576785179219")
@@ -1624,7 +1625,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-8.125376660188465")
@@ -1633,7 +1634,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("35.281590471780305")
@@ -1642,7 +1643,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-54.24725986985823")
@@ -1651,7 +1652,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("26.221632926671703")
@@ -1660,7 +1661,7 @@
            CALL "rm_circuits_watt_from_dbm" USING
                BY VALUE ARG(1)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.1254087541333676")
@@ -1671,7 +1672,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.03134384809650633")
@@ -1682,7 +1683,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.2321683382880275")
@@ -1693,7 +1694,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.7783013645811243")
@@ -1704,7 +1705,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.025113906626878")
@@ -1715,7 +1716,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("93.94350135314164")
@@ -1726,7 +1727,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0275956348749414")
@@ -1737,7 +1738,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.3261583686595033")
@@ -1748,7 +1749,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.199553668923631")
@@ -1759,7 +1760,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.628117719333858")
@@ -1770,7 +1771,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.4715951160760453")
@@ -1781,7 +1782,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("16.316480695124145")
@@ -1792,7 +1793,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("105296.68609402422")
@@ -1803,7 +1804,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-5519.769269183608")
@@ -1814,7 +1815,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.033251877341529415")
@@ -1825,7 +1826,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-456.1785546484499")
@@ -1836,7 +1837,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-242985.15895667163")
@@ -1847,7 +1848,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-457608.56429425103")
@@ -1858,7 +1859,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.6060553322771436")
@@ -1869,7 +1870,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("12.380649415806515")
@@ -1880,7 +1881,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.04562373950202823")
@@ -1891,7 +1892,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("374163.52837564406")
@@ -1902,7 +1903,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("65882.53386558338")
@@ -1913,7 +1914,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.4577680466303515")
@@ -1924,7 +1925,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("549482.847171017")
@@ -1935,7 +1936,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("697893.5241245313")
@@ -1946,7 +1947,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("982880.3685768454")
@@ -1957,7 +1958,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("17755.261214192546")
@@ -1968,7 +1969,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-7589.420706278047")
@@ -1979,7 +1980,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0036941190841795583")
@@ -1990,7 +1991,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("33.579291814552136")
@@ -2001,7 +2002,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("106.57978463580814")
@@ -2012,7 +2013,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1162.882735024492")
@@ -2023,7 +2024,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.04179878301817")
@@ -2034,7 +2035,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("46.14984503013564")
@@ -2045,7 +2046,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-2544.06256204045")
@@ -2056,7 +2057,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.010829205778072113")
@@ -2067,7 +2068,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-2.6160532281935347")
@@ -2078,7 +2079,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-5094.621851599084")
@@ -2089,7 +2090,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.006957043219994464")
@@ -2100,7 +2101,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-10903.19286803621")
@@ -2111,7 +2112,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-8008.792178342541")
@@ -2122,7 +2123,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-628.0677979032308")
@@ -2133,7 +2134,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7069.674321321799")
@@ -2144,7 +2145,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11818.514632185705")
@@ -2155,7 +2156,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("405.17307094547715")
@@ -2166,7 +2167,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-1.2653216851949585")
@@ -2177,7 +2178,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9057.517737365217")
@@ -2188,7 +2189,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("387.91979033013814")
@@ -2199,7 +2200,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("60.02564134720588")
@@ -2210,7 +2211,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.01784516468071201")
@@ -2221,7 +2222,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.005669213779158052")
@@ -2232,7 +2233,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.3363489392302306")
@@ -2243,7 +2244,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0011477781588366456")
@@ -2254,7 +2255,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.013902144341481749")
@@ -2265,7 +2266,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6955.786312317422")
@@ -2276,7 +2277,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-62.40343140902755")
@@ -2287,7 +2288,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8.676474188012376")
@@ -2298,7 +2299,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("213289.96789966445")
@@ -2309,7 +2310,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.7613447403470783")
@@ -2320,7 +2321,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.007226515923387539")
@@ -2331,7 +2332,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-1421.1947365174922")
@@ -2342,7 +2343,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-2705.1286488434484")
@@ -2353,7 +2354,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-517.6800808528698")
@@ -2364,7 +2365,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-7941.910968999299")
@@ -2375,7 +2376,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.008454330963122035")
@@ -2386,7 +2387,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("466190.1866158474")
@@ -2397,7 +2398,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.964972044522417")
@@ -2408,7 +2409,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("31.333623162472946")
@@ -2419,7 +2420,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1373.0386055548847")
@@ -2430,7 +2431,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.003297182064217173")
@@ -2441,7 +2442,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.027712962713252732")
@@ -2452,7 +2453,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-857591.8173796142")
@@ -2465,7 +2466,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-309796.85932669643")
@@ -2478,7 +2479,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2163.1527264217016")
@@ -2491,7 +2492,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("27.227669873869527")
@@ -2504,7 +2505,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.15844963928829947")
@@ -2517,7 +2518,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.07195469774774577")
@@ -2530,7 +2531,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("167921.1482110475")
@@ -2543,7 +2544,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2219.000308663005")
@@ -2556,7 +2557,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-85358.71833338236")
@@ -2569,7 +2570,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-33.1850143148763")
@@ -2582,7 +2583,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-15.350976832862852")
@@ -2595,7 +2596,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-1855.0343823379792")
@@ -2608,7 +2609,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.9681076954857035")
@@ -2621,7 +2622,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0028597192322644856")
@@ -2634,7 +2635,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.02595921129712801")
@@ -2647,7 +2648,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.0320720306126219")
@@ -2660,7 +2661,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.7797798080544872")
@@ -2673,7 +2674,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.14363816238061392")
@@ -2686,7 +2687,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.06931673981929679")
@@ -2699,7 +2700,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-218035.26840347645")
@@ -2712,7 +2713,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.1490472595447154")
@@ -2725,7 +2726,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.6220800352557205")
@@ -2738,7 +2739,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-19940.582064012626")
@@ -2751,7 +2752,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.13141244837581215")
@@ -2764,7 +2765,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.11822795490676204")
@@ -2779,7 +2780,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0020855233729089036")
@@ -2794,7 +2795,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-501.4191625994545")
@@ -2809,7 +2810,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("76822.41302438064")
@@ -2824,7 +2825,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.16410576210338187")
@@ -2839,7 +2840,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.0010642263320805418")
@@ -2854,7 +2855,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-7.509007596337979")
@@ -2869,7 +2870,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("110039.34981990144")
@@ -2884,7 +2885,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("240.66721655871615")
@@ -2899,7 +2900,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.20429479432770195")
@@ -2914,7 +2915,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.11164452696248744")
@@ -2929,7 +2930,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11.419253056462216")
@@ -2944,7 +2945,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.3082459686355659")
@@ -2961,7 +2962,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("19.101418096555985")
@@ -2978,7 +2979,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.4276616990111886")
@@ -2995,7 +2996,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.0010845031182547653")
@@ -3012,7 +3013,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.17896289545595118")
@@ -3029,7 +3030,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.022436326397954124")
@@ -3046,7 +3047,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("47703.94915633154")
@@ -3063,7 +3064,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.07414574488621423")
@@ -3080,7 +3081,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.2199488167995526")
@@ -3097,7 +3098,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.016732374853962933")
@@ -3114,7 +3115,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.379850255776491")
@@ -3131,7 +3132,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-2.0080328479828795")
@@ -3148,7 +3149,7 @@
                BY VALUE ARG(4)
                BY VALUE ARG(5)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("266515.65142784675")
@@ -3161,7 +3162,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.392226423121263")
@@ -3174,7 +3175,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.0341577013904018")
@@ -3187,7 +3188,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("83027.09078687598")
@@ -3200,7 +3201,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("242.90313633819505")
@@ -3213,7 +3214,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3027.9085080591")
@@ -3226,7 +3227,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.5690332792919481")
@@ -3239,7 +3240,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("133781.3865749443")
@@ -3252,7 +3253,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.029929247441502")
@@ -3265,7 +3266,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("253.31392743209128")
@@ -3278,7 +3279,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.709277786057481")
@@ -3291,7 +3292,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.36268190186446486")
@@ -3304,7 +3305,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("721320.4201790034")
@@ -3315,7 +3316,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("127901.50741968748")
@@ -3326,7 +3327,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("382.0575938272186")
@@ -3337,7 +3338,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("677981.9589477608")
@@ -3348,7 +3349,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("16.55259879755589")
@@ -3359,7 +3360,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("144061.11454616694")
@@ -3370,7 +3371,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("353891.4675801098")
@@ -3381,7 +3382,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3990.069555249642")
@@ -3392,7 +3393,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("262784.8990993229")
@@ -3403,7 +3404,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.137729410796169")
@@ -3414,7 +3415,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6905.095771750004")
@@ -3425,7 +3426,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("693446.6389969774")
@@ -3436,7 +3437,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.319160894183645")
@@ -3447,7 +3448,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1938.4447230356257")
@@ -3458,7 +3459,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1592.6385119403453")
@@ -3469,7 +3470,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("608046.5572483708")
@@ -3480,7 +3481,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3484.318917288382")
@@ -3491,7 +3492,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.8037212849556132")
@@ -3502,7 +3503,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("20.946525390395056")
@@ -3513,7 +3514,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.046482624812043")
@@ -3524,7 +3525,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("21327.74897597795")
@@ -3535,7 +3536,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7.29111676384563")
@@ -3546,7 +3547,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9782.124215847558")
@@ -3557,7 +3558,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10581.685776675753")
@@ -3568,7 +3569,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("381.7417336588072")
@@ -3579,7 +3580,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("109.18907844381403")
@@ -3590,7 +3591,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("14436.016397423648")
@@ -3601,7 +3602,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("895.0163876518523")
@@ -3612,7 +3613,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("425.28873722592414")
@@ -3623,7 +3624,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("765650.0822985573")
@@ -3634,7 +3635,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("284848.8635988062")
@@ -3645,7 +3646,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("43462.257818482285")
@@ -3656,7 +3657,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.827317992634457")
@@ -3667,7 +3668,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.3046842721216487")
@@ -3678,7 +3679,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("13962.45633982462")
@@ -3689,7 +3690,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.631580892998128")
@@ -3700,7 +3701,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.15541514358279532")
@@ -3711,7 +3712,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.07931712822349553")
@@ -3722,7 +3723,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.053362628547338e-05")
@@ -3733,7 +3734,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.01334685336696426")
@@ -3744,7 +3745,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.5660833802800165e-05")
@@ -3755,7 +3756,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.17281606953928275")
@@ -3766,7 +3767,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0067548621130672825")
@@ -3777,7 +3778,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00014136171292011818")
@@ -3788,7 +3789,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0011001735291866876")
@@ -3799,7 +3800,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.002455749517147661")
@@ -3810,7 +3811,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.6294101647859771")
@@ -3821,7 +3822,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8.328330548267625e-06")
@@ -3832,7 +3833,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.5758286978909273")
@@ -3847,7 +3848,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.55824261462159")
@@ -3862,7 +3863,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-3.1506508336181795")
@@ -3877,7 +3878,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.224552927342713")
@@ -3892,7 +3893,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.75276986190269")
@@ -3907,7 +3908,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("19.947550012661956")
@@ -3922,7 +3923,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-1.2811035061274834")
@@ -3937,7 +3938,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.2139912925458796")
@@ -3952,7 +3953,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-49.373793600092256")
@@ -3967,7 +3968,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("64.63154131063261")
@@ -3982,7 +3983,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-2.2008027620649027")
@@ -3997,7 +3998,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.19115552554893087")
@@ -4012,7 +4013,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.3887474793994463")
@@ -4027,7 +4028,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.12699450110236835")
@@ -4042,7 +4043,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-36.644447000435015")
@@ -4057,7 +4058,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.9334747887692391")
@@ -4072,7 +4073,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-76.27768625455674")
@@ -4087,7 +4088,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-39.232154579365236")
@@ -4102,7 +4103,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-95.03310838540007")
@@ -4117,7 +4118,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-4.479898628592183")
@@ -4132,7 +4133,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.3555714116750231")
@@ -4147,7 +4148,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.5447706356972417")
@@ -4162,7 +4163,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.9320132243994577")
@@ -4177,7 +4178,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.8828783605431666")
@@ -4192,7 +4193,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.44724446466751766")
@@ -4207,7 +4208,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.12949209607790402")
@@ -4222,7 +4223,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.1585280576401087")
@@ -4237,7 +4238,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-65.50625461561098")
@@ -4252,7 +4253,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("65.77770513899553")
@@ -4267,7 +4268,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.1462132480763065")
@@ -4282,7 +4283,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.18513441679736")
@@ -4297,7 +4298,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-0.252534819771849")
@@ -4312,7 +4313,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.815977902256312")
@@ -4327,7 +4328,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.27549605520309123")
@@ -4342,7 +4343,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("-24.35667937269714")
@@ -4357,7 +4358,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("29.323958610666747")
@@ -4372,7 +4373,7 @@
                BY VALUE ARG(3)
                BY VALUE ARG(4)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10366.892469596512")
@@ -4383,7 +4384,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.194015049364205")
@@ -4394,7 +4395,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2228.334436777788")
@@ -4405,7 +4406,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.29553461696476")
@@ -4416,7 +4417,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("57.31361079445616")
@@ -4427,7 +4428,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("27648.99816659428")
@@ -4438,7 +4439,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.268822963813775")
@@ -4449,7 +4450,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("226.98610846161418")
@@ -4460,7 +4461,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("404440.11904435785")
@@ -4471,7 +4472,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("91.28944449479833")
@@ -4482,7 +4483,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.6014063400303382")
@@ -4493,7 +4494,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11678.188408169819")
@@ -4504,7 +4505,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.493723423491685")
@@ -4515,7 +4516,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("268.523819523019")
@@ -4526,7 +4527,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11.755589205355566")
@@ -4537,7 +4538,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("95895.89897982692")
@@ -4548,7 +4549,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2262.5053928047514")
@@ -4559,7 +4560,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("79.79067905989635")
@@ -4570,7 +4571,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("31671.271076821064")
@@ -4581,7 +4582,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1954.8403857926264")
@@ -4592,7 +4593,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.339482197572455")
@@ -4603,7 +4604,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("50234.466878020205")
@@ -4614,7 +4615,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("216.36404560838312")
@@ -4625,7 +4626,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4951.933806851158")
@@ -4636,7 +4637,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("17.139365029017572")
@@ -4649,7 +4650,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("712.3000253279886")
@@ -4662,7 +4663,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("21675.31245667378")
@@ -4675,7 +4676,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.511257820339331")
@@ -4688,7 +4689,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8611.67335340587")
@@ -4701,7 +4702,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("76.14340431586838")
@@ -4714,7 +4715,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("695.1329393055357")
@@ -4727,7 +4728,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.8907150331817187")
@@ -4740,7 +4741,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("79.97400891024257")
@@ -4753,7 +4754,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8948.240545813056")
@@ -4766,7 +4767,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("146.92662968362433")
@@ -4779,7 +4780,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("97.58740982465659")
@@ -4792,7 +4793,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("355.38563607652424")
@@ -4805,7 +4806,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4224.321453548029")
@@ -4818,7 +4819,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("62.97481506080378")
@@ -4831,7 +4832,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("15.744085059446283")
@@ -4844,7 +4845,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("386.4920864210941")
@@ -4857,7 +4858,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9540.957504220936")
@@ -4870,7 +4871,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("38621.789583472855")
@@ -4883,7 +4884,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("562.4013061627963")
@@ -4896,7 +4897,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("155.97706242749882")
@@ -4909,7 +4910,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("781.2351304928376")
@@ -4922,7 +4923,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("216.71354765032888")
@@ -4935,7 +4936,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11425.831914010858")
@@ -4948,7 +4949,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.410330573794889")
@@ -4961,7 +4962,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.05803462923300653")
@@ -4974,7 +4975,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("27.713925035386232")
@@ -4987,7 +4988,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("11.536771046330902")
@@ -5000,7 +5001,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("54.569944461960205")
@@ -5013,7 +5014,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("690.5339238478447")
@@ -5026,7 +5027,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.10588957682784826")
@@ -5039,7 +5040,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("97442.54955983422")
@@ -5052,7 +5053,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.526510730569067")
@@ -5065,7 +5066,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3251.8097699962395")
@@ -5078,7 +5079,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.8223315496997947")
@@ -5091,7 +5092,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.000844035167937")
@@ -5104,7 +5105,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("165.93066258480314")
@@ -5117,7 +5118,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2832.7222497692132")
@@ -5130,7 +5131,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("843349.2123896296")
@@ -5143,7 +5144,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("109.56365860006015")
@@ -5156,7 +5157,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.6929208952645948")
@@ -5169,7 +5170,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.9853594184329575")
@@ -5182,7 +5183,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("102.4271078070408")
@@ -5195,7 +5196,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1255.4162354189848")
@@ -5208,7 +5209,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("461116.62343624735")
@@ -5221,7 +5222,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("38.21660102896296")
@@ -5234,7 +5235,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("28989.11334808584")
@@ -5247,7 +5248,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("14959.298197127255")
@@ -5260,7 +5261,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.40095277826496045")
@@ -5271,7 +5272,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0007692978008092116")
@@ -5282,7 +5283,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.010761657832134394")
@@ -5293,7 +5294,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.9769563629746141")
@@ -5304,7 +5305,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0010331823194243636")
@@ -5315,7 +5316,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.590291339625104")
@@ -5326,7 +5327,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00442976616322015")
@@ -5337,7 +5338,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.559156391251743e-05")
@@ -5348,7 +5349,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.7899769993736092")
@@ -5359,7 +5360,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.000377388105354851")
@@ -5370,7 +5371,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0012352140059040148")
@@ -5381,7 +5382,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.19345671457307784")
@@ -5392,7 +5393,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("19.22424274227747")
@@ -5405,7 +5406,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("30.705101025178127")
@@ -5418,7 +5419,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.28396263654088")
@@ -5431,7 +5432,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("9.253455926619393")
@@ -5444,7 +5445,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.38032446158644573")
@@ -5457,7 +5458,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("10.096594371951873")
@@ -5470,7 +5471,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.138679048080362")
@@ -5483,7 +5484,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7.403413288491869")
@@ -5496,7 +5497,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("348.2646210527006")
@@ -5509,7 +5510,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("781.406528391184")
@@ -5522,7 +5523,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.38998870975695193")
@@ -5535,7 +5536,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("171.2327989399664")
@@ -5548,7 +5549,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2613.8021075231172")
@@ -5561,7 +5562,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("71.36933478660086")
@@ -5574,7 +5575,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("275.657984633066")
@@ -5587,7 +5588,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1097.7996215432242")
@@ -5600,7 +5601,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("545.2897551150058")
@@ -5613,7 +5614,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("89.50521603685284")
@@ -5626,7 +5627,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("15.040923211543294")
@@ -5639,7 +5640,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("66.88592224750468")
@@ -5652,7 +5653,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("89041.02328362702")
@@ -5665,7 +5666,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("601.049392621668")
@@ -5678,7 +5679,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1887.6227021804805")
@@ -5691,7 +5692,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("88312.21665501967")
@@ -5704,7 +5705,7 @@
                BY VALUE ARG(2)
                BY VALUE ARG(3)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("344183.2411654799")
@@ -5715,7 +5716,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("197.9042915293029")
@@ -5726,7 +5727,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1933.262110961258")
@@ -5737,7 +5738,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("35.0061877691568")
@@ -5748,7 +5749,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("360041.2275132695")
@@ -5759,7 +5760,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("219538.232950953")
@@ -5770,7 +5771,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("141943.23475926497")
@@ -5781,7 +5782,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2321.1949751298916")
@@ -5792,7 +5793,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1447.9995791537106")
@@ -5803,7 +5804,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("105244.55236272298")
@@ -5814,7 +5815,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("787389.6270882154")
@@ -5825,7 +5826,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2325495.7606423786")
@@ -5836,7 +5837,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.087384018648048e-08")
@@ -5847,7 +5848,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.716098752200026e-07")
@@ -5858,7 +5859,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.393345256830923e-09")
@@ -5869,7 +5870,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("7.770187363602133e-11")
@@ -5880,7 +5881,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.9364558152662335e-07")
@@ -5891,7 +5892,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.568969433234766e-11")
@@ -5902,7 +5903,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.0547883301245905e-11")
@@ -5913,7 +5914,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("5.750554651580086e-11")
@@ -5924,7 +5925,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("6.027024720354804e-09")
@@ -5935,7 +5936,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("3.468541380481299e-10")
@@ -5946,7 +5947,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0004572195184964198")
@@ -5957,7 +5958,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("8.866731686391957e-07")
@@ -5968,7 +5969,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.07409862859784098")
@@ -5979,7 +5980,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("4.693903282080757e-06")
@@ -5990,7 +5991,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00026080968869405245")
@@ -6001,7 +6002,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.7797060358262415e-06")
@@ -6012,7 +6013,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.1882978426744688e-06")
@@ -6023,7 +6024,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0019342742064778285")
@@ -6034,7 +6035,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.000437949203555217")
@@ -6045,7 +6046,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("1.6548409780003402e-05")
@@ -6056,7 +6057,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.0006545409629529088")
@@ -6067,7 +6068,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("2.9082543205124266e-06")
@@ -6078,7 +6079,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.00017298081533845505")
@@ -6089,7 +6090,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            COMPUTE ARG(1) = FUNCTION NUMVAL-F("0.11471395242250029")
@@ -6100,7 +6101,7 @@
                BY VALUE ARG(1)
                BY VALUE ARG(2)
                BY REFERENCE OUT-VALUE
-               BY VALUE 0 SIZE 8
+               BY VALUE NO-DETAIL
                RETURNING RC
            PERFORM CHECK-ROW
            DISPLAY "replayed " ROWS-RUN " rows, bad " ROWS-BAD
@@ -6111,7 +6112,7 @@
        CHECK-ROW.
            ADD 1 TO ROWS-RUN
            COMPUTE DIFF = FUNCTION ABS(OUT-VALUE - WANT-VALUE)
-           COMPUTE LIMIT-VALUE = 1e-9 * FUNCTION ABS(WANT-VALUE) + TINY
+           COMPUTE LIMIT-VALUE = 0.000000001 * FUNCTION ABS(WANT-VALUE) + TINY
            IF RC NOT = RM-CIRCUITS-OK OR DIFF > LIMIT-VALUE
                ADD 1 TO ROWS-BAD
                DISPLAY "MISMATCH " ROW-NAME " rc=" RC " got " OUT-VALUE " want " WANT-VALUE
