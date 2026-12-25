@@ -8,6 +8,8 @@ The library is `no_std`, so it needs no standard library. The library also runs 
 
 C programs can use the library through the `capi/` folder; see docs/c-api.md.
 
+Excel users can use the functions as `RM.CIRCUITS.<NAME>` through the add-in in the `excel-xll/` folder; see excel-xll/README.md.
+
 Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/circuits`); see wasm/js/README.md.
 
 Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
