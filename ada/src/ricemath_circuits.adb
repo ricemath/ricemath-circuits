@@ -225,7 +225,7 @@ package body Ricemath_Circuits is
       declare
          S : constant Real := R_Ab + R_Bc + R_Ca;
       begin
-         return (Ok (R_Ab * R_Ca / S), Ok (R_Ab * R_Bc / S), Ok (R_Bc * R_Ca / S));
+         return [Ok (R_Ab * R_Ca / S), Ok (R_Ab * R_Bc / S), Ok (R_Bc * R_Ca / S)];
       end;
    end Delta_To_Wye;
 
@@ -237,7 +237,7 @@ package body Ricemath_Circuits is
       declare
          P : constant Real := R_A * R_B + R_B * R_C + R_C * R_A;
       begin
-         return (Ok (P / R_C), Ok (P / R_A), Ok (P / R_B));
+         return [Ok (P / R_C), Ok (P / R_A), Ok (P / R_B)];
       end;
    end Wye_To_Delta;
 
@@ -529,13 +529,13 @@ package body Ricemath_Circuits is
    function Power_Ratio_From_Db (Db : Long_Float) return Long_Float is
    begin
       Check ("db", Db, Free);
-      return Ok (10.0 ** (Db / 10.0));
+      return Ok (Fn."**" (10.0, Db / 10.0));
    end Power_Ratio_From_Db;
 
    function Amplitude_Ratio_From_Db (Db : Long_Float) return Long_Float is
    begin
       Check ("db", Db, Free);
-      return Ok (10.0 ** (Db / 20.0));
+      return Ok (Fn."**" (10.0, Db / 20.0));
    end Amplitude_Ratio_From_Db;
 
    function Dbm_From_Watt (Watt : Long_Float) return Long_Float is
@@ -547,7 +547,7 @@ package body Ricemath_Circuits is
    function Watt_From_Dbm (Dbm : Long_Float) return Long_Float is
    begin
       Check ("dbm", Dbm, Free);
-      return Ok (10.0 ** (Dbm / 10.0) / 1.0e3);
+      return Ok (Fn."**" (10.0, Dbm / 10.0) / 1.0e3);
    end Watt_From_Dbm;
 
    --  Converter and battery
@@ -592,7 +592,7 @@ package body Ricemath_Circuits is
    Max_Gauge : constant := 60;
 
    function Diameter (N : Real) return Real is
-     (0.127 * 92.0 ** ((36.0 - N) / 39.0));
+     (0.127 * Fn."**" (92.0, (36.0 - N) / 39.0));
 
    function Awg_Diameter_Mm (Gauge : Integer) return Long_Float is
    begin
