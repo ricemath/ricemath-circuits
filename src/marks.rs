@@ -64,6 +64,7 @@ fn parse(
     }
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The resistance in ohm of a number mark.
 ///
 /// Three or four digits: the last digit is the power of ten of the multiplier (`472` is 4700, `4702` is 47000).
@@ -94,6 +95,7 @@ pub fn resistor_from_mark(text: &str) -> Result<f64, Error> {
     parse(text, &[(b'R', 0), (b'K', 3), (b'M', 6)], 3, "text")
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The capacitance in picofarad of a number mark.
 ///
 /// One or two digits are picofarad. Three or four digits: the last digit is the power of ten of the multiplier

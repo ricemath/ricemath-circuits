@@ -5,7 +5,7 @@ The Go port is the folder `go/` (package `circuits`, standard library only); its
 Keep the crate `no_std`; no unsafe code. The folder `capi/` uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. The folder `wasm/` exports the C interface to WebAssembly and uses `unsafe` only for work memory, with a `// SAFETY:` comment. The folder `python/` calls the C interface with `ctypes`; its generated files come from `tools/gen_python.py`. The folder `csharp/` calls the C interface with source-generated P/Invoke; its generated files come from `tools/gen_csharp.py`. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
 The folder `fortran/` is an fpm package (`iso_c_binding`) over the C interface; `tools/gen_fortran.py` writes its generated files.
-Read only sources recorded in PROVENANCE.md; record each new source before using it.
+Read only sources recorded in PROVENANCE.md and allowed by the Sources section; record each new source before using it.
 Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.
 Write Rust code from the mathematics; never port upstream code.
 Never type fixture values: generate them with tools/oracle/ generators.
@@ -42,3 +42,7 @@ The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words
 ## Perl
 
 The folder `perl/` is the Perl distribution `Math-RiceMath-Circuits` (FFI::Platypus over the C library of `capi/`). `perl/README.md` is its user page: plain words, no text about the development work. `tools/gen_perl.py` writes `perl/lib/Math/RiceMath/Circuits/Signatures.pm`, `perl/lib/Math/RiceMath/Circuits/Functions.pm` and the function table of the page. `tools/gate.sh` runs `perl -c`, perlcritic (`perl/.perlcriticrc`), podchecker and `prove` over `perl/t`; it stops and names a missing tool (`perl`, `perlcritic`, `podchecker`, `prove`, FFI::Platypus).
+
+## Sources
+
+Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.

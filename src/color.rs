@@ -160,6 +160,7 @@ pub(crate) fn scaled(n: u32, exp: i32) -> f64 {
     }
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The resistance, tolerance and temperature coefficient of a resistor from its bands.
 ///
 /// With 3 bands: two digits and a multiplier (tolerance 20 percent). With 4: two digits, a multiplier and a
@@ -230,6 +231,7 @@ const MAX_VALUE: f64 = 1e12;
 
 const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The bands of a resistor of `value` ohm with a tolerance, written into `out`.
 ///
 /// `bands` is 3 (value, tolerance 20 percent only), 4 or 5. The value must be exactly digits times a multiplier:
@@ -344,6 +346,7 @@ pub fn resistor_color_code(
 
 type Plain = fn(f64, f64, usize, &mut [Color]) -> Result<(), Error>;
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// `resistor_color_code` for a measured value. The colours are a step function: no standard deviation is given
 /// when the value, within 2 standard deviations, gives other colours.
 ///
@@ -380,6 +383,7 @@ pub fn resistor_color_code_u(
     Ok(p.output)
 }
 
+// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// `resistor_color_code` with a standard deviation, a correlation matrix (1 by 1) and the gradient (always 0).
 ///
 /// # Errors
