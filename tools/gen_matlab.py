@@ -201,6 +201,8 @@ def parse_header(text):
 def classify(name, params, structs):
     """Returns (inputs, outputs). inputs: (kind, arg, ctype); outputs: (decl, call, fields)."""
     inputs, outs = [], []
+    if name == "e_series_values":
+        return [("num", "series", "int32_t")], []
     i = 0
     while i < len(params):
         const, ctype, ptr, arg = params[i]
@@ -241,6 +243,7 @@ def gateway(structs, funcs):
  * Written by tools/gen_matlab.py. Do not edit by hand.
  * Call: ricemath_circuits_mex("name", arg1, arg2, ...). Arrays work element by element. */
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "mex.h"
 #include "ricemath_circuits.h"
@@ -323,8 +326,9 @@ static mxArray *make(const mxArray *src, size_t n) {
                      '    (void)shape("resistor_color_code", names, 3, nrhs, in, &n);',
                      '    b = (size_t)whole("resistor_color_code", "bands", mxGetScalar(in[2]), 0, 5);',
                      '    memset(&d, 0, sizeof d);',
-                     '    if (rm_circuits_resistor_color_code(mxGetScalar(in[0]), mxGetScalar(in[1]), b, o, &d)) {',
-                     '        fail(rm_circuits_resistor_color_code(mxGetScalar(in[0]), mxGetScalar(in[1]), b, o, &d), &d);',
+                     '    {',
+                     '        int32_t st = rm_circuits_resistor_color_code(mxGetScalar(in[0]), mxGetScalar(in[1]), b, o, &d);',
+                     '        if (st) { fail(st, &d); }',
                      '    }',
                      '    r = mxCreateDoubleMatrix(1, (mwSize)b, mxREAL); p = mxGetPr(r);',
                      '    for (k = 0; k < b; k++) { p[k] = (double)o[k]; }',
@@ -413,7 +417,7 @@ static mxArray *make(const mxArray *src, size_t n) {
             body.append("    res[0] = a0;")
         else:
             fl = ", ".join(f'"{f}"' for f, _ in fields)
-            body.append(f"    {{ static const char *const f[] = {{{fl}}}; mxArray *s = mxCreateStructMatrix(1, 1, {nf}, f);")
+            body.append(f"    {{ static const char *f[] = {{{fl}}}; mxArray *s = mxCreateStructMatrix(1, 1, {nf}, f);")
             for f in range(nf):
                 body.append(f'      mxSetField(s, 0, f[{f}], a{f});')
             body.append("      res[0] = s; }")
