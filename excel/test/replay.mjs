@@ -2,12 +2,12 @@
 // Run: node excel/test/replay.mjs (after the wasm file is built)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { functions } from "../src/generated.ts";
 import { ExcelError } from "../src/runtime.ts";
 import { signatures } from "../../wasm/js/signatures.js";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
+const root = `${resolve(process.argv[1], "../../../")}/`;
 const readme = readFileSync(`${root}excel/README.md`, "utf8");
 const listed = JSON.parse(readFileSync(`${root}excel/functions.json`, "utf8"));
 let checks = 0;
@@ -23,6 +23,7 @@ const call = (name, ...given) => {
 };
 const nums = (s) => s.trim().split(/\s+/).map(Number);
 
+const main = async () => {
 await test("each public function is an Excel function or is named with its reason on the page", () => {
   const sym = (s) => s.replace("rm_circuits_", "");
   let excel = 0;
@@ -92,4 +93,10 @@ await test("an input that the library rejects gives #NUM! or #VALUE! with the ar
   await fail(call("PARALLEL", [[1, "x"]]), "#VALUE!", "values");
 });
 
-console.log(`${checks} checks passed`);
+};
+main().then(() => {
+  console.log(`${checks} checks passed`);
+}, (e) => {
+  console.error(e);
+  process.exit(1);
+});
