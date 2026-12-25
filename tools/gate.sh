@@ -7,9 +7,13 @@ done
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+PATH="$HOME/.local/rlang/bin:$PATH"
+export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_wasm.py --check
+python3 -I tools/gen_fortran.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -56,6 +60,23 @@ EOF
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --workspace --offline --locked -j 2 --all-targets -- -D warnings
 nice -n 10 cargo test --workspace --offline --locked -j 2
+echo "== microcontroller: the library builds without the standard library"
+if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
+    echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
+    exit 1
+fi
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits --target thumbv7em-none-eabihf
+echo "== ARM64: the tests of the library under the emulator"
+for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
+done
+if ! rustup target list --installed | grep -qx aarch64-unknown-linux-gnu; then
+    echo "gate: missing Rust target: aarch64-unknown-linux-gnu" >&2
+    exit 1
+fi
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --target aarch64-unknown-linux-gnu
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --workspace --offline --locked -j 2 --no-deps
 echo "== Ada: build with all warnings as errors, then the replay program, coverage and page tests"
 (cd ada && nice -n 10 gprbuild -q -P ricemath_circuits.gpr)
@@ -84,4 +105,23 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --target wasm32-unknown-unknown --release
+cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
+tsc -p wasm/js
+node wasm/js/test/replay.mjs
+echo "== Python package: generated files, ruff, mypy, tests"
+python3 -I tools/gen_python.py --check
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
+if command -v ruff >/dev/null 2>&1; then ruff check python; fi
+if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
+echo "== Fortran binding: gfortran, fpm, fixtures"
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required (PATH or HOME/.local/rlang/bin)" >&2; exit 1; }
+done
+FORTRAN_LIB="$CAPI_TMP/fortran-lib"
+mkdir -p "$FORTRAN_LIB"
+cp "$CAPI_LIB" "$FORTRAN_LIB/"
+(cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
 printf '\nGATE GREEN\n'
