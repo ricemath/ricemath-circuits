@@ -35,3 +35,5 @@ Circuit simulation, transistor models, antennas, and safety rules for mains wiri
 ## Ada
 
 The folder `ada/` holds the Ada 2022 port (`ricemath_circuits`). It has the functions on `Long_Float`; the functions that take a series, text or colours follow in a later task.
+
+The page `ada/README.md` is the user page of the Ada port. The gate builds `ada/` with all warnings as errors, runs the Ada checks, the replay program, the coverage test and the page test, and stops when `gprbuild` or `gnatmake` is not installed.
