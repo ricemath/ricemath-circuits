@@ -1,0 +1,7 @@
+name: series_tolerance_percent
+signature: pub const fn series_tolerance_percent(series: Series) -> f64
+forms: [series_tolerance_percent]
+units: percent
+valid_range: every Series
+errors: none
+example: docs/pages/functions.md

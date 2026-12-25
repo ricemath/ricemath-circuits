@@ -1,0 +1,7 @@
+name: tolerance
+signature: pub fn tolerance(value: f64, percent: f64) -> Result<Measured<f64>, Error>
+forms: [tolerance]
+units: value in any unit; percent in percent
+valid_range: value finite; percent finite and not negative
+errors: Error::Invalid naming value or percent
+example: docs/pages/functions.md

@@ -1,0 +1,7 @@
+name: is_e_series
+signature: pub fn is_e_series(value: f64, series: Series) -> bool
+forms: [is_e_series]
+units: any unit
+valid_range: any f64; false outside 1e-12 to 1e15
+errors: none
+example: docs/pages/functions.md
