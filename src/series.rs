@@ -253,6 +253,10 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 ///
 /// Units: percent. Valid range: every [`Series`] but E3. Errors: `Error::NoValue` for E3. The data is in `spec/e_series.tsv`.
 ///
+/// # Errors
+///
+/// `Error::NoValue` for `Series::E3`: no free source gives its tolerance.
+///
 /// # Examples
 /// ```
 /// use ricemath_circuits::{Series, series_tolerance_percent};
@@ -270,7 +274,6 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 ///
 /// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
-#[must_use]
 pub const fn series_tolerance_percent(series: Series) -> Result<f64, Error> {
     match series {
         // Owner decision of 2026-12-25: no free source gives this value, so the library does not give it.
