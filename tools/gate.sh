@@ -7,6 +7,17 @@ export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_go_tables.py --check
+echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
+for tool in go gofmt golangci-lint; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate stopped: the tool $tool is not installed" >&2; exit 1; }
+done
+UNFORMATTED=$(gofmt -l go)
+if [ -n "$UNFORMATTED" ]; then
+    echo "gofmt: not formatted: $UNFORMATTED" >&2
+    exit 1
+fi
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
