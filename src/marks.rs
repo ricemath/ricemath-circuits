@@ -51,7 +51,10 @@ fn parse(
                     k += 1;
                 }
             }
-            Ok(scaled(number(&digits[..k]), m - after as i32))
+            Ok(scaled(
+                number(&digits[..k]),
+                m - i32::try_from(after).unwrap_or(0),
+            ))
         }
         None if b.len() >= 3 => Ok(scaled(
             number(&b[..b.len() - 1]),

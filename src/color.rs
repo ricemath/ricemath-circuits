@@ -60,7 +60,10 @@ impl Color {
     /// ```
     #[must_use]
     pub fn digit(self) -> Option<u8> {
-        DIGITS.iter().position(|&c| c == self).map(|i| i as u8)
+        DIGITS
+            .iter()
+            .zip(0_u8..)
+            .find_map(|(&c, i)| (c == self).then_some(i))
     }
 
     /// The colour of a digit 0 to 9.
@@ -223,6 +226,7 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 /// resistor_color_code(4700.0, 5.0, 4, &mut out).unwrap();
 /// assert_eq!(out, [Color::Yellow, Color::Violet, Color::Red, Color::Gold]);
 /// ```
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // d is a checked integer from 10 to 999
 pub fn resistor_color_code(
     value: f64,
     tolerance_percent: f64,
@@ -281,7 +285,7 @@ pub fn resistor_color_code(
         if d < f64::from(low) || d >= f64::from(high) {
             continue;
         }
-        let digits = d as u32; // d is an integer below 1000
+        let digits = d as u32; // d is an integer from 10 to 999
         if scaled(digits, exp).to_bits() != value.to_bits() {
             continue;
         }
@@ -293,7 +297,7 @@ pub fn resistor_color_code(
         out[n_digits as usize] = match exp {
             -1 => Color::Gold,
             -2 => Color::Silver,
-            e => Color::from_digit(e as u8).unwrap_or(Color::Black),
+            e => Color::from_digit(u8::try_from(e).unwrap_or(0)).unwrap_or(Color::Black),
         };
         if bands > 3 {
             out[n_digits as usize + 1] = tol;
