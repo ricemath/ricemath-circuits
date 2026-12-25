@@ -8,6 +8,7 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_wasm.py --check
+python3 -I tools/gen_excel.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -82,4 +83,12 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --targe
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
 node wasm/js/test/replay.mjs
+echo "== Excel add-in: strict TypeScript, eslint, fixtures under Node"
+tsc -p excel
+if ! command -v eslint >/dev/null 2>&1; then
+  echo "gate: eslint is not installed; the Excel add-in step needs it" >&2
+  exit 1
+fi
+(cd excel && eslint .)
+node excel/test/replay.mjs
 printf '\nGATE GREEN\n'

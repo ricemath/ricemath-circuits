@@ -1,3 +1,52 @@
+# Ricemath circuits for Excel
+
+Everyday electronics formulas as Excel functions. Each function sits in the namespace `RICEMATH.CIRCUITS`.
+Type `=RICEMATH.CIRCUITS.RC_CUTOFF_HZ(` in a cell and Excel shows the inputs. The maths runs inside the add-in on
+your computer. No data leaves the workbook.
+
+## What it does
+
+The library gives the value of a part from its colour bands or its mark, the nearest standard value (E3 to E192),
+dividers, filters, reactance, impedance, 555 timers, LED resistors, decibels and more. All values are plain numbers
+in SI units: ohm, farad, henry, volt, ampere, watt, hertz, second.
+
+## Install
+
+1. Build the add-in files with `npm install` and `npm run check` in this folder. The check needs TypeScript and eslint.
+2. Put `functions.json`, `manifest.xml` and the built `dist/functions.js` on a web server that Excel can reach over HTTPS.
+3. In Excel choose Insert, Add-ins, My Add-ins, Upload My Add-in, and pick `manifest.xml`.
+
+## Example
+
+Cell `A1` holds `=RICEMATH.CIRCUITS.RC_CUTOFF_HZ(1000, 0.0000001)`. The cell shows the cutoff of a 1 kohm and
+100 nF filter:
+
+```text
+1591.5494309189537
+```
+
+A function with more than one result gives a row of cells. `=RICEMATH.CIRCUITS.RESISTOR_COLOR_CODE(4700, 5, 4)`
+fills four cells:
+
+```text
+yellow  violet  red  gold
+```
+
+A range works as a list: `=RICEMATH.CIRCUITS.PARALLEL(A1:A2)` with 100 and 100 in the cells gives `50`.
+
+## Errors
+
+A cell that shows an error has a message with the name of the input.
+
+- `#VALUE!`: an input has the wrong kind, for example text where a number is needed, or a series name that is
+  not E3, E6, E12, E24, E48, E96 or E192.
+- `#NUM!`: the input is a number, but the library refuses it, for example a negative resistance. The message
+  gives the input name and the reason, such as `r: must be above 0`.
+
+## Functions
+
+Inputs are in the order shown. A range input takes a column or a row of cells.
+
 <!-- functions:begin (written by tools/gen_excel.py) -->
 | Function | Inputs | Result |
 | --- | --- | --- |
@@ -83,3 +132,12 @@ Functions that Excel cannot call, with the reason:
 - takes numbers with standard deviations: `capacitors_parallel_u`, `capacitors_series_u`, `parallel_u`, `series_u`
 - takes whole numbers beyond 2^53: `parallel_exact`
 <!-- functions:end -->
+
+Names of the input and result in the table follow `docs/pages/functions.md`. Functions with the forms `_u` and
+`_propagate` take a number with a standard deviation. Excel cannot pass such a pair in one cell, so these
+functions are not in the add-in; the plain form of each is.
+
+## Release notes
+
+- 0.1.0: first version. Plain forms of the library functions as Excel custom functions, with `#VALUE!` and `#NUM!`
+  errors that name the input.
