@@ -360,7 +360,7 @@ def main():
         for n in sorted(scan(root)):
             if not complete(root, n, entries, cache):
                 e = lookup(entries, n)
-                print(f"{n}\t{(e or {}).get('gap') or 'next part'}")
+                print(f"{n}\t{(e or {}).get('note') or 'next part'}")
     elif a.write:
         works, entries, gaps, first = load(root)
         names, cache = scan(root), {}
