@@ -84,7 +84,10 @@ fn mismatch_fails_and_names_the_fixture() {
     let out = replay(&["--perturb"]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(!out.status.success(), "a changed value must fail");
-    assert!(text.contains("MISMATCH") && text.contains(".tsv:"), "{text}");
+    assert!(
+        text.contains("MISMATCH") && text.contains(".tsv:"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -124,7 +127,11 @@ fn camel(name: &str) -> String {
 
 /// Names from `names` that the Ada spec lacks and that the page does not name with a reason.
 fn unexplained(names: &[String], ada_spec: &str, page: &str) -> Vec<String> {
-    let code = ada_spec.to_lowercase();
+    let code = ada_spec
+        .to_lowercase()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     names
         .iter()
         .filter(|n| !code.contains(&format!("function {} ", camel(n).to_lowercase())))
@@ -160,7 +167,10 @@ fn coverage_complete() {
     let names = rust_functions();
     assert!(names.len() > 60);
     let missing = unexplained(&names, &spec, &page);
-    assert!(missing.is_empty(), "no Ada function and no reason: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "no Ada function and no reason: {missing:?}"
+    );
 }
 
 #[test]

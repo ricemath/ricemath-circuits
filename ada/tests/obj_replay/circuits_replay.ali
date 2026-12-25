@@ -61,7 +61,7 @@ D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D circuits_replay.adb	20261225083351 5cc59970 circuits_replay%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D replay_table.ads	20261225083521 0cd68927 replay_table%s
+D replay_table.ads	20261225083622 0cd68927 replay_table%s
 D ricemath_circuits.ads	20261225083222 23be0883 ricemath_circuits%s
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
