@@ -1,3 +1,3 @@
-# Worker notes: demand-fea4769b42174ed0aea1cf9453dc253d
-
-- 2026-12-25T05:13:57Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: add src/network.rs (Ohm, series/parallel, dividers, bridge, delta/wye) and src/pairs.rs (best pairs), forms via a macro.
+Oracle tools/oracle/networks.py (mpmath/Fraction) writes tests/data/networks.tsv; tests/networks.rs reads it.
+Docs: functions.md lines, spec/functions/*.yaml, CHANGELOG, PLAN, docs/expansion note for _u/_propagate of best-pair functions.
