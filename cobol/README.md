@@ -134,7 +134,7 @@ Units of a value: any unit of the part (ohm, farad, henry); valid values are 1e-
 
 Each line: the plain call first, then the forms with uncertainty (`_u`, `_propagate`). Units of a value: any unit of the
 part (ohm, farad, henry); valid values are 1e-12 to 1e15. This library has no settings record, so there is no `_with` form.
-See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for the meaning of these forms.
+See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for the meaning of these forms.
 
 - `tolerance(value, percent)`: a part with a tolerance as a `Measured` number. Rule: uniform distribution, standard deviation `percent / 100 * |value| / sqrt(3)`. Errors: `value` or `percent` not finite, `percent` negative.
 - `e_series_values(series)`: the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192.
