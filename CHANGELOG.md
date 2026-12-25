@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Perl package `Math::RiceMath::Circuits` in `perl/` (not published): FFI::Platypus calls to the C library, one function for each C function, `Math::RiceMath::Circuits::Error` with kind, name and reason, POD, Test::More tests that replay `tests/data`, a user page, and a gate step (`perl -c`, perlcritic, podchecker, `prove`).
 - Tests that start another program (`python3`, `gprbuild`, `gnatmake`, `/bin/sh`) print a `SKIP` line and pass when it is missing; `tests/tool_present/mod.rs` checks it. `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so a missing program fails the gate.
 
 ## 0.1.0

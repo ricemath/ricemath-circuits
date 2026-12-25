@@ -16,6 +16,8 @@ Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/cir
 Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
 Fortran programs can use the module in `fortran/` (`ricemath_circuits`, built with fpm); see fortran/README.md.
 
+Perl programs can use the package in `perl/` (`Math::RiceMath::Circuits`); see perl/README.md.
+
 Java programs can use the package in `java/` (`com.ricemath.circuits`); see java/README.md.
 
 Status: not released. The functions are being written.
