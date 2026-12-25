@@ -1,3 +1,3 @@
-# Worker notes: demand-a254411a67914eb3bd83f6e97beb7aee
-
-- 2026-12-25T04:44:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+# Worker notes
+- Plan: oracle generator (mpmath/Fraction) writes tests/data/e_series.tsv and src/series_table.rs; crate modules error, uncertain, series; check_exact_numbers.py in gate; Rust tests; docs.
+- Why: task CIRCUITS-TYPES-AND-STANDARD-VALUES-RS, gate must end GATE GREEN.
