@@ -4,10 +4,13 @@ set -eu
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+PATH="$HOME/.local/rlang/bin:$PATH"
+export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_wasm.py --check
+python3 -I tools/gen_fortran.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -105,4 +108,12 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
 if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
+echo "== Fortran binding: gfortran, fpm, fixtures"
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required (PATH or HOME/.local/rlang/bin)" >&2; exit 1; }
+done
+FORTRAN_LIB="$CAPI_TMP/fortran-lib"
+mkdir -p "$FORTRAN_LIB"
+cp "$CAPI_LIB" "$FORTRAN_LIB/"
+(cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
 printf '\nGATE GREEN\n'
