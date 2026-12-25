@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C# assembly `RiceMath.Circuits` in `csharp/` with tests and a user page.
 - The gate builds the library for `thumbv7em-none-eabihf` and runs its tests as AArch64 code under `qemu-aarch64`.
 - Initial dependency-free crate seed, documented identity function and offline gate.
 - Types `Measured`, `Uncertain`, `Error`, `tolerance`, and the E series (E3 to E192) with nearest, below, above and membership functions.
