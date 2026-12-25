@@ -1,5 +1,5 @@
 V "GNAT Lib v14"
-A -O1
+A -O0
 A -gnatA
 A -gnat2022
 A -gnatwa

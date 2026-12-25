@@ -1,6 +1,6 @@
 V "GNAT Lib v14"
 M P W=b
-A -O1
+A -O0
 A -gnatA
 A -gnat2022
 A -gnatwa
@@ -37,6 +37,13 @@ W ada.unchecked_conversion%s
 W interfaces%s		interfac.ads		interfac.ali
 W replay_table%s	replay_table.ads	replay_table.ali
 W ricemath_circuits%s	ricemath_circuits.adb	ricemath_circuits.ali
+Z system.concat_2%s	s-conca2.adb		s-conca2.ali
+Z system.concat_3%s	s-conca3.adb		s-conca3.ali
+Z system.concat_4%s	s-conca4.adb		s-conca4.ali
+Z system.concat_5%s	s-conca5.adb		s-conca5.ali
+Z system.concat_6%s	s-conca6.adb		s-conca6.ali
+Z system.concat_7%s	s-conca7.adb		s-conca7.ali
+Z system.concat_9%s	s-conca9.adb		s-conca9.ali
 Z system.img_int%s	s-imgint.ads		s-imgint.ali
 Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -64,6 +71,13 @@ D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D replay_table.ads	20261225083622 0cd68927 replay_table%s
 D ricemath_circuits.ads	20261225083222 23be0883 ricemath_circuits%s
 D system.ads		20250523110204 14286b0f system%s
+D s-conca2.ads		20250523110204 b5fb73f7 system.concat_2%s
+D s-conca3.ads		20250523110204 8a7a19a2 system.concat_3%s
+D s-conca4.ads		20250523110204 33f85f3e system.concat_4%s
+D s-conca5.ads		20250523110204 4099d1db system.concat_5%s
+D s-conca6.ads		20250523110204 8252f108 system.concat_6%s
+D s-conca7.ads		20250523110204 09fd419f system.concat_7%s
+D s-conca9.ads		20250523110204 54efc86b system.concat_9%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
