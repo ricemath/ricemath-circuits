@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-circuits-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly build of ricemath-circuits for the npm package @ricemath/circuits."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_circuits_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-circuits-capi = { path = "../capi" }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
