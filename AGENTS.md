@@ -1,8 +1,9 @@
 # Repository rules
 
 Read README.md and PLAN.md first. CLAUDE.md points here.
-Keep the crate `no_std`; no unsafe code. Licence: MIT OR Apache-2.0.
+Keep the crate `no_std`; no unsafe code. The folder `capi/` uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. The folder `wasm/` exports the C interface to WebAssembly and uses `unsafe` only for work memory, with a `// SAFETY:` comment. The folder `python/` calls the C interface with `ctypes`; its generated files come from `tools/gen_python.py`. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
+The folder `fortran/` is an fpm package (`iso_c_binding`) over the C interface; `tools/gen_fortran.py` writes its generated files.
 Read only sources recorded in PROVENANCE.md; record each new source before using it.
 Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.
 Write Rust code from the mathematics; never port upstream code.

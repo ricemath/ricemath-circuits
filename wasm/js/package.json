@@ -1,0 +1,30 @@
+{
+  "name": "@ricemath/circuits",
+  "version": "0.1.0",
+  "description": "Everyday electronics formulas with tolerances: standard values, colour codes, dividers, filters and timers. WebAssembly build for web pages and Node.",
+  "license": "MIT OR Apache-2.0",
+  "author": "Kevin J. Rice",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./ricemath_circuits.wasm": "./ricemath_circuits.wasm"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "core.js",
+    "functions.js",
+    "signatures.js",
+    "ricemath_circuits.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "sideEffects": false,
+  "repository": "https://github.com/ricemath/ricemath-circuits",
+  "keywords": ["electronics", "resistor", "circuit", "uncertainty", "webassembly"],
+  "private": true
+}
