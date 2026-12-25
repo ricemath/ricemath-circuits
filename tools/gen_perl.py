@@ -30,8 +30,8 @@ def parse_header():
     for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.M):
         params = []
         for p in m.group(2).split(", "):
-            t, n = re.fullmatch(r"(.+?)(\w+)", p).groups()
-            params.append((t.strip() if not t.endswith("*") else t.strip(), n))
+            found = re.fullmatch(r"(.+?)(\w+)", p)
+            params.append((found.group(1).strip(), found.group(2)))
         rows.append((m.group(1), params[:-1]))  # the last one is the detail
     return rows
 
@@ -80,6 +80,8 @@ def classify(name, params):
             elif t[:-1].strip() in RECORDS and t != "rm_circuits_measured_t *" or \
                     t == "rm_circuits_measured_t *":
                 outs.append(("rec:" + RECORDS[t[:-1].strip()], "value"))
+            elif n == "out" and t == "int32_t *" and any(k == "z" for k, _ in ins):
+                outs.append(("colors", "colors"))
             else:
                 outs.append((kinds[t], "value"))
             i += 1
