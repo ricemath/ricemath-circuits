@@ -1,0 +1,6 @@
+# The C library of capi/ is linked in as a static library. The gate builds it first (cargo build -p
+# ricemath-circuits-capi). Set RICEMATH_CIRCUITS_INCLUDE and RICEMATH_CIRCUITS_LIB to use another build.
+RICEMATH_CIRCUITS_INCLUDE ?= ../../capi/include
+RICEMATH_CIRCUITS_LIB ?= ../../target/debug/libricemath_circuits_capi.a
+PKG_CPPFLAGS = -I$(RICEMATH_CIRCUITS_INCLUDE)
+PKG_LIBS = $(RICEMATH_CIRCUITS_LIB) -lm -lpthread -ldl

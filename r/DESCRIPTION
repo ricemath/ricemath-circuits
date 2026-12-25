@@ -1,0 +1,16 @@
+Package: ricemathcircuits
+Type: Package
+Title: Everyday Electronics Formulas with Uncertainty
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.com")
+Description: Standard resistor values (E3 to E192), colour codes, dividers, filters,
+    resonance, 555 timers, wire gauges and decibels. Each function also has a form
+    that takes a tolerance and gives the spread of the result. It calls the C
+    interface of the Rust library ricemath-circuits.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+SystemRequirements: GNU make
+URL: https://github.com/ricemath/ricemath-circuits/tree/main/r
