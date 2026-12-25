@@ -39,7 +39,7 @@ await test("each public function is an Excel function or is named with its reaso
     assert.ok(functions[f.id], `functions.json names ${f.id} with no code`);
     assert.ok(readme.includes(`\`${f.id}\``), `${f.id} is not on the page`);
   }
-  assert.equal(listed.functions.length, Object.keys(functions).length - 1); // E_SERIES_VALUES is hand written
+  assert.equal(listed.functions.length, Object.keys(functions).length);
 });
 
 const rows = [];

@@ -39,11 +39,12 @@ function raise(code: "#VALUE!" | "#NUM!", message: string): Error {
 
 /** An input of the wrong shape, found before the library is called. */
 class ArgError extends Error {
-  constructor(
-    readonly argument: string,
-    readonly reason: string,
-  ) {
+  readonly argument: string;
+  readonly reason: string;
+  constructor(argument: string, reason: string) {
     super(`${argument}: ${reason}`);
+    this.argument = argument;
+    this.reason = reason;
   }
 }
 
@@ -56,7 +57,7 @@ export function toExcelError(error: unknown, spec: Spec): Error {
     return raise("#VALUE!", error instanceof Error ? error.message : String(error));
   }
   const text = spec.args.some((a) => a.n === error.argument && TEXT_ARGS.has(a.t));
-  const wrongKind = error.reason.startsWith("must be") && !text ? true : text;
+  const wrongKind = text || /^must be (a |an |one of|\{)/.test(error.reason);
   const code = wrongKind || error.kind === "length" ? "#VALUE!" : "#NUM!";
   const name = error.argument === "" ? "input" : error.argument;
   return raise(code, `${name}: ${error.reason}`);
@@ -106,14 +107,6 @@ export function define(specs: Record<string, Spec>): Record<string, ExcelFunctio
       }
     };
   }
-  table.E_SERIES_VALUES = async (series: unknown): Promise<unknown> => {
-    await start();
-    try {
-      return [circuits.eSeriesValues(series as circuits.Series)];
-    } catch (error) {
-      throw toExcelError(error, { call: "eSeriesValues", args: [{ n: "series", t: "series" }], scalar: false });
-    }
-  };
   return table;
 }
 
