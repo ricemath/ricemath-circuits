@@ -174,17 +174,6 @@ def build():
     return {TARGET: java, README: before + BEGIN + "\n" + table_md + "\n" + END + after}
 
 
-def main():
-    files = build()
-    if "--check" in sys.argv:
-        for path, text in files.items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                sys.exit(f"{path.relative_to(ROOT)} differs from java/gen/gen_java.py output: run python3 -I java/gen/gen_java.py")
-        print(f"java files: up to date ({len(files)} files)")
-        return
-    for path, text in files.items():
-        path.write_text(text, encoding="utf-8")
-
-
 if __name__ == "__main__":
-    main()
+    gen_python.build = build  # reuse the check/write driver of tools/gen_python.py
+    gen_python.main()
