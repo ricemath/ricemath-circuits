@@ -1,0 +1,7 @@
+name: rc_cutoff_hz
+signature: pub fn rc_cutoff_hz(r: f64, c: f64) -> Result<f64, Error>
+forms: [rc_cutoff_hz, rc_cutoff_hz_u, rc_cutoff_hz_propagate]
+units: ohm, F -> Hz
+valid_range: r and c finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

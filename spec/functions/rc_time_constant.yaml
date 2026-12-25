@@ -1,0 +1,7 @@
+name: rc_time_constant
+signature: pub fn rc_time_constant(r: f64, c: f64) -> Result<f64, Error>
+forms: [rc_time_constant, rc_time_constant_u, rc_time_constant_propagate]
+units: ohm, F -> s
+valid_range: r and c finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

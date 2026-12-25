@@ -1,0 +1,7 @@
+name: rl_time_constant
+signature: pub fn rl_time_constant(inductance_h: f64, r: f64) -> Result<f64, Error>
+forms: [rl_time_constant, rl_time_constant_u, rl_time_constant_propagate]
+units: H, ohm -> s
+valid_range: inductance and r finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

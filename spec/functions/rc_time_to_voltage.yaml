@@ -1,0 +1,7 @@
+name: rc_time_to_voltage
+signature: pub fn rc_time_to_voltage(v_in: f64, r: f64, c: f64, v_target: f64) -> Result<f64, Error>
+forms: [rc_time_to_voltage, rc_time_to_voltage_u, rc_time_to_voltage_propagate]
+units: V, ohm, F, V -> s
+valid_range: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included)
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

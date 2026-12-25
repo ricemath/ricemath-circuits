@@ -1,0 +1,7 @@
+name: lc_resonance_hz
+signature: pub fn lc_resonance_hz(inductance_h: f64, capacitance_f: f64) -> Result<f64, Error>
+forms: [lc_resonance_hz, lc_resonance_hz_u, lc_resonance_hz_propagate]
+units: H, F -> Hz
+valid_range: both finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

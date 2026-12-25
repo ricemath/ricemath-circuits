@@ -1,0 +1,7 @@
+name: rc_pair_for_cutoff
+signature: pub fn rc_pair_for_cutoff(frequency_hz: f64, series: Series, c_min_f: f64, c_max_f: f64) -> Result<(f64, f64), Error>
+forms: [rc_pair_for_cutoff]
+units: Hz, series, F, F -> (ohm, F)
+valid_range: frequency above 0; 0 < c_min_f <= c_max_f <= 1e15
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

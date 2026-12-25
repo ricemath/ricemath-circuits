@@ -1,0 +1,7 @@
+name: capacitor_energy_j
+signature: pub fn capacitor_energy_j(capacitance_f: f64, voltage: f64) -> Result<f64, Error>
+forms: [capacitor_energy_j, capacitor_energy_j_u, capacitor_energy_j_propagate]
+units: F, V -> J
+valid_range: capacitance finite and not negative; voltage finite
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

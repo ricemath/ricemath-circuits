@@ -1,0 +1,7 @@
+name: rc_highpass_gain
+signature: pub fn rc_highpass_gain(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error>
+forms: [rc_highpass_gain, rc_highpass_gain_u, rc_highpass_gain_propagate]
+units: Hz, ohm, F -> number
+valid_range: frequency finite and not negative; r and c above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

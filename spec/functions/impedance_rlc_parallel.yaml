@@ -1,0 +1,7 @@
+name: impedance_rlc_parallel
+signature: pub fn impedance_rlc_parallel(frequency_hz: f64, r: f64, inductance_h: f64, capacitance_f: f64) -> Result<Impedance, Error>
+forms: [impedance_rlc_parallel, impedance_rlc_parallel_u, impedance_rlc_parallel_propagate]
+units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase)
+valid_range: all four above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

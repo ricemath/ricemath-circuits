@@ -13,10 +13,10 @@ pub struct PropagatedSet<const M: usize, const N: usize> {
 }
 
 /// A limit of an input: the lowest allowed value, and whether that value is itself refused.
-type Limit = (f64, bool);
-const FREE: Limit = (f64::NEG_INFINITY, false);
-const POSITIVE: Limit = (0.0, true);
-const NOT_NEGATIVE: Limit = (0.0, false);
+pub(crate) type Limit = (f64, bool);
+pub(crate) const FREE: Limit = (f64::NEG_INFINITY, false);
+pub(crate) const POSITIVE: Limit = (0.0, true);
+pub(crate) const NOT_NEGATIVE: Limit = (0.0, false);
 
 fn finite(name: &'static str, x: f64, limit: Limit) -> Result<(), Error> {
     if !x.is_finite() {
@@ -30,7 +30,7 @@ fn finite(name: &'static str, x: f64, limit: Limit) -> Result<(), Error> {
     }
 }
 
-fn check_all<const N: usize>(
+pub(crate) fn check_all<const N: usize>(
     values: &[f64; N],
     names: &[&'static str; N],
     limits: &[Limit; N],
@@ -41,7 +41,7 @@ fn check_all<const N: usize>(
     Ok(())
 }
 
-fn result_ok(x: f64) -> Result<f64, Error> {
+pub(crate) fn result_ok(x: f64) -> Result<f64, Error> {
     if x.is_finite() {
         Ok(x)
     } else {
@@ -49,7 +49,7 @@ fn result_ok(x: f64) -> Result<f64, Error> {
     }
 }
 
-fn warning<const N: usize>(
+pub(crate) fn warning<const N: usize>(
     values: &[f64; N],
     std_devs: &[f64; N],
     names: &[&'static str; N],
@@ -68,7 +68,7 @@ fn warning<const N: usize>(
     None
 }
 
-fn all_finite(g: &[f64]) -> Result<(), UncertainError> {
+pub(crate) fn all_finite(g: &[f64]) -> Result<(), UncertainError> {
     if g.iter().all(|x| x.is_finite()) {
         Ok(())
     } else {
@@ -77,7 +77,7 @@ fn all_finite(g: &[f64]) -> Result<(), UncertainError> {
 }
 
 /// One output with `N` inputs: the standard deviation, the gradient and the warning.
-fn one<const N: usize>(
+pub(crate) fn one<const N: usize>(
     core: fn(&[f64; N]) -> Result<f64, Error>,
     grad: fn(&[f64; N]) -> [f64; N],
     names: &[&'static str; N],

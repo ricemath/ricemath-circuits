@@ -1,0 +1,7 @@
+name: rc_discharge_voltage
+signature: pub fn rc_discharge_voltage(v_start: f64, r: f64, c: f64, time_s: f64) -> Result<f64, Error>
+forms: [rc_discharge_voltage, rc_discharge_voltage_u, rc_discharge_voltage_propagate]
+units: V, ohm, F, s -> V
+valid_range: v_start finite; r and c above 0; time not negative
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

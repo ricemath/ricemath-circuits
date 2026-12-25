@@ -1,0 +1,7 @@
+name: reactance_capacitor
+signature: pub fn reactance_capacitor(frequency_hz: f64, capacitance_f: f64) -> Result<f64, Error>
+forms: [reactance_capacitor, reactance_capacitor_u, reactance_capacitor_propagate]
+units: Hz, F -> ohm
+valid_range: frequency and capacitance finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

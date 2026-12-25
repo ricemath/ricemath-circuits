@@ -1,0 +1,7 @@
+name: rc_lowpass_phase_rad
+signature: pub fn rc_lowpass_phase_rad(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error>
+forms: [rc_lowpass_phase_rad, rc_lowpass_phase_rad_u, rc_lowpass_phase_rad_propagate]
+units: Hz, ohm, F -> rad
+valid_range: frequency finite and not negative; r and c above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

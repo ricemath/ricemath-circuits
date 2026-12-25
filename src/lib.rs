@@ -11,6 +11,7 @@ mod marks;
 mod network;
 mod pairs;
 mod propagate;
+mod reactance;
 mod series;
 mod series_table;
 mod uncertain;
@@ -63,3 +64,25 @@ pub use network::{
     wye_to_delta, wye_to_delta_propagate, wye_to_delta_u,
 };
 pub use pairs::{PairKind, ResistorPair, divider_best_pair, resistor_best_pair};
+
+pub use reactance::{
+    Impedance, bandwidth_hz, bandwidth_hz_propagate, bandwidth_hz_u, capacitor_energy_j,
+    capacitor_energy_j_propagate, capacitor_energy_j_u, impedance_rlc_parallel,
+    impedance_rlc_parallel_propagate, impedance_rlc_parallel_u, impedance_rlc_series,
+    impedance_rlc_series_propagate, impedance_rlc_series_u, inductor_energy_j,
+    inductor_energy_j_propagate, inductor_energy_j_u, lc_resonance_hz, lc_resonance_hz_propagate,
+    lc_resonance_hz_u, quality_factor_parallel, quality_factor_parallel_propagate,
+    quality_factor_parallel_u, quality_factor_series, quality_factor_series_propagate,
+    quality_factor_series_u, rc_charge_voltage, rc_charge_voltage_propagate, rc_charge_voltage_u,
+    rc_cutoff_hz, rc_cutoff_hz_propagate, rc_cutoff_hz_u, rc_discharge_voltage,
+    rc_discharge_voltage_propagate, rc_discharge_voltage_u, rc_highpass_gain,
+    rc_highpass_gain_propagate, rc_highpass_gain_u, rc_highpass_phase_rad,
+    rc_highpass_phase_rad_propagate, rc_highpass_phase_rad_u, rc_lowpass_gain,
+    rc_lowpass_gain_propagate, rc_lowpass_gain_u, rc_lowpass_phase_rad,
+    rc_lowpass_phase_rad_propagate, rc_lowpass_phase_rad_u, rc_pair_for_cutoff, rc_time_constant,
+    rc_time_constant_propagate, rc_time_constant_u, rc_time_to_voltage,
+    rc_time_to_voltage_propagate, rc_time_to_voltage_u, reactance_capacitor,
+    reactance_capacitor_propagate, reactance_capacitor_u, reactance_inductor,
+    reactance_inductor_propagate, reactance_inductor_u, rl_cutoff_hz, rl_cutoff_hz_propagate,
+    rl_cutoff_hz_u, rl_time_constant, rl_time_constant_propagate, rl_time_constant_u,
+};

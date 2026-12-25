@@ -4,10 +4,10 @@ use crate::series::{MAX_EXP, MAX_VALUE, MIN_EXP, MIN_VALUE, scale};
 use crate::{Error, Series, e_series_above, e_series_below, e_series_values};
 
 /// Errors closer than this are equal (a relative error; real parts never differ by less).
-const EQUAL: f64 = 1.0 / 1e15;
+pub(crate) const EQUAL: f64 = 1.0 / 1e15;
 
 /// Both series neighbours of `target` (clamped into the valid range of values).
-fn neighbours(target: f64, series: Series) -> [Option<f64>; 2] {
+pub(crate) fn neighbours(target: f64, series: Series) -> [Option<f64>; 2] {
     let t = target.clamp(MIN_VALUE, MAX_VALUE);
     [
         e_series_below(t, series).ok(),
@@ -16,7 +16,7 @@ fn neighbours(target: f64, series: Series) -> [Option<f64>; 2] {
 }
 
 /// Calls `f` with each value of the series from 1e-12 to 1e15.
-fn each_value(series: Series, mut f: impl FnMut(f64)) {
+pub(crate) fn each_value(series: Series, mut f: impl FnMut(f64)) {
     for exp in MIN_EXP..=MAX_EXP {
         for &d in e_series_values(series) {
             let v = scale(d, exp);
