@@ -9,3 +9,4 @@
 - done: perl gate block green, final summary next
 - final: POD shortened to stay under 3000 lines (2740); perl block of gate green; full tools/gate.sh not run here (other languages' tools)
 - 2026-12-25T16:43:14Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, README.md, docs/worker-notes/demand-9d7015dad33a4883ae2eadea8f2a282e.md, perl/.perlcriticrc, perl/META.json, perl/Makefile.PL, perl/README.md, perl/cpanfile, perl/lib/Math/RiceMath/Circuits.pm, perl/lib/Math/RiceMath/Circuits/Core.pm.
+- 2026-12-25T16:44:15Z launcher: no commit for 60 s; 669 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, README.md, docs/worker-notes/demand-9d7015dad33a4883ae2eadea8f2a282e.md, perl/.perlcriticrc, perl/META.json, perl/Makefile.PL, perl/README.md, perl/cpanfile, perl/lib/Math/RiceMath/Circuits.pm, perl/lib/Math/RiceMath/Circuits/Core.pm.
