@@ -506,3 +506,249 @@ of = "wye_to_delta"
 ["wye_to_delta_u"]
 kind = "same-as"
 of = "wye_to_delta"
+
+["led_resistor"]
+kind = "derived"
+method = "docs/methods/led_timer.md#led_resistor"
+refs = []
+
+["led_resistor_power_w"]
+kind = "derived"
+method = "docs/methods/led_timer.md#led_resistor_power_w"
+refs = []
+
+["timer_555_astable"]
+kind = "published"
+method = "docs/methods/led_timer.md#timer_555_astable"
+refs = [{ work = "ti2026", locator = "section 6.3.2", read = "direct", role = "formula" }]
+
+["timer_555_astable_u"]
+kind = "same-as"
+of = "timer_555_astable"
+
+["timer_555_astable_propagate"]
+kind = "same-as"
+of = "timer_555_astable"
+
+["timer_555_monostable"]
+kind = "published"
+method = "docs/methods/led_timer.md#timer_555_monostable"
+refs = [{ work = "ti2026", locator = "section 6.3.1", read = "direct", role = "formula" }]
+
+["timer_555_parts"]
+kind = "derived"
+method = "docs/methods/led_timer.md#timer_555_parts"
+refs = [{ work = "ti2026", locator = "section 6.3.2", read = "direct", role = "see-also" }]
+
+["opamp_gain_inverting"]
+kind = "derived"
+method = "docs/methods/led_timer.md#opamp_gain_inverting"
+refs = []
+
+["opamp_gain_noninverting"]
+kind = "derived"
+method = "docs/methods/led_timer.md#opamp_gain_noninverting"
+refs = []
+
+["opamp_output_difference"]
+kind = "definition"
+method = "docs/methods/led_timer.md#opamp_output_difference"
+refs = []
+
+["opamp_bandwidth_hz"]
+kind = "definition"
+method = "docs/methods/led_timer.md#opamp_bandwidth_hz"
+refs = []
+
+["db_from_power_ratio"]
+kind = "published"
+method = "docs/methods/led_timer.md#db_from_power_ratio"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "formula" }]
+
+["db_from_amplitude_ratio"]
+kind = "published"
+method = "docs/methods/led_timer.md#db_from_amplitude_ratio"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "formula" }]
+
+["power_ratio_from_db"]
+kind = "published"
+method = "docs/methods/led_timer.md#power_ratio_from_db"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "formula" }]
+
+["amplitude_ratio_from_db"]
+kind = "published"
+method = "docs/methods/led_timer.md#amplitude_ratio_from_db"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "formula" }]
+
+["dbm_from_watt"]
+kind = "derived"
+method = "docs/methods/led_timer.md#dbm_from_watt"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "see-also" }]
+
+["watt_from_dbm"]
+kind = "derived"
+method = "docs/methods/led_timer.md#watt_from_dbm"
+refs = [{ work = "itur_v574", locator = "section 1.2", read = "direct", role = "see-also" }]
+
+["adc_code"]
+kind = "definition"
+method = "docs/methods/led_timer.md#adc_code"
+refs = []
+
+["adc_voltage"]
+kind = "definition"
+method = "docs/methods/led_timer.md#adc_voltage"
+refs = []
+
+["adc_voltage_u"]
+kind = "same-as"
+of = "adc_voltage"
+
+["adc_voltage_propagate"]
+kind = "same-as"
+of = "adc_voltage"
+
+["battery_life_h"]
+kind = "definition"
+method = "docs/methods/led_timer.md#battery_life_h"
+refs = []
+
+["identity"]
+kind = "definition"
+method = "docs/methods/lib.md#identity"
+refs = []
+
+["resistor_from_mark"]
+kind = "published"
+method = "docs/methods/marks.md#resistor_from_mark"
+refs = [{ work = "iec60062", locator = "missing", read = "none", role = "formula" }]
+
+["capacitor_from_mark"]
+kind = "published"
+method = "docs/methods/marks.md#capacitor_from_mark"
+refs = [{ work = "iec60062", locator = "missing", read = "none", role = "formula" }]
+
+["divider_best_pair"]
+kind = "definition"
+method = "docs/methods/pairs.md#divider_best_pair"
+refs = []
+
+["resistor_best_pair"]
+kind = "definition"
+method = "docs/methods/pairs.md#resistor_best_pair"
+refs = [{ work = "ling2016", locator = "eq. (10.2), section 10.2", read = "direct", role = "see-also" }, { work = "ling2016", locator = "eq. (10.3), section 10.2", read = "direct", role = "see-also" }]
+
+["e_series_values"]
+kind = "constants"
+method = "docs/methods/series.md#e_series_values"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "constants" }]
+
+["e_series_below"]
+kind = "algorithm"
+method = "docs/methods/series.md#e_series_below"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+
+["e_series_above"]
+kind = "algorithm"
+method = "docs/methods/series.md#e_series_above"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+
+["nearest_e_series"]
+kind = "algorithm"
+method = "docs/methods/series.md#nearest_e_series"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+
+["is_e_series"]
+kind = "algorithm"
+method = "docs/methods/series.md#is_e_series"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+
+["series_tolerance_percent"]
+kind = "constants"
+method = "docs/methods/series.md#series_tolerance_percent"
+refs = [{ work = "iec60063", locator = "missing", read = "none", role = "constants" }]
+
+["e_series_below_u"]
+kind = "same-as"
+of = "e_series_below"
+
+["e_series_below_propagate"]
+kind = "same-as"
+of = "e_series_below"
+
+["e_series_above_u"]
+kind = "same-as"
+of = "e_series_above"
+
+["e_series_above_propagate"]
+kind = "same-as"
+of = "e_series_above"
+
+["nearest_e_series_u"]
+kind = "same-as"
+of = "nearest_e_series"
+
+["nearest_e_series_propagate"]
+kind = "same-as"
+of = "nearest_e_series"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+
+["tolerance"]
+kind = "published"
+method = "docs/methods/uncertain.md#tolerance"
+refs = [{ work = "jcgm100", locator = "clause 4.3.7, eq. (7)", read = "direct", role = "formula" }]
+
+["awg_diameter_mm"]
+kind = "published"
+method = "docs/methods/wire.md#awg_diameter_mm"
+refs = [{ work = "nbs1966", locator = "section 2.2", read = "direct", role = "constants" }]
+
+["awg_area_mm2"]
+kind = "derived"
+method = "docs/methods/wire.md#awg_area_mm2"
+refs = [{ work = "nbs1966", locator = "section 2.2", read = "direct", role = "see-also" }]
+
+["awg_from_diameter_mm"]
+kind = "derived"
+method = "docs/methods/wire.md#awg_from_diameter_mm"
+refs = [{ work = "nbs1966", locator = "section 2.2", read = "direct", role = "see-also" }]
+
+["awg_from_diameter_mm_u"]
+kind = "same-as"
+of = "awg_from_diameter_mm"
+
+["awg_from_diameter_mm_propagate"]
+kind = "same-as"
+of = "awg_from_diameter_mm"
+
+["wire_resistance"]
+kind = "textbook"
+method = "docs/methods/wire.md#wire_resistance"
+refs = [{ work = "ling2016", locator = "eq. (9.9), section 9.3", read = "direct", role = "formula" }]
+
+["wire_resistance_u"]
+kind = "same-as"
+of = "wire_resistance"
+
+["wire_resistance_propagate"]
+kind = "same-as"
+of = "wire_resistance"
