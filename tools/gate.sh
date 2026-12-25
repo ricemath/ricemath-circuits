@@ -122,11 +122,19 @@ tsc -p wasm/js
 node wasm/js/test/replay.mjs
 echo "== Excel add-in: strict TypeScript, eslint, fixtures under Node"
 tsc -p excel
-if ! command -v eslint >/dev/null 2>&1; then
+ESLINT=""
+if command -v eslint >/dev/null 2>&1; then
+  ESLINT="eslint"
+elif [ -x excel/node_modules/.bin/eslint ]; then
+  ESLINT="$PWD/excel/node_modules/.bin/eslint"
+elif [ -f /usr/share/nodejs/eslint/bin/eslint.js ]; then
+  ESLINT="node /usr/share/nodejs/eslint/bin/eslint.js"
+fi
+if [ -z "$ESLINT" ]; then
   echo "gate: eslint is not installed; the Excel add-in step needs it" >&2
   exit 1
 fi
-(cd excel && eslint --ext .mjs,.js test)
+(cd excel && $ESLINT --ext .mjs,.js test)
 node excel/test/replay.mjs
 echo "== Python package: generated files, ruff, mypy, tests"
 python3 -I tools/gen_python.py --check
