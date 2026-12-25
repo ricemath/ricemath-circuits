@@ -76,4 +76,19 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== Perl package: generated files, perl -c, perlcritic, podchecker, prove"
+python3 -I tools/gen_perl.py --check
+PERL5LIB="${PERL5LIB:+$PERL5LIB:}${HOME}/perl5/lib/perl5"
+PATH="$PATH:${HOME}/perl5/bin"
+export PERL5LIB PATH
+for tool in perl perlcritic podchecker prove; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is not installed" >&2; exit 1; }
+done
+perl -MFFI::Platypus -e 'exit 0' 2>/dev/null || { echo "gate: FFI::Platypus is not installed" >&2; exit 1; }
+for file in $(find perl -name '*.pm' -o -name '*.t' -o -name 'Makefile.PL'); do
+  perl -Iperl/lib -c "$file"
+done
+perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL
+podchecker $(find perl/lib -name '*.pm')
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -r perl/t
 printf '\nGATE GREEN\n'
