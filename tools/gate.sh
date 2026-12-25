@@ -13,6 +13,7 @@ export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_release_files.py
+python3 -I tools/bibliography.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check

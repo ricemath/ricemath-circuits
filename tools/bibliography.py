@@ -227,6 +227,7 @@ def block(name, entry, works, done):
 
 
 def render_file(text, entries, works, done_of):
+    text = re.sub(r"(?:[ ]*///\n)?[ ]*/// <!-- bib:begin -->.*?/// <!-- bib:end -->\n", "", text, flags=re.S)
     lines = text.split("\n")
     todo = [(i, n) for n, i in scan_file(text) if i is not None and lookup(entries, n) is not None]
     for i, name in sorted(todo, reverse=True):
@@ -235,17 +236,8 @@ def render_file(text, entries, works, done_of):
             j -= 1
         if j < 0 or not lines[j].strip().startswith("///"):
             continue
-        k = j
-        while k >= 0 and lines[k].strip().startswith("///"):
-            if lines[k].strip() == BEGIN:
-                e = k
-                while lines[e].strip() != END:
-                    e += 1
-                del lines[(k - 1 if lines[k - 1].strip() == "///" else k):e + 1]
-                j -= (e + 1) - (k - 1 if lines[k - 1].strip() == "///" else k)
-                break
-            k -= 1
-        lines[j + 1:j + 1] = ["///"] + block(name, lookup(entries, name), works, done_of(name))
+        pad = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+        lines[j + 1:j + 1] = [pad + x for x in ["///"] + block(name, lookup(entries, name), works, done_of(name))]
     return "\n".join(lines)
 
 
@@ -359,8 +351,10 @@ def main():
         cache = {}
         for n in sorted(scan(root)):
             if not complete(root, n, entries, cache):
-                e = lookup(entries, n)
-                print(f"{n}\t{(e or {}).get('note') or 'next part'}")
+                e = lookup(entries, n) or {}
+                if e.get("kind") == "same-as":
+                    e = lookup(entries, e.get("of")) or {}
+                print(f"{n}\t{e.get('note') or 'next part'}")
     elif a.write:
         works, entries, gaps, first = load(root)
         names, cache = scan(root), {}

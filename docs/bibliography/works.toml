@@ -1,0 +1,15 @@
+[ling2016]
+kind = "book"
+authors = ["Ling, S. J.", "Moebs, W.", "Sanny, J."]
+title = "University Physics Volume 2"
+year = 2016
+publisher = "OpenStax"
+url = "https://openstax.org/details/books/university-physics-volume-2"
+checked = "read directly in the web edition (no page numbers), 2026-12-25"
+
+[iec60062]
+kind = "standard"
+authors = ["IEC"]
+title = "IEC 60062: Marking codes for resistors and capacitors"
+year = "unknown"
+checked = "no"

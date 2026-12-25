@@ -58,6 +58,13 @@ impl Color {
     /// assert_eq!(Color::Violet.digit(), Some(7));
     /// assert_eq!(Color::Gold.digit(), None);
     /// ```
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    ///
+    /// Method: `docs/methods/color.md#colordigit`.
+    /// <!-- bib:end -->
     #[must_use]
     pub fn digit(self) -> Option<u8> {
         DIGITS
@@ -74,6 +81,13 @@ impl Color {
     /// assert_eq!(Color::from_digit(2), Some(Color::Red));
     /// assert_eq!(Color::from_digit(10), None);
     /// ```
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    ///
+    /// Method: `docs/methods/color.md#colorfrom_digit`.
+    /// <!-- bib:end -->
     #[must_use]
     pub fn from_digit(digit: u8) -> Option<Self> {
         DIGITS.get(usize::from(digit)).copied()
@@ -164,6 +178,16 @@ pub(crate) fn scaled(n: u32, exp: i32) -> f64 {
 /// let r = resistor_from_colors(&[Yellow, Violet, Red, Gold]).unwrap();
 /// assert_eq!((r.value, r.tolerance_percent), (4700.0, 5.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: constants.
+///
+/// Method: `docs/methods/color.md#resistor_from_colors`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
     let n_digits = match bands.len() {
         3 | 4 => 2,
@@ -226,6 +250,16 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 /// resistor_color_code(4700.0, 5.0, 4, &mut out).unwrap();
 /// assert_eq!(out, [Color::Yellow, Color::Violet, Color::Red, Color::Gold]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: constants.
+///
+/// Method: `docs/methods/color.md#resistor_color_code`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // d is a checked integer from 10 to 999
 pub fn resistor_color_code(
     value: f64,
@@ -325,6 +359,12 @@ type Plain = fn(f64, f64, usize, &mut [Color]) -> Result<(), Error>;
 /// let r = resistor_color_code_u(Measured::exact(4700.0), 5.0, 4, &mut out).unwrap();
 /// assert_eq!((r.value, r.std_dev), (4700.0, 0.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `resistor_color_code`.
+/// <!-- bib:end -->
 pub fn resistor_color_code_u(
     value: Measured<f64>,
     tolerance_percent: f64,
@@ -354,6 +394,12 @@ pub fn resistor_color_code_u(
 /// let p = resistor_color_code_propagate(&[4700.0], &[0.0], None, 5.0, 4, &mut out).unwrap();
 /// assert_eq!((p.output.value, p.gradient[0]), (4700.0, 0.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `resistor_color_code`.
+/// <!-- bib:end -->
 pub fn resistor_color_code_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],

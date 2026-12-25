@@ -1,0 +1,508 @@
+["ohms_law_voltage"]
+kind = "textbook"
+method = "docs/methods/network.md#ohms_law_voltage"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "formula" }]
+
+["ohms_law_current"]
+kind = "textbook"
+method = "docs/methods/network.md#ohms_law_current"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "formula" }]
+
+["ohms_law_resistance"]
+kind = "textbook"
+method = "docs/methods/network.md#ohms_law_resistance"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "formula" }]
+
+["power_from_voltage"]
+kind = "textbook"
+method = "docs/methods/network.md#power_from_voltage"
+refs = [{ work = "ling2016", locator = "eq. (9.13), section 9.5", read = "direct", role = "formula" }]
+
+["power_from_current"]
+kind = "textbook"
+method = "docs/methods/network.md#power_from_current"
+refs = [{ work = "ling2016", locator = "eq. (9.13), section 9.5", read = "direct", role = "formula" }]
+
+["series"]
+kind = "textbook"
+method = "docs/methods/network.md#series"
+refs = [{ work = "ling2016", locator = "eq. (10.2), section 10.2", read = "direct", role = "formula" }]
+
+["parallel"]
+kind = "textbook"
+method = "docs/methods/network.md#parallel"
+refs = [{ work = "ling2016", locator = "eq. (10.3), section 10.2", read = "direct", role = "formula" }]
+
+["capacitors_series"]
+kind = "textbook"
+method = "docs/methods/network.md#capacitors_series"
+refs = [{ work = "ling2016", locator = "eq. (8.7), section 8.2", read = "direct", role = "formula" }]
+
+["capacitors_parallel"]
+kind = "textbook"
+method = "docs/methods/network.md#capacitors_parallel"
+refs = [{ work = "ling2016", locator = "eq. (8.8), section 8.2", read = "direct", role = "formula" }]
+
+["parallel_exact"]
+kind = "derived"
+method = "docs/methods/network.md#parallel_exact"
+refs = [{ work = "ling2016", locator = "eq. (10.3), section 10.2", read = "direct", role = "see-also" }]
+
+["voltage_divider"]
+kind = "derived"
+method = "docs/methods/network.md#voltage_divider"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "see-also" }]
+
+["current_divider"]
+kind = "derived"
+method = "docs/methods/network.md#current_divider"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "see-also" }]
+
+["voltage_divider_loaded"]
+kind = "derived"
+method = "docs/methods/network.md#voltage_divider_loaded"
+refs = [{ work = "ling2016", locator = "eq. (10.3), section 10.2", read = "direct", role = "see-also" }]
+
+["wheatstone_voltage"]
+kind = "derived"
+method = "docs/methods/network.md#wheatstone_voltage"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "see-also" }]
+
+["wheatstone_unknown"]
+kind = "derived"
+method = "docs/methods/network.md#wheatstone_unknown"
+refs = [{ work = "ling2016", locator = "eq. (9.11), section 9.4", read = "direct", role = "see-also" }]
+
+["delta_to_wye"]
+kind = "derived"
+method = "docs/methods/network.md#delta_to_wye"
+refs = [{ work = "ling2016", locator = "eqs. (10.2), (10.3), section 10.2", read = "direct", role = "see-also" }]
+
+["wye_to_delta"]
+kind = "derived"
+method = "docs/methods/network.md#wye_to_delta"
+refs = [{ work = "ling2016", locator = "eqs. (10.2), (10.3), section 10.2", read = "direct", role = "see-also" }]
+
+["reactance_capacitor"]
+kind = "textbook"
+method = "docs/methods/reactance.md#reactance_capacitor"
+refs = [{ work = "ling2016", locator = "eq. (15.3), section 15.2", read = "direct", role = "formula" }]
+
+["reactance_inductor"]
+kind = "textbook"
+method = "docs/methods/reactance.md#reactance_inductor"
+refs = [{ work = "ling2016", locator = "eq. (15.8), section 15.2", read = "direct", role = "formula" }]
+
+["impedance_rlc_series"]
+kind = "textbook"
+method = "docs/methods/reactance.md#impedance_rlc_series"
+note = "The book gives the series impedance; the code also returns the phase from atan2."
+refs = [{ work = "ling2016", locator = "eq. (15.11), section 15.3", read = "direct", role = "formula" }]
+
+["impedance_rlc_parallel"]
+kind = "derived"
+method = "docs/methods/reactance.md#impedance_rlc_parallel"
+refs = [{ work = "ling2016", locator = "eq. (15.11), section 15.3", read = "direct", role = "see-also" }]
+
+["rc_time_constant"]
+kind = "textbook"
+method = "docs/methods/reactance.md#rc_time_constant"
+refs = [{ work = "ling2016", locator = "eq. (10.9), section 10.5", read = "direct", role = "formula" }]
+
+["rl_time_constant"]
+kind = "textbook"
+method = "docs/methods/reactance.md#rl_time_constant"
+refs = [{ work = "ling2016", locator = "eq. (14.25), section 14.4", read = "direct", role = "formula" }]
+
+["rc_charge_voltage"]
+kind = "textbook"
+method = "docs/methods/reactance.md#rc_charge_voltage"
+refs = [{ work = "ling2016", locator = "eq. (10.8), section 10.5", read = "direct", role = "formula" }]
+
+["rc_discharge_voltage"]
+kind = "textbook"
+method = "docs/methods/reactance.md#rc_discharge_voltage"
+refs = [{ work = "ling2016", locator = "eq. (10.11), section 10.5", read = "direct", role = "formula" }]
+
+["rc_time_to_voltage"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_time_to_voltage"
+refs = [{ work = "ling2016", locator = "eq. (10.8), section 10.5", read = "direct", role = "see-also" }]
+
+["rc_cutoff_hz"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_cutoff_hz"
+refs = [{ work = "ling2016", locator = "eq. (10.9), section 10.5", read = "direct", role = "see-also" }]
+
+["rl_cutoff_hz"]
+kind = "derived"
+method = "docs/methods/reactance.md#rl_cutoff_hz"
+refs = [{ work = "ling2016", locator = "eq. (14.25), section 14.4", read = "direct", role = "see-also" }]
+
+["rc_lowpass_gain"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_lowpass_gain"
+refs = [{ work = "ling2016", locator = "eq. (15.3), section 15.2", read = "direct", role = "see-also" }]
+
+["rc_highpass_gain"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_highpass_gain"
+refs = [{ work = "ling2016", locator = "eq. (15.3), section 15.2", read = "direct", role = "see-also" }]
+
+["rc_lowpass_phase_rad"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_lowpass_phase_rad"
+refs = [{ work = "ling2016", locator = "eq. (15.3), section 15.2", read = "direct", role = "see-also" }]
+
+["rc_highpass_phase_rad"]
+kind = "derived"
+method = "docs/methods/reactance.md#rc_highpass_phase_rad"
+refs = [{ work = "ling2016", locator = "eq. (15.3), section 15.2", read = "direct", role = "see-also" }]
+
+["lc_resonance_hz"]
+kind = "textbook"
+method = "docs/methods/reactance.md#lc_resonance_hz"
+note = "The book gives w0 = 1/sqrt(L C); the code returns hertz, f0 = w0 / (2 pi)."
+refs = [{ work = "ling2016", locator = "eq. (15.17), section 15.5", read = "direct", role = "formula" }]
+
+["quality_factor_series"]
+kind = "textbook"
+method = "docs/methods/reactance.md#quality_factor_series"
+refs = [{ work = "ling2016", locator = "eq. (15.19), section 15.5", read = "direct", role = "formula" }]
+
+["quality_factor_parallel"]
+kind = "derived"
+method = "docs/methods/reactance.md#quality_factor_parallel"
+refs = [{ work = "ling2016", locator = "eq. (15.19), section 15.5", read = "direct", role = "see-also" }]
+
+["bandwidth_hz"]
+kind = "textbook"
+method = "docs/methods/reactance.md#bandwidth_hz"
+note = "The book gives the ratio of angular quantities; the ratio is the same in hertz."
+refs = [{ work = "ling2016", locator = "eq. (15.18), section 15.5", read = "direct", role = "formula" }]
+
+["capacitor_energy_j"]
+kind = "textbook"
+method = "docs/methods/reactance.md#capacitor_energy_j"
+refs = [{ work = "ling2016", locator = "eq. (8.10), section 8.3", read = "direct", role = "formula" }]
+
+["inductor_energy_j"]
+kind = "textbook"
+method = "docs/methods/reactance.md#inductor_energy_j"
+refs = [{ work = "ling2016", locator = "eq. (14.20), section 14.3", read = "direct", role = "formula" }]
+
+["Color::digit"]
+kind = "definition"
+method = "docs/methods/color.md#colordigit"
+refs = []
+
+["Color::from_digit"]
+kind = "definition"
+method = "docs/methods/color.md#colorfrom_digit"
+refs = []
+
+["resistor_from_colors"]
+kind = "published"
+method = "docs/methods/color.md#resistor_from_colors"
+note = "IEC 60062 was not read; the band table is data in spec/color_codes.tsv."
+refs = [{ work = "iec60062", locator = "missing", read = "none", role = "constants" }]
+
+["resistor_color_code"]
+kind = "published"
+method = "docs/methods/color.md#resistor_color_code"
+note = "IEC 60062 was not read; the band table is data in spec/color_codes.tsv."
+refs = [{ work = "iec60062", locator = "missing", read = "none", role = "constants" }]
+
+["rc_pair_for_cutoff"]
+kind = "algorithm"
+method = "docs/methods/reactance.md#rc_pair_for_cutoff"
+note = "A plain scan of the series with no published source; no source was read."
+refs = []
+
+["bandwidth_hz_propagate"]
+kind = "same-as"
+of = "bandwidth_hz"
+
+["bandwidth_hz_u"]
+kind = "same-as"
+of = "bandwidth_hz"
+
+["capacitor_energy_j_propagate"]
+kind = "same-as"
+of = "capacitor_energy_j"
+
+["capacitor_energy_j_u"]
+kind = "same-as"
+of = "capacitor_energy_j"
+
+["capacitors_parallel_u"]
+kind = "same-as"
+of = "capacitors_parallel"
+
+["capacitors_series_u"]
+kind = "same-as"
+of = "capacitors_series"
+
+["current_divider_propagate"]
+kind = "same-as"
+of = "current_divider"
+
+["current_divider_u"]
+kind = "same-as"
+of = "current_divider"
+
+["delta_to_wye_propagate"]
+kind = "same-as"
+of = "delta_to_wye"
+
+["delta_to_wye_u"]
+kind = "same-as"
+of = "delta_to_wye"
+
+["impedance_rlc_parallel_propagate"]
+kind = "same-as"
+of = "impedance_rlc_parallel"
+
+["impedance_rlc_parallel_u"]
+kind = "same-as"
+of = "impedance_rlc_parallel"
+
+["impedance_rlc_series_propagate"]
+kind = "same-as"
+of = "impedance_rlc_series"
+
+["impedance_rlc_series_u"]
+kind = "same-as"
+of = "impedance_rlc_series"
+
+["inductor_energy_j_propagate"]
+kind = "same-as"
+of = "inductor_energy_j"
+
+["inductor_energy_j_u"]
+kind = "same-as"
+of = "inductor_energy_j"
+
+["lc_resonance_hz_propagate"]
+kind = "same-as"
+of = "lc_resonance_hz"
+
+["lc_resonance_hz_u"]
+kind = "same-as"
+of = "lc_resonance_hz"
+
+["ohms_law_current_propagate"]
+kind = "same-as"
+of = "ohms_law_current"
+
+["ohms_law_current_u"]
+kind = "same-as"
+of = "ohms_law_current"
+
+["ohms_law_resistance_propagate"]
+kind = "same-as"
+of = "ohms_law_resistance"
+
+["ohms_law_resistance_u"]
+kind = "same-as"
+of = "ohms_law_resistance"
+
+["ohms_law_voltage_propagate"]
+kind = "same-as"
+of = "ohms_law_voltage"
+
+["ohms_law_voltage_u"]
+kind = "same-as"
+of = "ohms_law_voltage"
+
+["parallel_u"]
+kind = "same-as"
+of = "parallel"
+
+["power_from_current_propagate"]
+kind = "same-as"
+of = "power_from_current"
+
+["power_from_current_u"]
+kind = "same-as"
+of = "power_from_current"
+
+["power_from_voltage_propagate"]
+kind = "same-as"
+of = "power_from_voltage"
+
+["power_from_voltage_u"]
+kind = "same-as"
+of = "power_from_voltage"
+
+["quality_factor_parallel_propagate"]
+kind = "same-as"
+of = "quality_factor_parallel"
+
+["quality_factor_parallel_u"]
+kind = "same-as"
+of = "quality_factor_parallel"
+
+["quality_factor_series_propagate"]
+kind = "same-as"
+of = "quality_factor_series"
+
+["quality_factor_series_u"]
+kind = "same-as"
+of = "quality_factor_series"
+
+["rc_charge_voltage_propagate"]
+kind = "same-as"
+of = "rc_charge_voltage"
+
+["rc_charge_voltage_u"]
+kind = "same-as"
+of = "rc_charge_voltage"
+
+["rc_cutoff_hz_propagate"]
+kind = "same-as"
+of = "rc_cutoff_hz"
+
+["rc_cutoff_hz_u"]
+kind = "same-as"
+of = "rc_cutoff_hz"
+
+["rc_discharge_voltage_propagate"]
+kind = "same-as"
+of = "rc_discharge_voltage"
+
+["rc_discharge_voltage_u"]
+kind = "same-as"
+of = "rc_discharge_voltage"
+
+["rc_highpass_gain_propagate"]
+kind = "same-as"
+of = "rc_highpass_gain"
+
+["rc_highpass_gain_u"]
+kind = "same-as"
+of = "rc_highpass_gain"
+
+["rc_highpass_phase_rad_propagate"]
+kind = "same-as"
+of = "rc_highpass_phase_rad"
+
+["rc_highpass_phase_rad_u"]
+kind = "same-as"
+of = "rc_highpass_phase_rad"
+
+["rc_lowpass_gain_propagate"]
+kind = "same-as"
+of = "rc_lowpass_gain"
+
+["rc_lowpass_gain_u"]
+kind = "same-as"
+of = "rc_lowpass_gain"
+
+["rc_lowpass_phase_rad_propagate"]
+kind = "same-as"
+of = "rc_lowpass_phase_rad"
+
+["rc_lowpass_phase_rad_u"]
+kind = "same-as"
+of = "rc_lowpass_phase_rad"
+
+["rc_time_constant_propagate"]
+kind = "same-as"
+of = "rc_time_constant"
+
+["rc_time_constant_u"]
+kind = "same-as"
+of = "rc_time_constant"
+
+["rc_time_to_voltage_propagate"]
+kind = "same-as"
+of = "rc_time_to_voltage"
+
+["rc_time_to_voltage_u"]
+kind = "same-as"
+of = "rc_time_to_voltage"
+
+["reactance_capacitor_propagate"]
+kind = "same-as"
+of = "reactance_capacitor"
+
+["reactance_capacitor_u"]
+kind = "same-as"
+of = "reactance_capacitor"
+
+["reactance_inductor_propagate"]
+kind = "same-as"
+of = "reactance_inductor"
+
+["reactance_inductor_u"]
+kind = "same-as"
+of = "reactance_inductor"
+
+["resistor_color_code_propagate"]
+kind = "same-as"
+of = "resistor_color_code"
+
+["resistor_color_code_u"]
+kind = "same-as"
+of = "resistor_color_code"
+
+["rl_cutoff_hz_propagate"]
+kind = "same-as"
+of = "rl_cutoff_hz"
+
+["rl_cutoff_hz_u"]
+kind = "same-as"
+of = "rl_cutoff_hz"
+
+["rl_time_constant_propagate"]
+kind = "same-as"
+of = "rl_time_constant"
+
+["rl_time_constant_u"]
+kind = "same-as"
+of = "rl_time_constant"
+
+["series_u"]
+kind = "same-as"
+of = "series"
+
+["voltage_divider_loaded_propagate"]
+kind = "same-as"
+of = "voltage_divider_loaded"
+
+["voltage_divider_loaded_u"]
+kind = "same-as"
+of = "voltage_divider_loaded"
+
+["voltage_divider_propagate"]
+kind = "same-as"
+of = "voltage_divider"
+
+["voltage_divider_u"]
+kind = "same-as"
+of = "voltage_divider"
+
+["wheatstone_unknown_propagate"]
+kind = "same-as"
+of = "wheatstone_unknown"
+
+["wheatstone_unknown_u"]
+kind = "same-as"
+of = "wheatstone_unknown"
+
+["wheatstone_voltage_propagate"]
+kind = "same-as"
+of = "wheatstone_voltage"
+
+["wheatstone_voltage_u"]
+kind = "same-as"
+of = "wheatstone_voltage"
+
+["wye_to_delta_propagate"]
+kind = "same-as"
+of = "wye_to_delta"
+
+["wye_to_delta_u"]
+kind = "same-as"
+of = "wye_to_delta"

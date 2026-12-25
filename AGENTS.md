@@ -33,6 +33,8 @@ Each language is a folder of this repository. A language task may change its fol
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
 The folder `matlab/` is generated from `capi/include/ricemath_circuits.h` by `tools/gen_matlab.py` (gateway and page are committed; the `.m` files are written at build time and are not committed). `tools/build_matlab.sh` builds the MEX gateway and runs `matlab/tests/run_tests.m` under Octave.
 
+A new public function comes with its entry in docs/bibliography/functions.toml and its method section in docs/methods/. Run `python3 -I tools/bibliography.py --write`; `--check` runs in tools/gate.sh. See docs/bibliography/README.md.
+
 ## Ada
 
 The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words, no text about the development work. `tools/gate.sh` builds it with all warnings as errors and runs the Ada tests; it stops and names a missing tool (`gprbuild`, `gnatmake`).

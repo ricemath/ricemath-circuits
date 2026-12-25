@@ -175,6 +175,14 @@ const PI: [&str; 2] = ["current", "resistance"];
 /// ```
 /// assert_eq!(ricemath_circuits::ohms_law_voltage(0.002, 1000.0).unwrap(), 2.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#ohms_law_voltage`.
+/// <!-- bib:end -->
 pub fn ohms_law_voltage(current: f64, resistance: f64) -> Result<f64, Error> {
     check_all(&[current, resistance], &VR, &VR_L)?;
     voltage_core(&[current, resistance])
@@ -203,6 +211,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::ohms_law_current(5.0, 1000.0).unwrap(), 0.005);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#ohms_law_current`.
+/// <!-- bib:end -->
 pub fn ohms_law_current(voltage: f64, resistance: f64) -> Result<f64, Error> {
     check_all(&[voltage, resistance], &IV, &IV_L)?;
     current_core(&[voltage, resistance])
@@ -231,6 +247,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::ohms_law_resistance(5.0, 0.005).unwrap(), 1000.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#ohms_law_resistance`.
+/// <!-- bib:end -->
 pub fn ohms_law_resistance(voltage: f64, current: f64) -> Result<f64, Error> {
     check_all(&[voltage, current], &RV, &RV_L)?;
     resistance_core(&[voltage, current])
@@ -259,6 +283,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::power_from_voltage(10.0, 100.0).unwrap(), 1.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.13), section 9.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#power_from_voltage`.
+/// <!-- bib:end -->
 pub fn power_from_voltage(voltage: f64, resistance: f64) -> Result<f64, Error> {
     check_all(&[voltage, resistance], &PV, &IV_L)?;
     pv_core(&[voltage, resistance])
@@ -287,6 +319,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::power_from_current(0.5, 8.0).unwrap(), 2.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.13), section 9.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#power_from_current`.
+/// <!-- bib:end -->
 pub fn power_from_current(current: f64, resistance: f64) -> Result<f64, Error> {
     check_all(&[current, resistance], &PI, &VR_L)?;
     pi_core(&[current, resistance])
@@ -418,6 +458,14 @@ fn reciprocal_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainErr
 /// ```
 /// assert_eq!(ricemath_circuits::series(&[100.0, 220.0]).unwrap(), 320.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.2), section 10.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#series`.
+/// <!-- bib:end -->
 pub fn series(values: &[f64]) -> Result<f64, Error> {
     check_slice(values, NOT_NEGATIVE)?;
     sum_of(values.iter().copied())
@@ -434,6 +482,12 @@ pub fn series(values: &[f64]) -> Result<f64, Error> {
 /// let r = series_u(&[Measured::new(3.0, 3.0).unwrap(), Measured::new(4.0, 4.0).unwrap()]).unwrap();
 /// assert_eq!((r.value, r.std_dev), (7.0, 5.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `series`.
+/// <!-- bib:end -->
 pub fn series_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainError> {
     sum_u(values, NOT_NEGATIVE)
 }
@@ -449,6 +503,14 @@ pub fn series_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainErr
 /// ```
 /// assert_eq!(ricemath_circuits::parallel(&[100.0, 100.0]).unwrap(), 50.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.3), section 10.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#parallel`.
+/// <!-- bib:end -->
 pub fn parallel(values: &[f64]) -> Result<f64, Error> {
     check_slice(values, POSITIVE)?;
     parallel_of(values.iter().copied())
@@ -465,6 +527,12 @@ pub fn parallel(values: &[f64]) -> Result<f64, Error> {
 /// let r = parallel_u(&[Measured::exact(100.0), Measured::exact(100.0)]).unwrap();
 /// assert_eq!(r.value, 50.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `parallel`.
+/// <!-- bib:end -->
 pub fn parallel_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainError> {
     reciprocal_u(values)
 }
@@ -489,6 +557,14 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
 /// ```
 /// assert_eq!(ricemath_circuits::parallel_exact(&[2, 3]).unwrap(), (6, 5));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.3), section 10.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#parallel_exact`.
+/// <!-- bib:end -->
 pub fn parallel_exact(values: &[u64]) -> Result<(u64, u64), Error> {
     if values.is_empty() {
         return Err(Error::invalid("values", "must not be empty"));
@@ -529,6 +605,14 @@ pub fn parallel_exact(values: &[u64]) -> Result<(u64, u64), Error> {
 /// ```
 /// assert_eq!(ricemath_circuits::capacitors_series(&[2e-6, 2e-6]).unwrap(), 1e-6);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (8.7), section 8.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#capacitors_series`.
+/// <!-- bib:end -->
 pub fn capacitors_series(values: &[f64]) -> Result<f64, Error> {
     parallel(values)
 }
@@ -544,6 +628,12 @@ pub fn capacitors_series(values: &[f64]) -> Result<f64, Error> {
 /// let r = capacitors_series_u(&[Measured::exact(2.0), Measured::exact(2.0)]).unwrap();
 /// assert_eq!(r.value, 1.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `capacitors_series`.
+/// <!-- bib:end -->
 pub fn capacitors_series_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainError> {
     reciprocal_u(values)
 }
@@ -559,6 +649,14 @@ pub fn capacitors_series_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, U
 /// ```
 /// assert_eq!(ricemath_circuits::capacitors_parallel(&[1e-6, 2e-6]).unwrap(), 3e-6);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (8.8), section 8.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/network.md#capacitors_parallel`.
+/// <!-- bib:end -->
 pub fn capacitors_parallel(values: &[f64]) -> Result<f64, Error> {
     series(values)
 }
@@ -574,6 +672,12 @@ pub fn capacitors_parallel(values: &[f64]) -> Result<f64, Error> {
 /// let r = capacitors_parallel_u(&[Measured::exact(1.0), Measured::exact(2.0)]).unwrap();
 /// assert_eq!(r.value, 3.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `capacitors_parallel`.
+/// <!-- bib:end -->
 pub fn capacitors_parallel_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainError> {
     sum_u(values, NOT_NEGATIVE)
 }
@@ -616,6 +720,14 @@ const DIV_L: [Limit; 3] = [FREE, NOT_NEGATIVE, NOT_NEGATIVE];
 /// ```
 /// assert_eq!(ricemath_circuits::voltage_divider(10.0, 1000.0, 1000.0).unwrap(), 5.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#voltage_divider`.
+/// <!-- bib:end -->
 pub fn voltage_divider(v_in: f64, r_top: f64, r_bottom: f64) -> Result<f64, Error> {
     check_all(&[v_in, r_top, r_bottom], &VD, &DIV_L)?;
     vd_core(&[v_in, r_top, r_bottom])
@@ -644,6 +756,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::current_divider(3.0, 100.0, 200.0).unwrap(), 2.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#current_divider`.
+/// <!-- bib:end -->
 pub fn current_divider(i_in: f64, r_branch: f64, r_other: f64) -> Result<f64, Error> {
     check_all(&[i_in, r_branch, r_other], &CD, &DIV_L)?;
     cd_core(&[i_in, r_branch, r_other])
@@ -692,6 +812,14 @@ const LD_L: [Limit; 4] = [FREE, NOT_NEGATIVE, POSITIVE, POSITIVE];
 /// ```
 /// assert_eq!(ricemath_circuits::voltage_divider_loaded(9.0, 1000.0, 1000.0, 1000.0).unwrap(), 3.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.3), section 10.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#voltage_divider_loaded`.
+/// <!-- bib:end -->
 pub fn voltage_divider_loaded(
     v_in: f64,
     r_top: f64,
@@ -745,6 +873,14 @@ const WV_L: [Limit; 5] = [FREE, POSITIVE, POSITIVE, POSITIVE, POSITIVE];
 /// ```
 /// assert_eq!(ricemath_circuits::wheatstone_voltage(10.0, 100.0, 100.0, 100.0, 100.0).unwrap(), 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#wheatstone_voltage`.
+/// <!-- bib:end -->
 pub fn wheatstone_voltage(v_in: f64, r1: f64, r2: f64, r3: f64, r4: f64) -> Result<f64, Error> {
     check_all(&[v_in, r1, r2, r3, r4], &WV, &WV_L)?;
     bridge_core(&[v_in, r1, r2, r3, r4])
@@ -783,6 +919,14 @@ const WU_L: [Limit; 3] = [POSITIVE, POSITIVE, POSITIVE];
 /// ```
 /// assert_eq!(ricemath_circuits::wheatstone_unknown(100.0, 200.0, 300.0).unwrap(), 600.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.11), section 9.4. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#wheatstone_unknown`.
+/// <!-- bib:end -->
 pub fn wheatstone_unknown(r1: f64, r2: f64, r3: f64) -> Result<f64, Error> {
     check_all(&[r1, r2, r3], &WU, &WU_L)?;
     unknown_core(&[r1, r2, r3])
@@ -867,6 +1011,14 @@ const D2W: [&str; 3] = ["r_ab", "r_bc", "r_ca"];
 /// ```
 /// assert_eq!(ricemath_circuits::delta_to_wye(30.0, 30.0, 30.0).unwrap(), [10.0, 10.0, 10.0]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eqs. (10.2), (10.3), section 10.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#delta_to_wye`.
+/// <!-- bib:end -->
 pub fn delta_to_wye(r_ab: f64, r_bc: f64, r_ca: f64) -> Result<[f64; 3], Error> {
     check_all(&[r_ab, r_bc, r_ca], &D2W, &[POSITIVE; 3])?;
     d2w_core(&[r_ab, r_bc, r_ca])
@@ -883,6 +1035,12 @@ pub fn delta_to_wye(r_ab: f64, r_bc: f64, r_ca: f64) -> Result<[f64; 3], Error> 
 /// let m = Measured::exact;
 /// assert_eq!(delta_to_wye_u(m(30.0), m(30.0), m(30.0)).unwrap()[0].value, 10.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `delta_to_wye`.
+/// <!-- bib:end -->
 pub fn delta_to_wye_u(
     r_ab: Measured<f64>,
     r_bc: Measured<f64>,
@@ -906,6 +1064,12 @@ pub fn delta_to_wye_u(
 /// let p = ricemath_circuits::delta_to_wye_propagate(&[30.0; 3], &[0.0; 3], None).unwrap();
 /// assert!((p.jacobian[0][0] - 2.0 / 9.0).abs() < 1e-15);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `delta_to_wye`.
+/// <!-- bib:end -->
 pub fn delta_to_wye_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -945,6 +1109,14 @@ const W2D: [&str; 3] = ["r_a", "r_b", "r_c"];
 /// ```
 /// assert_eq!(ricemath_circuits::wye_to_delta(10.0, 10.0, 10.0).unwrap(), [30.0, 30.0, 30.0]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eqs. (10.2), (10.3), section 10.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/network.md#wye_to_delta`.
+/// <!-- bib:end -->
 pub fn wye_to_delta(r_a: f64, r_b: f64, r_c: f64) -> Result<[f64; 3], Error> {
     check_all(&[r_a, r_b, r_c], &W2D, &[POSITIVE; 3])?;
     w2d_core(&[r_a, r_b, r_c])
@@ -961,6 +1133,12 @@ pub fn wye_to_delta(r_a: f64, r_b: f64, r_c: f64) -> Result<[f64; 3], Error> {
 /// let m = Measured::exact;
 /// assert_eq!(wye_to_delta_u(m(10.0), m(10.0), m(10.0)).unwrap()[0].value, 30.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `wye_to_delta`.
+/// <!-- bib:end -->
 pub fn wye_to_delta_u(
     r_a: Measured<f64>,
     r_b: Measured<f64>,
@@ -984,6 +1162,12 @@ pub fn wye_to_delta_u(
 /// let p = ricemath_circuits::wye_to_delta_propagate(&[10.0; 3], &[0.0; 3], None).unwrap();
 /// assert_eq!(p.jacobian[0][0], 2.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `wye_to_delta`.
+/// <!-- bib:end -->
 pub fn wye_to_delta_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
