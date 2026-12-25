@@ -1042,7 +1042,11 @@ pub unsafe extern "C" fn rm_circuits_series_tolerance_percent(
 ) -> i32 {
     guard(detail, || {
         nn(out.cast_const(), "out")?;
-        put(out, rc::series_tolerance_percent(series_of(series)?)?, "out")
+        put(
+            out,
+            rc::series_tolerance_percent(series_of(series)?)?,
+            "out",
+        )
     })
 }
 
