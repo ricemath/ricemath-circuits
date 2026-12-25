@@ -9,5 +9,5 @@ for tool in octave mkoctfile; do
 done
 python3 -I tools/gen_matlab.py
 # -fno-lto: the Octave flags ask for LTO, and gcc then fails on the Rust library ("original not compressed with zstd").
-mkoctfile --mex -fno-lto -Wall-Icapi/include -o matlab/ricemath_circuits_mex.mex matlab/src/ricemath_circuits_mex.c "$LIB" -lm -lpthread -ldl
+mkoctfile --mex -fno-lto -Wall -Icapi/include -o matlab/ricemath_circuits_mex.mex matlab/src/ricemath_circuits_mex.c "$LIB" -lm -lpthread -ldl
 octave --no-gui --norc --eval "try, source('matlab/tests/run_tests.m'), catch e, disp(e.message), exit(1), end"
