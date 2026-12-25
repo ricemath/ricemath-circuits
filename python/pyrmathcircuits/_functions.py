@@ -8,7 +8,7 @@ from ._core import call, e_series_values as _e_series_values
 from ._signatures import SIGNATURES as _SIGNATURES
 
 
-def adc_code(vIn: float, vRef: float, bits: int) -> int:
+def adc_code(v_in: float, v_ref: float, bits: int) -> int:
     """Calls `adc_code` of the Rust crate.
 
     Units: V, V, none -> code.
@@ -19,12 +19,12 @@ def adc_code(vIn: float, vRef: float, bits: int) -> int:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> adc_code(vIn=..., vRef=..., bits=...)
+        >>> adc_code(v_in=..., v_ref=..., bits=...)
     """
-    return call(_SIGNATURES['adc_code'], (vIn, vRef, bits))
+    return call(_SIGNATURES['adc_code'], (v_in, v_ref, bits))
 
 
-def adc_voltage(code: int, vRef: float, bits: int) -> float:
+def adc_voltage(code: int, v_ref: float, bits: int) -> float:
     """Calls `adc_voltage` of the Rust crate.
 
     Units: code, V, none -> V.
@@ -35,9 +35,9 @@ def adc_voltage(code: int, vRef: float, bits: int) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> adc_voltage(code=..., vRef=..., bits=...)
+        >>> adc_voltage(code=..., v_ref=..., bits=...)
     """
-    return call(_SIGNATURES['adc_voltage'], (code, vRef, bits))
+    return call(_SIGNATURES['adc_voltage'], (code, v_ref, bits))
 
 
 def adc_voltage_propagate(code: int, bits: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -57,7 +57,7 @@ def adc_voltage_propagate(code: int, bits: int, values: Sequence[float], std_dev
     return call(_SIGNATURES['adc_voltage_propagate'], (code, bits, (values, std_devs, correlation)))
 
 
-def adc_voltage_u(code: int, vRef: tuple[float, float], bits: int) -> list[Any]:
+def adc_voltage_u(code: int, v_ref: tuple[float, float], bits: int) -> list[Any]:
     """Like `adc_voltage`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: code, V, none -> V.
@@ -68,9 +68,9 @@ def adc_voltage_u(code: int, vRef: tuple[float, float], bits: int) -> list[Any]:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> adc_voltage_u(code=..., vRef=..., bits=...)
+        >>> adc_voltage_u(code=..., v_ref=..., bits=...)
     """
-    return call(_SIGNATURES['adc_voltage_u'], (code, vRef, bits))
+    return call(_SIGNATURES['adc_voltage_u'], (code, v_ref, bits))
 
 
 def amplitude_ratio_from_db(db: float) -> float:
@@ -85,7 +85,7 @@ def amplitude_ratio_from_db(db: float) -> float:
 
     Example:
         >>> amplitude_ratio_from_db(db=11.5367609758014)
-        (the result is in the README)
+        # about 3.77431
     """
     return call(_SIGNATURES['amplitude_ratio_from_db'], (db,))
 
@@ -155,7 +155,7 @@ def awg_diameter_mm(gauge: int) -> float:
     return call(_SIGNATURES['awg_diameter_mm'], (gauge,))
 
 
-def awg_from_diameter_mm(diameterMm: float) -> float:
+def awg_from_diameter_mm(diameter_mm: float) -> float:
     """Calls `awg_from_diameter_mm` of the Rust crate.
 
     Units: mm in, gauge number out.
@@ -166,9 +166,9 @@ def awg_from_diameter_mm(diameterMm: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> awg_from_diameter_mm(diameterMm=...)
+        >>> awg_from_diameter_mm(diameter_mm=...)
     """
-    return call(_SIGNATURES['awg_from_diameter_mm'], (diameterMm,))
+    return call(_SIGNATURES['awg_from_diameter_mm'], (diameter_mm,))
 
 
 def awg_from_diameter_mm_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -188,7 +188,7 @@ def awg_from_diameter_mm_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['awg_from_diameter_mm_propagate'], ((values, std_devs, correlation),))
 
 
-def awg_from_diameter_mm_u(diameterMm: tuple[float, float]) -> list[Any]:
+def awg_from_diameter_mm_u(diameter_mm: tuple[float, float]) -> list[Any]:
     """Like `awg_from_diameter_mm`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: mm in, gauge number out.
@@ -199,12 +199,12 @@ def awg_from_diameter_mm_u(diameterMm: tuple[float, float]) -> list[Any]:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> awg_from_diameter_mm_u(diameterMm=...)
+        >>> awg_from_diameter_mm_u(diameter_mm=...)
     """
-    return call(_SIGNATURES['awg_from_diameter_mm_u'], (diameterMm,))
+    return call(_SIGNATURES['awg_from_diameter_mm_u'], (diameter_mm,))
 
 
-def bandwidth_hz(centerHz: float, q: float) -> float:
+def bandwidth_hz(center_hz: float, q: float) -> float:
     """Calls `bandwidth_hz` of the Rust crate.
 
     Units: Hz, number -> Hz.
@@ -215,10 +215,10 @@ def bandwidth_hz(centerHz: float, q: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> bandwidth_hz(centerHz=344183.2411654799, q=0.11186618348569054)
-        (the result is in the README)
+        >>> bandwidth_hz(center_hz=344183.2411654799, q=0.11186618348569054)
+        # about 3.07674e+06
     """
-    return call(_SIGNATURES['bandwidth_hz'], (centerHz, q))
+    return call(_SIGNATURES['bandwidth_hz'], (center_hz, q))
 
 
 def bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -238,7 +238,7 @@ def bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], c
     return call(_SIGNATURES['bandwidth_hz_propagate'], ((values, std_devs, correlation),))
 
 
-def bandwidth_hz_u(centerHz: tuple[float, float], q: tuple[float, float]) -> list[Any]:
+def bandwidth_hz_u(center_hz: tuple[float, float], q: tuple[float, float]) -> list[Any]:
     """Like `bandwidth_hz`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, number -> Hz.
@@ -249,12 +249,12 @@ def bandwidth_hz_u(centerHz: tuple[float, float], q: tuple[float, float]) -> lis
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> bandwidth_hz_u(centerHz=..., q=...)
+        >>> bandwidth_hz_u(center_hz=..., q=...)
     """
-    return call(_SIGNATURES['bandwidth_hz_u'], (centerHz, q))
+    return call(_SIGNATURES['bandwidth_hz_u'], (center_hz, q))
 
 
-def battery_life_h(capacityAh: float, currentA: float) -> float:
+def battery_life_h(capacity_ah: float, current_a: float) -> float:
     """Calls `battery_life_h` of the Rust crate.
 
     Units: Ah, A -> h.
@@ -265,10 +265,10 @@ def battery_life_h(capacityAh: float, currentA: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> battery_life_h(capacityAh=0.1254087541333676, currentA=2.9418921444602367e-06)
-        (the result is in the README)
+        >>> battery_life_h(capacity_ah=0.1254087541333676, current_a=2.9418921444602367e-06)
+        # about 42628.6
     """
-    return call(_SIGNATURES['battery_life_h'], (capacityAh, currentA))
+    return call(_SIGNATURES['battery_life_h'], (capacity_ah, current_a))
 
 
 def battery_life_h_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -288,7 +288,7 @@ def battery_life_h_propagate(values: Sequence[float], std_devs: Sequence[float],
     return call(_SIGNATURES['battery_life_h_propagate'], ((values, std_devs, correlation),))
 
 
-def battery_life_h_u(capacityAh: tuple[float, float], currentA: tuple[float, float]) -> list[Any]:
+def battery_life_h_u(capacity_ah: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
     """Like `battery_life_h`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Ah, A -> h.
@@ -299,12 +299,12 @@ def battery_life_h_u(capacityAh: tuple[float, float], currentA: tuple[float, flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> battery_life_h_u(capacityAh=..., currentA=...)
+        >>> battery_life_h_u(capacity_ah=..., current_a=...)
     """
-    return call(_SIGNATURES['battery_life_h_u'], (capacityAh, currentA))
+    return call(_SIGNATURES['battery_life_h_u'], (capacity_ah, current_a))
 
 
-def capacitor_energy_j(capacitanceF: float, voltage: float) -> float:
+def capacitor_energy_j(capacitance_f: float, voltage: float) -> float:
     """Calls `capacitor_energy_j` of the Rust crate.
 
     Units: F, V -> J.
@@ -315,10 +315,10 @@ def capacitor_energy_j(capacitanceF: float, voltage: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> capacitor_energy_j(capacitanceF=1.087384018648048e-08, voltage=0.8576841191412661)
-        (the result is in the README)
+        >>> capacitor_energy_j(capacitance_f=1.087384018648048e-08, voltage=0.8576841191412661)
+        # about 3.99952e-09
     """
-    return call(_SIGNATURES['capacitor_energy_j'], (capacitanceF, voltage))
+    return call(_SIGNATURES['capacitor_energy_j'], (capacitance_f, voltage))
 
 
 def capacitor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -338,7 +338,7 @@ def capacitor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[flo
     return call(_SIGNATURES['capacitor_energy_j_propagate'], ((values, std_devs, correlation),))
 
 
-def capacitor_energy_j_u(capacitanceF: tuple[float, float], voltage: tuple[float, float]) -> list[Any]:
+def capacitor_energy_j_u(capacitance_f: tuple[float, float], voltage: tuple[float, float]) -> list[Any]:
     """Like `capacitor_energy_j`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: F, V -> J.
@@ -349,9 +349,9 @@ def capacitor_energy_j_u(capacitanceF: tuple[float, float], voltage: tuple[float
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> capacitor_energy_j_u(capacitanceF=..., voltage=...)
+        >>> capacitor_energy_j_u(capacitance_f=..., voltage=...)
     """
-    return call(_SIGNATURES['capacitor_energy_j_u'], (capacitanceF, voltage))
+    return call(_SIGNATURES['capacitor_energy_j_u'], (capacitance_f, voltage))
 
 
 def capacitor_from_mark(text: str) -> float:
@@ -434,7 +434,7 @@ def capacitors_series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     return call(_SIGNATURES['capacitors_series_u'], (values,))
 
 
-def current_divider(iIn: float, rBranch: float, rOther: float) -> float:
+def current_divider(i_in: float, r_branch: float, r_other: float) -> float:
     """Calls `current_divider` of the Rust crate.
 
     Units: A, ohm, ohm -> A.
@@ -445,10 +445,10 @@ def current_divider(iIn: float, rBranch: float, rOther: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> current_divider(iIn=-0.9681076954857035, rBranch=2.3396706372927834, rOther=36.706175311723094)
-        (the result is in the README)
+        >>> current_divider(i_in=-0.9681076954857035, r_branch=2.3396706372927834, r_other=36.706175311723094)
+        # about -0.910098
     """
-    return call(_SIGNATURES['current_divider'], (iIn, rBranch, rOther))
+    return call(_SIGNATURES['current_divider'], (i_in, r_branch, r_other))
 
 
 def current_divider_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -468,7 +468,7 @@ def current_divider_propagate(values: Sequence[float], std_devs: Sequence[float]
     return call(_SIGNATURES['current_divider_propagate'], ((values, std_devs, correlation),))
 
 
-def current_divider_u(iIn: tuple[float, float], rBranch: tuple[float, float], rOther: tuple[float, float]) -> list[Any]:
+def current_divider_u(i_in: tuple[float, float], r_branch: tuple[float, float], r_other: tuple[float, float]) -> list[Any]:
     """Like `current_divider`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: A, ohm, ohm -> A.
@@ -479,9 +479,9 @@ def current_divider_u(iIn: tuple[float, float], rBranch: tuple[float, float], rO
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> current_divider_u(iIn=..., rBranch=..., rOther=...)
+        >>> current_divider_u(i_in=..., r_branch=..., r_other=...)
     """
-    return call(_SIGNATURES['current_divider_u'], (iIn, rBranch, rOther))
+    return call(_SIGNATURES['current_divider_u'], (i_in, r_branch, r_other))
 
 
 def db_from_amplitude_ratio(ratio: float) -> float:
@@ -496,7 +496,7 @@ def db_from_amplitude_ratio(ratio: float) -> float:
 
     Example:
         >>> db_from_amplitude_ratio(ratio=1.2440691005630522e-06)
-        (the result is in the README)
+        # about -118.103
     """
     return call(_SIGNATURES['db_from_amplitude_ratio'], (ratio,))
 
@@ -546,7 +546,7 @@ def db_from_power_ratio(ratio: float) -> float:
 
     Example:
         >>> db_from_power_ratio(ratio=0.0005591006212401645)
-        (the result is in the README)
+        # about -32.5251
     """
     return call(_SIGNATURES['db_from_power_ratio'], (ratio,))
 
@@ -596,7 +596,7 @@ def dbm_from_watt(watt: float) -> float:
 
     Example:
         >>> dbm_from_watt(watt=0.06106952108856223)
-        (the result is in the README)
+        # about 17.8582
     """
     return call(_SIGNATURES['dbm_from_watt'], (watt,))
 
@@ -634,7 +634,7 @@ def dbm_from_watt_u(watt: tuple[float, float]) -> list[Any]:
     return call(_SIGNATURES['dbm_from_watt_u'], (watt,))
 
 
-def delta_to_wye(rAb: float, rBc: float, rCa: float) -> list[float]:
+def delta_to_wye(r_ab: float, r_bc: float, r_ca: float) -> list[float]:
     """Calls `delta_to_wye` of the Rust crate.
 
     Units: ohm x3 -> ohm x3.
@@ -645,10 +645,9 @@ def delta_to_wye(rAb: float, rBc: float, rCa: float) -> list[float]:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> delta_to_wye(rAb=0.0289652915185589, rBc=906.7509049944778, rCa=130.22327203108446)
-        (the result is in the README)
+        >>> delta_to_wye(r_ab=0.0289652915185589, r_bc=906.7509049944778, r_ca=130.22327203108446)
     """
-    return call(_SIGNATURES['delta_to_wye'], (rAb, rBc, rCa))
+    return call(_SIGNATURES['delta_to_wye'], (r_ab, r_bc, r_ca))
 
 
 def delta_to_wye_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -668,7 +667,7 @@ def delta_to_wye_propagate(values: Sequence[float], std_devs: Sequence[float], c
     return call(_SIGNATURES['delta_to_wye_propagate'], ((values, std_devs, correlation),))
 
 
-def delta_to_wye_u(rAb: tuple[float, float], rBc: tuple[float, float], rCa: tuple[float, float]) -> list[list[Any]]:
+def delta_to_wye_u(r_ab: tuple[float, float], r_bc: tuple[float, float], r_ca: tuple[float, float]) -> list[list[Any]]:
     """Like `delta_to_wye`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm x3 -> ohm x3.
@@ -679,12 +678,12 @@ def delta_to_wye_u(rAb: tuple[float, float], rBc: tuple[float, float], rCa: tupl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> delta_to_wye_u(rAb=..., rBc=..., rCa=...)
+        >>> delta_to_wye_u(r_ab=..., r_bc=..., r_ca=...)
     """
-    return call(_SIGNATURES['delta_to_wye_u'], (rAb, rBc, rCa))
+    return call(_SIGNATURES['delta_to_wye_u'], (r_ab, r_bc, r_ca))
 
 
-def divider_best_pair(ratio: float, series: str, totalMin: float, totalMax: float) -> list[Any]:
+def divider_best_pair(ratio: float, series: str, total_min: float, total_max: float) -> list[Any]:
     """Calls `divider_best_pair` of the Rust crate.
 
     Units: ohm.
@@ -695,9 +694,9 @@ def divider_best_pair(ratio: float, series: str, totalMin: float, totalMax: floa
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> divider_best_pair(ratio=..., series=..., totalMin=..., totalMax=...)
+        >>> divider_best_pair(ratio=..., series=..., total_min=..., total_max=...)
     """
-    return call(_SIGNATURES['divider_best_pair'], (ratio, series, totalMin, totalMax))
+    return call(_SIGNATURES['divider_best_pair'], (ratio, series, total_min, total_max))
 
 
 def e_series_above(value: float, series: str) -> float:
@@ -811,7 +810,7 @@ def identity(value: float) -> float:
     return call(_SIGNATURES['identity'], (value,))
 
 
-def impedance_rlc_parallel(frequencyHz: float, r: float, inductanceH: float, capacitanceF: float) -> complex:
+def impedance_rlc_parallel(frequency_hz: float, r: float, inductance_h: float, capacitance_f: float) -> complex:
     """Calls `impedance_rlc_parallel` of the Rust crate.
 
     Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase).
@@ -822,10 +821,9 @@ def impedance_rlc_parallel(frequencyHz: float, r: float, inductanceH: float, cap
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> impedance_rlc_parallel(frequencyHz=58274.8875294549, r=157.43857802200708, inductanceH=0.00028918575530316644, capacitanceF=8.263486853464202e-06)
-        (the result is in the README)
+        >>> impedance_rlc_parallel(frequency_hz=58274.8875294549, r=157.43857802200708, inductance_h=0.00028918575530316644, capacitance_f=8.263486853464202e-06)
     """
-    return call(_SIGNATURES['impedance_rlc_parallel'], (frequencyHz, r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['impedance_rlc_parallel'], (frequency_hz, r, inductance_h, capacitance_f))
 
 
 def impedance_rlc_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -845,7 +843,7 @@ def impedance_rlc_parallel_propagate(values: Sequence[float], std_devs: Sequence
     return call(_SIGNATURES['impedance_rlc_parallel_propagate'], ((values, std_devs, correlation),))
 
 
-def impedance_rlc_parallel_u(frequencyHz: tuple[float, float], r: tuple[float, float], inductanceH: tuple[float, float], capacitanceF: tuple[float, float]) -> list[list[Any]]:
+def impedance_rlc_parallel_u(frequency_hz: tuple[float, float], r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[list[Any]]:
     """Like `impedance_rlc_parallel`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase).
@@ -856,12 +854,12 @@ def impedance_rlc_parallel_u(frequencyHz: tuple[float, float], r: tuple[float, f
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> impedance_rlc_parallel_u(frequencyHz=..., r=..., inductanceH=..., capacitanceF=...)
+        >>> impedance_rlc_parallel_u(frequency_hz=..., r=..., inductance_h=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['impedance_rlc_parallel_u'], (frequencyHz, r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['impedance_rlc_parallel_u'], (frequency_hz, r, inductance_h, capacitance_f))
 
 
-def impedance_rlc_series(frequencyHz: float, r: float, inductanceH: float, capacitanceF: float) -> complex:
+def impedance_rlc_series(frequency_hz: float, r: float, inductance_h: float, capacitance_f: float) -> complex:
     """Calls `impedance_rlc_series` of the Rust crate.
 
     Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase).
@@ -872,10 +870,9 @@ def impedance_rlc_series(frequencyHz: float, r: float, inductanceH: float, capac
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> impedance_rlc_series(frequencyHz=9186.440974952444, r=1049.174165990761, inductanceH=0.0735214618323661, capacitanceF=1.0387416068680933e-07)
-        (the result is in the README)
+        >>> impedance_rlc_series(frequency_hz=9186.440974952444, r=1049.174165990761, inductance_h=0.0735214618323661, capacitance_f=1.0387416068680933e-07)
     """
-    return call(_SIGNATURES['impedance_rlc_series'], (frequencyHz, r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['impedance_rlc_series'], (frequency_hz, r, inductance_h, capacitance_f))
 
 
 def impedance_rlc_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -895,7 +892,7 @@ def impedance_rlc_series_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['impedance_rlc_series_propagate'], ((values, std_devs, correlation),))
 
 
-def impedance_rlc_series_u(frequencyHz: tuple[float, float], r: tuple[float, float], inductanceH: tuple[float, float], capacitanceF: tuple[float, float]) -> list[list[Any]]:
+def impedance_rlc_series_u(frequency_hz: tuple[float, float], r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[list[Any]]:
     """Like `impedance_rlc_series`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase).
@@ -906,12 +903,12 @@ def impedance_rlc_series_u(frequencyHz: tuple[float, float], r: tuple[float, flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> impedance_rlc_series_u(frequencyHz=..., r=..., inductanceH=..., capacitanceF=...)
+        >>> impedance_rlc_series_u(frequency_hz=..., r=..., inductance_h=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['impedance_rlc_series_u'], (frequencyHz, r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['impedance_rlc_series_u'], (frequency_hz, r, inductance_h, capacitance_f))
 
 
-def inductor_energy_j(inductanceH: float, current: float) -> float:
+def inductor_energy_j(inductance_h: float, current: float) -> float:
     """Calls `inductor_energy_j` of the Rust crate.
 
     Units: H, A -> J.
@@ -922,10 +919,10 @@ def inductor_energy_j(inductanceH: float, current: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> inductor_energy_j(inductanceH=0.07409862859784098, current=0.0013108007589873452)
-        (the result is in the README)
+        >>> inductor_energy_j(inductance_h=0.07409862859784098, current=0.0013108007589873452)
+        # about 6.36581e-08
     """
-    return call(_SIGNATURES['inductor_energy_j'], (inductanceH, current))
+    return call(_SIGNATURES['inductor_energy_j'], (inductance_h, current))
 
 
 def inductor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -945,7 +942,7 @@ def inductor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[floa
     return call(_SIGNATURES['inductor_energy_j_propagate'], ((values, std_devs, correlation),))
 
 
-def inductor_energy_j_u(inductanceH: tuple[float, float], current: tuple[float, float]) -> list[Any]:
+def inductor_energy_j_u(inductance_h: tuple[float, float], current: tuple[float, float]) -> list[Any]:
     """Like `inductor_energy_j`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: H, A -> J.
@@ -956,9 +953,9 @@ def inductor_energy_j_u(inductanceH: tuple[float, float], current: tuple[float, 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> inductor_energy_j_u(inductanceH=..., current=...)
+        >>> inductor_energy_j_u(inductance_h=..., current=...)
     """
-    return call(_SIGNATURES['inductor_energy_j_u'], (inductanceH, current))
+    return call(_SIGNATURES['inductor_energy_j_u'], (inductance_h, current))
 
 
 def is_e_series(value: float, series: str) -> bool:
@@ -977,7 +974,7 @@ def is_e_series(value: float, series: str) -> bool:
     return call(_SIGNATURES['is_e_series'], (value, series))
 
 
-def lc_resonance_hz(inductanceH: float, capacitanceF: float) -> float:
+def lc_resonance_hz(inductance_h: float, capacitance_f: float) -> float:
     """Calls `lc_resonance_hz` of the Rust crate.
 
     Units: H, F -> Hz.
@@ -988,10 +985,10 @@ def lc_resonance_hz(inductanceH: float, capacitanceF: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> lc_resonance_hz(inductanceH=0.40095277826496045, capacitanceF=1.3433273681360338e-08)
-        (the result is in the README)
+        >>> lc_resonance_hz(inductance_h=0.40095277826496045, capacitance_f=1.3433273681360338e-08)
+        # about 2168.62
     """
-    return call(_SIGNATURES['lc_resonance_hz'], (inductanceH, capacitanceF))
+    return call(_SIGNATURES['lc_resonance_hz'], (inductance_h, capacitance_f))
 
 
 def lc_resonance_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1011,7 +1008,7 @@ def lc_resonance_hz_propagate(values: Sequence[float], std_devs: Sequence[float]
     return call(_SIGNATURES['lc_resonance_hz_propagate'], ((values, std_devs, correlation),))
 
 
-def lc_resonance_hz_u(inductanceH: tuple[float, float], capacitanceF: tuple[float, float]) -> list[Any]:
+def lc_resonance_hz_u(inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
     """Like `lc_resonance_hz`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: H, F -> Hz.
@@ -1022,12 +1019,12 @@ def lc_resonance_hz_u(inductanceH: tuple[float, float], capacitanceF: tuple[floa
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> lc_resonance_hz_u(inductanceH=..., capacitanceF=...)
+        >>> lc_resonance_hz_u(inductance_h=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['lc_resonance_hz_u'], (inductanceH, capacitanceF))
+    return call(_SIGNATURES['lc_resonance_hz_u'], (inductance_h, capacitance_f))
 
 
-def led_resistor(vSupply: float, vForward: float, currentA: float) -> float:
+def led_resistor(v_supply: float, v_forward: float, current_a: float) -> float:
     """Calls `led_resistor` of the Rust crate.
 
     Units: V, V, A -> ohm.
@@ -1038,13 +1035,13 @@ def led_resistor(vSupply: float, vForward: float, currentA: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> led_resistor(vSupply=21.58722293521695, vForward=3.3556932302979234, currentA=0.04272395276582588)
-        (the result is in the README)
+        >>> led_resistor(v_supply=21.58722293521695, v_forward=3.3556932302979234, current_a=0.04272395276582588)
+        # about 426.729
     """
-    return call(_SIGNATURES['led_resistor'], (vSupply, vForward, currentA))
+    return call(_SIGNATURES['led_resistor'], (v_supply, v_forward, current_a))
 
 
-def led_resistor_power_w(vSupply: float, vForward: float, currentA: float) -> float:
+def led_resistor_power_w(v_supply: float, v_forward: float, current_a: float) -> float:
     """Calls `led_resistor_power_w` of the Rust crate.
 
     Units: V, V, A -> W.
@@ -1055,10 +1052,10 @@ def led_resistor_power_w(vSupply: float, vForward: float, currentA: float) -> fl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> led_resistor_power_w(vSupply=12.315880551090324, vForward=2.5471572792854156, currentA=0.06750065638697449)
-        (the result is in the README)
+        >>> led_resistor_power_w(v_supply=12.315880551090324, v_forward=2.5471572792854156, current_a=0.06750065638697449)
+        # about 0.659395
     """
-    return call(_SIGNATURES['led_resistor_power_w'], (vSupply, vForward, currentA))
+    return call(_SIGNATURES['led_resistor_power_w'], (v_supply, v_forward, current_a))
 
 
 def led_resistor_power_w_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1078,7 +1075,7 @@ def led_resistor_power_w_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['led_resistor_power_w_propagate'], ((values, std_devs, correlation),))
 
 
-def led_resistor_power_w_u(vSupply: tuple[float, float], vForward: tuple[float, float], currentA: tuple[float, float]) -> list[Any]:
+def led_resistor_power_w_u(v_supply: tuple[float, float], v_forward: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
     """Like `led_resistor_power_w`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, V, A -> W.
@@ -1089,9 +1086,9 @@ def led_resistor_power_w_u(vSupply: tuple[float, float], vForward: tuple[float, 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> led_resistor_power_w_u(vSupply=..., vForward=..., currentA=...)
+        >>> led_resistor_power_w_u(v_supply=..., v_forward=..., current_a=...)
     """
-    return call(_SIGNATURES['led_resistor_power_w_u'], (vSupply, vForward, currentA))
+    return call(_SIGNATURES['led_resistor_power_w_u'], (v_supply, v_forward, current_a))
 
 
 def led_resistor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1111,7 +1108,7 @@ def led_resistor_propagate(values: Sequence[float], std_devs: Sequence[float], c
     return call(_SIGNATURES['led_resistor_propagate'], ((values, std_devs, correlation),))
 
 
-def led_resistor_u(vSupply: tuple[float, float], vForward: tuple[float, float], currentA: tuple[float, float]) -> list[Any]:
+def led_resistor_u(v_supply: tuple[float, float], v_forward: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
     """Like `led_resistor`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, V, A -> ohm.
@@ -1122,9 +1119,9 @@ def led_resistor_u(vSupply: tuple[float, float], vForward: tuple[float, float], 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> led_resistor_u(vSupply=..., vForward=..., currentA=...)
+        >>> led_resistor_u(v_supply=..., v_forward=..., current_a=...)
     """
-    return call(_SIGNATURES['led_resistor_u'], (vSupply, vForward, currentA))
+    return call(_SIGNATURES['led_resistor_u'], (v_supply, v_forward, current_a))
 
 
 def nearest_e_series(value: float, series: str) -> float:
@@ -1188,7 +1185,7 @@ def ohms_law_current(voltage: float, resistance: float) -> float:
 
     Example:
         >>> ohms_law_current(voltage=549482.847171017, resistance=140.71379540506737)
-        (the result is in the README)
+        # about 3904.97
     """
     return call(_SIGNATURES['ohms_law_current'], (voltage, resistance))
 
@@ -1238,7 +1235,7 @@ def ohms_law_resistance(voltage: float, current: float) -> float:
 
     Example:
         >>> ohms_law_resistance(voltage=0.010829205778072113, current=53.708089706547185)
-        (the result is in the README)
+        # about 0.000201631
     """
     return call(_SIGNATURES['ohms_law_resistance'], (voltage, current))
 
@@ -1288,7 +1285,7 @@ def ohms_law_voltage(current: float, resistance: float) -> float:
 
     Example:
         >>> ohms_law_voltage(current=105296.68609402422, resistance=917015.0126097716)
-        (the result is in the README)
+        # about 9.65586e+10
     """
     return call(_SIGNATURES['ohms_law_voltage'], (current, resistance))
 
@@ -1326,7 +1323,7 @@ def ohms_law_voltage_u(current: tuple[float, float], resistance: tuple[float, fl
     return call(_SIGNATURES['ohms_law_voltage_u'], (current, resistance))
 
 
-def opamp_bandwidth_hz(gainBandwidthHz: float, noiseGain: float) -> float:
+def opamp_bandwidth_hz(gain_bandwidth_hz: float, noise_gain: float) -> float:
     """Calls `opamp_bandwidth_hz` of the Rust crate.
 
     Units: Hz, none -> Hz.
@@ -1337,10 +1334,10 @@ def opamp_bandwidth_hz(gainBandwidthHz: float, noiseGain: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_bandwidth_hz(gainBandwidthHz=129112.20634776208, noiseGain=599.9585053237778)
-        (the result is in the README)
+        >>> opamp_bandwidth_hz(gain_bandwidth_hz=129112.20634776208, noise_gain=599.9585053237778)
+        # about 215.202
     """
-    return call(_SIGNATURES['opamp_bandwidth_hz'], (gainBandwidthHz, noiseGain))
+    return call(_SIGNATURES['opamp_bandwidth_hz'], (gain_bandwidth_hz, noise_gain))
 
 
 def opamp_bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1360,7 +1357,7 @@ def opamp_bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[flo
     return call(_SIGNATURES['opamp_bandwidth_hz_propagate'], ((values, std_devs, correlation),))
 
 
-def opamp_bandwidth_hz_u(gainBandwidthHz: tuple[float, float], noiseGain: tuple[float, float]) -> list[Any]:
+def opamp_bandwidth_hz_u(gain_bandwidth_hz: tuple[float, float], noise_gain: tuple[float, float]) -> list[Any]:
     """Like `opamp_bandwidth_hz`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, none -> Hz.
@@ -1371,12 +1368,12 @@ def opamp_bandwidth_hz_u(gainBandwidthHz: tuple[float, float], noiseGain: tuple[
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_bandwidth_hz_u(gainBandwidthHz=..., noiseGain=...)
+        >>> opamp_bandwidth_hz_u(gain_bandwidth_hz=..., noise_gain=...)
     """
-    return call(_SIGNATURES['opamp_bandwidth_hz_u'], (gainBandwidthHz, noiseGain))
+    return call(_SIGNATURES['opamp_bandwidth_hz_u'], (gain_bandwidth_hz, noise_gain))
 
 
-def opamp_gain_inverting(rF: float, rIn: float) -> float:
+def opamp_gain_inverting(r_f: float, r_in: float) -> float:
     """Calls `opamp_gain_inverting` of the Rust crate.
 
     Units: ohm, ohm -> none.
@@ -1387,10 +1384,10 @@ def opamp_gain_inverting(rF: float, rIn: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_gain_inverting(rF=26856.925289506224, rIn=194.263739298426)
-        (the result is in the README)
+        >>> opamp_gain_inverting(r_f=26856.925289506224, r_in=194.263739298426)
+        # about -138.25
     """
-    return call(_SIGNATURES['opamp_gain_inverting'], (rF, rIn))
+    return call(_SIGNATURES['opamp_gain_inverting'], (r_f, r_in))
 
 
 def opamp_gain_inverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1410,7 +1407,7 @@ def opamp_gain_inverting_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['opamp_gain_inverting_propagate'], ((values, std_devs, correlation),))
 
 
-def opamp_gain_inverting_u(rF: tuple[float, float], rIn: tuple[float, float]) -> list[Any]:
+def opamp_gain_inverting_u(r_f: tuple[float, float], r_in: tuple[float, float]) -> list[Any]:
     """Like `opamp_gain_inverting`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, ohm -> none.
@@ -1421,12 +1418,12 @@ def opamp_gain_inverting_u(rF: tuple[float, float], rIn: tuple[float, float]) ->
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_gain_inverting_u(rF=..., rIn=...)
+        >>> opamp_gain_inverting_u(r_f=..., r_in=...)
     """
-    return call(_SIGNATURES['opamp_gain_inverting_u'], (rF, rIn))
+    return call(_SIGNATURES['opamp_gain_inverting_u'], (r_f, r_in))
 
 
-def opamp_gain_noninverting(rF: float, rG: float) -> float:
+def opamp_gain_noninverting(r_f: float, r_g: float) -> float:
     """Calls `opamp_gain_noninverting` of the Rust crate.
 
     Units: ohm, ohm -> none.
@@ -1437,10 +1434,10 @@ def opamp_gain_noninverting(rF: float, rG: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_gain_noninverting(rF=3309.231484229686, rG=1395.508932359904)
-        (the result is in the README)
+        >>> opamp_gain_noninverting(r_f=3309.231484229686, r_g=1395.508932359904)
+        # about 3.37134
     """
-    return call(_SIGNATURES['opamp_gain_noninverting'], (rF, rG))
+    return call(_SIGNATURES['opamp_gain_noninverting'], (r_f, r_g))
 
 
 def opamp_gain_noninverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1460,7 +1457,7 @@ def opamp_gain_noninverting_propagate(values: Sequence[float], std_devs: Sequenc
     return call(_SIGNATURES['opamp_gain_noninverting_propagate'], ((values, std_devs, correlation),))
 
 
-def opamp_gain_noninverting_u(rF: tuple[float, float], rG: tuple[float, float]) -> list[Any]:
+def opamp_gain_noninverting_u(r_f: tuple[float, float], r_g: tuple[float, float]) -> list[Any]:
     """Like `opamp_gain_noninverting`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, ohm -> none.
@@ -1471,12 +1468,12 @@ def opamp_gain_noninverting_u(rF: tuple[float, float], rG: tuple[float, float]) 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_gain_noninverting_u(rF=..., rG=...)
+        >>> opamp_gain_noninverting_u(r_f=..., r_g=...)
     """
-    return call(_SIGNATURES['opamp_gain_noninverting_u'], (rF, rG))
+    return call(_SIGNATURES['opamp_gain_noninverting_u'], (r_f, r_g))
 
 
-def opamp_output_difference(gain: float, vPlus: float, vMinus: float) -> float:
+def opamp_output_difference(gain: float, v_plus: float, v_minus: float) -> float:
     """Calls `opamp_output_difference` of the Rust crate.
 
     Units: none, V, V -> V.
@@ -1487,10 +1484,10 @@ def opamp_output_difference(gain: float, vPlus: float, vMinus: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_output_difference(gain=1.6646640892243072, vPlus=-0.929522533266895, vMinus=-0.8310721952742459)
-        (the result is in the README)
+        >>> opamp_output_difference(gain=1.6646640892243072, v_plus=-0.929522533266895, v_minus=-0.8310721952742459)
+        # about -0.163887
     """
-    return call(_SIGNATURES['opamp_output_difference'], (gain, vPlus, vMinus))
+    return call(_SIGNATURES['opamp_output_difference'], (gain, v_plus, v_minus))
 
 
 def opamp_output_difference_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1510,7 +1507,7 @@ def opamp_output_difference_propagate(values: Sequence[float], std_devs: Sequenc
     return call(_SIGNATURES['opamp_output_difference_propagate'], ((values, std_devs, correlation),))
 
 
-def opamp_output_difference_u(gain: tuple[float, float], vPlus: tuple[float, float], vMinus: tuple[float, float]) -> list[Any]:
+def opamp_output_difference_u(gain: tuple[float, float], v_plus: tuple[float, float], v_minus: tuple[float, float]) -> list[Any]:
     """Like `opamp_output_difference`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: none, V, V -> V.
@@ -1521,9 +1518,9 @@ def opamp_output_difference_u(gain: tuple[float, float], vPlus: tuple[float, flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> opamp_output_difference_u(gain=..., vPlus=..., vMinus=...)
+        >>> opamp_output_difference_u(gain=..., v_plus=..., v_minus=...)
     """
-    return call(_SIGNATURES['opamp_output_difference_u'], (gain, vPlus, vMinus))
+    return call(_SIGNATURES['opamp_output_difference_u'], (gain, v_plus, v_minus))
 
 
 def parallel(values: Sequence[float]) -> float:
@@ -1586,7 +1583,7 @@ def power_from_current(current: float, resistance: float) -> float:
 
     Example:
         >>> power_from_current(current=-0.007226515923387539, resistance=514.4856089584478)
-        (the result is in the README)
+        # about 0.0268677
     """
     return call(_SIGNATURES['power_from_current'], (current, resistance))
 
@@ -1636,7 +1633,7 @@ def power_from_voltage(voltage: float, resistance: float) -> float:
 
     Example:
         >>> power_from_voltage(voltage=387.91979033013814, resistance=16.3975606367524)
-        (the result is in the README)
+        # about 9177.08
     """
     return call(_SIGNATURES['power_from_voltage'], (voltage, resistance))
 
@@ -1686,7 +1683,7 @@ def power_ratio_from_db(db: float) -> float:
 
     Example:
         >>> power_ratio_from_db(db=-12.736375555987614)
-        (the result is in the README)
+        # about 0.0532553
     """
     return call(_SIGNATURES['power_ratio_from_db'], (db,))
 
@@ -1724,7 +1721,7 @@ def power_ratio_from_db_u(db: tuple[float, float]) -> list[Any]:
     return call(_SIGNATURES['power_ratio_from_db_u'], (db,))
 
 
-def quality_factor_parallel(r: float, inductanceH: float, capacitanceF: float) -> float:
+def quality_factor_parallel(r: float, inductance_h: float, capacitance_f: float) -> float:
     """Calls `quality_factor_parallel` of the Rust crate.
 
     Units: ohm, H, F -> number.
@@ -1735,10 +1732,10 @@ def quality_factor_parallel(r: float, inductanceH: float, capacitanceF: float) -
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> quality_factor_parallel(r=2613.8021075231172, inductanceH=0.0004941535369864977, capacitanceF=1.6594559193161864e-06)
-        (the result is in the README)
+        >>> quality_factor_parallel(r=2613.8021075231172, inductance_h=0.0004941535369864977, capacitance_f=1.6594559193161864e-06)
+        # about 151.469
     """
-    return call(_SIGNATURES['quality_factor_parallel'], (r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['quality_factor_parallel'], (r, inductance_h, capacitance_f))
 
 
 def quality_factor_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1758,7 +1755,7 @@ def quality_factor_parallel_propagate(values: Sequence[float], std_devs: Sequenc
     return call(_SIGNATURES['quality_factor_parallel_propagate'], ((values, std_devs, correlation),))
 
 
-def quality_factor_parallel_u(r: tuple[float, float], inductanceH: tuple[float, float], capacitanceF: tuple[float, float]) -> list[Any]:
+def quality_factor_parallel_u(r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
     """Like `quality_factor_parallel`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, H, F -> number.
@@ -1769,12 +1766,12 @@ def quality_factor_parallel_u(r: tuple[float, float], inductanceH: tuple[float, 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> quality_factor_parallel_u(r=..., inductanceH=..., capacitanceF=...)
+        >>> quality_factor_parallel_u(r=..., inductance_h=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['quality_factor_parallel_u'], (r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['quality_factor_parallel_u'], (r, inductance_h, capacitance_f))
 
 
-def quality_factor_series(r: float, inductanceH: float, capacitanceF: float) -> float:
+def quality_factor_series(r: float, inductance_h: float, capacitance_f: float) -> float:
     """Calls `quality_factor_series` of the Rust crate.
 
     Units: ohm, H, F -> number.
@@ -1785,10 +1782,10 @@ def quality_factor_series(r: float, inductanceH: float, capacitanceF: float) -> 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> quality_factor_series(r=19.22424274227747, inductanceH=2.437294567036155e-05, capacitanceF=2.998165895151421e-08)
-        (the result is in the README)
+        >>> quality_factor_series(r=19.22424274227747, inductance_h=2.437294567036155e-05, capacitance_f=2.998165895151421e-08)
+        # about 1.48312
     """
-    return call(_SIGNATURES['quality_factor_series'], (r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['quality_factor_series'], (r, inductance_h, capacitance_f))
 
 
 def quality_factor_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1808,7 +1805,7 @@ def quality_factor_series_propagate(values: Sequence[float], std_devs: Sequence[
     return call(_SIGNATURES['quality_factor_series_propagate'], ((values, std_devs, correlation),))
 
 
-def quality_factor_series_u(r: tuple[float, float], inductanceH: tuple[float, float], capacitanceF: tuple[float, float]) -> list[Any]:
+def quality_factor_series_u(r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
     """Like `quality_factor_series`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, H, F -> number.
@@ -1819,12 +1816,12 @@ def quality_factor_series_u(r: tuple[float, float], inductanceH: tuple[float, fl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> quality_factor_series_u(r=..., inductanceH=..., capacitanceF=...)
+        >>> quality_factor_series_u(r=..., inductance_h=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['quality_factor_series_u'], (r, inductanceH, capacitanceF))
+    return call(_SIGNATURES['quality_factor_series_u'], (r, inductance_h, capacitance_f))
 
 
-def rc_charge_voltage(vIn: float, r: float, c: float, timeS: float) -> float:
+def rc_charge_voltage(v_in: float, r: float, c: float, time_s: float) -> float:
     """Calls `rc_charge_voltage` of the Rust crate.
 
     Units: V, ohm, F, s -> V.
@@ -1835,10 +1832,10 @@ def rc_charge_voltage(vIn: float, r: float, c: float, timeS: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_charge_voltage(vIn=0.5758286978909273, r=483.9225580541407, c=5.096873179999664e-08, timeS=0.00011341893033222928)
-        (the result is in the README)
+        >>> rc_charge_voltage(v_in=0.5758286978909273, r=483.9225580541407, c=5.096873179999664e-08, time_s=0.00011341893033222928)
+        # about 0.570031
     """
-    return call(_SIGNATURES['rc_charge_voltage'], (vIn, r, c, timeS))
+    return call(_SIGNATURES['rc_charge_voltage'], (v_in, r, c, time_s))
 
 
 def rc_charge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1858,7 +1855,7 @@ def rc_charge_voltage_propagate(values: Sequence[float], std_devs: Sequence[floa
     return call(_SIGNATURES['rc_charge_voltage_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_charge_voltage_u(vIn: tuple[float, float], r: tuple[float, float], c: tuple[float, float], timeS: tuple[float, float]) -> list[Any]:
+def rc_charge_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: tuple[float, float], time_s: tuple[float, float]) -> list[Any]:
     """Like `rc_charge_voltage`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm, F, s -> V.
@@ -1869,9 +1866,9 @@ def rc_charge_voltage_u(vIn: tuple[float, float], r: tuple[float, float], c: tup
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_charge_voltage_u(vIn=..., r=..., c=..., timeS=...)
+        >>> rc_charge_voltage_u(v_in=..., r=..., c=..., time_s=...)
     """
-    return call(_SIGNATURES['rc_charge_voltage_u'], (vIn, r, c, timeS))
+    return call(_SIGNATURES['rc_charge_voltage_u'], (v_in, r, c, time_s))
 
 
 def rc_cutoff_hz(r: float, c: float) -> float:
@@ -1886,7 +1883,7 @@ def rc_cutoff_hz(r: float, c: float) -> float:
 
     Example:
         >>> rc_cutoff_hz(r=10366.892469596512, c=2.7198401071996222e-11)
-        (the result is in the README)
+        # about 564453
     """
     return call(_SIGNATURES['rc_cutoff_hz'], (r, c))
 
@@ -1924,7 +1921,7 @@ def rc_cutoff_hz_u(r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     return call(_SIGNATURES['rc_cutoff_hz_u'], (r, c))
 
 
-def rc_discharge_voltage(vStart: float, r: float, c: float, timeS: float) -> float:
+def rc_discharge_voltage(v_start: float, r: float, c: float, time_s: float) -> float:
     """Calls `rc_discharge_voltage` of the Rust crate.
 
     Units: V, ohm, F, s -> V.
@@ -1935,10 +1932,10 @@ def rc_discharge_voltage(vStart: float, r: float, c: float, timeS: float) -> flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_discharge_voltage(vStart=2.3887474793994463, r=1010.5900344034848, c=2.6668400515201586e-07, timeS=0.0006365497968268964)
-        (the result is in the README)
+        >>> rc_discharge_voltage(v_start=2.3887474793994463, r=1010.5900344034848, c=2.6668400515201586e-07, time_s=0.0006365497968268964)
+        # about 0.225119
     """
-    return call(_SIGNATURES['rc_discharge_voltage'], (vStart, r, c, timeS))
+    return call(_SIGNATURES['rc_discharge_voltage'], (v_start, r, c, time_s))
 
 
 def rc_discharge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1958,7 +1955,7 @@ def rc_discharge_voltage_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['rc_discharge_voltage_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_discharge_voltage_u(vStart: tuple[float, float], r: tuple[float, float], c: tuple[float, float], timeS: tuple[float, float]) -> list[Any]:
+def rc_discharge_voltage_u(v_start: tuple[float, float], r: tuple[float, float], c: tuple[float, float], time_s: tuple[float, float]) -> list[Any]:
     """Like `rc_discharge_voltage`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm, F, s -> V.
@@ -1969,12 +1966,12 @@ def rc_discharge_voltage_u(vStart: tuple[float, float], r: tuple[float, float], 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_discharge_voltage_u(vStart=..., r=..., c=..., timeS=...)
+        >>> rc_discharge_voltage_u(v_start=..., r=..., c=..., time_s=...)
     """
-    return call(_SIGNATURES['rc_discharge_voltage_u'], (vStart, r, c, timeS))
+    return call(_SIGNATURES['rc_discharge_voltage_u'], (v_start, r, c, time_s))
 
 
-def rc_highpass_gain(frequencyHz: float, r: float, c: float) -> float:
+def rc_highpass_gain(frequency_hz: float, r: float, c: float) -> float:
     """Calls `rc_highpass_gain` of the Rust crate.
 
     Units: Hz, ohm, F -> number.
@@ -1985,10 +1982,10 @@ def rc_highpass_gain(frequencyHz: float, r: float, c: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_highpass_gain(frequencyHz=355.38563607652424, r=384.94690632324813, c=1.7201250080015434e-07)
-        (the result is in the README)
+        >>> rc_highpass_gain(frequency_hz=355.38563607652424, r=384.94690632324813, c=1.7201250080015434e-07)
+        # about 0.146266
     """
-    return call(_SIGNATURES['rc_highpass_gain'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_highpass_gain'], (frequency_hz, r, c))
 
 
 def rc_highpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2008,7 +2005,7 @@ def rc_highpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float
     return call(_SIGNATURES['rc_highpass_gain_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_highpass_gain_u(frequencyHz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
+def rc_highpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     """Like `rc_highpass_gain`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, F -> number.
@@ -2019,12 +2016,12 @@ def rc_highpass_gain_u(frequencyHz: tuple[float, float], r: tuple[float, float],
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_highpass_gain_u(frequencyHz=..., r=..., c=...)
+        >>> rc_highpass_gain_u(frequency_hz=..., r=..., c=...)
     """
-    return call(_SIGNATURES['rc_highpass_gain_u'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_highpass_gain_u'], (frequency_hz, r, c))
 
 
-def rc_highpass_phase_rad(frequencyHz: float, r: float, c: float) -> float:
+def rc_highpass_phase_rad(frequency_hz: float, r: float, c: float) -> float:
     """Calls `rc_highpass_phase_rad` of the Rust crate.
 
     Units: Hz, ohm, F -> rad.
@@ -2035,10 +2032,10 @@ def rc_highpass_phase_rad(frequencyHz: float, r: float, c: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_highpass_phase_rad(frequencyHz=165.93066258480314, r=56074.92018312795, c=2.559337444670375e-07)
-        (the result is in the README)
+        >>> rc_highpass_phase_rad(frequency_hz=165.93066258480314, r=56074.92018312795, c=2.559337444670375e-07)
+        # about 0.0667347
     """
-    return call(_SIGNATURES['rc_highpass_phase_rad'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_highpass_phase_rad'], (frequency_hz, r, c))
 
 
 def rc_highpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2058,7 +2055,7 @@ def rc_highpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[
     return call(_SIGNATURES['rc_highpass_phase_rad_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_highpass_phase_rad_u(frequencyHz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
+def rc_highpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     """Like `rc_highpass_phase_rad`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, F -> rad.
@@ -2069,12 +2066,12 @@ def rc_highpass_phase_rad_u(frequencyHz: tuple[float, float], r: tuple[float, fl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_highpass_phase_rad_u(frequencyHz=..., r=..., c=...)
+        >>> rc_highpass_phase_rad_u(frequency_hz=..., r=..., c=...)
     """
-    return call(_SIGNATURES['rc_highpass_phase_rad_u'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_highpass_phase_rad_u'], (frequency_hz, r, c))
 
 
-def rc_lowpass_gain(frequencyHz: float, r: float, c: float) -> float:
+def rc_lowpass_gain(frequency_hz: float, r: float, c: float) -> float:
     """Calls `rc_lowpass_gain` of the Rust crate.
 
     Units: Hz, ohm, F -> number.
@@ -2085,10 +2082,10 @@ def rc_lowpass_gain(frequencyHz: float, r: float, c: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_lowpass_gain(frequencyHz=17.139365029017572, r=3304.0216373577064, c=3.9690578928721246e-06)
-        (the result is in the README)
+        >>> rc_lowpass_gain(frequency_hz=17.139365029017572, r=3304.0216373577064, c=3.9690578928721246e-06)
+        # about 0.577891
     """
-    return call(_SIGNATURES['rc_lowpass_gain'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_lowpass_gain'], (frequency_hz, r, c))
 
 
 def rc_lowpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2108,7 +2105,7 @@ def rc_lowpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float]
     return call(_SIGNATURES['rc_lowpass_gain_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_lowpass_gain_u(frequencyHz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
+def rc_lowpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     """Like `rc_lowpass_gain`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, F -> number.
@@ -2119,12 +2116,12 @@ def rc_lowpass_gain_u(frequencyHz: tuple[float, float], r: tuple[float, float], 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_lowpass_gain_u(frequencyHz=..., r=..., c=...)
+        >>> rc_lowpass_gain_u(frequency_hz=..., r=..., c=...)
     """
-    return call(_SIGNATURES['rc_lowpass_gain_u'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_lowpass_gain_u'], (frequency_hz, r, c))
 
 
-def rc_lowpass_phase_rad(frequencyHz: float, r: float, c: float) -> float:
+def rc_lowpass_phase_rad(frequency_hz: float, r: float, c: float) -> float:
     """Calls `rc_lowpass_phase_rad` of the Rust crate.
 
     Units: Hz, ohm, F -> rad.
@@ -2135,10 +2132,10 @@ def rc_lowpass_phase_rad(frequencyHz: float, r: float, c: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_lowpass_phase_rad(frequencyHz=5.410330573794889, r=17351.006632458066, c=2.982347606455243e-08)
-        (the result is in the README)
+        >>> rc_lowpass_phase_rad(frequency_hz=5.410330573794889, r=17351.006632458066, c=2.982347606455243e-08)
+        # about -0.017589
     """
-    return call(_SIGNATURES['rc_lowpass_phase_rad'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_lowpass_phase_rad'], (frequency_hz, r, c))
 
 
 def rc_lowpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2158,7 +2155,7 @@ def rc_lowpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[f
     return call(_SIGNATURES['rc_lowpass_phase_rad_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_lowpass_phase_rad_u(frequencyHz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
+def rc_lowpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     """Like `rc_lowpass_phase_rad`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, ohm, F -> rad.
@@ -2169,12 +2166,12 @@ def rc_lowpass_phase_rad_u(frequencyHz: tuple[float, float], r: tuple[float, flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_lowpass_phase_rad_u(frequencyHz=..., r=..., c=...)
+        >>> rc_lowpass_phase_rad_u(frequency_hz=..., r=..., c=...)
     """
-    return call(_SIGNATURES['rc_lowpass_phase_rad_u'], (frequencyHz, r, c))
+    return call(_SIGNATURES['rc_lowpass_phase_rad_u'], (frequency_hz, r, c))
 
 
-def rc_pair_for_cutoff(frequencyHz: float, series: str, cMinF: float, cMaxF: float) -> list[Any]:
+def rc_pair_for_cutoff(frequency_hz: float, series: str, c_min_f: float, c_max_f: float) -> list[Any]:
     """Calls `rc_pair_for_cutoff` of the Rust crate.
 
     Units: Hz, series, F, F -> (ohm, F).
@@ -2185,9 +2182,9 @@ def rc_pair_for_cutoff(frequencyHz: float, series: str, cMinF: float, cMaxF: flo
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_pair_for_cutoff(frequencyHz=..., series=..., cMinF=..., cMaxF=...)
+        >>> rc_pair_for_cutoff(frequency_hz=..., series=..., c_min_f=..., c_max_f=...)
     """
-    return call(_SIGNATURES['rc_pair_for_cutoff'], (frequencyHz, series, cMinF, cMaxF))
+    return call(_SIGNATURES['rc_pair_for_cutoff'], (frequency_hz, series, c_min_f, c_max_f))
 
 
 def rc_time_constant(r: float, c: float) -> float:
@@ -2202,7 +2199,7 @@ def rc_time_constant(r: float, c: float) -> float:
 
     Example:
         >>> rc_time_constant(r=381.7417336588072, c=2.3399689611950055e-10)
-        (the result is in the README)
+        # about 8.93264e-08
     """
     return call(_SIGNATURES['rc_time_constant'], (r, c))
 
@@ -2240,7 +2237,7 @@ def rc_time_constant_u(r: tuple[float, float], c: tuple[float, float]) -> list[A
     return call(_SIGNATURES['rc_time_constant_u'], (r, c))
 
 
-def rc_time_to_voltage(vIn: float, r: float, c: float, vTarget: float) -> float:
+def rc_time_to_voltage(v_in: float, r: float, c: float, v_target: float) -> float:
     """Calls `rc_time_to_voltage` of the Rust crate.
 
     Units: V, ohm, F, V -> s.
@@ -2251,10 +2248,10 @@ def rc_time_to_voltage(vIn: float, r: float, c: float, vTarget: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_time_to_voltage(vIn=0.44724446466751766, r=3236.5919669604714, c=4.362762469029434e-06, vTarget=0.42205847751045944)
-        (the result is in the README)
+        >>> rc_time_to_voltage(v_in=0.44724446466751766, r=3236.5919669604714, c=4.362762469029434e-06, v_target=0.42205847751045944)
+        # about 0.0406221
     """
-    return call(_SIGNATURES['rc_time_to_voltage'], (vIn, r, c, vTarget))
+    return call(_SIGNATURES['rc_time_to_voltage'], (v_in, r, c, v_target))
 
 
 def rc_time_to_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2274,7 +2271,7 @@ def rc_time_to_voltage_propagate(values: Sequence[float], std_devs: Sequence[flo
     return call(_SIGNATURES['rc_time_to_voltage_propagate'], ((values, std_devs, correlation),))
 
 
-def rc_time_to_voltage_u(vIn: tuple[float, float], r: tuple[float, float], c: tuple[float, float], vTarget: tuple[float, float]) -> list[Any]:
+def rc_time_to_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: tuple[float, float], v_target: tuple[float, float]) -> list[Any]:
     """Like `rc_time_to_voltage`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm, F, V -> s.
@@ -2285,12 +2282,12 @@ def rc_time_to_voltage_u(vIn: tuple[float, float], r: tuple[float, float], c: tu
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rc_time_to_voltage_u(vIn=..., r=..., c=..., vTarget=...)
+        >>> rc_time_to_voltage_u(v_in=..., r=..., c=..., v_target=...)
     """
-    return call(_SIGNATURES['rc_time_to_voltage_u'], (vIn, r, c, vTarget))
+    return call(_SIGNATURES['rc_time_to_voltage_u'], (v_in, r, c, v_target))
 
 
-def reactance_capacitor(frequencyHz: float, capacitanceF: float) -> float:
+def reactance_capacitor(frequency_hz: float, capacitance_f: float) -> float:
     """Calls `reactance_capacitor` of the Rust crate.
 
     Units: Hz, F -> ohm.
@@ -2301,10 +2298,10 @@ def reactance_capacitor(frequencyHz: float, capacitanceF: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> reactance_capacitor(frequencyHz=721320.4201790034, capacitanceF=3.580725133701327e-07)
-        (the result is in the README)
+        >>> reactance_capacitor(frequency_hz=721320.4201790034, capacitance_f=3.580725133701327e-07)
+        # about 0.616199
     """
-    return call(_SIGNATURES['reactance_capacitor'], (frequencyHz, capacitanceF))
+    return call(_SIGNATURES['reactance_capacitor'], (frequency_hz, capacitance_f))
 
 
 def reactance_capacitor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2324,7 +2321,7 @@ def reactance_capacitor_propagate(values: Sequence[float], std_devs: Sequence[fl
     return call(_SIGNATURES['reactance_capacitor_propagate'], ((values, std_devs, correlation),))
 
 
-def reactance_capacitor_u(frequencyHz: tuple[float, float], capacitanceF: tuple[float, float]) -> list[Any]:
+def reactance_capacitor_u(frequency_hz: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
     """Like `reactance_capacitor`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, F -> ohm.
@@ -2335,12 +2332,12 @@ def reactance_capacitor_u(frequencyHz: tuple[float, float], capacitanceF: tuple[
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> reactance_capacitor_u(frequencyHz=..., capacitanceF=...)
+        >>> reactance_capacitor_u(frequency_hz=..., capacitance_f=...)
     """
-    return call(_SIGNATURES['reactance_capacitor_u'], (frequencyHz, capacitanceF))
+    return call(_SIGNATURES['reactance_capacitor_u'], (frequency_hz, capacitance_f))
 
 
-def reactance_inductor(frequencyHz: float, inductanceH: float) -> float:
+def reactance_inductor(frequency_hz: float, inductance_h: float) -> float:
     """Calls `reactance_inductor` of the Rust crate.
 
     Units: Hz, H -> ohm.
@@ -2351,10 +2348,10 @@ def reactance_inductor(frequencyHz: float, inductanceH: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> reactance_inductor(frequencyHz=3.319160894183645, inductanceH=0.12381391771971496)
-        (the result is in the README)
+        >>> reactance_inductor(frequency_hz=3.319160894183645, inductance_h=0.12381391771971496)
+        # about 2.58213
     """
-    return call(_SIGNATURES['reactance_inductor'], (frequencyHz, inductanceH))
+    return call(_SIGNATURES['reactance_inductor'], (frequency_hz, inductance_h))
 
 
 def reactance_inductor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2374,7 +2371,7 @@ def reactance_inductor_propagate(values: Sequence[float], std_devs: Sequence[flo
     return call(_SIGNATURES['reactance_inductor_propagate'], ((values, std_devs, correlation),))
 
 
-def reactance_inductor_u(frequencyHz: tuple[float, float], inductanceH: tuple[float, float]) -> list[Any]:
+def reactance_inductor_u(frequency_hz: tuple[float, float], inductance_h: tuple[float, float]) -> list[Any]:
     """Like `reactance_inductor`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: Hz, H -> ohm.
@@ -2385,9 +2382,9 @@ def reactance_inductor_u(frequencyHz: tuple[float, float], inductanceH: tuple[fl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> reactance_inductor_u(frequencyHz=..., inductanceH=...)
+        >>> reactance_inductor_u(frequency_hz=..., inductance_h=...)
     """
-    return call(_SIGNATURES['reactance_inductor_u'], (frequencyHz, inductanceH))
+    return call(_SIGNATURES['reactance_inductor_u'], (frequency_hz, inductance_h))
 
 
 def resistor_best_pair(value: float, series: str) -> list[Any]:
@@ -2406,7 +2403,7 @@ def resistor_best_pair(value: float, series: str) -> list[Any]:
     return call(_SIGNATURES['resistor_best_pair'], (value, series))
 
 
-def resistor_color_code(value: float, tolerancePercent: float, bands: int) -> list[str]:
+def resistor_color_code(value: float, tolerance_percent: float, bands: int) -> list[str]:
     """Calls `resistor_color_code` of the Rust crate.
 
     Units: ohm, percent.
@@ -2417,12 +2414,12 @@ def resistor_color_code(value: float, tolerancePercent: float, bands: int) -> li
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> resistor_color_code(value=..., tolerancePercent=..., bands=...)
+        >>> resistor_color_code(value=..., tolerance_percent=..., bands=...)
     """
-    return call(_SIGNATURES['resistor_color_code'], (value, tolerancePercent, bands))
+    return call(_SIGNATURES['resistor_color_code'], (value, tolerance_percent, bands))
 
 
-def resistor_color_code_propagate(tolerancePercent: float, bands: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
+def resistor_color_code_propagate(tolerance_percent: float, bands: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `resistor_color_code`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
 
@@ -2434,12 +2431,12 @@ def resistor_color_code_propagate(tolerancePercent: float, bands: int, values: S
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> resistor_color_code_propagate(tolerancePercent=..., bands=..., values=..., std_devs=...)
+        >>> resistor_color_code_propagate(tolerance_percent=..., bands=..., values=..., std_devs=...)
     """
-    return call(_SIGNATURES['resistor_color_code_propagate'], (tolerancePercent, bands, (values, std_devs, correlation)))
+    return call(_SIGNATURES['resistor_color_code_propagate'], (tolerance_percent, bands, (values, std_devs, correlation)))
 
 
-def resistor_color_code_u(value: tuple[float, float], tolerancePercent: float, bands: int) -> list[Any]:
+def resistor_color_code_u(value: tuple[float, float], tolerance_percent: float, bands: int) -> list[Any]:
     """Like `resistor_color_code`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, percent.
@@ -2450,9 +2447,9 @@ def resistor_color_code_u(value: tuple[float, float], tolerancePercent: float, b
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> resistor_color_code_u(value=..., tolerancePercent=..., bands=...)
+        >>> resistor_color_code_u(value=..., tolerance_percent=..., bands=...)
     """
-    return call(_SIGNATURES['resistor_color_code_u'], (value, tolerancePercent, bands))
+    return call(_SIGNATURES['resistor_color_code_u'], (value, tolerance_percent, bands))
 
 
 def resistor_from_colors(bands: Sequence[str]) -> list[Any]:
@@ -2487,7 +2484,7 @@ def resistor_from_mark(text: str) -> float:
     return call(_SIGNATURES['resistor_from_mark'], (text,))
 
 
-def rl_cutoff_hz(r: float, inductanceH: float) -> float:
+def rl_cutoff_hz(r: float, inductance_h: float) -> float:
     """Calls `rl_cutoff_hz` of the Rust crate.
 
     Units: ohm, H -> Hz.
@@ -2498,10 +2495,10 @@ def rl_cutoff_hz(r: float, inductanceH: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rl_cutoff_hz(r=4.493723423491685, inductanceH=0.27494211352603115)
-        (the result is in the README)
+        >>> rl_cutoff_hz(r=4.493723423491685, inductance_h=0.27494211352603115)
+        # about 2.60127
     """
-    return call(_SIGNATURES['rl_cutoff_hz'], (r, inductanceH))
+    return call(_SIGNATURES['rl_cutoff_hz'], (r, inductance_h))
 
 
 def rl_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2521,7 +2518,7 @@ def rl_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], c
     return call(_SIGNATURES['rl_cutoff_hz_propagate'], ((values, std_devs, correlation),))
 
 
-def rl_cutoff_hz_u(r: tuple[float, float], inductanceH: tuple[float, float]) -> list[Any]:
+def rl_cutoff_hz_u(r: tuple[float, float], inductance_h: tuple[float, float]) -> list[Any]:
     """Like `rl_cutoff_hz`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm, H -> Hz.
@@ -2532,12 +2529,12 @@ def rl_cutoff_hz_u(r: tuple[float, float], inductanceH: tuple[float, float]) -> 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rl_cutoff_hz_u(r=..., inductanceH=...)
+        >>> rl_cutoff_hz_u(r=..., inductance_h=...)
     """
-    return call(_SIGNATURES['rl_cutoff_hz_u'], (r, inductanceH))
+    return call(_SIGNATURES['rl_cutoff_hz_u'], (r, inductance_h))
 
 
-def rl_time_constant(inductanceH: float, r: float) -> float:
+def rl_time_constant(inductance_h: float, r: float) -> float:
     """Calls `rl_time_constant` of the Rust crate.
 
     Units: H, ohm -> s.
@@ -2548,10 +2545,10 @@ def rl_time_constant(inductanceH: float, r: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rl_time_constant(inductanceH=0.15541514358279532, r=1.572414985137464)
-        (the result is in the README)
+        >>> rl_time_constant(inductance_h=0.15541514358279532, r=1.572414985137464)
+        # about 0.0988385
     """
-    return call(_SIGNATURES['rl_time_constant'], (inductanceH, r))
+    return call(_SIGNATURES['rl_time_constant'], (inductance_h, r))
 
 
 def rl_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2571,7 +2568,7 @@ def rl_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float
     return call(_SIGNATURES['rl_time_constant_propagate'], ((values, std_devs, correlation),))
 
 
-def rl_time_constant_u(inductanceH: tuple[float, float], r: tuple[float, float]) -> list[Any]:
+def rl_time_constant_u(inductance_h: tuple[float, float], r: tuple[float, float]) -> list[Any]:
     """Like `rl_time_constant`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: H, ohm -> s.
@@ -2582,9 +2579,9 @@ def rl_time_constant_u(inductanceH: tuple[float, float], r: tuple[float, float])
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> rl_time_constant_u(inductanceH=..., r=...)
+        >>> rl_time_constant_u(inductance_h=..., r=...)
     """
-    return call(_SIGNATURES['rl_time_constant_u'], (inductanceH, r))
+    return call(_SIGNATURES['rl_time_constant_u'], (inductance_h, r))
 
 
 def series(values: Sequence[float]) -> float:
@@ -2647,7 +2644,6 @@ def timer_555_astable(ra: float, rb: float, c: float) -> list[float]:
 
     Example:
         >>> timer_555_astable(ra=22991.2406265076, rb=659860.1415533979, c=3.7684057295188005e-07)
-        (the result is in the README)
     """
     return call(_SIGNATURES['timer_555_astable'], (ra, rb, c))
 
@@ -2697,7 +2693,7 @@ def timer_555_monostable(r: float, c: float) -> float:
 
     Example:
         >>> timer_555_monostable(r=6029.545004078133, c=1.8052092288717798e-07)
-        (the result is in the README)
+        # about 0.00119579
     """
     return call(_SIGNATURES['timer_555_monostable'], (r, c))
 
@@ -2735,7 +2731,7 @@ def timer_555_monostable_u(r: tuple[float, float], c: tuple[float, float]) -> li
     return call(_SIGNATURES['timer_555_monostable_u'], (r, c))
 
 
-def timer_555_parts(frequencyHz: float, duty: float, series: str, c: float) -> list[Any]:
+def timer_555_parts(frequency_hz: float, duty: float, series: str, c: float) -> list[Any]:
     """Calls `timer_555_parts` of the Rust crate.
 
     Units: Hz, none, series, F -> ohm, ohm.
@@ -2746,9 +2742,9 @@ def timer_555_parts(frequencyHz: float, duty: float, series: str, c: float) -> l
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> timer_555_parts(frequencyHz=..., duty=..., series=..., c=...)
+        >>> timer_555_parts(frequency_hz=..., duty=..., series=..., c=...)
     """
-    return call(_SIGNATURES['timer_555_parts'], (frequencyHz, duty, series, c))
+    return call(_SIGNATURES['timer_555_parts'], (frequency_hz, duty, series, c))
 
 
 def tolerance(value: float, percent: float) -> list[float]:
@@ -2767,7 +2763,7 @@ def tolerance(value: float, percent: float) -> list[float]:
     return call(_SIGNATURES['tolerance'], (value, percent))
 
 
-def voltage_divider(vIn: float, rTop: float, rBottom: float) -> float:
+def voltage_divider(v_in: float, r_top: float, r_bottom: float) -> float:
     """Calls `voltage_divider` of the Rust crate.
 
     Units: V, ohm, ohm -> V.
@@ -2778,13 +2774,13 @@ def voltage_divider(vIn: float, rTop: float, rBottom: float) -> float:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> voltage_divider(vIn=-857591.8173796142, rTop=4.565144820764146, rBottom=3.641549892785962)
-        (the result is in the README)
+        >>> voltage_divider(v_in=-857591.8173796142, r_top=4.565144820764146, r_bottom=3.641549892785962)
+        # about -380539
     """
-    return call(_SIGNATURES['voltage_divider'], (vIn, rTop, rBottom))
+    return call(_SIGNATURES['voltage_divider'], (v_in, r_top, r_bottom))
 
 
-def voltage_divider_loaded(vIn: float, rTop: float, rBottom: float, rLoad: float) -> float:
+def voltage_divider_loaded(v_in: float, r_top: float, r_bottom: float, r_load: float) -> float:
     """Calls `voltage_divider_loaded` of the Rust crate.
 
     Units: V, ohm, ohm, ohm -> V.
@@ -2795,10 +2791,10 @@ def voltage_divider_loaded(vIn: float, rTop: float, rBottom: float, rLoad: float
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> voltage_divider_loaded(vIn=-0.11822795490676204, rTop=0.011401444495026777, rBottom=7.211547747500812, rLoad=405511.5866735033)
-        (the result is in the README)
+        >>> voltage_divider_loaded(v_in=-0.11822795490676204, r_top=0.011401444495026777, r_bottom=7.211547747500812, r_load=405511.5866735033)
+        # about -0.118041
     """
-    return call(_SIGNATURES['voltage_divider_loaded'], (vIn, rTop, rBottom, rLoad))
+    return call(_SIGNATURES['voltage_divider_loaded'], (v_in, r_top, r_bottom, r_load))
 
 
 def voltage_divider_loaded_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2818,7 +2814,7 @@ def voltage_divider_loaded_propagate(values: Sequence[float], std_devs: Sequence
     return call(_SIGNATURES['voltage_divider_loaded_propagate'], ((values, std_devs, correlation),))
 
 
-def voltage_divider_loaded_u(vIn: tuple[float, float], rTop: tuple[float, float], rBottom: tuple[float, float], rLoad: tuple[float, float]) -> list[Any]:
+def voltage_divider_loaded_u(v_in: tuple[float, float], r_top: tuple[float, float], r_bottom: tuple[float, float], r_load: tuple[float, float]) -> list[Any]:
     """Like `voltage_divider_loaded`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm, ohm, ohm -> V.
@@ -2829,9 +2825,9 @@ def voltage_divider_loaded_u(vIn: tuple[float, float], rTop: tuple[float, float]
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> voltage_divider_loaded_u(vIn=..., rTop=..., rBottom=..., rLoad=...)
+        >>> voltage_divider_loaded_u(v_in=..., r_top=..., r_bottom=..., r_load=...)
     """
-    return call(_SIGNATURES['voltage_divider_loaded_u'], (vIn, rTop, rBottom, rLoad))
+    return call(_SIGNATURES['voltage_divider_loaded_u'], (v_in, r_top, r_bottom, r_load))
 
 
 def voltage_divider_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2851,7 +2847,7 @@ def voltage_divider_propagate(values: Sequence[float], std_devs: Sequence[float]
     return call(_SIGNATURES['voltage_divider_propagate'], ((values, std_devs, correlation),))
 
 
-def voltage_divider_u(vIn: tuple[float, float], rTop: tuple[float, float], rBottom: tuple[float, float]) -> list[Any]:
+def voltage_divider_u(v_in: tuple[float, float], r_top: tuple[float, float], r_bottom: tuple[float, float]) -> list[Any]:
     """Like `voltage_divider`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm, ohm -> V.
@@ -2862,9 +2858,9 @@ def voltage_divider_u(vIn: tuple[float, float], rTop: tuple[float, float], rBott
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> voltage_divider_u(vIn=..., rTop=..., rBottom=...)
+        >>> voltage_divider_u(v_in=..., r_top=..., r_bottom=...)
     """
-    return call(_SIGNATURES['voltage_divider_u'], (vIn, rTop, rBottom))
+    return call(_SIGNATURES['voltage_divider_u'], (v_in, r_top, r_bottom))
 
 
 def watt_from_dbm(dbm: float) -> float:
@@ -2879,7 +2875,7 @@ def watt_from_dbm(dbm: float) -> float:
 
     Example:
         >>> watt_from_dbm(dbm=-4.7827599466587145)
-        (the result is in the README)
+        # about 0.000332448
     """
     return call(_SIGNATURES['watt_from_dbm'], (dbm,))
 
@@ -2929,7 +2925,7 @@ def wheatstone_unknown(r1: float, r2: float, r3: float) -> float:
 
     Example:
         >>> wheatstone_unknown(r1=266515.65142784675, r2=0.7779866800885463, r3=0.009189867743985126)
-        (the result is in the README)
+        # about 2.68262e-08
     """
     return call(_SIGNATURES['wheatstone_unknown'], (r1, r2, r3))
 
@@ -2967,7 +2963,7 @@ def wheatstone_unknown_u(r1: tuple[float, float], r2: tuple[float, float], r3: t
     return call(_SIGNATURES['wheatstone_unknown_u'], (r1, r2, r3))
 
 
-def wheatstone_voltage(vIn: float, r1: float, r2: float, r3: float, r4: float) -> float:
+def wheatstone_voltage(v_in: float, r1: float, r2: float, r3: float, r4: float) -> float:
     """Calls `wheatstone_voltage` of the Rust crate.
 
     Units: V, ohm x4 -> V.
@@ -2978,10 +2974,10 @@ def wheatstone_voltage(vIn: float, r1: float, r2: float, r3: float, r4: float) -
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wheatstone_voltage(vIn=0.3082459686355659, r1=6349.2678920159115, r2=32154.613637179795, r3=0.012207720951224332, r4=568002.6581994941)
-        (the result is in the README)
+        >>> wheatstone_voltage(v_in=0.3082459686355659, r1=6349.2678920159115, r2=32154.613637179795, r3=0.012207720951224332, r4=568002.6581994941)
+        # about -0.29173
     """
-    return call(_SIGNATURES['wheatstone_voltage'], (vIn, r1, r2, r3, r4))
+    return call(_SIGNATURES['wheatstone_voltage'], (v_in, r1, r2, r3, r4))
 
 
 def wheatstone_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3001,7 +2997,7 @@ def wheatstone_voltage_propagate(values: Sequence[float], std_devs: Sequence[flo
     return call(_SIGNATURES['wheatstone_voltage_propagate'], ((values, std_devs, correlation),))
 
 
-def wheatstone_voltage_u(vIn: tuple[float, float], r1: tuple[float, float], r2: tuple[float, float], r3: tuple[float, float], r4: tuple[float, float]) -> list[Any]:
+def wheatstone_voltage_u(v_in: tuple[float, float], r1: tuple[float, float], r2: tuple[float, float], r3: tuple[float, float], r4: tuple[float, float]) -> list[Any]:
     """Like `wheatstone_voltage`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: V, ohm x4 -> V.
@@ -3012,12 +3008,12 @@ def wheatstone_voltage_u(vIn: tuple[float, float], r1: tuple[float, float], r2: 
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wheatstone_voltage_u(vIn=..., r1=..., r2=..., r3=..., r4=...)
+        >>> wheatstone_voltage_u(v_in=..., r1=..., r2=..., r3=..., r4=...)
     """
-    return call(_SIGNATURES['wheatstone_voltage_u'], (vIn, r1, r2, r3, r4))
+    return call(_SIGNATURES['wheatstone_voltage_u'], (v_in, r1, r2, r3, r4))
 
 
-def wire_resistance(lengthM: float, areaM2: float, resistivityOhmM: float) -> float:
+def wire_resistance(length_m: float, area_m2: float, resistivity_ohm_m: float) -> float:
     """Calls `wire_resistance` of the Rust crate.
 
     Units: m, m^2, ohm m -> ohm.
@@ -3028,9 +3024,9 @@ def wire_resistance(lengthM: float, areaM2: float, resistivityOhmM: float) -> fl
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wire_resistance(lengthM=..., areaM2=..., resistivityOhmM=...)
+        >>> wire_resistance(length_m=..., area_m2=..., resistivity_ohm_m=...)
     """
-    return call(_SIGNATURES['wire_resistance'], (lengthM, areaM2, resistivityOhmM))
+    return call(_SIGNATURES['wire_resistance'], (length_m, area_m2, resistivity_ohm_m))
 
 
 def wire_resistance_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3050,7 +3046,7 @@ def wire_resistance_propagate(values: Sequence[float], std_devs: Sequence[float]
     return call(_SIGNATURES['wire_resistance_propagate'], ((values, std_devs, correlation),))
 
 
-def wire_resistance_u(lengthM: tuple[float, float], areaM2: tuple[float, float], resistivityOhmM: tuple[float, float]) -> list[Any]:
+def wire_resistance_u(length_m: tuple[float, float], area_m2: tuple[float, float], resistivity_ohm_m: tuple[float, float]) -> list[Any]:
     """Like `wire_resistance`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: m, m^2, ohm m -> ohm.
@@ -3061,12 +3057,12 @@ def wire_resistance_u(lengthM: tuple[float, float], areaM2: tuple[float, float],
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wire_resistance_u(lengthM=..., areaM2=..., resistivityOhmM=...)
+        >>> wire_resistance_u(length_m=..., area_m2=..., resistivity_ohm_m=...)
     """
-    return call(_SIGNATURES['wire_resistance_u'], (lengthM, areaM2, resistivityOhmM))
+    return call(_SIGNATURES['wire_resistance_u'], (length_m, area_m2, resistivity_ohm_m))
 
 
-def wye_to_delta(rA: float, rB: float, rC: float) -> list[float]:
+def wye_to_delta(r_a: float, r_b: float, r_c: float) -> list[float]:
     """Calls `wye_to_delta` of the Rust crate.
 
     Units: ohm x3 -> ohm x3.
@@ -3077,10 +3073,9 @@ def wye_to_delta(rA: float, rB: float, rC: float) -> list[float]:
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wye_to_delta(rA=1285.1163477029165, rB=0.06885520807893324, rC=604158.307567403)
-        (the result is in the README)
+        >>> wye_to_delta(r_a=1285.1163477029165, r_b=0.06885520807893324, r_c=604158.307567403)
     """
-    return call(_SIGNATURES['wye_to_delta'], (rA, rB, rC))
+    return call(_SIGNATURES['wye_to_delta'], (r_a, r_b, r_c))
 
 
 def wye_to_delta_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3100,7 +3095,7 @@ def wye_to_delta_propagate(values: Sequence[float], std_devs: Sequence[float], c
     return call(_SIGNATURES['wye_to_delta_propagate'], ((values, std_devs, correlation),))
 
 
-def wye_to_delta_u(rA: tuple[float, float], rB: tuple[float, float], rC: tuple[float, float]) -> list[list[Any]]:
+def wye_to_delta_u(r_a: tuple[float, float], r_b: tuple[float, float], r_c: tuple[float, float]) -> list[list[Any]]:
     """Like `wye_to_delta`, but each input is a pair (value, std_dev) and the result has a spread.
 
     Units: ohm x3 -> ohm x3.
@@ -3111,9 +3106,9 @@ def wye_to_delta_u(rA: tuple[float, float], rB: tuple[float, float], rC: tuple[f
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
 
     Example:
-        >>> wye_to_delta_u(rA=..., rB=..., rC=...)
+        >>> wye_to_delta_u(r_a=..., r_b=..., r_c=...)
     """
-    return call(_SIGNATURES['wye_to_delta_u'], (rA, rB, rC))
+    return call(_SIGNATURES['wye_to_delta_u'], (r_a, r_b, r_c))
 
 
 def e_series_values(series: str) -> list[int]:

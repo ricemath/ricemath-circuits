@@ -7,6 +7,7 @@ between the two marker lines.
 """
 import importlib.util
 import pprint
+import re
 import sys
 from pathlib import Path
 
@@ -91,6 +92,20 @@ def params(args):
     return out
 
 
+def decamel(name):
+    return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), name)
+
+
+def fix_names(items):
+    out = []
+    for item in items:
+        item = dict(item, n=decamel(item["n"]))
+        if isinstance(item.get("count"), str):
+            item["count"] = decamel(item["count"])
+        out.append(item)
+    return out
+
+
 def snake(sym):
     return sym.removeprefix("rm_circuits_")
 
@@ -146,7 +161,9 @@ def build_function(name, sym, sig, fx, table):
     doc.append("Example:")
     if ex:
         doc.append(f"    >>> {ex}")
-        doc.append("    (the result is in the README)")
+        got = fx[base][1]
+        if len(outs) == 1 and outs[0]["t"] == "f64" and len(got) >= 1:
+            doc.append(f"    # about {float(got[0]):.6g}")
     else:
         names = ", ".join(f"{n}=..." for n, _, d in ps if not d)
         doc.append(f"    >>> {name}({names})")
@@ -164,7 +181,7 @@ def build():
     fx = fixtures()
     sigs = {}
     for camel_name, sig in table.items():
-        sigs[snake(sig["sym"])] = {"sym": sig["sym"], "args": sig["args"], "outs": sig["outs"]}
+        sigs[snake(sig["sym"])] = {"sym": sig["sym"], "args": fix_names(sig["args"]), "outs": fix_names(sig["outs"])}
     head = ('"""The call table of pyrmathcircuits. Written by tools/gen_python.py. Do not edit by hand."""\n'
             "from typing import Any\n\nSIGNATURES: dict[str, dict[str, Any]] = " + pprint.pformat(sigs, width=110) + "\n")
     body = ['"""One Python function for each C function. Written by tools/gen_python.py. Do not edit by hand."""',
