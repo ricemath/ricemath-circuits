@@ -1,3 +1,82 @@
+# ricemath-circuits for Java
+
+Everyday electronics formulas for Java: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result.
+
+The package is `com.ricemath.circuits`. It needs Java 22 or newer. It uses the Foreign Function and Memory API, so it has no JNI code and no other package.
+
+## Install
+
+The package calls the C library `ricemath_circuits_capi`. Build the library and the package from a copy of the repository:
+
+```sh
+cargo build --release --offline --locked -p ricemath-circuits-capi
+javac --release 22 -d classes $(find java/src/main -name '*.java')
+```
+
+Put the folder `classes` on the class path. Start Java with `--enable-native-access=ALL-UNNAMED`.
+
+The package looks for the C library in this order:
+
+1. the file named by the system property `ricemath.circuits.lib`;
+2. the file named by the environment variable `RICEMATH_CIRCUITS_LIB`;
+3. a library packed in the jar;
+4. the system library path (the file `libricemath_circuits_capi.so`, `libricemath_circuits_capi.dylib` or `ricemath_circuits_capi.dll`).
+
+When none works, the error says which property and which file name to set.
+
+## Example
+
+```java
+import com.ricemath.circuits.*;
+import java.util.Arrays;
+
+public class Example {
+    public static void main(String[] args) {
+        System.out.println(Circuits.rcCutoffHz(10000.0, 1e-8));
+        System.out.println(Arrays.toString(Circuits.resistorColorCode(4700.0, 5.0, 4)));
+        System.out.println(Circuits.bandwidthHzU(new Measured(1000.0, 10.0), new Measured(5.0, 0.1)));
+        try {
+            Circuits.rcCutoffHz(-1.0, 1e-8);
+        } catch (CircuitsException error) {
+            System.out.println(error.kind() + " " + error.argument() + " " + error.reason());
+        }
+    }
+}
+```
+
+Output:
+
+```text
+1591.5494309189535
+[YELLOW, VIOLET, RED, GOLD]
+Uncertain[value=200.0, stdDev=4.47213595499958, warning=NONE]
+INVALID r must be above 0
+```
+
+## How to read an error
+
+Every error is a `CircuitsException`. It is an unchecked exception. It has three fields:
+
+- `kind()`: `INVALID` (an input is not valid), `LENGTH` (a length is wrong), `OVERFLOW` (a number does not fit), `NULL` (a value is missing), `INTERNAL` or `LIBRARY` (the C library could not be loaded);
+- `argument()`: the name of the argument that was rejected;
+- `reason()`: the reason, in plain words.
+
+After an error, the program goes on. The library keeps no state between calls.
+
+## Values
+
+- A number is a `double`. The library has only the `double` form, so there is no `float` overload.
+- A list of numbers is a `double[]`. A pair (value, standard deviation) is a `Measured`. A series is an `ESeries` (`E3` to `E192`). A colour is a `Color`.
+- A result with a spread is an `Uncertain` (`value`, `stdDev`, `warning`). A `Propagated` result has the gradient too.
+- An impedance is an `Impedance`, a 555 timer result is an `Astable555`, a best pair of parts is a `ResistorPair` or a `PartPair`.
+- `parallelExact` takes unsigned 64-bit integers in a `long[]` and gives a `Fraction`. Read its parts with `Long.toUnsignedString`.
+- The units are in each method: volt, ohm, farad, henry, hertz, second, watt. See also `docs/pages/functions.md` for the plain words of each function.
+- The methods may be called from several threads at the same time. Each call uses its own memory and keeps none after the call.
+
+## Functions
+
+Each method has the Java name (lowerCamelCase) of the C function. The forms `...U` take `Measured` inputs; the forms `...Propagate` take `values`, `stdDevs` and a `correlation` matrix (or `null`).
+
 <!-- functions:begin (written by java/gen/gen_java.py) -->
 | Method | Result | Units |
 | --- | --- | --- |
@@ -191,3 +270,13 @@
 | `wyeToDeltaPropagate(double[] values, double[] stdDevs, double[][] correlation)` | `PropagatedSet` | ohm x3 -> ohm x3 |
 | `wyeToDeltaU(Measured rA, Measured rB, Measured rC)` | `Uncertain[]` | ohm x3 -> ohm x3 |
 <!-- functions:end -->
+
+## Functions with no Java method
+
+None. Every function of the C header has a Java method. No function takes a callback, so the package has no functional interface. No function has an `f32` form, so there is no `float` overload.
+
+## Release notes
+
+- Unreleased: first version. One method for each function of the C library, records for the structure results, `CircuitsException` with kind, argument and reason, and a loader for the C library.
+
+More: https://github.com/ricemath/ricemath-circuits/tree/main/java

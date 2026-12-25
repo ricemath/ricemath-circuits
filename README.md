@@ -8,6 +8,8 @@ Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/cir
 
 Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
 
+Java programs can use the package in `java/` (`com.ricemath.circuits`); see java/README.md.
+
 Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
