@@ -108,9 +108,9 @@ sub _pair {
     return ( _number( $value->[0], "$name.value" ), _number( $value->[1], "$name.std_dev" ) );
 }
 
-sub _pointer {
-    my ($buffer) = @_;
-    my ($pointer) = scalar_to_buffer($buffer);
+# The pointer is of the caller's own string, so the caller keeps it alive. Do not copy @_ here.
+sub _pointer {    ## no critic (RequireArgUnpacking)
+    my ($pointer) = scalar_to_buffer( $_[0] );
     return $pointer;
 }
 
@@ -153,7 +153,7 @@ sub _put {
     }
     $buffer .= "\0";
     push @{$keep}, $buffer;
-    return ( _pointer($buffer), $count );
+    return ( _pointer( $keep->[-1] ), $count );
 }
 
 sub _group {
@@ -170,10 +170,10 @@ sub _group {
         _fail( 'length', 'correlation', 'must have ' . $size * $size . ' items' ) if @flat != $size * $size;
         $correlation = pack 'd*', @flat;
     }
-    my $first  = pack 'd*', @values;
-    my $second = pack 'd*', @devs;
-    push @{$keep}, $first, $second, defined $correlation ? $correlation : ();
-    return ( _pointer($first), _pointer($second), defined $correlation ? _pointer($correlation) : undef );
+    push @{$keep}, pack( 'd*', @values ), pack( 'd*', @devs );
+    push @{$keep}, $correlation if defined $correlation;
+    return ( _pointer( $keep->[-2 + ( defined $correlation ? -1 : 0 )] ), _pointer( $keep->[ defined $correlation ? -2 : -1 ] ),
+        defined $correlation ? _pointer( $keep->[-1] ) : undef );
 }
 
 sub _warning {
