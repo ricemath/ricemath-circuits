@@ -82,7 +82,7 @@ def build_sub(name, sig):
     if "valid_range" in fields:
         text += f" Valid input: {pod_text(fields['valid_range'])}."
     text += f" Returns {ret_doc(sig['outs'])}."
-    pod = [f"=head2 {name}", "", f"    my $result = {name}({shown});", "", text, "", "=cut", ""]
+    pod = [f"=head2 {name}", "", f"Call: C<{name}({shown})>. " + text, "", "=cut"]
     if name == SPECIAL:
         code = f"sub {name} {{ return Math::RiceMath::Circuits::Core::e_series_values(@_) }}"
     else:

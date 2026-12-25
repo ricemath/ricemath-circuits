@@ -7,3 +7,4 @@
 - tests t/*.t written; running prove; next README, gate step, AGENTS/PLAN/CHANGELOG
 - gate step + docs added; running perl gate block and focused cargo tests
 - done: perl gate block green, final summary next
+- final: POD shortened to stay under 3000 lines (2740); perl block of gate green; full tools/gate.sh not run here (other languages' tools)

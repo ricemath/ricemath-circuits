@@ -229,1892 +229,1325 @@ with a L<Math::RiceMath::Circuits::Error> that has kind, name and reason. Import
 
 =head2 adc_code
 
-    my $result = adc_code($v_in, $v_ref, $bits);
-
-Calls C<rm_circuits_adc_code> of the C library. Units: V, V, none to code. Valid input: v_ref above 0; v_in from 0 to v_ref; bits 1 to 24. Returns an integer.
+Call: C<adc_code($v_in, $v_ref, $bits)>. Calls C<rm_circuits_adc_code> of the C library. Units: V, V, none to code. Valid input: v_ref above 0; v_in from 0 to v_ref; bits 1 to 24. Returns an integer.
 
 =cut
-
 sub adc_code { return call( 'adc_code', 'v_in:f64 v_ref:f64 bits:u32 > out:u32', @_ ) }
 
 =head2 adc_voltage
 
-    my $result = adc_voltage($code, $v_ref, $bits);
-
-Calls C<rm_circuits_adc_voltage> of the C library. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a number.
+Call: C<adc_voltage($code, $v_ref, $bits)>. Calls C<rm_circuits_adc_voltage> of the C library. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a number.
 
 =cut
-
 sub adc_voltage { return call( 'adc_voltage', 'code:u32 v_ref:f64 bits:u32 > out:f64', @_ ) }
 
 =head2 adc_voltage_propagate
 
-    my $result = adc_voltage_propagate($code, $bits, $values, $std_devs, $correlation);
-
-Like C<adc_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<adc_voltage_propagate($code, $bits, $values, $std_devs, $correlation)>. Like C<adc_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub adc_voltage_propagate { return call( 'adc_voltage_propagate', 'code:u32 bits:u32 input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 adc_voltage_u
 
-    my $result = adc_voltage_u($code, $v_ref, $bits);
-
-Like C<adc_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<adc_voltage_u($code, $v_ref, $bits)>. Like C<adc_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: code, V, none to V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub adc_voltage_u { return call( 'adc_voltage_u', 'code:u32 v_ref:measured bits:u32 > out:uncertain', @_ ) }
 
 =head2 amplitude_ratio_from_db
 
-    my $result = amplitude_ratio_from_db($db);
-
-Calls C<rm_circuits_amplitude_ratio_from_db> of the C library. Units: dB to none. Valid input: db finite; result finite. Returns a number.
+Call: C<amplitude_ratio_from_db($db)>. Calls C<rm_circuits_amplitude_ratio_from_db> of the C library. Units: dB to none. Valid input: db finite; result finite. Returns a number.
 
 =cut
-
 sub amplitude_ratio_from_db { return call( 'amplitude_ratio_from_db', 'db:f64 > out:f64', @_ ) }
 
 =head2 amplitude_ratio_from_db_propagate
 
-    my $result = amplitude_ratio_from_db_propagate($values, $std_devs, $correlation);
-
-Like C<amplitude_ratio_from_db>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dB to none. Valid input: db finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<amplitude_ratio_from_db_propagate($values, $std_devs, $correlation)>. Like C<amplitude_ratio_from_db>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dB to none. Valid input: db finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub amplitude_ratio_from_db_propagate { return call( 'amplitude_ratio_from_db_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 amplitude_ratio_from_db_u
 
-    my $result = amplitude_ratio_from_db_u($db);
-
-Like C<amplitude_ratio_from_db>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dB to none. Valid input: db finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<amplitude_ratio_from_db_u($db)>. Like C<amplitude_ratio_from_db>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dB to none. Valid input: db finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub amplitude_ratio_from_db_u { return call( 'amplitude_ratio_from_db_u', 'db:measured > out:uncertain', @_ ) }
 
 =head2 awg_area_mm2
 
-    my $result = awg_area_mm2($gauge);
-
-Calls C<rm_circuits_awg_area_mm2> of the C library. Units: mm^2. Valid input: gauge from -3 (4/0) to 60. Returns a number.
+Call: C<awg_area_mm2($gauge)>. Calls C<rm_circuits_awg_area_mm2> of the C library. Units: mm^2. Valid input: gauge from -3 (4/0) to 60. Returns a number.
 
 =cut
-
 sub awg_area_mm2 { return call( 'awg_area_mm2', 'gauge:i32 > out:f64', @_ ) }
 
 =head2 awg_diameter_mm
 
-    my $result = awg_diameter_mm($gauge);
-
-Calls C<rm_circuits_awg_diameter_mm> of the C library. Units: mm. Valid input: gauge from -3 (4/0) to 60. Returns a number.
+Call: C<awg_diameter_mm($gauge)>. Calls C<rm_circuits_awg_diameter_mm> of the C library. Units: mm. Valid input: gauge from -3 (4/0) to 60. Returns a number.
 
 =cut
-
 sub awg_diameter_mm { return call( 'awg_diameter_mm', 'gauge:i32 > out:f64', @_ ) }
 
 =head2 awg_from_diameter_mm
 
-    my $result = awg_from_diameter_mm($diameter_mm);
-
-Calls C<rm_circuits_awg_from_diameter_mm> of the C library. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a number.
+Call: C<awg_from_diameter_mm($diameter_mm)>. Calls C<rm_circuits_awg_from_diameter_mm> of the C library. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a number.
 
 =cut
-
 sub awg_from_diameter_mm { return call( 'awg_from_diameter_mm', 'diameter_mm:f64 > out:f64', @_ ) }
 
 =head2 awg_from_diameter_mm_propagate
 
-    my $result = awg_from_diameter_mm_propagate($values, $std_devs, $correlation);
-
-Like C<awg_from_diameter_mm>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<awg_from_diameter_mm_propagate($values, $std_devs, $correlation)>. Like C<awg_from_diameter_mm>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub awg_from_diameter_mm_propagate { return call( 'awg_from_diameter_mm_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 awg_from_diameter_mm_u
 
-    my $result = awg_from_diameter_mm_u($diameter_mm);
-
-Like C<awg_from_diameter_mm>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<awg_from_diameter_mm_u($diameter_mm)>. Like C<awg_from_diameter_mm>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub awg_from_diameter_mm_u { return call( 'awg_from_diameter_mm_u', 'diameter_mm:measured > out:uncertain', @_ ) }
 
 =head2 bandwidth_hz
 
-    my $result = bandwidth_hz($center_hz, $q);
-
-Calls C<rm_circuits_bandwidth_hz> of the C library. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a number.
+Call: C<bandwidth_hz($center_hz, $q)>. Calls C<rm_circuits_bandwidth_hz> of the C library. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a number.
 
 =cut
-
 sub bandwidth_hz { return call( 'bandwidth_hz', 'center_hz:f64 q:f64 > out:f64', @_ ) }
 
 =head2 bandwidth_hz_propagate
 
-    my $result = bandwidth_hz_propagate($values, $std_devs, $correlation);
-
-Like C<bandwidth_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<bandwidth_hz_propagate($values, $std_devs, $correlation)>. Like C<bandwidth_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub bandwidth_hz_propagate { return call( 'bandwidth_hz_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 bandwidth_hz_u
 
-    my $result = bandwidth_hz_u($center_hz, $q);
-
-Like C<bandwidth_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<bandwidth_hz_u($center_hz, $q)>. Like C<bandwidth_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, number to Hz. Valid input: both finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub bandwidth_hz_u { return call( 'bandwidth_hz_u', 'center_hz:measured q:measured > out:uncertain', @_ ) }
 
 =head2 battery_life_h
 
-    my $result = battery_life_h($capacity_ah, $current_a);
-
-Calls C<rm_circuits_battery_life_h> of the C library. Units: Ah, A to h. Valid input: both above 0. Returns a number.
+Call: C<battery_life_h($capacity_ah, $current_a)>. Calls C<rm_circuits_battery_life_h> of the C library. Units: Ah, A to h. Valid input: both above 0. Returns a number.
 
 =cut
-
 sub battery_life_h { return call( 'battery_life_h', 'capacity_ah:f64 current_a:f64 > out:f64', @_ ) }
 
 =head2 battery_life_h_propagate
 
-    my $result = battery_life_h_propagate($values, $std_devs, $correlation);
-
-Like C<battery_life_h>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Ah, A to h. Valid input: both above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<battery_life_h_propagate($values, $std_devs, $correlation)>. Like C<battery_life_h>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Ah, A to h. Valid input: both above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub battery_life_h_propagate { return call( 'battery_life_h_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 battery_life_h_u
 
-    my $result = battery_life_h_u($capacity_ah, $current_a);
-
-Like C<battery_life_h>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Ah, A to h. Valid input: both above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<battery_life_h_u($capacity_ah, $current_a)>. Like C<battery_life_h>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Ah, A to h. Valid input: both above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub battery_life_h_u { return call( 'battery_life_h_u', 'capacity_ah:measured current_a:measured > out:uncertain', @_ ) }
 
 =head2 capacitor_energy_j
 
-    my $result = capacitor_energy_j($capacitance_f, $voltage);
-
-Calls C<rm_circuits_capacitor_energy_j> of the C library. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a number.
+Call: C<capacitor_energy_j($capacitance_f, $voltage)>. Calls C<rm_circuits_capacitor_energy_j> of the C library. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a number.
 
 =cut
-
 sub capacitor_energy_j { return call( 'capacitor_energy_j', 'capacitance_f:f64 voltage:f64 > out:f64', @_ ) }
 
 =head2 capacitor_energy_j_propagate
 
-    my $result = capacitor_energy_j_propagate($values, $std_devs, $correlation);
-
-Like C<capacitor_energy_j>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<capacitor_energy_j_propagate($values, $std_devs, $correlation)>. Like C<capacitor_energy_j>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub capacitor_energy_j_propagate { return call( 'capacitor_energy_j_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 capacitor_energy_j_u
 
-    my $result = capacitor_energy_j_u($capacitance_f, $voltage);
-
-Like C<capacitor_energy_j>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<capacitor_energy_j_u($capacitance_f, $voltage)>. Like C<capacitor_energy_j>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: F, V to J. Valid input: capacitance finite and not negative; voltage finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub capacitor_energy_j_u { return call( 'capacitor_energy_j_u', 'capacitance_f:measured voltage:measured > out:uncertain', @_ ) }
 
 =head2 capacitor_from_mark
 
-    my $result = capacitor_from_mark($text);
-
-Calls C<rm_circuits_capacitor_from_mark> of the C library. Units: picofarad. Valid input: 1 to 4 characters, digits and at most one of p, R, n, u. Returns a number.
+Call: C<capacitor_from_mark($text)>. Calls C<rm_circuits_capacitor_from_mark> of the C library. Units: picofarad. Valid input: 1 to 4 characters, digits and at most one of p, R, n, u. Returns a number.
 
 =cut
-
 sub capacitor_from_mark { return call( 'capacitor_from_mark', 'text:text > out:f64', @_ ) }
 
 =head2 capacitors_parallel
 
-    my $result = capacitors_parallel($values);
-
-Calls C<rm_circuits_capacitors_parallel> of the C library. Units: farad. Valid input: at least one value; each finite and not negative. Returns a number.
+Call: C<capacitors_parallel($values)>. Calls C<rm_circuits_capacitors_parallel> of the C library. Units: farad. Valid input: at least one value; each finite and not negative. Returns a number.
 
 =cut
-
 sub capacitors_parallel { return call( 'capacitors_parallel', 'values:f64s > out:f64', @_ ) }
 
 =head2 capacitors_parallel_u
 
-    my $result = capacitors_parallel_u($values);
-
-Like C<capacitors_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: farad. Valid input: at least one value; each finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<capacitors_parallel_u($values)>. Like C<capacitors_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: farad. Valid input: at least one value; each finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub capacitors_parallel_u { return call( 'capacitors_parallel_u', 'values:measureds > out:uncertain', @_ ) }
 
 =head2 capacitors_series
 
-    my $result = capacitors_series($values);
-
-Calls C<rm_circuits_capacitors_series> of the C library. Units: farad. Valid input: at least one value; each finite and above 0. Returns a number.
+Call: C<capacitors_series($values)>. Calls C<rm_circuits_capacitors_series> of the C library. Units: farad. Valid input: at least one value; each finite and above 0. Returns a number.
 
 =cut
-
 sub capacitors_series { return call( 'capacitors_series', 'values:f64s > out:f64', @_ ) }
 
 =head2 capacitors_series_u
 
-    my $result = capacitors_series_u($values);
-
-Like C<capacitors_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: farad. Valid input: at least one value; each finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<capacitors_series_u($values)>. Like C<capacitors_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: farad. Valid input: at least one value; each finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub capacitors_series_u { return call( 'capacitors_series_u', 'values:measureds > out:uncertain', @_ ) }
 
 =head2 current_divider
 
-    my $result = current_divider($i_in, $r_branch, $r_other);
-
-Calls C<rm_circuits_current_divider> of the C library. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a number.
+Call: C<current_divider($i_in, $r_branch, $r_other)>. Calls C<rm_circuits_current_divider> of the C library. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a number.
 
 =cut
-
 sub current_divider { return call( 'current_divider', 'i_in:f64 r_branch:f64 r_other:f64 > out:f64', @_ ) }
 
 =head2 current_divider_propagate
 
-    my $result = current_divider_propagate($values, $std_devs, $correlation);
-
-Like C<current_divider>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<current_divider_propagate($values, $std_devs, $correlation)>. Like C<current_divider>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub current_divider_propagate { return call( 'current_divider_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 current_divider_u
 
-    my $result = current_divider_u($i_in, $r_branch, $r_other);
-
-Like C<current_divider>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<current_divider_u($i_in, $r_branch, $r_other)>. Like C<current_divider>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm, ohm to A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub current_divider_u { return call( 'current_divider_u', 'i_in:measured r_branch:measured r_other:measured > out:uncertain', @_ ) }
 
 =head2 db_from_amplitude_ratio
 
-    my $result = db_from_amplitude_ratio($ratio);
-
-Calls C<rm_circuits_db_from_amplitude_ratio> of the C library. Units: none to dB. Valid input: ratio above 0. Returns a number.
+Call: C<db_from_amplitude_ratio($ratio)>. Calls C<rm_circuits_db_from_amplitude_ratio> of the C library. Units: none to dB. Valid input: ratio above 0. Returns a number.
 
 =cut
-
 sub db_from_amplitude_ratio { return call( 'db_from_amplitude_ratio', 'ratio:f64 > out:f64', @_ ) }
 
 =head2 db_from_amplitude_ratio_propagate
 
-    my $result = db_from_amplitude_ratio_propagate($values, $std_devs, $correlation);
-
-Like C<db_from_amplitude_ratio>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none to dB. Valid input: ratio above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<db_from_amplitude_ratio_propagate($values, $std_devs, $correlation)>. Like C<db_from_amplitude_ratio>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none to dB. Valid input: ratio above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub db_from_amplitude_ratio_propagate { return call( 'db_from_amplitude_ratio_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 db_from_amplitude_ratio_u
 
-    my $result = db_from_amplitude_ratio_u($ratio);
-
-Like C<db_from_amplitude_ratio>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none to dB. Valid input: ratio above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<db_from_amplitude_ratio_u($ratio)>. Like C<db_from_amplitude_ratio>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none to dB. Valid input: ratio above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub db_from_amplitude_ratio_u { return call( 'db_from_amplitude_ratio_u', 'ratio:measured > out:uncertain', @_ ) }
 
 =head2 db_from_power_ratio
 
-    my $result = db_from_power_ratio($ratio);
-
-Calls C<rm_circuits_db_from_power_ratio> of the C library. Units: none to dB. Valid input: ratio above 0. Returns a number.
+Call: C<db_from_power_ratio($ratio)>. Calls C<rm_circuits_db_from_power_ratio> of the C library. Units: none to dB. Valid input: ratio above 0. Returns a number.
 
 =cut
-
 sub db_from_power_ratio { return call( 'db_from_power_ratio', 'ratio:f64 > out:f64', @_ ) }
 
 =head2 db_from_power_ratio_propagate
 
-    my $result = db_from_power_ratio_propagate($values, $std_devs, $correlation);
-
-Like C<db_from_power_ratio>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none to dB. Valid input: ratio above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<db_from_power_ratio_propagate($values, $std_devs, $correlation)>. Like C<db_from_power_ratio>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none to dB. Valid input: ratio above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub db_from_power_ratio_propagate { return call( 'db_from_power_ratio_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 db_from_power_ratio_u
 
-    my $result = db_from_power_ratio_u($ratio);
-
-Like C<db_from_power_ratio>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none to dB. Valid input: ratio above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<db_from_power_ratio_u($ratio)>. Like C<db_from_power_ratio>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none to dB. Valid input: ratio above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub db_from_power_ratio_u { return call( 'db_from_power_ratio_u', 'ratio:measured > out:uncertain', @_ ) }
 
 =head2 dbm_from_watt
 
-    my $result = dbm_from_watt($watt);
-
-Calls C<rm_circuits_dbm_from_watt> of the C library. Units: W to dBm. Valid input: watt above 0. Returns a number.
+Call: C<dbm_from_watt($watt)>. Calls C<rm_circuits_dbm_from_watt> of the C library. Units: W to dBm. Valid input: watt above 0. Returns a number.
 
 =cut
-
 sub dbm_from_watt { return call( 'dbm_from_watt', 'watt:f64 > out:f64', @_ ) }
 
 =head2 dbm_from_watt_propagate
 
-    my $result = dbm_from_watt_propagate($values, $std_devs, $correlation);
-
-Like C<dbm_from_watt>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: W to dBm. Valid input: watt above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<dbm_from_watt_propagate($values, $std_devs, $correlation)>. Like C<dbm_from_watt>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: W to dBm. Valid input: watt above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub dbm_from_watt_propagate { return call( 'dbm_from_watt_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 dbm_from_watt_u
 
-    my $result = dbm_from_watt_u($watt);
-
-Like C<dbm_from_watt>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: W to dBm. Valid input: watt above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<dbm_from_watt_u($watt)>. Like C<dbm_from_watt>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: W to dBm. Valid input: watt above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub dbm_from_watt_u { return call( 'dbm_from_watt_u', 'watt:measured > out:uncertain', @_ ) }
 
 =head2 delta_to_wye
 
-    my $result = delta_to_wye($r_ab, $r_bc, $r_ca);
-
-Calls C<rm_circuits_delta_to_wye> of the C library. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of numbers.
+Call: C<delta_to_wye($r_ab, $r_bc, $r_ca)>. Calls C<rm_circuits_delta_to_wye> of the C library. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of numbers.
 
 =cut
-
 sub delta_to_wye { return call( 'delta_to_wye', 'r_ab:f64 r_bc:f64 r_ca:f64 > out:f64sOut:3', @_ ) }
 
 =head2 delta_to_wye_propagate
 
-    my $result = delta_to_wye_propagate($values, $std_devs, $correlation);
-
-Like C<delta_to_wye>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
+Call: C<delta_to_wye_propagate($values, $std_devs, $correlation)>. Like C<delta_to_wye>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
 
 =cut
-
 sub delta_to_wye_propagate { return call( 'delta_to_wye_propagate', 'input:group:3 > result:uncertains:3 jacobian:f64sOut:9', @_ ) }
 
 =head2 delta_to_wye_u
 
-    my $result = delta_to_wye_u($r_ab, $r_bc, $r_ca);
-
-Like C<delta_to_wye>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of hashes with value, std_dev and warning.
+Call: C<delta_to_wye_u($r_ab, $r_bc, $r_ca)>. Like C<delta_to_wye>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of hashes with value, std_dev and warning.
 
 =cut
-
 sub delta_to_wye_u { return call( 'delta_to_wye_u', 'r_ab:measured r_bc:measured r_ca:measured > out:uncertains:3', @_ ) }
 
 =head2 divider_best_pair
 
-    my $result = divider_best_pair($ratio, $series, $total_min, $total_max);
-
-Calls C<rm_circuits_divider_best_pair> of the C library. Units: ohm. Valid input: ratio above 0 and below 1; 0 below  total_min at most total_max at most 1e15. Returns a list: top: a number; bottom: a number.
+Call: C<divider_best_pair($ratio, $series, $total_min, $total_max)>. Calls C<rm_circuits_divider_best_pair> of the C library. Units: ohm. Valid input: ratio above 0 and below 1; 0 below  total_min at most total_max at most 1e15. Returns a list: top: a number; bottom: a number.
 
 =cut
-
 sub divider_best_pair { return call( 'divider_best_pair', 'ratio:f64 series:series total_min:f64 total_max:f64 > top:f64 bottom:f64', @_ ) }
 
 =head2 e_series_above
 
-    my $result = e_series_above($value, $series);
-
-Calls C<rm_circuits_e_series_above> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
+Call: C<e_series_above($value, $series)>. Calls C<rm_circuits_e_series_above> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
 
 =cut
-
 sub e_series_above { return call( 'e_series_above', 'value:f64 series:series > out:f64', @_ ) }
 
 =head2 e_series_above_propagate
 
-    my $result = e_series_above_propagate($series, $values, $std_devs, $correlation);
-
-Like C<e_series_above>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<e_series_above_propagate($series, $values, $std_devs, $correlation)>. Like C<e_series_above>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub e_series_above_propagate { return call( 'e_series_above_propagate', 'series:series input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 e_series_above_u
 
-    my $result = e_series_above_u($value, $series);
-
-Like C<e_series_above>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<e_series_above_u($value, $series)>. Like C<e_series_above>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub e_series_above_u { return call( 'e_series_above_u', 'value:measured series:series > out:uncertain', @_ ) }
 
 =head2 e_series_below
 
-    my $result = e_series_below($value, $series);
-
-Calls C<rm_circuits_e_series_below> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
+Call: C<e_series_below($value, $series)>. Calls C<rm_circuits_e_series_below> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
 
 =cut
-
 sub e_series_below { return call( 'e_series_below', 'value:f64 series:series > out:f64', @_ ) }
 
 =head2 e_series_below_propagate
 
-    my $result = e_series_below_propagate($series, $values, $std_devs, $correlation);
-
-Like C<e_series_below>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<e_series_below_propagate($series, $values, $std_devs, $correlation)>. Like C<e_series_below>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub e_series_below_propagate { return call( 'e_series_below_propagate', 'series:series input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 e_series_below_u
 
-    my $result = e_series_below_u($value, $series);
-
-Like C<e_series_below>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<e_series_below_u($value, $series)>. Like C<e_series_below>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub e_series_below_u { return call( 'e_series_below_u', 'value:measured series:series > out:uncertain', @_ ) }
 
 =head2 e_series_values
 
-    my $result = e_series_values($series);
-
-Calls C<rm_circuits_e_series_values> of the C library. Units: mantissa times 100 (no unit). Valid input: every Series. Returns an array of integers.
+Call: C<e_series_values($series)>. Calls C<rm_circuits_e_series_values> of the C library. Units: mantissa times 100 (no unit). Valid input: every Series. Returns an array of integers.
 
 =cut
-
 sub e_series_values { return Math::RiceMath::Circuits::Core::e_series_values(@_) }
 
 =head2 identity
 
-    my $result = identity($value);
-
-Calls C<rm_circuits_identity> of the C library. Returns a number.
+Call: C<identity($value)>. Calls C<rm_circuits_identity> of the C library. Returns a number.
 
 =cut
-
 sub identity { return call( 'identity', 'value:f64 > out:f64', @_ ) }
 
 =head2 impedance_rlc_parallel
 
-    my $result = impedance_rlc_parallel($frequency_hz, $r, $inductance_h, $capacitance_f);
-
-Calls C<rm_circuits_impedance_rlc_parallel> of the C library. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns a hash with real, imag, magnitude and phase_rad.
+Call: C<impedance_rlc_parallel($frequency_hz, $r, $inductance_h, $capacitance_f)>. Calls C<rm_circuits_impedance_rlc_parallel> of the C library. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns a hash with real, imag, magnitude and phase_rad.
 
 =cut
-
 sub impedance_rlc_parallel { return call( 'impedance_rlc_parallel', 'frequency_hz:f64 r:f64 inductance_h:f64 capacitance_f:f64 > out:impedance', @_ ) }
 
 =head2 impedance_rlc_parallel_propagate
 
-    my $result = impedance_rlc_parallel_propagate($values, $std_devs, $correlation);
-
-Like C<impedance_rlc_parallel>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
+Call: C<impedance_rlc_parallel_propagate($values, $std_devs, $correlation)>. Like C<impedance_rlc_parallel>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
 
 =cut
-
 sub impedance_rlc_parallel_propagate { return call( 'impedance_rlc_parallel_propagate', 'input:group:4 > result:uncertains:4 jacobian:f64sOut:16', @_ ) }
 
 =head2 impedance_rlc_parallel_u
 
-    my $result = impedance_rlc_parallel_u($frequency_hz, $r, $inductance_h, $capacitance_f);
-
-Like C<impedance_rlc_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns an array of hashes with value, std_dev and warning.
+Call: C<impedance_rlc_parallel_u($frequency_hz, $r, $inductance_h, $capacitance_f)>. Like C<impedance_rlc_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns an array of hashes with value, std_dev and warning.
 
 =cut
-
 sub impedance_rlc_parallel_u { return call( 'impedance_rlc_parallel_u', 'frequency_hz:measured r:measured inductance_h:measured capacitance_f:measured > out:uncertains:4', @_ ) }
 
 =head2 impedance_rlc_series
 
-    my $result = impedance_rlc_series($frequency_hz, $r, $inductance_h, $capacitance_f);
-
-Calls C<rm_circuits_impedance_rlc_series> of the C library. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns a hash with real, imag, magnitude and phase_rad.
+Call: C<impedance_rlc_series($frequency_hz, $r, $inductance_h, $capacitance_f)>. Calls C<rm_circuits_impedance_rlc_series> of the C library. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns a hash with real, imag, magnitude and phase_rad.
 
 =cut
-
 sub impedance_rlc_series { return call( 'impedance_rlc_series', 'frequency_hz:f64 r:f64 inductance_h:f64 capacitance_f:f64 > out:impedance', @_ ) }
 
 =head2 impedance_rlc_series_propagate
 
-    my $result = impedance_rlc_series_propagate($values, $std_devs, $correlation);
-
-Like C<impedance_rlc_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
+Call: C<impedance_rlc_series_propagate($values, $std_devs, $correlation)>. Like C<impedance_rlc_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
 
 =cut
-
 sub impedance_rlc_series_propagate { return call( 'impedance_rlc_series_propagate', 'input:group:4 > result:uncertains:4 jacobian:f64sOut:16', @_ ) }
 
 =head2 impedance_rlc_series_u
 
-    my $result = impedance_rlc_series_u($frequency_hz, $r, $inductance_h, $capacitance_f);
-
-Like C<impedance_rlc_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns an array of hashes with value, std_dev and warning.
+Call: C<impedance_rlc_series_u($frequency_hz, $r, $inductance_h, $capacitance_f)>. Like C<impedance_rlc_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, H, F to ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns an array of hashes with value, std_dev and warning.
 
 =cut
-
 sub impedance_rlc_series_u { return call( 'impedance_rlc_series_u', 'frequency_hz:measured r:measured inductance_h:measured capacitance_f:measured > out:uncertains:4', @_ ) }
 
 =head2 inductor_energy_j
 
-    my $result = inductor_energy_j($inductance_h, $current);
-
-Calls C<rm_circuits_inductor_energy_j> of the C library. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a number.
+Call: C<inductor_energy_j($inductance_h, $current)>. Calls C<rm_circuits_inductor_energy_j> of the C library. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a number.
 
 =cut
-
 sub inductor_energy_j { return call( 'inductor_energy_j', 'inductance_h:f64 current:f64 > out:f64', @_ ) }
 
 =head2 inductor_energy_j_propagate
 
-    my $result = inductor_energy_j_propagate($values, $std_devs, $correlation);
-
-Like C<inductor_energy_j>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<inductor_energy_j_propagate($values, $std_devs, $correlation)>. Like C<inductor_energy_j>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub inductor_energy_j_propagate { return call( 'inductor_energy_j_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 inductor_energy_j_u
 
-    my $result = inductor_energy_j_u($inductance_h, $current);
-
-Like C<inductor_energy_j>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<inductor_energy_j_u($inductance_h, $current)>. Like C<inductor_energy_j>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, A to J. Valid input: inductance finite and not negative; current finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub inductor_energy_j_u { return call( 'inductor_energy_j_u', 'inductance_h:measured current:measured > out:uncertain', @_ ) }
 
 =head2 is_e_series
 
-    my $result = is_e_series($value, $series);
-
-Calls C<rm_circuits_is_e_series> of the C library. Units: any unit. Valid input: any f64; false outside 1e-12 to 1e15. Returns 1 or 0.
+Call: C<is_e_series($value, $series)>. Calls C<rm_circuits_is_e_series> of the C library. Units: any unit. Valid input: any f64; false outside 1e-12 to 1e15. Returns 1 or 0.
 
 =cut
-
 sub is_e_series { return call( 'is_e_series', 'value:f64 series:series > out:bool', @_ ) }
 
 =head2 lc_resonance_hz
 
-    my $result = lc_resonance_hz($inductance_h, $capacitance_f);
-
-Calls C<rm_circuits_lc_resonance_hz> of the C library. Units: H, F to Hz. Valid input: both finite and above 0. Returns a number.
+Call: C<lc_resonance_hz($inductance_h, $capacitance_f)>. Calls C<rm_circuits_lc_resonance_hz> of the C library. Units: H, F to Hz. Valid input: both finite and above 0. Returns a number.
 
 =cut
-
 sub lc_resonance_hz { return call( 'lc_resonance_hz', 'inductance_h:f64 capacitance_f:f64 > out:f64', @_ ) }
 
 =head2 lc_resonance_hz_propagate
 
-    my $result = lc_resonance_hz_propagate($values, $std_devs, $correlation);
-
-Like C<lc_resonance_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, F to Hz. Valid input: both finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<lc_resonance_hz_propagate($values, $std_devs, $correlation)>. Like C<lc_resonance_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, F to Hz. Valid input: both finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub lc_resonance_hz_propagate { return call( 'lc_resonance_hz_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 lc_resonance_hz_u
 
-    my $result = lc_resonance_hz_u($inductance_h, $capacitance_f);
-
-Like C<lc_resonance_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, F to Hz. Valid input: both finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<lc_resonance_hz_u($inductance_h, $capacitance_f)>. Like C<lc_resonance_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, F to Hz. Valid input: both finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub lc_resonance_hz_u { return call( 'lc_resonance_hz_u', 'inductance_h:measured capacitance_f:measured > out:uncertain', @_ ) }
 
 =head2 led_resistor
 
-    my $result = led_resistor($v_supply, $v_forward, $current_a);
-
-Calls C<rm_circuits_led_resistor> of the C library. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a number.
+Call: C<led_resistor($v_supply, $v_forward, $current_a)>. Calls C<rm_circuits_led_resistor> of the C library. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a number.
 
 =cut
-
 sub led_resistor { return call( 'led_resistor', 'v_supply:f64 v_forward:f64 current_a:f64 > out:f64', @_ ) }
 
 =head2 led_resistor_power_w
 
-    my $result = led_resistor_power_w($v_supply, $v_forward, $current_a);
-
-Calls C<rm_circuits_led_resistor_power_w> of the C library. Units: V, V, A to W. Valid input: as led_resistor. Returns a number.
+Call: C<led_resistor_power_w($v_supply, $v_forward, $current_a)>. Calls C<rm_circuits_led_resistor_power_w> of the C library. Units: V, V, A to W. Valid input: as led_resistor. Returns a number.
 
 =cut
-
 sub led_resistor_power_w { return call( 'led_resistor_power_w', 'v_supply:f64 v_forward:f64 current_a:f64 > out:f64', @_ ) }
 
 =head2 led_resistor_power_w_propagate
 
-    my $result = led_resistor_power_w_propagate($values, $std_devs, $correlation);
-
-Like C<led_resistor_power_w>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, V, A to W. Valid input: as led_resistor. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<led_resistor_power_w_propagate($values, $std_devs, $correlation)>. Like C<led_resistor_power_w>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, V, A to W. Valid input: as led_resistor. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub led_resistor_power_w_propagate { return call( 'led_resistor_power_w_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 led_resistor_power_w_u
 
-    my $result = led_resistor_power_w_u($v_supply, $v_forward, $current_a);
-
-Like C<led_resistor_power_w>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, V, A to W. Valid input: as led_resistor. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<led_resistor_power_w_u($v_supply, $v_forward, $current_a)>. Like C<led_resistor_power_w>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, V, A to W. Valid input: as led_resistor. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub led_resistor_power_w_u { return call( 'led_resistor_power_w_u', 'v_supply:measured v_forward:measured current_a:measured > out:uncertain', @_ ) }
 
 =head2 led_resistor_propagate
 
-    my $result = led_resistor_propagate($values, $std_devs, $correlation);
-
-Like C<led_resistor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<led_resistor_propagate($values, $std_devs, $correlation)>. Like C<led_resistor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub led_resistor_propagate { return call( 'led_resistor_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 led_resistor_u
 
-    my $result = led_resistor_u($v_supply, $v_forward, $current_a);
-
-Like C<led_resistor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<led_resistor_u($v_supply, $v_forward, $current_a)>. Like C<led_resistor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, V, A to ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub led_resistor_u { return call( 'led_resistor_u', 'v_supply:measured v_forward:measured current_a:measured > out:uncertain', @_ ) }
 
 =head2 nearest_e_series
 
-    my $result = nearest_e_series($value, $series);
-
-Calls C<rm_circuits_nearest_e_series> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
+Call: C<nearest_e_series($value, $series)>. Calls C<rm_circuits_nearest_e_series> of the C library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.
 
 =cut
-
 sub nearest_e_series { return call( 'nearest_e_series', 'value:f64 series:series > out:f64', @_ ) }
 
 =head2 nearest_e_series_propagate
 
-    my $result = nearest_e_series_propagate($series, $values, $std_devs, $correlation);
-
-Like C<nearest_e_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<nearest_e_series_propagate($series, $values, $std_devs, $correlation)>. Like C<nearest_e_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub nearest_e_series_propagate { return call( 'nearest_e_series_propagate', 'series:series input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 nearest_e_series_u
 
-    my $result = nearest_e_series_u($value, $series);
-
-Like C<nearest_e_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<nearest_e_series_u($value, $series)>. Like C<nearest_e_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub nearest_e_series_u { return call( 'nearest_e_series_u', 'value:measured series:series > out:uncertain', @_ ) }
 
 =head2 ohms_law_current
 
-    my $result = ohms_law_current($voltage, $resistance);
-
-Calls C<rm_circuits_ohms_law_current> of the C library. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a number.
+Call: C<ohms_law_current($voltage, $resistance)>. Calls C<rm_circuits_ohms_law_current> of the C library. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a number.
 
 =cut
-
 sub ohms_law_current { return call( 'ohms_law_current', 'voltage:f64 resistance:f64 > out:f64', @_ ) }
 
 =head2 ohms_law_current_propagate
 
-    my $result = ohms_law_current_propagate($values, $std_devs, $correlation);
-
-Like C<ohms_law_current>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<ohms_law_current_propagate($values, $std_devs, $correlation)>. Like C<ohms_law_current>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub ohms_law_current_propagate { return call( 'ohms_law_current_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 ohms_law_current_u
 
-    my $result = ohms_law_current_u($voltage, $resistance);
-
-Like C<ohms_law_current>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<ohms_law_current_u($voltage, $resistance)>. Like C<ohms_law_current>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm to A. Valid input: voltage finite; resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub ohms_law_current_u { return call( 'ohms_law_current_u', 'voltage:measured resistance:measured > out:uncertain', @_ ) }
 
 =head2 ohms_law_resistance
 
-    my $result = ohms_law_resistance($voltage, $current);
-
-Calls C<rm_circuits_ohms_law_resistance> of the C library. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a number.
+Call: C<ohms_law_resistance($voltage, $current)>. Calls C<rm_circuits_ohms_law_resistance> of the C library. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a number.
 
 =cut
-
 sub ohms_law_resistance { return call( 'ohms_law_resistance', 'voltage:f64 current:f64 > out:f64', @_ ) }
 
 =head2 ohms_law_resistance_propagate
 
-    my $result = ohms_law_resistance_propagate($values, $std_devs, $correlation);
-
-Like C<ohms_law_resistance>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<ohms_law_resistance_propagate($values, $std_devs, $correlation)>. Like C<ohms_law_resistance>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub ohms_law_resistance_propagate { return call( 'ohms_law_resistance_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 ohms_law_resistance_u
 
-    my $result = ohms_law_resistance_u($voltage, $current);
-
-Like C<ohms_law_resistance>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<ohms_law_resistance_u($voltage, $current)>. Like C<ohms_law_resistance>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, A to ohm. Valid input: voltage finite; current finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub ohms_law_resistance_u { return call( 'ohms_law_resistance_u', 'voltage:measured current:measured > out:uncertain', @_ ) }
 
 =head2 ohms_law_voltage
 
-    my $result = ohms_law_voltage($current, $resistance);
-
-Calls C<rm_circuits_ohms_law_voltage> of the C library. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a number.
+Call: C<ohms_law_voltage($current, $resistance)>. Calls C<rm_circuits_ohms_law_voltage> of the C library. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a number.
 
 =cut
-
 sub ohms_law_voltage { return call( 'ohms_law_voltage', 'current:f64 resistance:f64 > out:f64', @_ ) }
 
 =head2 ohms_law_voltage_propagate
 
-    my $result = ohms_law_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<ohms_law_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<ohms_law_voltage_propagate($values, $std_devs, $correlation)>. Like C<ohms_law_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub ohms_law_voltage_propagate { return call( 'ohms_law_voltage_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 ohms_law_voltage_u
 
-    my $result = ohms_law_voltage_u($current, $resistance);
-
-Like C<ohms_law_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<ohms_law_voltage_u($current, $resistance)>. Like C<ohms_law_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm to V. Valid input: current finite; resistance finite and not negative; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub ohms_law_voltage_u { return call( 'ohms_law_voltage_u', 'current:measured resistance:measured > out:uncertain', @_ ) }
 
 =head2 opamp_bandwidth_hz
 
-    my $result = opamp_bandwidth_hz($gain_bandwidth_hz, $noise_gain);
-
-Calls C<rm_circuits_opamp_bandwidth_hz> of the C library. Units: Hz, none to Hz. Valid input: both above 0. Returns a number.
+Call: C<opamp_bandwidth_hz($gain_bandwidth_hz, $noise_gain)>. Calls C<rm_circuits_opamp_bandwidth_hz> of the C library. Units: Hz, none to Hz. Valid input: both above 0. Returns a number.
 
 =cut
-
 sub opamp_bandwidth_hz { return call( 'opamp_bandwidth_hz', 'gain_bandwidth_hz:f64 noise_gain:f64 > out:f64', @_ ) }
 
 =head2 opamp_bandwidth_hz_propagate
 
-    my $result = opamp_bandwidth_hz_propagate($values, $std_devs, $correlation);
-
-Like C<opamp_bandwidth_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, none to Hz. Valid input: both above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<opamp_bandwidth_hz_propagate($values, $std_devs, $correlation)>. Like C<opamp_bandwidth_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, none to Hz. Valid input: both above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub opamp_bandwidth_hz_propagate { return call( 'opamp_bandwidth_hz_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 opamp_bandwidth_hz_u
 
-    my $result = opamp_bandwidth_hz_u($gain_bandwidth_hz, $noise_gain);
-
-Like C<opamp_bandwidth_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, none to Hz. Valid input: both above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<opamp_bandwidth_hz_u($gain_bandwidth_hz, $noise_gain)>. Like C<opamp_bandwidth_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, none to Hz. Valid input: both above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub opamp_bandwidth_hz_u { return call( 'opamp_bandwidth_hz_u', 'gain_bandwidth_hz:measured noise_gain:measured > out:uncertain', @_ ) }
 
 =head2 opamp_gain_inverting
 
-    my $result = opamp_gain_inverting($r_f, $r_in);
-
-Calls C<rm_circuits_opamp_gain_inverting> of the C library. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a number.
+Call: C<opamp_gain_inverting($r_f, $r_in)>. Calls C<rm_circuits_opamp_gain_inverting> of the C library. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a number.
 
 =cut
-
 sub opamp_gain_inverting { return call( 'opamp_gain_inverting', 'r_f:f64 r_in:f64 > out:f64', @_ ) }
 
 =head2 opamp_gain_inverting_propagate
 
-    my $result = opamp_gain_inverting_propagate($values, $std_devs, $correlation);
-
-Like C<opamp_gain_inverting>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<opamp_gain_inverting_propagate($values, $std_devs, $correlation)>. Like C<opamp_gain_inverting>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub opamp_gain_inverting_propagate { return call( 'opamp_gain_inverting_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 opamp_gain_inverting_u
 
-    my $result = opamp_gain_inverting_u($r_f, $r_in);
-
-Like C<opamp_gain_inverting>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<opamp_gain_inverting_u($r_f, $r_in)>. Like C<opamp_gain_inverting>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm to none. Valid input: r_f not negative; r_in above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub opamp_gain_inverting_u { return call( 'opamp_gain_inverting_u', 'r_f:measured r_in:measured > out:uncertain', @_ ) }
 
 =head2 opamp_gain_noninverting
 
-    my $result = opamp_gain_noninverting($r_f, $r_g);
-
-Calls C<rm_circuits_opamp_gain_noninverting> of the C library. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a number.
+Call: C<opamp_gain_noninverting($r_f, $r_g)>. Calls C<rm_circuits_opamp_gain_noninverting> of the C library. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a number.
 
 =cut
-
 sub opamp_gain_noninverting { return call( 'opamp_gain_noninverting', 'r_f:f64 r_g:f64 > out:f64', @_ ) }
 
 =head2 opamp_gain_noninverting_propagate
 
-    my $result = opamp_gain_noninverting_propagate($values, $std_devs, $correlation);
-
-Like C<opamp_gain_noninverting>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<opamp_gain_noninverting_propagate($values, $std_devs, $correlation)>. Like C<opamp_gain_noninverting>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub opamp_gain_noninverting_propagate { return call( 'opamp_gain_noninverting_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 opamp_gain_noninverting_u
 
-    my $result = opamp_gain_noninverting_u($r_f, $r_g);
-
-Like C<opamp_gain_noninverting>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<opamp_gain_noninverting_u($r_f, $r_g)>. Like C<opamp_gain_noninverting>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm to none. Valid input: r_f not negative; r_g above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub opamp_gain_noninverting_u { return call( 'opamp_gain_noninverting_u', 'r_f:measured r_g:measured > out:uncertain', @_ ) }
 
 =head2 opamp_output_difference
 
-    my $result = opamp_output_difference($gain, $v_plus, $v_minus);
-
-Calls C<rm_circuits_opamp_output_difference> of the C library. Units: none, V, V to V. Valid input: all finite; result finite. Returns a number.
+Call: C<opamp_output_difference($gain, $v_plus, $v_minus)>. Calls C<rm_circuits_opamp_output_difference> of the C library. Units: none, V, V to V. Valid input: all finite; result finite. Returns a number.
 
 =cut
-
 sub opamp_output_difference { return call( 'opamp_output_difference', 'gain:f64 v_plus:f64 v_minus:f64 > out:f64', @_ ) }
 
 =head2 opamp_output_difference_propagate
 
-    my $result = opamp_output_difference_propagate($values, $std_devs, $correlation);
-
-Like C<opamp_output_difference>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none, V, V to V. Valid input: all finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<opamp_output_difference_propagate($values, $std_devs, $correlation)>. Like C<opamp_output_difference>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: none, V, V to V. Valid input: all finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub opamp_output_difference_propagate { return call( 'opamp_output_difference_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 opamp_output_difference_u
 
-    my $result = opamp_output_difference_u($gain, $v_plus, $v_minus);
-
-Like C<opamp_output_difference>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none, V, V to V. Valid input: all finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<opamp_output_difference_u($gain, $v_plus, $v_minus)>. Like C<opamp_output_difference>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: none, V, V to V. Valid input: all finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub opamp_output_difference_u { return call( 'opamp_output_difference_u', 'gain:measured v_plus:measured v_minus:measured > out:uncertain', @_ ) }
 
 =head2 parallel
 
-    my $result = parallel($values);
-
-Calls C<rm_circuits_parallel> of the C library. Units: ohm. Valid input: at least one value; each finite and above 0. Returns a number.
+Call: C<parallel($values)>. Calls C<rm_circuits_parallel> of the C library. Units: ohm. Valid input: at least one value; each finite and above 0. Returns a number.
 
 =cut
-
 sub parallel { return call( 'parallel', 'values:f64s > out:f64', @_ ) }
 
 =head2 parallel_exact
 
-    my $result = parallel_exact($values);
-
-Calls C<rm_circuits_parallel_exact> of the C library. Units: any unit of the integers to (numerator, denominator). Valid input: at least one value; each above 0; the fraction fits in u64. Returns a list: numerator: an integer; denominator: an integer.
+Call: C<parallel_exact($values)>. Calls C<rm_circuits_parallel_exact> of the C library. Units: any unit of the integers to (numerator, denominator). Valid input: at least one value; each above 0; the fraction fits in u64. Returns a list: numerator: an integer; denominator: an integer.
 
 =cut
-
 sub parallel_exact { return call( 'parallel_exact', 'values:u64s > numerator:u64 denominator:u64', @_ ) }
 
 =head2 parallel_u
 
-    my $result = parallel_u($values);
-
-Like C<parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm. Valid input: at least one value; each finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<parallel_u($values)>. Like C<parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm. Valid input: at least one value; each finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub parallel_u { return call( 'parallel_u', 'values:measureds > out:uncertain', @_ ) }
 
 =head2 power_from_current
 
-    my $result = power_from_current($current, $resistance);
-
-Calls C<rm_circuits_power_from_current> of the C library. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a number.
+Call: C<power_from_current($current, $resistance)>. Calls C<rm_circuits_power_from_current> of the C library. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a number.
 
 =cut
-
 sub power_from_current { return call( 'power_from_current', 'current:f64 resistance:f64 > out:f64', @_ ) }
 
 =head2 power_from_current_propagate
 
-    my $result = power_from_current_propagate($values, $std_devs, $correlation);
-
-Like C<power_from_current>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<power_from_current_propagate($values, $std_devs, $correlation)>. Like C<power_from_current>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub power_from_current_propagate { return call( 'power_from_current_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 power_from_current_u
 
-    my $result = power_from_current_u($current, $resistance);
-
-Like C<power_from_current>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<power_from_current_u($current, $resistance)>. Like C<power_from_current>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: A, ohm to W. Valid input: current finite; resistance finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub power_from_current_u { return call( 'power_from_current_u', 'current:measured resistance:measured > out:uncertain', @_ ) }
 
 =head2 power_from_voltage
 
-    my $result = power_from_voltage($voltage, $resistance);
-
-Calls C<rm_circuits_power_from_voltage> of the C library. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a number.
+Call: C<power_from_voltage($voltage, $resistance)>. Calls C<rm_circuits_power_from_voltage> of the C library. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a number.
 
 =cut
-
 sub power_from_voltage { return call( 'power_from_voltage', 'voltage:f64 resistance:f64 > out:f64', @_ ) }
 
 =head2 power_from_voltage_propagate
 
-    my $result = power_from_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<power_from_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<power_from_voltage_propagate($values, $std_devs, $correlation)>. Like C<power_from_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub power_from_voltage_propagate { return call( 'power_from_voltage_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 power_from_voltage_u
 
-    my $result = power_from_voltage_u($voltage, $resistance);
-
-Like C<power_from_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<power_from_voltage_u($voltage, $resistance)>. Like C<power_from_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm to W. Valid input: voltage finite; resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub power_from_voltage_u { return call( 'power_from_voltage_u', 'voltage:measured resistance:measured > out:uncertain', @_ ) }
 
 =head2 power_ratio_from_db
 
-    my $result = power_ratio_from_db($db);
-
-Calls C<rm_circuits_power_ratio_from_db> of the C library. Units: dB to none. Valid input: db finite; result finite. Returns a number.
+Call: C<power_ratio_from_db($db)>. Calls C<rm_circuits_power_ratio_from_db> of the C library. Units: dB to none. Valid input: db finite; result finite. Returns a number.
 
 =cut
-
 sub power_ratio_from_db { return call( 'power_ratio_from_db', 'db:f64 > out:f64', @_ ) }
 
 =head2 power_ratio_from_db_propagate
 
-    my $result = power_ratio_from_db_propagate($values, $std_devs, $correlation);
-
-Like C<power_ratio_from_db>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dB to none. Valid input: db finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<power_ratio_from_db_propagate($values, $std_devs, $correlation)>. Like C<power_ratio_from_db>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dB to none. Valid input: db finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub power_ratio_from_db_propagate { return call( 'power_ratio_from_db_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 power_ratio_from_db_u
 
-    my $result = power_ratio_from_db_u($db);
-
-Like C<power_ratio_from_db>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dB to none. Valid input: db finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<power_ratio_from_db_u($db)>. Like C<power_ratio_from_db>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dB to none. Valid input: db finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub power_ratio_from_db_u { return call( 'power_ratio_from_db_u', 'db:measured > out:uncertain', @_ ) }
 
 =head2 quality_factor_parallel
 
-    my $result = quality_factor_parallel($r, $inductance_h, $capacitance_f);
-
-Calls C<rm_circuits_quality_factor_parallel> of the C library. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a number.
+Call: C<quality_factor_parallel($r, $inductance_h, $capacitance_f)>. Calls C<rm_circuits_quality_factor_parallel> of the C library. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a number.
 
 =cut
-
 sub quality_factor_parallel { return call( 'quality_factor_parallel', 'r:f64 inductance_h:f64 capacitance_f:f64 > out:f64', @_ ) }
 
 =head2 quality_factor_parallel_propagate
 
-    my $result = quality_factor_parallel_propagate($values, $std_devs, $correlation);
-
-Like C<quality_factor_parallel>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<quality_factor_parallel_propagate($values, $std_devs, $correlation)>. Like C<quality_factor_parallel>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub quality_factor_parallel_propagate { return call( 'quality_factor_parallel_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 quality_factor_parallel_u
 
-    my $result = quality_factor_parallel_u($r, $inductance_h, $capacitance_f);
-
-Like C<quality_factor_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<quality_factor_parallel_u($r, $inductance_h, $capacitance_f)>. Like C<quality_factor_parallel>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub quality_factor_parallel_u { return call( 'quality_factor_parallel_u', 'r:measured inductance_h:measured capacitance_f:measured > out:uncertain', @_ ) }
 
 =head2 quality_factor_series
 
-    my $result = quality_factor_series($r, $inductance_h, $capacitance_f);
-
-Calls C<rm_circuits_quality_factor_series> of the C library. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a number.
+Call: C<quality_factor_series($r, $inductance_h, $capacitance_f)>. Calls C<rm_circuits_quality_factor_series> of the C library. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a number.
 
 =cut
-
 sub quality_factor_series { return call( 'quality_factor_series', 'r:f64 inductance_h:f64 capacitance_f:f64 > out:f64', @_ ) }
 
 =head2 quality_factor_series_propagate
 
-    my $result = quality_factor_series_propagate($values, $std_devs, $correlation);
-
-Like C<quality_factor_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<quality_factor_series_propagate($values, $std_devs, $correlation)>. Like C<quality_factor_series>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub quality_factor_series_propagate { return call( 'quality_factor_series_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 quality_factor_series_u
 
-    my $result = quality_factor_series_u($r, $inductance_h, $capacitance_f);
-
-Like C<quality_factor_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<quality_factor_series_u($r, $inductance_h, $capacitance_f)>. Like C<quality_factor_series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H, F to number. Valid input: all finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub quality_factor_series_u { return call( 'quality_factor_series_u', 'r:measured inductance_h:measured capacitance_f:measured > out:uncertain', @_ ) }
 
 =head2 rc_charge_voltage
 
-    my $result = rc_charge_voltage($v_in, $r, $c, $time_s);
-
-Calls C<rm_circuits_rc_charge_voltage> of the C library. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a number.
+Call: C<rc_charge_voltage($v_in, $r, $c, $time_s)>. Calls C<rm_circuits_rc_charge_voltage> of the C library. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a number.
 
 =cut
-
 sub rc_charge_voltage { return call( 'rc_charge_voltage', 'v_in:f64 r:f64 c:f64 time_s:f64 > out:f64', @_ ) }
 
 =head2 rc_charge_voltage_propagate
 
-    my $result = rc_charge_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<rc_charge_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_charge_voltage_propagate($values, $std_devs, $correlation)>. Like C<rc_charge_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_charge_voltage_propagate { return call( 'rc_charge_voltage_propagate', 'input:group:4 > result:uncertain gradient:f64sOut:4', @_ ) }
 
 =head2 rc_charge_voltage_u
 
-    my $result = rc_charge_voltage_u($v_in, $r, $c, $time_s);
-
-Like C<rc_charge_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_charge_voltage_u($v_in, $r, $c, $time_s)>. Like C<rc_charge_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, s to V. Valid input: v_in finite; r and c above 0; time not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_charge_voltage_u { return call( 'rc_charge_voltage_u', 'v_in:measured r:measured c:measured time_s:measured > out:uncertain', @_ ) }
 
 =head2 rc_cutoff_hz
 
-    my $result = rc_cutoff_hz($r, $c);
-
-Calls C<rm_circuits_rc_cutoff_hz> of the C library. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a number.
+Call: C<rc_cutoff_hz($r, $c)>. Calls C<rm_circuits_rc_cutoff_hz> of the C library. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a number.
 
 =cut
-
 sub rc_cutoff_hz { return call( 'rc_cutoff_hz', 'r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_cutoff_hz_propagate
 
-    my $result = rc_cutoff_hz_propagate($values, $std_devs, $correlation);
-
-Like C<rc_cutoff_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_cutoff_hz_propagate($values, $std_devs, $correlation)>. Like C<rc_cutoff_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_cutoff_hz_propagate { return call( 'rc_cutoff_hz_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 rc_cutoff_hz_u
 
-    my $result = rc_cutoff_hz_u($r, $c);
-
-Like C<rc_cutoff_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_cutoff_hz_u($r, $c)>. Like C<rc_cutoff_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to Hz. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_cutoff_hz_u { return call( 'rc_cutoff_hz_u', 'r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_discharge_voltage
 
-    my $result = rc_discharge_voltage($v_start, $r, $c, $time_s);
-
-Calls C<rm_circuits_rc_discharge_voltage> of the C library. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a number.
+Call: C<rc_discharge_voltage($v_start, $r, $c, $time_s)>. Calls C<rm_circuits_rc_discharge_voltage> of the C library. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a number.
 
 =cut
-
 sub rc_discharge_voltage { return call( 'rc_discharge_voltage', 'v_start:f64 r:f64 c:f64 time_s:f64 > out:f64', @_ ) }
 
 =head2 rc_discharge_voltage_propagate
 
-    my $result = rc_discharge_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<rc_discharge_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_discharge_voltage_propagate($values, $std_devs, $correlation)>. Like C<rc_discharge_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_discharge_voltage_propagate { return call( 'rc_discharge_voltage_propagate', 'input:group:4 > result:uncertain gradient:f64sOut:4', @_ ) }
 
 =head2 rc_discharge_voltage_u
 
-    my $result = rc_discharge_voltage_u($v_start, $r, $c, $time_s);
-
-Like C<rc_discharge_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_discharge_voltage_u($v_start, $r, $c, $time_s)>. Like C<rc_discharge_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, s to V. Valid input: v_start finite; r and c above 0; time not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_discharge_voltage_u { return call( 'rc_discharge_voltage_u', 'v_start:measured r:measured c:measured time_s:measured > out:uncertain', @_ ) }
 
 =head2 rc_highpass_gain
 
-    my $result = rc_highpass_gain($frequency_hz, $r, $c);
-
-Calls C<rm_circuits_rc_highpass_gain> of the C library. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
+Call: C<rc_highpass_gain($frequency_hz, $r, $c)>. Calls C<rm_circuits_rc_highpass_gain> of the C library. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
 
 =cut
-
 sub rc_highpass_gain { return call( 'rc_highpass_gain', 'frequency_hz:f64 r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_highpass_gain_propagate
 
-    my $result = rc_highpass_gain_propagate($values, $std_devs, $correlation);
-
-Like C<rc_highpass_gain>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_highpass_gain_propagate($values, $std_devs, $correlation)>. Like C<rc_highpass_gain>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_highpass_gain_propagate { return call( 'rc_highpass_gain_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 rc_highpass_gain_u
 
-    my $result = rc_highpass_gain_u($frequency_hz, $r, $c);
-
-Like C<rc_highpass_gain>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_highpass_gain_u($frequency_hz, $r, $c)>. Like C<rc_highpass_gain>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_highpass_gain_u { return call( 'rc_highpass_gain_u', 'frequency_hz:measured r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_highpass_phase_rad
 
-    my $result = rc_highpass_phase_rad($frequency_hz, $r, $c);
-
-Calls C<rm_circuits_rc_highpass_phase_rad> of the C library. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
+Call: C<rc_highpass_phase_rad($frequency_hz, $r, $c)>. Calls C<rm_circuits_rc_highpass_phase_rad> of the C library. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
 
 =cut
-
 sub rc_highpass_phase_rad { return call( 'rc_highpass_phase_rad', 'frequency_hz:f64 r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_highpass_phase_rad_propagate
 
-    my $result = rc_highpass_phase_rad_propagate($values, $std_devs, $correlation);
-
-Like C<rc_highpass_phase_rad>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_highpass_phase_rad_propagate($values, $std_devs, $correlation)>. Like C<rc_highpass_phase_rad>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_highpass_phase_rad_propagate { return call( 'rc_highpass_phase_rad_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 rc_highpass_phase_rad_u
 
-    my $result = rc_highpass_phase_rad_u($frequency_hz, $r, $c);
-
-Like C<rc_highpass_phase_rad>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_highpass_phase_rad_u($frequency_hz, $r, $c)>. Like C<rc_highpass_phase_rad>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_highpass_phase_rad_u { return call( 'rc_highpass_phase_rad_u', 'frequency_hz:measured r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_lowpass_gain
 
-    my $result = rc_lowpass_gain($frequency_hz, $r, $c);
-
-Calls C<rm_circuits_rc_lowpass_gain> of the C library. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
+Call: C<rc_lowpass_gain($frequency_hz, $r, $c)>. Calls C<rm_circuits_rc_lowpass_gain> of the C library. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
 
 =cut
-
 sub rc_lowpass_gain { return call( 'rc_lowpass_gain', 'frequency_hz:f64 r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_lowpass_gain_propagate
 
-    my $result = rc_lowpass_gain_propagate($values, $std_devs, $correlation);
-
-Like C<rc_lowpass_gain>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_lowpass_gain_propagate($values, $std_devs, $correlation)>. Like C<rc_lowpass_gain>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_lowpass_gain_propagate { return call( 'rc_lowpass_gain_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 rc_lowpass_gain_u
 
-    my $result = rc_lowpass_gain_u($frequency_hz, $r, $c);
-
-Like C<rc_lowpass_gain>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_lowpass_gain_u($frequency_hz, $r, $c)>. Like C<rc_lowpass_gain>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to number. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_lowpass_gain_u { return call( 'rc_lowpass_gain_u', 'frequency_hz:measured r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_lowpass_phase_rad
 
-    my $result = rc_lowpass_phase_rad($frequency_hz, $r, $c);
-
-Calls C<rm_circuits_rc_lowpass_phase_rad> of the C library. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
+Call: C<rc_lowpass_phase_rad($frequency_hz, $r, $c)>. Calls C<rm_circuits_rc_lowpass_phase_rad> of the C library. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a number.
 
 =cut
-
 sub rc_lowpass_phase_rad { return call( 'rc_lowpass_phase_rad', 'frequency_hz:f64 r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_lowpass_phase_rad_propagate
 
-    my $result = rc_lowpass_phase_rad_propagate($values, $std_devs, $correlation);
-
-Like C<rc_lowpass_phase_rad>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_lowpass_phase_rad_propagate($values, $std_devs, $correlation)>. Like C<rc_lowpass_phase_rad>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_lowpass_phase_rad_propagate { return call( 'rc_lowpass_phase_rad_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 rc_lowpass_phase_rad_u
 
-    my $result = rc_lowpass_phase_rad_u($frequency_hz, $r, $c);
-
-Like C<rc_lowpass_phase_rad>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_lowpass_phase_rad_u($frequency_hz, $r, $c)>. Like C<rc_lowpass_phase_rad>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, ohm, F to rad. Valid input: frequency finite and not negative; r and c above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_lowpass_phase_rad_u { return call( 'rc_lowpass_phase_rad_u', 'frequency_hz:measured r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_pair_for_cutoff
 
-    my $result = rc_pair_for_cutoff($frequency_hz, $series, $c_min_f, $c_max_f);
-
-Calls C<rm_circuits_rc_pair_for_cutoff> of the C library. Units: Hz, series, F, F to (ohm, F). Valid input: frequency above 0; 0 below  c_min_f at most c_max_f at most 1e15. Returns a list: r: a number; c: a number.
+Call: C<rc_pair_for_cutoff($frequency_hz, $series, $c_min_f, $c_max_f)>. Calls C<rm_circuits_rc_pair_for_cutoff> of the C library. Units: Hz, series, F, F to (ohm, F). Valid input: frequency above 0; 0 below  c_min_f at most c_max_f at most 1e15. Returns a list: r: a number; c: a number.
 
 =cut
-
 sub rc_pair_for_cutoff { return call( 'rc_pair_for_cutoff', 'frequency_hz:f64 series:series c_min_f:f64 c_max_f:f64 > r:f64 c:f64', @_ ) }
 
 =head2 rc_time_constant
 
-    my $result = rc_time_constant($r, $c);
-
-Calls C<rm_circuits_rc_time_constant> of the C library. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a number.
+Call: C<rc_time_constant($r, $c)>. Calls C<rm_circuits_rc_time_constant> of the C library. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a number.
 
 =cut
-
 sub rc_time_constant { return call( 'rc_time_constant', 'r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 rc_time_constant_propagate
 
-    my $result = rc_time_constant_propagate($values, $std_devs, $correlation);
-
-Like C<rc_time_constant>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_time_constant_propagate($values, $std_devs, $correlation)>. Like C<rc_time_constant>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_time_constant_propagate { return call( 'rc_time_constant_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 rc_time_constant_u
 
-    my $result = rc_time_constant_u($r, $c);
-
-Like C<rc_time_constant>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_time_constant_u($r, $c)>. Like C<rc_time_constant>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_time_constant_u { return call( 'rc_time_constant_u', 'r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 rc_time_to_voltage
 
-    my $result = rc_time_to_voltage($v_in, $r, $c, $v_target);
-
-Calls C<rm_circuits_rc_time_to_voltage> of the C library. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a number.
+Call: C<rc_time_to_voltage($v_in, $r, $c, $v_target)>. Calls C<rm_circuits_rc_time_to_voltage> of the C library. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a number.
 
 =cut
-
 sub rc_time_to_voltage { return call( 'rc_time_to_voltage', 'v_in:f64 r:f64 c:f64 v_target:f64 > out:f64', @_ ) }
 
 =head2 rc_time_to_voltage_propagate
 
-    my $result = rc_time_to_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<rc_time_to_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rc_time_to_voltage_propagate($values, $std_devs, $correlation)>. Like C<rc_time_to_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rc_time_to_voltage_propagate { return call( 'rc_time_to_voltage_propagate', 'input:group:4 > result:uncertain gradient:f64sOut:4', @_ ) }
 
 =head2 rc_time_to_voltage_u
 
-    my $result = rc_time_to_voltage_u($v_in, $r, $c, $v_target);
-
-Like C<rc_time_to_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rc_time_to_voltage_u($v_in, $r, $c, $v_target)>. Like C<rc_time_to_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, F, V to s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rc_time_to_voltage_u { return call( 'rc_time_to_voltage_u', 'v_in:measured r:measured c:measured v_target:measured > out:uncertain', @_ ) }
 
 =head2 reactance_capacitor
 
-    my $result = reactance_capacitor($frequency_hz, $capacitance_f);
-
-Calls C<rm_circuits_reactance_capacitor> of the C library. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a number.
+Call: C<reactance_capacitor($frequency_hz, $capacitance_f)>. Calls C<rm_circuits_reactance_capacitor> of the C library. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a number.
 
 =cut
-
 sub reactance_capacitor { return call( 'reactance_capacitor', 'frequency_hz:f64 capacitance_f:f64 > out:f64', @_ ) }
 
 =head2 reactance_capacitor_propagate
 
-    my $result = reactance_capacitor_propagate($values, $std_devs, $correlation);
-
-Like C<reactance_capacitor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<reactance_capacitor_propagate($values, $std_devs, $correlation)>. Like C<reactance_capacitor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub reactance_capacitor_propagate { return call( 'reactance_capacitor_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 reactance_capacitor_u
 
-    my $result = reactance_capacitor_u($frequency_hz, $capacitance_f);
-
-Like C<reactance_capacitor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<reactance_capacitor_u($frequency_hz, $capacitance_f)>. Like C<reactance_capacitor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, F to ohm. Valid input: frequency and capacitance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub reactance_capacitor_u { return call( 'reactance_capacitor_u', 'frequency_hz:measured capacitance_f:measured > out:uncertain', @_ ) }
 
 =head2 reactance_inductor
 
-    my $result = reactance_inductor($frequency_hz, $inductance_h);
-
-Calls C<rm_circuits_reactance_inductor> of the C library. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a number.
+Call: C<reactance_inductor($frequency_hz, $inductance_h)>. Calls C<rm_circuits_reactance_inductor> of the C library. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a number.
 
 =cut
-
 sub reactance_inductor { return call( 'reactance_inductor', 'frequency_hz:f64 inductance_h:f64 > out:f64', @_ ) }
 
 =head2 reactance_inductor_propagate
 
-    my $result = reactance_inductor_propagate($values, $std_devs, $correlation);
-
-Like C<reactance_inductor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<reactance_inductor_propagate($values, $std_devs, $correlation)>. Like C<reactance_inductor>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub reactance_inductor_propagate { return call( 'reactance_inductor_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 reactance_inductor_u
 
-    my $result = reactance_inductor_u($frequency_hz, $inductance_h);
-
-Like C<reactance_inductor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<reactance_inductor_u($frequency_hz, $inductance_h)>. Like C<reactance_inductor>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: Hz, H to ohm. Valid input: frequency and inductance finite and not negative. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub reactance_inductor_u { return call( 'reactance_inductor_u', 'frequency_hz:measured inductance_h:measured > out:uncertain', @_ ) }
 
 =head2 resistor_best_pair
 
-    my $result = resistor_best_pair($value, $series);
-
-Calls C<rm_circuits_resistor_best_pair> of the C library. Units: ohm. Valid input: value finite, from 1e-12 to 1e15. Returns a hash with kind (single, series or parallel), first, second and value.
+Call: C<resistor_best_pair($value, $series)>. Calls C<rm_circuits_resistor_best_pair> of the C library. Units: ohm. Valid input: value finite, from 1e-12 to 1e15. Returns a hash with kind (single, series or parallel), first, second and value.
 
 =cut
-
 sub resistor_best_pair { return call( 'resistor_best_pair', 'value:f64 series:series > out:pair', @_ ) }
 
 =head2 resistor_color_code
 
-    my $result = resistor_color_code($value, $tolerance_percent, $bands);
-
-Calls C<rm_circuits_resistor_color_code> of the C library. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns an array of colour names.
+Call: C<resistor_color_code($value, $tolerance_percent, $bands)>. Calls C<rm_circuits_resistor_color_code> of the C library. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns an array of colour names.
 
 =cut
-
 sub resistor_color_code { return call( 'resistor_color_code', 'value:f64 tolerance_percent:f64 bands:usize > colors:colors:bands', @_ ) }
 
 =head2 resistor_color_code_propagate
 
-    my $result = resistor_color_code_propagate($tolerance_percent, $bands, $values, $std_devs, $correlation);
-
-Like C<resistor_color_code>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list: colors: an array of colour names; result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<resistor_color_code_propagate($tolerance_percent, $bands, $values, $std_devs, $correlation)>. Like C<resistor_color_code>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list: colors: an array of colour names; result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub resistor_color_code_propagate { return call( 'resistor_color_code_propagate', 'tolerance_percent:f64 bands:usize input:group:1 > colors:colors:bands result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 resistor_color_code_u
 
-    my $result = resistor_color_code_u($value, $tolerance_percent, $bands);
-
-Like C<resistor_color_code>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list: colors: an array of colour names; result: a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<resistor_color_code_u($value, $tolerance_percent, $bands)>. Like C<resistor_color_code>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list: colors: an array of colour names; result: a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub resistor_color_code_u { return call( 'resistor_color_code_u', 'value:measured tolerance_percent:f64 bands:usize > colors:colors:bands result:uncertain', @_ ) }
 
 =head2 resistor_from_colors
 
-    my $result = resistor_from_colors($bands);
-
-Calls C<rm_circuits_resistor_from_colors> of the C library. Units: ohm, percent, ppm per kelvin. Valid input: 3 to 6 bands; each colour fits its place. Returns a hash with value, tolerance_percent and temp_coeff_ppm (undef when the code has no such band).
+Call: C<resistor_from_colors($bands)>. Calls C<rm_circuits_resistor_from_colors> of the C library. Units: ohm, percent, ppm per kelvin. Valid input: 3 to 6 bands; each colour fits its place. Returns a hash with value, tolerance_percent and temp_coeff_ppm (undef when the code has no such band).
 
 =cut
-
 sub resistor_from_colors { return call( 'resistor_from_colors', 'bands:colors > out:rcolors', @_ ) }
 
 =head2 resistor_from_mark
 
-    my $result = resistor_from_mark($text);
-
-Calls C<rm_circuits_resistor_from_mark> of the C library. Units: ohm. Valid input: 3 or 4 characters, digits and at most one of R, K, M. Returns a number.
+Call: C<resistor_from_mark($text)>. Calls C<rm_circuits_resistor_from_mark> of the C library. Units: ohm. Valid input: 3 or 4 characters, digits and at most one of R, K, M. Returns a number.
 
 =cut
-
 sub resistor_from_mark { return call( 'resistor_from_mark', 'text:text > out:f64', @_ ) }
 
 =head2 rl_cutoff_hz
 
-    my $result = rl_cutoff_hz($r, $inductance_h);
-
-Calls C<rm_circuits_rl_cutoff_hz> of the C library. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a number.
+Call: C<rl_cutoff_hz($r, $inductance_h)>. Calls C<rm_circuits_rl_cutoff_hz> of the C library. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a number.
 
 =cut
-
 sub rl_cutoff_hz { return call( 'rl_cutoff_hz', 'r:f64 inductance_h:f64 > out:f64', @_ ) }
 
 =head2 rl_cutoff_hz_propagate
 
-    my $result = rl_cutoff_hz_propagate($values, $std_devs, $correlation);
-
-Like C<rl_cutoff_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rl_cutoff_hz_propagate($values, $std_devs, $correlation)>. Like C<rl_cutoff_hz>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rl_cutoff_hz_propagate { return call( 'rl_cutoff_hz_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 rl_cutoff_hz_u
 
-    my $result = rl_cutoff_hz_u($r, $inductance_h);
-
-Like C<rl_cutoff_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rl_cutoff_hz_u($r, $inductance_h)>. Like C<rl_cutoff_hz>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, H to Hz. Valid input: r and inductance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rl_cutoff_hz_u { return call( 'rl_cutoff_hz_u', 'r:measured inductance_h:measured > out:uncertain', @_ ) }
 
 =head2 rl_time_constant
 
-    my $result = rl_time_constant($inductance_h, $r);
-
-Calls C<rm_circuits_rl_time_constant> of the C library. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a number.
+Call: C<rl_time_constant($inductance_h, $r)>. Calls C<rm_circuits_rl_time_constant> of the C library. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a number.
 
 =cut
-
 sub rl_time_constant { return call( 'rl_time_constant', 'inductance_h:f64 r:f64 > out:f64', @_ ) }
 
 =head2 rl_time_constant_propagate
 
-    my $result = rl_time_constant_propagate($values, $std_devs, $correlation);
-
-Like C<rl_time_constant>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<rl_time_constant_propagate($values, $std_devs, $correlation)>. Like C<rl_time_constant>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub rl_time_constant_propagate { return call( 'rl_time_constant_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 rl_time_constant_u
 
-    my $result = rl_time_constant_u($inductance_h, $r);
-
-Like C<rl_time_constant>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<rl_time_constant_u($inductance_h, $r)>. Like C<rl_time_constant>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: H, ohm to s. Valid input: inductance and r finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub rl_time_constant_u { return call( 'rl_time_constant_u', 'inductance_h:measured r:measured > out:uncertain', @_ ) }
 
 =head2 series
 
-    my $result = series($values);
-
-Calls C<rm_circuits_series> of the C library. Units: ohm. Valid input: at least one value; each finite and not negative; sum finite. Returns a number.
+Call: C<series($values)>. Calls C<rm_circuits_series> of the C library. Units: ohm. Valid input: at least one value; each finite and not negative; sum finite. Returns a number.
 
 =cut
-
 sub series { return call( 'series', 'values:f64s > out:f64', @_ ) }
 
 =head2 series_tolerance_percent
 
-    my $result = series_tolerance_percent($series);
-
-Calls C<rm_circuits_series_tolerance_percent> of the C library. Units: percent. Valid input: every Series. Returns a number.
+Call: C<series_tolerance_percent($series)>. Calls C<rm_circuits_series_tolerance_percent> of the C library. Units: percent. Valid input: every Series. Returns a number.
 
 =cut
-
 sub series_tolerance_percent { return call( 'series_tolerance_percent', 'series:series > out:f64', @_ ) }
 
 =head2 series_u
 
-    my $result = series_u($values);
-
-Like C<series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm. Valid input: at least one value; each finite and not negative; sum finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<series_u($values)>. Like C<series>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm. Valid input: at least one value; each finite and not negative; sum finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub series_u { return call( 'series_u', 'values:measureds > out:uncertain', @_ ) }
 
 =head2 timer_555_astable
 
-    my $result = timer_555_astable($ra, $rb, $c);
-
-Calls C<rm_circuits_timer_555_astable> of the C library. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns a hash with time_high_s, time_low_s, period_s, frequency_hz and duty.
+Call: C<timer_555_astable($ra, $rb, $c)>. Calls C<rm_circuits_timer_555_astable> of the C library. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns a hash with time_high_s, time_low_s, period_s, frequency_hz and duty.
 
 =cut
-
 sub timer_555_astable { return call( 'timer_555_astable', 'ra:f64 rb:f64 c:f64 > out:astable', @_ ) }
 
 =head2 timer_555_astable_propagate
 
-    my $result = timer_555_astable_propagate($values, $std_devs, $correlation);
-
-Like C<timer_555_astable>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
+Call: C<timer_555_astable_propagate($values, $std_devs, $correlation)>. Like C<timer_555_astable>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
 
 =cut
-
 sub timer_555_astable_propagate { return call( 'timer_555_astable_propagate', 'input:group:3 > result:uncertains:5 jacobian:f64sOut:15', @_ ) }
 
 =head2 timer_555_astable_u
 
-    my $result = timer_555_astable_u($ra, $rb, $c);
-
-Like C<timer_555_astable>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns an array of hashes with value, std_dev and warning.
+Call: C<timer_555_astable_u($ra, $rb, $c)>. Like C<timer_555_astable>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, ohm, F to s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns an array of hashes with value, std_dev and warning.
 
 =cut
-
 sub timer_555_astable_u { return call( 'timer_555_astable_u', 'ra:measured rb:measured c:measured > out:uncertains:5', @_ ) }
 
 =head2 timer_555_monostable
 
-    my $result = timer_555_monostable($r, $c);
-
-Calls C<rm_circuits_timer_555_monostable> of the C library. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a number.
+Call: C<timer_555_monostable($r, $c)>. Calls C<rm_circuits_timer_555_monostable> of the C library. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a number.
 
 =cut
-
 sub timer_555_monostable { return call( 'timer_555_monostable', 'r:f64 c:f64 > out:f64', @_ ) }
 
 =head2 timer_555_monostable_propagate
 
-    my $result = timer_555_monostable_propagate($values, $std_devs, $correlation);
-
-Like C<timer_555_monostable>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<timer_555_monostable_propagate($values, $std_devs, $correlation)>. Like C<timer_555_monostable>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub timer_555_monostable_propagate { return call( 'timer_555_monostable_propagate', 'input:group:2 > result:uncertain gradient:f64sOut:2', @_ ) }
 
 =head2 timer_555_monostable_u
 
-    my $result = timer_555_monostable_u($r, $c);
-
-Like C<timer_555_monostable>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<timer_555_monostable_u($r, $c)>. Like C<timer_555_monostable>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm, F to s. Valid input: r and c finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub timer_555_monostable_u { return call( 'timer_555_monostable_u', 'r:measured c:measured > out:uncertain', @_ ) }
 
 =head2 timer_555_parts
 
-    my $result = timer_555_parts($frequency_hz, $duty, $series, $c);
-
-Calls C<rm_circuits_timer_555_parts> of the C library. Units: Hz, none, series, F to ohm, ohm. Valid input: frequency_hz and c above 0; duty above 1/2 and below 1. Returns a list: ra: a number; rb: a number.
+Call: C<timer_555_parts($frequency_hz, $duty, $series, $c)>. Calls C<rm_circuits_timer_555_parts> of the C library. Units: Hz, none, series, F to ohm, ohm. Valid input: frequency_hz and c above 0; duty above 1/2 and below 1. Returns a list: ra: a number; rb: a number.
 
 =cut
-
 sub timer_555_parts { return call( 'timer_555_parts', 'frequency_hz:f64 duty:f64 series:series c:f64 > ra:f64 rb:f64', @_ ) }
 
 =head2 tolerance
 
-    my $result = tolerance($value, $percent);
-
-Calls C<rm_circuits_tolerance> of the C library. Units: value in any unit; percent in percent. Valid input: value finite; percent finite and not negative. Returns a hash with value and std_dev.
+Call: C<tolerance($value, $percent)>. Calls C<rm_circuits_tolerance> of the C library. Units: value in any unit; percent in percent. Valid input: value finite; percent finite and not negative. Returns a hash with value and std_dev.
 
 =cut
-
 sub tolerance { return call( 'tolerance', 'value:f64 percent:f64 > out:measured', @_ ) }
 
 =head2 voltage_divider
 
-    my $result = voltage_divider($v_in, $r_top, $r_bottom);
-
-Calls C<rm_circuits_voltage_divider> of the C library. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a number.
+Call: C<voltage_divider($v_in, $r_top, $r_bottom)>. Calls C<rm_circuits_voltage_divider> of the C library. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a number.
 
 =cut
-
 sub voltage_divider { return call( 'voltage_divider', 'v_in:f64 r_top:f64 r_bottom:f64 > out:f64', @_ ) }
 
 =head2 voltage_divider_loaded
 
-    my $result = voltage_divider_loaded($v_in, $r_top, $r_bottom, $r_load);
-
-Calls C<rm_circuits_voltage_divider_loaded> of the C library. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a number.
+Call: C<voltage_divider_loaded($v_in, $r_top, $r_bottom, $r_load)>. Calls C<rm_circuits_voltage_divider_loaded> of the C library. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a number.
 
 =cut
-
 sub voltage_divider_loaded { return call( 'voltage_divider_loaded', 'v_in:f64 r_top:f64 r_bottom:f64 r_load:f64 > out:f64', @_ ) }
 
 =head2 voltage_divider_loaded_propagate
 
-    my $result = voltage_divider_loaded_propagate($values, $std_devs, $correlation);
-
-Like C<voltage_divider_loaded>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<voltage_divider_loaded_propagate($values, $std_devs, $correlation)>. Like C<voltage_divider_loaded>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub voltage_divider_loaded_propagate { return call( 'voltage_divider_loaded_propagate', 'input:group:4 > result:uncertain gradient:f64sOut:4', @_ ) }
 
 =head2 voltage_divider_loaded_u
 
-    my $result = voltage_divider_loaded_u($v_in, $r_top, $r_bottom, $r_load);
-
-Like C<voltage_divider_loaded>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<voltage_divider_loaded_u($v_in, $r_top, $r_bottom, $r_load)>. Like C<voltage_divider_loaded>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, ohm, ohm to V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub voltage_divider_loaded_u { return call( 'voltage_divider_loaded_u', 'v_in:measured r_top:measured r_bottom:measured r_load:measured > out:uncertain', @_ ) }
 
 =head2 voltage_divider_propagate
 
-    my $result = voltage_divider_propagate($values, $std_devs, $correlation);
-
-Like C<voltage_divider>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<voltage_divider_propagate($values, $std_devs, $correlation)>. Like C<voltage_divider>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub voltage_divider_propagate { return call( 'voltage_divider_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 voltage_divider_u
 
-    my $result = voltage_divider_u($v_in, $r_top, $r_bottom);
-
-Like C<voltage_divider>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<voltage_divider_u($v_in, $r_top, $r_bottom)>. Like C<voltage_divider>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm, ohm to V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub voltage_divider_u { return call( 'voltage_divider_u', 'v_in:measured r_top:measured r_bottom:measured > out:uncertain', @_ ) }
 
 =head2 watt_from_dbm
 
-    my $result = watt_from_dbm($dbm);
-
-Calls C<rm_circuits_watt_from_dbm> of the C library. Units: dBm to W. Valid input: dbm finite; result finite. Returns a number.
+Call: C<watt_from_dbm($dbm)>. Calls C<rm_circuits_watt_from_dbm> of the C library. Units: dBm to W. Valid input: dbm finite; result finite. Returns a number.
 
 =cut
-
 sub watt_from_dbm { return call( 'watt_from_dbm', 'dbm:f64 > out:f64', @_ ) }
 
 =head2 watt_from_dbm_propagate
 
-    my $result = watt_from_dbm_propagate($values, $std_devs, $correlation);
-
-Like C<watt_from_dbm>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dBm to W. Valid input: dbm finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<watt_from_dbm_propagate($values, $std_devs, $correlation)>. Like C<watt_from_dbm>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: dBm to W. Valid input: dbm finite; result finite. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub watt_from_dbm_propagate { return call( 'watt_from_dbm_propagate', 'input:group:1 > result:uncertain gradient:f64sOut:1', @_ ) }
 
 =head2 watt_from_dbm_u
 
-    my $result = watt_from_dbm_u($dbm);
-
-Like C<watt_from_dbm>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dBm to W. Valid input: dbm finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<watt_from_dbm_u($dbm)>. Like C<watt_from_dbm>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: dBm to W. Valid input: dbm finite; result finite. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub watt_from_dbm_u { return call( 'watt_from_dbm_u', 'dbm:measured > out:uncertain', @_ ) }
 
 =head2 wheatstone_unknown
 
-    my $result = wheatstone_unknown($r1, $r2, $r3);
-
-Calls C<rm_circuits_wheatstone_unknown> of the C library. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a number.
+Call: C<wheatstone_unknown($r1, $r2, $r3)>. Calls C<rm_circuits_wheatstone_unknown> of the C library. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a number.
 
 =cut
-
 sub wheatstone_unknown { return call( 'wheatstone_unknown', 'r1:f64 r2:f64 r3:f64 > out:f64', @_ ) }
 
 =head2 wheatstone_unknown_propagate
 
-    my $result = wheatstone_unknown_propagate($values, $std_devs, $correlation);
-
-Like C<wheatstone_unknown>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<wheatstone_unknown_propagate($values, $std_devs, $correlation)>. Like C<wheatstone_unknown>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub wheatstone_unknown_propagate { return call( 'wheatstone_unknown_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 wheatstone_unknown_u
 
-    my $result = wheatstone_unknown_u($r1, $r2, $r3);
-
-Like C<wheatstone_unknown>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<wheatstone_unknown_u($r1, $r2, $r3)>. Like C<wheatstone_unknown>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm. Valid input: each resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub wheatstone_unknown_u { return call( 'wheatstone_unknown_u', 'r1:measured r2:measured r3:measured > out:uncertain', @_ ) }
 
 =head2 wheatstone_voltage
 
-    my $result = wheatstone_voltage($v_in, $r1, $r2, $r3, $r4);
-
-Calls C<rm_circuits_wheatstone_voltage> of the C library. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a number.
+Call: C<wheatstone_voltage($v_in, $r1, $r2, $r3, $r4)>. Calls C<rm_circuits_wheatstone_voltage> of the C library. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a number.
 
 =cut
-
 sub wheatstone_voltage { return call( 'wheatstone_voltage', 'v_in:f64 r1:f64 r2:f64 r3:f64 r4:f64 > out:f64', @_ ) }
 
 =head2 wheatstone_voltage_propagate
 
-    my $result = wheatstone_voltage_propagate($values, $std_devs, $correlation);
-
-Like C<wheatstone_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<wheatstone_voltage_propagate($values, $std_devs, $correlation)>. Like C<wheatstone_voltage>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub wheatstone_voltage_propagate { return call( 'wheatstone_voltage_propagate', 'input:group:5 > result:uncertain gradient:f64sOut:5', @_ ) }
 
 =head2 wheatstone_voltage_u
 
-    my $result = wheatstone_voltage_u($v_in, $r1, $r2, $r3, $r4);
-
-Like C<wheatstone_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<wheatstone_voltage_u($v_in, $r1, $r2, $r3, $r4)>. Like C<wheatstone_voltage>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: V, ohm x4 to V. Valid input: v_in finite; each resistance finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub wheatstone_voltage_u { return call( 'wheatstone_voltage_u', 'v_in:measured r1:measured r2:measured r3:measured r4:measured > out:uncertain', @_ ) }
 
 =head2 wire_resistance
 
-    my $result = wire_resistance($length_m, $area_m2, $resistivity_ohm_m);
-
-Calls C<rm_circuits_wire_resistance> of the C library. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a number.
+Call: C<wire_resistance($length_m, $area_m2, $resistivity_ohm_m)>. Calls C<rm_circuits_wire_resistance> of the C library. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a number.
 
 =cut
-
 sub wire_resistance { return call( 'wire_resistance', 'length_m:f64 area_m2:f64 resistivity_ohm_m:f64 > out:f64', @_ ) }
 
 =head2 wire_resistance_propagate
 
-    my $result = wire_resistance_propagate($values, $std_devs, $correlation);
-
-Like C<wire_resistance>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
+Call: C<wire_resistance_propagate($values, $std_devs, $correlation)>. Like C<wire_resistance>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a list: result: a hash with value, std_dev and warning (none, near_limit or outside_calibration); gradient: an array of numbers.
 
 =cut
-
 sub wire_resistance_propagate { return call( 'wire_resistance_propagate', 'input:group:3 > result:uncertain gradient:f64sOut:3', @_ ) }
 
 =head2 wire_resistance_u
 
-    my $result = wire_resistance_u($length_m, $area_m2, $resistivity_ohm_m);
-
-Like C<wire_resistance>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
+Call: C<wire_resistance_u($length_m, $area_m2, $resistivity_ohm_m)>. Like C<wire_resistance>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: m, m^2, ohm m to ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a hash with value, std_dev and warning (none, near_limit or outside_calibration).
 
 =cut
-
 sub wire_resistance_u { return call( 'wire_resistance_u', 'length_m:measured area_m2:measured resistivity_ohm_m:measured > out:uncertain', @_ ) }
 
 =head2 wye_to_delta
 
-    my $result = wye_to_delta($r_a, $r_b, $r_c);
-
-Calls C<rm_circuits_wye_to_delta> of the C library. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of numbers.
+Call: C<wye_to_delta($r_a, $r_b, $r_c)>. Calls C<rm_circuits_wye_to_delta> of the C library. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of numbers.
 
 =cut
-
 sub wye_to_delta { return call( 'wye_to_delta', 'r_a:f64 r_b:f64 r_c:f64 > out:f64sOut:3', @_ ) }
 
 =head2 wye_to_delta_propagate
 
-    my $result = wye_to_delta_propagate($values, $std_devs, $correlation);
-
-Like C<wye_to_delta>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
+Call: C<wye_to_delta_propagate($values, $std_devs, $correlation)>. Like C<wye_to_delta>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns a list: result: an array of hashes with value, std_dev and warning; jacobian: an array of numbers.
 
 =cut
-
 sub wye_to_delta_propagate { return call( 'wye_to_delta_propagate', 'input:group:3 > result:uncertains:3 jacobian:f64sOut:9', @_ ) }
 
 =head2 wye_to_delta_u
 
-    my $result = wye_to_delta_u($r_a, $r_b, $r_c);
-
-Like C<wye_to_delta>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of hashes with value, std_dev and warning.
+Call: C<wye_to_delta_u($r_a, $r_b, $r_c)>. Like C<wye_to_delta>, with each measured input as a pair C<[value, std_dev]>; the result has a spread. Units: ohm x3 to ohm x3. Valid input: each resistance finite and above 0. Returns an array of hashes with value, std_dev and warning.
 
 =cut
-
 sub wye_to_delta_u { return call( 'wye_to_delta_u', 'r_a:measured r_b:measured r_c:measured > out:uncertains:3', @_ ) }
 
 1;
