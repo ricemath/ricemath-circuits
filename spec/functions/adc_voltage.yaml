@@ -1,0 +1,7 @@
+name: adc_voltage
+signature: pub fn adc_voltage(code: u32, v_ref: f64, bits: u32) -> Result<f64, Error>
+forms: [adc_voltage, adc_voltage_u, adc_voltage_propagate]
+units: code, V, none -> V
+valid_range: v_ref above 0; bits 1 to 24; code below 2^bits
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

@@ -1,0 +1,7 @@
+name: timer_555_astable
+signature: pub fn timer_555_astable(ra: f64, rb: f64, c: f64) -> Result<Astable555, Error>
+forms: [timer_555_astable, timer_555_astable_u, timer_555_astable_propagate]
+units: ohm, ohm, F -> s (high, low, period), Hz, duty
+valid_range: ra, rb and c finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

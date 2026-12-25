@@ -1,0 +1,7 @@
+name: timer_555_monostable
+signature: pub fn timer_555_monostable(r: f64, c: f64) -> Result<f64, Error>
+forms: [timer_555_monostable, timer_555_monostable_u, timer_555_monostable_propagate]
+units: ohm, F -> s
+valid_range: r and c finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

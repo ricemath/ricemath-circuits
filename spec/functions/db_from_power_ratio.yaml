@@ -1,0 +1,7 @@
+name: db_from_power_ratio
+signature: pub fn db_from_power_ratio(ratio: f64) -> Result<f64, Error>
+forms: [db_from_power_ratio, db_from_power_ratio_u, db_from_power_ratio_propagate]
+units: none -> dB
+valid_range: ratio above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

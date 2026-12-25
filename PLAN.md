@@ -23,7 +23,7 @@ Why a new library: no present ricemath library is electrical.
 | `CIRCUITS-COLOR-CODES-SMD-MARKS-AND-WIRE-GAUGE-RS` (done) | resistor colour codes, number marks and wire gauges |
 | `CIRCUITS-RESISTOR-NETWORKS-AND-DIVIDERS-RS` (done) | series, parallel, dividers and the best pair of standard parts |
 | `CIRCUITS-REACTANCE-FILTERS-AND-RESONANCE-RS` (done) | reactance, impedance, filters and resonance |
-| `CIRCUITS-LED-TIMER-AMPLIFIER-AND-DECIBEL-RS` | LED resistor, 555 timer, operational amplifier and decibel |
+| `CIRCUITS-LED-TIMER-AMPLIFIER-AND-DECIBEL-RS` (done) | LED resistor, 555 timer, operational amplifier and decibel |
 
 After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
 folder of this repository, the user pages and the release files.

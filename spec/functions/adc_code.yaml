@@ -1,0 +1,7 @@
+name: adc_code
+signature: pub fn adc_code(v_in: f64, v_ref: f64, bits: u32) -> Result<u32, Error>
+forms: [adc_code]
+units: V, V, none -> code
+valid_range: v_ref above 0; v_in from 0 to v_ref; bits 1 to 24
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

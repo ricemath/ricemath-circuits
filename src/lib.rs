@@ -7,6 +7,7 @@
 
 mod color;
 mod error;
+mod led_timer;
 mod marks;
 mod network;
 mod pairs;
@@ -85,4 +86,22 @@ pub use reactance::{
     reactance_capacitor_propagate, reactance_capacitor_u, reactance_inductor,
     reactance_inductor_propagate, reactance_inductor_u, rl_cutoff_hz, rl_cutoff_hz_propagate,
     rl_cutoff_hz_u, rl_time_constant, rl_time_constant_propagate, rl_time_constant_u,
+};
+
+pub use led_timer::{
+    Astable555, adc_code, adc_voltage, adc_voltage_propagate, adc_voltage_u,
+    amplitude_ratio_from_db, amplitude_ratio_from_db_propagate, amplitude_ratio_from_db_u,
+    battery_life_h, battery_life_h_propagate, battery_life_h_u, db_from_amplitude_ratio,
+    db_from_amplitude_ratio_propagate, db_from_amplitude_ratio_u, db_from_power_ratio,
+    db_from_power_ratio_propagate, db_from_power_ratio_u, dbm_from_watt, dbm_from_watt_propagate,
+    dbm_from_watt_u, led_resistor, led_resistor_power_w, led_resistor_power_w_propagate,
+    led_resistor_power_w_u, led_resistor_propagate, led_resistor_u, opamp_bandwidth_hz,
+    opamp_bandwidth_hz_propagate, opamp_bandwidth_hz_u, opamp_gain_inverting,
+    opamp_gain_inverting_propagate, opamp_gain_inverting_u, opamp_gain_noninverting,
+    opamp_gain_noninverting_propagate, opamp_gain_noninverting_u, opamp_output_difference,
+    opamp_output_difference_propagate, opamp_output_difference_u, power_ratio_from_db,
+    power_ratio_from_db_propagate, power_ratio_from_db_u, timer_555_astable,
+    timer_555_astable_propagate, timer_555_astable_u, timer_555_monostable,
+    timer_555_monostable_propagate, timer_555_monostable_u, timer_555_parts, watt_from_dbm,
+    watt_from_dbm_propagate, watt_from_dbm_u,
 };
