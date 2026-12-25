@@ -15,9 +15,16 @@ README = ROOT / "csharp" / "README.md"
 BEGIN = "<!-- functions:begin (written by tools/gen_csharp.py) -->"
 END = "<!-- functions:end -->"
 
-spec = importlib.util.spec_from_file_location("gen_wasm", ROOT / "tools" / "gen_wasm.py")
-gw = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gw)
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+gw = load("gen_wasm")
+gp = load("gen_python")
 
 KEYWORDS = {"base", "string", "object", "params", "ref", "out", "in", "event", "checked", "fixed", "lock", "operator",
             "decimal", "default", "double", "float", "int", "long", "short", "is", "as", "new", "class", "char", "bool"}
@@ -44,7 +51,8 @@ def camel(name):
 
 
 def parse_params(sym, text):
-    m = re.search(rf"^int32_t {sym}\((.*)\);$", text, re.M)
+    m = re.search(rf"^int32_t {sym}\((.*)\);$", text, re.MULTILINE)
+    assert m is not None, sym
     out = []
     for part in m.group(1).split(", "):
         const = part.startswith("const ")
@@ -56,16 +64,14 @@ def parse_params(sym, text):
 
 
 def native_decl(sym, params):
-    ps = []
-    for name, ctype, ptr, _c in params:
-        ps.append(f"{NATIVE_T[ctype]}{'*' if ptr else ''} {camel(name)}")
+    ps = [f"{NATIVE_T[ctype]}{'*' if ptr else ''} {camel(name)}" for name, ctype, ptr, _c in params]
     n = pascal(sym.removeprefix("rm_circuits_"))
     return (f'    [LibraryImport(Loader.LibraryName, EntryPoint = "{sym}")]\n'
             f"    [UnmanagedCallConv(CallConvs = new[] {{ typeof(CallConvCdecl) }})]\n"
             f"    internal static partial int {n}({', '.join(ps)});\n")
 
 
-def cs_type(t, count=None):
+def cs_type(t):
     if t == "f64sOut":
         return "double[]"
     if t == "uncertains":
@@ -105,7 +111,7 @@ def wrapper(sym, params, sig, text, units):
                 seen_group = True
                 guards.append(f"        if (values.Length != {group_n} || stdDevs.Length != {group_n} || "
                               f"(correlation.Length != 0 && correlation.Length != {group_n * group_n}))\n        {{\n"
-                              f"            throw new CircuitsException(CircuitsErrorKind.Length, \"values\", "
+                              "            throw new CircuitsException(CircuitsErrorKind.Length, \"values\", "
                               f"\"values and stdDevs need {group_n} items, correlation {group_n * group_n} or none\");\n        }}\n")
                 for v in ("values", "stdDevs", "correlation"):
                     fixed_lines.append(f"double* p{v[0].upper() + v[1:]} = {v}")
