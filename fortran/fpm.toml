@@ -1,0 +1,18 @@
+name = "ricemath-circuits"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath-circuits C library"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+# The C library is linked with: --link-flag "-L<folder of libricemath_circuits_capi.a>"
+link = ["ricemath_circuits_capi", "m", "pthread", "dl"]
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
