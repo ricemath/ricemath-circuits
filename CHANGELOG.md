@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C# assembly `RiceMath.Circuits` in `csharp/` with tests and a user page.
 - Initial dependency-free crate seed, documented identity function and offline gate.
 - Types `Measured`, `Uncertain`, `Error`, `tolerance`, and the E series (E3 to E192) with nearest, below, above and membership functions.
 - Resistor colour codes, number marks (`resistor_from_mark`, `capacitor_from_mark`) and AWG wire gauge functions with `wire_resistance`.
