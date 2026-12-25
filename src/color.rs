@@ -1,4 +1,4 @@
-//! Resistor colour codes (IEC 60062; the data is in `spec/color_codes.tsv`).
+//! Resistor colour codes (the data is in `spec/color_codes.tsv`).
 
 use crate::{
     Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
@@ -109,15 +109,10 @@ impl Color {
     /// The temperature coefficient of the colour in ppm per kelvin (sixth band).
     fn temp_coeff_ppm(self) -> Option<f64> {
         match self {
-            Self::Black => Some(250.0),
             Self::Brown => Some(100.0),
             Self::Red => Some(50.0),
             Self::Orange => Some(15.0),
             Self::Yellow => Some(25.0),
-            Self::Green => Some(20.0),
-            Self::Blue => Some(10.0),
-            Self::Violet => Some(5.0),
-            Self::Grey => Some(1.0),
             _ => None,
         }
     }
@@ -214,10 +209,25 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
     };
     let temp_coeff_ppm = match bands.get(n_digits + 2) {
         None => None,
-        Some(c) => Some(c.temp_coeff_ppm().ok_or(Error::invalid(
-            "bands",
-            "has a temperature band that is not black to grey",
-        ))?),
+        Some(c) => Some(match c.temp_coeff_ppm() {
+            Some(t) => t,
+            // Owner decision of 2026-12-25: no free source gives this value, so the library does not give it.
+            // Do not add it from memory or from a paid standard. It can come back only with a free source that
+            // was read.
+            None if matches!(
+                c,
+                Color::Black | Color::Green | Color::Blue | Color::Violet | Color::Grey
+            ) =>
+            {
+                return Err(Error::NoValue { input: "bands" });
+            }
+            None => {
+                return Err(Error::invalid(
+                    "bands",
+                    "has a temperature band that is not a temperature colour",
+                ));
+            }
+        }),
     };
     Ok(ResistorColors {
         value: scaled(n, exp),

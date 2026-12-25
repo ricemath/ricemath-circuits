@@ -119,6 +119,11 @@ impl From<rc::Error> for Fail {
                 argument: input,
                 reason: rule,
             },
+            rc::Error::NoValue { input } => Self {
+                kind: STATUS_INVALID,
+                argument: input,
+                reason: "has no value: no free source gives it",
+            },
             _ => Self {
                 kind: STATUS_INTERNAL,
                 argument: "",
@@ -1037,7 +1042,7 @@ pub unsafe extern "C" fn rm_circuits_series_tolerance_percent(
 ) -> i32 {
     guard(detail, || {
         nn(out.cast_const(), "out")?;
-        put(out, rc::series_tolerance_percent(series_of(series)?), "out")
+        put(out, rc::series_tolerance_percent(series_of(series)?)?, "out")
     })
 }
 

@@ -246,12 +246,13 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The usual tolerance of a part of the series, in percent: E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5.
 ///
-/// Units: percent. Valid range: every [`Series`]. Errors: none. The data is in `spec/e_series.tsv`.
+/// Units: percent. Valid range: every [`Series`] but E3. Errors: `Error::NoValue` for E3. The data is in `spec/e_series.tsv`.
 ///
 /// # Examples
 /// ```
 /// use ricemath_circuits::{Series, series_tolerance_percent};
-/// assert_eq!(series_tolerance_percent(Series::E24), 5.0);
+/// assert_eq!(series_tolerance_percent(Series::E24), Ok(5.0));
+/// assert!(series_tolerance_percent(Series::E3).is_err());
 /// ```
 ///
 /// <!-- bib:begin -->
@@ -264,15 +265,18 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 /// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
 #[must_use]
-pub const fn series_tolerance_percent(series: Series) -> f64 {
+pub const fn series_tolerance_percent(series: Series) -> Result<f64, Error> {
     match series {
-        Series::E3 => 40.0,
-        Series::E6 => 20.0,
-        Series::E12 => 10.0,
-        Series::E24 => 5.0,
-        Series::E48 => 2.0,
-        Series::E96 => 1.0,
-        Series::E192 => 0.5,
+        // Owner decision of 2026-12-25: no free source gives this value, so the library does not give it.
+        // Do not add it from memory or from a paid standard. It can come back only with a free source that
+        // was read.
+        Series::E3 => Err(Error::NoValue { input: "series" }),
+        Series::E6 => Ok(20.0),
+        Series::E12 => Ok(10.0),
+        Series::E24 => Ok(5.0),
+        Series::E48 => Ok(2.0),
+        Series::E96 => Ok(1.0),
+        Series::E192 => Ok(0.5),
     }
 }
 
