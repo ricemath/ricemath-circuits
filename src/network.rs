@@ -350,7 +350,12 @@ fn u_warning(values: &[Measured<f64>], limit: Limit) -> Option<Warning> {
         .iter()
         .any(|m| {
             let low = m.value() - 2.0 * m.std_dev();
-            m.std_dev() > 0.0 && (if limit.1 { low <= limit.0 } else { low < limit.0 })
+            m.std_dev() > 0.0
+                && (if limit.1 {
+                    low <= limit.0
+                } else {
+                    low < limit.0
+                })
         })
         .then_some(Warning {
             kind: WarningKind::NearLimit,
@@ -358,7 +363,11 @@ fn u_warning(values: &[Measured<f64>], limit: Limit) -> Option<Warning> {
         })
 }
 
-fn u_finish(value: f64, variance: f64, warning: Option<Warning>) -> Result<Uncertain<f64>, UncertainError> {
+fn u_finish(
+    value: f64,
+    variance: f64,
+    warning: Option<Warning>,
+) -> Result<Uncertain<f64>, UncertainError> {
     let std_dev = libm::sqrt(variance);
     if std_dev.is_finite() {
         Ok(Uncertain {
@@ -367,7 +376,11 @@ fn u_finish(value: f64, variance: f64, warning: Option<Warning>) -> Result<Uncer
             warning,
         })
     } else {
-        Err(Error::invalid("std_dev", "gives a result standard deviation that is not finite").into())
+        Err(Error::invalid(
+            "std_dev",
+            "gives a result standard deviation that is not finite",
+        )
+        .into())
     }
 }
 
@@ -488,14 +501,20 @@ pub fn parallel_exact(values: &[u64]) -> Result<(u64, u64), Error> {
         }
         let x = u128::from(x);
         let overflow = || Error::invalid("values", "give a fraction that does not fit in u64");
-        let num = n.checked_mul(x).and_then(|a| a.checked_add(d)).ok_or_else(overflow)?;
+        let num = n
+            .checked_mul(x)
+            .and_then(|a| a.checked_add(d))
+            .ok_or_else(overflow)?;
         let den = d.checked_mul(x).ok_or_else(overflow)?;
         let g = gcd(num, den);
         (n, d) = (num / g, den / g);
     }
     match (u64::try_from(d), u64::try_from(n)) {
         (Ok(a), Ok(b)) => Ok((a, b)),
-        _ => Err(Error::invalid("values", "give a fraction that does not fit in u64")),
+        _ => Err(Error::invalid(
+            "values",
+            "give a fraction that does not fit in u64",
+        )),
     }
 }
 
@@ -565,7 +584,10 @@ pub fn capacitors_parallel_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>,
 fn split_core(v: &[f64; 3], name: &'static str) -> Result<f64, Error> {
     let s = v[1] + v[2];
     if s == 0.0 {
-        return Err(Error::invalid(name, "must not be 0 when the other resistance is 0"));
+        return Err(Error::invalid(
+            name,
+            "must not be 0 when the other resistance is 0",
+        ));
     }
     result_ok(v[0] * v[2] / s)
 }
@@ -670,7 +692,12 @@ const LD_L: [Limit; 4] = [FREE, NOT_NEGATIVE, POSITIVE, POSITIVE];
 /// ```
 /// assert_eq!(ricemath_circuits::voltage_divider_loaded(9.0, 1000.0, 1000.0, 1000.0).unwrap(), 3.0);
 /// ```
-pub fn voltage_divider_loaded(v_in: f64, r_top: f64, r_bottom: f64, r_load: f64) -> Result<f64, Error> {
+pub fn voltage_divider_loaded(
+    v_in: f64,
+    r_top: f64,
+    r_bottom: f64,
+    r_load: f64,
+) -> Result<f64, Error> {
     check_all(&[v_in, r_top, r_bottom, r_load], &LD, &LD_L)?;
     loaded_core(&[v_in, r_top, r_bottom, r_load])
 }

@@ -58,9 +58,8 @@ pub use network::{
     power_from_current, power_from_current_propagate, power_from_current_u, power_from_voltage,
     power_from_voltage_propagate, power_from_voltage_u, series, series_u, voltage_divider,
     voltage_divider_loaded, voltage_divider_loaded_propagate, voltage_divider_loaded_u,
-    voltage_divider_propagate, voltage_divider_u, wheatstone_unknown,
-    wheatstone_unknown_propagate, wheatstone_unknown_u, wheatstone_voltage,
-    wheatstone_voltage_propagate, wheatstone_voltage_u, wye_to_delta, wye_to_delta_propagate,
-    wye_to_delta_u,
+    voltage_divider_propagate, voltage_divider_u, wheatstone_unknown, wheatstone_unknown_propagate,
+    wheatstone_unknown_u, wheatstone_voltage, wheatstone_voltage_propagate, wheatstone_voltage_u,
+    wye_to_delta, wye_to_delta_propagate, wye_to_delta_u,
 };
 pub use pairs::{PairKind, ResistorPair, divider_best_pair, resistor_best_pair};

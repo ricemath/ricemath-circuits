@@ -9,7 +9,10 @@ const EQUAL: f64 = 1e-15;
 /// Both series neighbours of `target` (clamped into the valid range of values).
 fn neighbours(target: f64, series: Series) -> [Option<f64>; 2] {
     let t = target.clamp(MIN_VALUE, MAX_VALUE);
-    [e_series_below(t, series).ok(), e_series_above(t, series).ok()]
+    [
+        e_series_below(t, series).ok(),
+        e_series_above(t, series).ok(),
+    ]
 }
 
 /// Calls `f` with each value of the series from 1e-12 to 1e15.
@@ -48,7 +51,10 @@ pub fn divider_best_pair(
     total_max: f64,
 ) -> Result<(f64, f64), Error> {
     if !(ratio > 0.0 && ratio < 1.0) {
-        return Err(Error::invalid("ratio", "must be finite, above 0 and below 1"));
+        return Err(Error::invalid(
+            "ratio",
+            "must be finite, above 0 and below 1",
+        ));
     }
     if !(total_min.is_finite() && total_min > 0.0) {
         return Err(Error::invalid("total_min", "must be finite and above 0"));
@@ -80,8 +86,7 @@ pub fn divider_best_pair(
                 None => true,
                 Some((be, bt, brt, _)) => {
                     err < be - EQUAL
-                        || ((err - be).abs() <= EQUAL
-                            && (total < bt || (total == bt && rt < brt)))
+                        || ((err - be).abs() <= EQUAL && (total < bt || (total == bt && rt < brt)))
                 }
             };
             if better {
@@ -89,9 +94,13 @@ pub fn divider_best_pair(
             }
         }
     });
-    best.map(|(_, _, top, bottom)| (top, bottom)).ok_or_else(|| {
-        Error::invalid("total_min", "leaves no pair of series values with a total in range")
-    })
+    best.map(|(_, _, top, bottom)| (top, bottom))
+        .ok_or_else(|| {
+            Error::invalid(
+                "total_min",
+                "leaves no pair of series values with a total in range",
+            )
+        })
 }
 
 /// How the parts of a [`ResistorPair`] are joined.
@@ -163,7 +172,11 @@ pub fn resistor_best_pair(value: f64, series: Series) -> Result<ResistorPair, Er
         let candidate = ResistorPair {
             kind,
             first,
-            second: if kind == PairKind::Single { 0.0 } else { second },
+            second: if kind == PairKind::Single {
+                0.0
+            } else {
+                second
+            },
             value: found,
         };
         let better = match &best {
