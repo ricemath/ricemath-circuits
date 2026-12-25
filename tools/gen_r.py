@@ -60,7 +60,7 @@ def count_expr(spec):
     return f"(size_t){count}" if isinstance(count, int) else f"rm_band_count({count})"
 
 
-def emit_function(name, sig):
+def emit_function(name, sig, group_first_in):
     """C source of one entry. The R arguments are the table arguments, a group is one list."""
     params = ", ".join(f"SEXP s_{a['n']}" for a in sig["args"]) or "void"
     lines = [f"static SEXP rm_r_{name}({params}) {{"]
@@ -108,7 +108,10 @@ def emit_function(name, sig):
         elif t == "group":
             lines.append(f"  const double *{n}_v, *{n}_d, *{n}_c;")
             lines.append(f"  rm_group({s}, {a['count']}, &{n}_v, &{n}_d, &{n}_c);")
-            call[0:0] = [f"{n}_v", f"{n}_d", f"{n}_c"]  # the group comes first in the C call
+            call += [f"{n}_v", f"{n}_d", f"{n}_c"]
+            group_first = group_first_in.get(sig["sym"], False)
+            if group_first:
+                call[:] = call[-3:] + call[:-3]
         else:
             raise AssertionError(t)
     outs = []
@@ -232,6 +235,7 @@ def build_function(name, sig, fields):
 def build():
     funcs = gen_wasm.parse_header()
     table = gen_wasm.build_signatures(funcs, gen_wasm.multi_sizes())
+    group_first_in = {sym: params[0][0] == "values" for sym, params in funcs.items() if params}
     sigs = {}
     for sig in table.values():
         sigs[gen_python.snake(sig["sym"])] = snake_sig(sig)
@@ -239,7 +243,7 @@ def build():
     c = ["/* The .Call entries of the R package. Written by tools/gen_r.py. Do not edit by hand. */",
          '#include "core.h"', ""]
     for name in names:
-        c.append(E_SERIES if name == "e_series_values" else emit_function(name, sigs[name]))
+        c.append(E_SERIES if name == "e_series_values" else emit_function(name, sigs[name], group_first_in))
         c.append("")
     c.append("static const R_CallMethodDef rm_call_table[] = {")
     for name in names:

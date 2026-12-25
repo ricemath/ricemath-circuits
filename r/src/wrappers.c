@@ -32,7 +32,7 @@ static SEXP rm_r_adc_voltage_propagate(SEXP s_code, SEXP s_bits, SEXP s_input) {
   size_t o1_n = (size_t)1;
   double *o1 = (double *)R_alloc(o1_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_adc_voltage_propagate(input_v, input_d, input_c, code, bits, &o0, o1, &detail);
+  int32_t status = rm_circuits_adc_voltage_propagate(code, bits, input_v, input_d, input_c, &o0, o1, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(result, 0, rm_out_uncertain(&o0));
