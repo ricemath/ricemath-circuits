@@ -169,26 +169,29 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
     };
     let mut n = 0_u32;
     for &c in &bands[..n_digits] {
-        let d = c
-            .digit()
-            .ok_or(Error::invalid("bands", "has a digit band that is not black to white"))?;
+        let d = c.digit().ok_or(Error::invalid(
+            "bands",
+            "has a digit band that is not black to white",
+        ))?;
         n = n * 10 + u32::from(d);
     }
-    let exp = bands[n_digits]
-        .multiplier_exp()
-        .ok_or(Error::invalid("bands", "has a multiplier band that is not a digit colour, gold or silver"))?;
+    let exp = bands[n_digits].multiplier_exp().ok_or(Error::invalid(
+        "bands",
+        "has a multiplier band that is not a digit colour, gold or silver",
+    ))?;
     let tolerance_percent = match bands.get(n_digits + 1) {
         None => 20.0,
-        Some(c) => c
-            .tolerance_percent()
-            .ok_or(Error::invalid("bands", "has a tolerance band that is not a tolerance colour"))?,
+        Some(c) => c.tolerance_percent().ok_or(Error::invalid(
+            "bands",
+            "has a tolerance band that is not a tolerance colour",
+        ))?,
     };
     let temp_coeff_ppm = match bands.get(n_digits + 2) {
         None => None,
-        Some(c) => Some(
-            c.temp_coeff_ppm()
-                .ok_or(Error::invalid("bands", "has a temperature band that is not black to grey"))?,
-        ),
+        Some(c) => Some(c.temp_coeff_ppm().ok_or(Error::invalid(
+            "bands",
+            "has a temperature band that is not black to grey",
+        ))?),
     };
     Ok(ResistorColors {
         value: scaled(n, exp),
@@ -242,15 +245,30 @@ pub fn resistor_color_code(
     }
     let tol = BAND_COLORS
         .iter()
-        .chain([Color::Brown, Color::Red, Color::Green, Color::Blue, Color::Violet].iter())
-        .find(|c| c.tolerance_percent().is_some_and(|t| t.to_bits() == tolerance_percent.to_bits()))
+        .chain(
+            [
+                Color::Brown,
+                Color::Red,
+                Color::Green,
+                Color::Blue,
+                Color::Violet,
+            ]
+            .iter(),
+        )
+        .find(|c| {
+            c.tolerance_percent()
+                .is_some_and(|t| t.to_bits() == tolerance_percent.to_bits())
+        })
         .copied()
         .ok_or(Error::invalid(
             "tolerance_percent",
             "must be 0.1, 0.25, 0.5, 1, 2, 5, 10 or 20",
         ))?;
     if bands == 3 && tol != Color::None {
-        return Err(Error::invalid("tolerance_percent", "must be 20 for 3 bands"));
+        return Err(Error::invalid(
+            "tolerance_percent",
+            "must be 20 for 3 bands",
+        ));
     }
     let low = 10_u32.pow(n_digits - 1);
     let high = low * 10;
