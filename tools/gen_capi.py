@@ -56,7 +56,9 @@ def flat(src):
     """One line per item: rustfmt may wrap a macro call over several lines."""
     src = " ".join(src.split())
     src = re.sub(r",\s*([\)\]])", r"\1", src)
-    return re.sub(r"(\);|\}) (?=\w+!\()", lambda m: m.group(1) + "\n", src)
+    src = re.sub(r"([\(\[])\s+", r"\1", src)
+    src = re.sub(r"\s+([\)\]])", r"\1", src)
+    return re.sub(r"(?<![\w!])(\w+!\()", r"\n\1", src)
 
 
 def exports(src):

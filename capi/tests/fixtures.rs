@@ -1759,8 +1759,10 @@ fn every_rust_function_has_a_c_export() {
 
 fn has_export(src: &str, name: &str) -> bool {
     let c = format!("rm_circuits_{name}");
-    src.contains(&format!("fn {c}("))
-        || src.contains(&format!("({c},"))
-        || src.contains(&format!("{c}, "))
-        || src.contains(&format!(", {c}"))
+    let flat: String = src.split_whitespace().collect::<Vec<_>>().join(" ");
+    flat.contains(&format!("fn {c}("))
+        || flat.contains(&format!("({c},"))
+        || flat.contains(&format!("( {c},"))
+        || flat.contains(&format!("{c}, "))
+        || flat.contains(&format!(", {c}"))
 }
