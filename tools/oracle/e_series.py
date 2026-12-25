@@ -9,12 +9,11 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 50
-
 # IEC 60063 E24 table as two digits, written as digits times 10 (hundredths of the mantissa).
 E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]
 E24 = [d * 10 for d in E24]
-E192 = [int(mpmath.floor(mpmath.mpf(10) ** (mpmath.mpf(i) / 192) * 100 + mpmath.mpf(1) / 2)) for i in range(192)]
+with mpmath.workdps(50):
+    E192 = [int(mpmath.floor(mpmath.mpf(10) ** (mpmath.mpf(i) / 192) * 100 + mpmath.mpf(1) / 2)) for i in range(192)]
 assert E192.count(919) == 1
 E192[E192.index(919)] = 920
 E96 = E192[::2]
@@ -48,7 +47,7 @@ def case(name, value):
     above = min(x for x in c if x >= v)
     near = below if v / below <= above / v else above
     is_member = 1 if below == v else 0
-    return f"case\t{name}\t{repr(value)}\t{fl(below)}\t{fl(above)}\t{fl(near)}\t{is_member}"
+    return f"case\t{name}\t{value!r}\t{fl(below)}\t{fl(above)}\t{fl(near)}\t{is_member}"
 
 
 def main():
@@ -85,4 +84,5 @@ def main():
     Path("src/series_table.rs").write_text("\n".join(out) + "\n")
 
 
-main()
+with mpmath.workdps(50):
+    main()
