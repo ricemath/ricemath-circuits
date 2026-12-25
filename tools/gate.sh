@@ -1,6 +1,9 @@
 #!/bin/sh
 # All checks are offline. Run from any directory.
 set -eu
+for tool in gprbuild gnatmake; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate: required tool is not installed: $tool" >&2; exit 1; }
+done
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
@@ -86,6 +89,11 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
     nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --target aarch64-unknown-linux-gnu
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --workspace --offline --locked -j 2 --no-deps
+echo "== Ada: build with all warnings as errors, then the replay program, coverage and page tests"
+(cd ada && nice -n 10 gprbuild -q -P ricemath_circuits.gpr)
+(cd ada/tests && nice -n 10 gprbuild -q -P circuits_checks.gpr)
+ada/tests/obj/circuits_checks
+nice -n 10 cargo test --offline --locked -j 2 --test ada_port_replay --test ada_port_page
 echo "== C interface: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 CAPI_TMP=$(mktemp -d)
