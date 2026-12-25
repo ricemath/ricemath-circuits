@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+First release.
 
 - C# assembly `RiceMath.Circuits` in `csharp/` with tests and a user page.
 - The gate builds the library for `thumbv7em-none-eabihf` and runs its tests as AArch64 code under `qemu-aarch64`.
@@ -10,6 +12,7 @@
 - Ohm's law, series and parallel (also exact), dividers, Wheatstone bridge, delta and wye, and the best pair of standard parts, with `_u` and `_propagate` forms.
 - Reactance, impedance (series and parallel RLC), RC and RL time constants, RC charge and discharge, cutoff, filter gain and phase, resonance, quality factor, bandwidth, stored energy and `rc_pair_for_cutoff`, with `_u` and `_propagate` forms.
 - LED resistor, 555 timer (astable, monostable, standard parts), operational amplifier gain and bandwidth, decibel and dBm, converter code and voltage and battery life, with `_u` and `_propagate` forms.
+- User pages (`docs/pages/functions.md`, `docs/pages/examples.md`), a validation report (`docs/validation-report.json`, made by `tools/validation_report.py`) and the release files.
 - Excel add-in in `excel-xll/` (crate `ricemath-circuits-xll`, not published): 54 `RM.CIRCUITS.*` worksheet functions with help text, `#NUM!` and `#VALUE!` errors, `RM.CIRCUITS.LAST_ERROR`, and a user page.
 - C interface in `capi/` (crate `ricemath-circuits-capi`, not published): `rm_circuits_<name>` exports with status codes, a generated header and `docs/c-api.md`.
 - Ada port in `ada/` with its user page `ada/README.md`; the gate builds it with all warnings as errors and runs the Ada tests.

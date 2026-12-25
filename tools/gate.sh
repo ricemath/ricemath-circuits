@@ -11,6 +11,7 @@ PATH="$HOME/.local/rlang/bin:$PATH"
 export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
+python3 -I tools/check_release_files.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_go_tables.py --check
 echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
@@ -153,4 +154,5 @@ FORTRAN_LIB="$CAPI_TMP/fortran-lib"
 mkdir -p "$FORTRAN_LIB"
 cp "$CAPI_LIB" "$FORTRAN_LIB/"
 (cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
+nice -n 10 python3 -I tools/validation_report.py --check
 printf '\nGATE GREEN\n'
