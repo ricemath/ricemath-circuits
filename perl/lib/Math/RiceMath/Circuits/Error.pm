@@ -20,9 +20,20 @@ sub throw {
     die $self;
 }
 
-sub kind   { return $_[0]{kind} }
-sub name   { return $_[0]{name} }
-sub reason { return $_[0]{reason} }
+sub kind {
+    my ($self) = @_;
+    return $self->{kind};
+}
+
+sub name {
+    my ($self) = @_;
+    return $self->{name};
+}
+
+sub reason {
+    my ($self) = @_;
+    return $self->{reason};
+}
 
 sub as_string {
     my ($self) = @_;

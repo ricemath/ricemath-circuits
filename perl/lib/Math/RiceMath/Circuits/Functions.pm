@@ -54,7 +54,7 @@ Calls C<adc_voltage> of the library. Units: code, V, none -> V. Valid input: v_r
 
 =head2 adc_voltage_propagate( $code, $bits, $values, $std_devs, $correlation )
 
-Like C<adc_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: code, V, none -> V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<adc_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: code, V, none -> V. Valid input: v_ref above 0; bits 1 to 24; code below 2^bits. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 adc_voltage_u( $code, $v_ref, $bits )
 
@@ -66,7 +66,7 @@ Calls C<amplitude_ratio_from_db> of the library. Units: dB -> none. Valid input:
 
 =head2 amplitude_ratio_from_db_propagate( $values, $std_devs, $correlation )
 
-Like C<amplitude_ratio_from_db>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dB -> none. Valid input: db finite; result finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<amplitude_ratio_from_db>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dB -> none. Valid input: db finite; result finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 amplitude_ratio_from_db_u( $db )
 
@@ -86,7 +86,7 @@ Calls C<awg_from_diameter_mm> of the library. Units: mm in, gauge number out. Va
 
 =head2 awg_from_diameter_mm_propagate( $values, $std_devs, $correlation )
 
-Like C<awg_from_diameter_mm>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<awg_from_diameter_mm>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: mm in, gauge number out. Valid input: finite, from the diameter of gauge 60 to that of gauge -3. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 awg_from_diameter_mm_u( $diameter_mm )
 
@@ -98,7 +98,7 @@ Calls C<bandwidth_hz> of the library. Units: Hz, number -> Hz. Valid input: both
 
 =head2 bandwidth_hz_propagate( $values, $std_devs, $correlation )
 
-Like C<bandwidth_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, number -> Hz. Valid input: both finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<bandwidth_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, number -> Hz. Valid input: both finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 bandwidth_hz_u( $center_hz, $q )
 
@@ -110,7 +110,7 @@ Calls C<battery_life_h> of the library. Units: Ah, A -> h. Valid input: both abo
 
 =head2 battery_life_h_propagate( $values, $std_devs, $correlation )
 
-Like C<battery_life_h>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Ah, A -> h. Valid input: both above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<battery_life_h>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Ah, A -> h. Valid input: both above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 battery_life_h_u( $capacity_ah, $current_a )
 
@@ -122,7 +122,7 @@ Calls C<capacitor_energy_j> of the library. Units: F, V -> J. Valid input: capac
 
 =head2 capacitor_energy_j_propagate( $values, $std_devs, $correlation )
 
-Like C<capacitor_energy_j>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: F, V -> J. Valid input: capacitance finite and not negative; voltage finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<capacitor_energy_j>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: F, V -> J. Valid input: capacitance finite and not negative; voltage finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 capacitor_energy_j_u( $capacitance_f, $voltage )
 
@@ -154,7 +154,7 @@ Calls C<current_divider> of the library. Units: A, ohm, ohm -> A. Valid input: i
 
 =head2 current_divider_propagate( $values, $std_devs, $correlation )
 
-Like C<current_divider>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm, ohm -> A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<current_divider>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm, ohm -> A. Valid input: i_in finite; resistances finite, not negative, not both 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 current_divider_u( $i_in, $r_branch, $r_other )
 
@@ -166,7 +166,7 @@ Calls C<db_from_amplitude_ratio> of the library. Units: none -> dB. Valid input:
 
 =head2 db_from_amplitude_ratio_propagate( $values, $std_devs, $correlation )
 
-Like C<db_from_amplitude_ratio>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none -> dB. Valid input: ratio above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<db_from_amplitude_ratio>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none -> dB. Valid input: ratio above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 db_from_amplitude_ratio_u( $ratio )
 
@@ -178,7 +178,7 @@ Calls C<db_from_power_ratio> of the library. Units: none -> dB. Valid input: rat
 
 =head2 db_from_power_ratio_propagate( $values, $std_devs, $correlation )
 
-Like C<db_from_power_ratio>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none -> dB. Valid input: ratio above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<db_from_power_ratio>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none -> dB. Valid input: ratio above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 db_from_power_ratio_u( $ratio )
 
@@ -190,7 +190,7 @@ Calls C<dbm_from_watt> of the library. Units: W -> dBm. Valid input: watt above 
 
 =head2 dbm_from_watt_propagate( $values, $std_devs, $correlation )
 
-Like C<dbm_from_watt>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: W -> dBm. Valid input: watt above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<dbm_from_watt>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: W -> dBm. Valid input: watt above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 dbm_from_watt_u( $watt )
 
@@ -202,7 +202,7 @@ Calls C<delta_to_wye> of the library. Units: ohm x3 -> ohm x3. Valid input: each
 
 =head2 delta_to_wye_propagate( $values, $std_devs, $correlation )
 
-Like C<delta_to_wye>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm x3. Valid input: each resistance finite and above 0. Returns a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
+Like C<delta_to_wye>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm x3. Valid input: each resistance finite and above 0. Returns an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
 
 =head2 delta_to_wye_u( $r_ab, $r_bc, $r_ca )
 
@@ -210,7 +210,7 @@ Like C<delta_to_wye>; each input is a pair C<[value, std_dev]>. Units: ohm x3 ->
 
 =head2 divider_best_pair( $ratio, $series, $total_min, $total_max )
 
-Calls C<divider_best_pair> of the library. Units: ohm. Valid input: ratio above 0 and below 1; 0 < total_min <= total_max <= 1e15. Returns a list reference of: top: a number; bottom: a number.
+Calls C<divider_best_pair> of the library. Units: ohm. Valid input: ratio above 0 and below 1; 0 < total_min <= total_max <= 1e15. Returns an array reference of: top: a number; bottom: a number.
 
 =head2 e_series_above( $value, $series )
 
@@ -218,7 +218,7 @@ Calls C<e_series_above> of the library. Units: any unit of the part (ohm, farad,
 
 =head2 e_series_above_propagate( $series, $values, $std_devs, $correlation )
 
-Like C<e_series_above>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<e_series_above>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 e_series_above_u( $value, $series )
 
@@ -230,7 +230,7 @@ Calls C<e_series_below> of the library. Units: any unit of the part (ohm, farad,
 
 =head2 e_series_below_propagate( $series, $values, $std_devs, $correlation )
 
-Like C<e_series_below>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<e_series_below>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 e_series_below_u( $value, $series )
 
@@ -250,7 +250,7 @@ Calls C<impedance_rlc_parallel> of the library. Units: Hz, ohm, H, F -> ohm (rea
 
 =head2 impedance_rlc_parallel_propagate( $values, $std_devs, $correlation )
 
-Like C<impedance_rlc_parallel>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
+Like C<impedance_rlc_parallel>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase). Valid input: all four above 0. Returns an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
 
 =head2 impedance_rlc_parallel_u( $frequency_hz, $r, $inductance_h, $capacitance_f )
 
@@ -262,7 +262,7 @@ Calls C<impedance_rlc_series> of the library. Units: Hz, ohm, H, F -> ohm (real,
 
 =head2 impedance_rlc_series_propagate( $values, $std_devs, $correlation )
 
-Like C<impedance_rlc_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
+Like C<impedance_rlc_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase). Valid input: frequency and capacitance above 0; r and inductance not negative. Returns an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
 
 =head2 impedance_rlc_series_u( $frequency_hz, $r, $inductance_h, $capacitance_f )
 
@@ -274,7 +274,7 @@ Calls C<inductor_energy_j> of the library. Units: H, A -> J. Valid input: induct
 
 =head2 inductor_energy_j_propagate( $values, $std_devs, $correlation )
 
-Like C<inductor_energy_j>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, A -> J. Valid input: inductance finite and not negative; current finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<inductor_energy_j>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, A -> J. Valid input: inductance finite and not negative; current finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 inductor_energy_j_u( $inductance_h, $current )
 
@@ -290,7 +290,7 @@ Calls C<lc_resonance_hz> of the library. Units: H, F -> Hz. Valid input: both fi
 
 =head2 lc_resonance_hz_propagate( $values, $std_devs, $correlation )
 
-Like C<lc_resonance_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, F -> Hz. Valid input: both finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<lc_resonance_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, F -> Hz. Valid input: both finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 lc_resonance_hz_u( $inductance_h, $capacitance_f )
 
@@ -306,7 +306,7 @@ Calls C<led_resistor_power_w> of the library. Units: V, V, A -> W. Valid input: 
 
 =head2 led_resistor_power_w_propagate( $values, $std_devs, $correlation )
 
-Like C<led_resistor_power_w>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, V, A -> W. Valid input: as led_resistor. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<led_resistor_power_w>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, V, A -> W. Valid input: as led_resistor. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 led_resistor_power_w_u( $v_supply, $v_forward, $current_a )
 
@@ -314,7 +314,7 @@ Like C<led_resistor_power_w>; each input is a pair C<[value, std_dev]>. Units: V
 
 =head2 led_resistor_propagate( $values, $std_devs, $correlation )
 
-Like C<led_resistor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, V, A -> ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<led_resistor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, V, A -> ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 led_resistor_u( $v_supply, $v_forward, $current_a )
 
@@ -326,7 +326,7 @@ Calls C<nearest_e_series> of the library. Units: any unit of the part (ohm, fara
 
 =head2 nearest_e_series_propagate( $series, $values, $std_devs, $correlation )
 
-Like C<nearest_e_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<nearest_e_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 nearest_e_series_u( $value, $series )
 
@@ -338,7 +338,7 @@ Calls C<ohms_law_current> of the library. Units: V, ohm -> A. Valid input: volta
 
 =head2 ohms_law_current_propagate( $values, $std_devs, $correlation )
 
-Like C<ohms_law_current>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm -> A. Valid input: voltage finite; resistance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<ohms_law_current>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm -> A. Valid input: voltage finite; resistance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 ohms_law_current_u( $voltage, $resistance )
 
@@ -350,7 +350,7 @@ Calls C<ohms_law_resistance> of the library. Units: V, A -> ohm. Valid input: vo
 
 =head2 ohms_law_resistance_propagate( $values, $std_devs, $correlation )
 
-Like C<ohms_law_resistance>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, A -> ohm. Valid input: voltage finite; current finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<ohms_law_resistance>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, A -> ohm. Valid input: voltage finite; current finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 ohms_law_resistance_u( $voltage, $current )
 
@@ -362,7 +362,7 @@ Calls C<ohms_law_voltage> of the library. Units: A, ohm -> V. Valid input: curre
 
 =head2 ohms_law_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<ohms_law_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm -> V. Valid input: current finite; resistance finite and not negative; result finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<ohms_law_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm -> V. Valid input: current finite; resistance finite and not negative; result finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 ohms_law_voltage_u( $current, $resistance )
 
@@ -374,7 +374,7 @@ Calls C<opamp_bandwidth_hz> of the library. Units: Hz, none -> Hz. Valid input: 
 
 =head2 opamp_bandwidth_hz_propagate( $values, $std_devs, $correlation )
 
-Like C<opamp_bandwidth_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, none -> Hz. Valid input: both above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<opamp_bandwidth_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, none -> Hz. Valid input: both above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 opamp_bandwidth_hz_u( $gain_bandwidth_hz, $noise_gain )
 
@@ -386,7 +386,7 @@ Calls C<opamp_gain_inverting> of the library. Units: ohm, ohm -> none. Valid inp
 
 =head2 opamp_gain_inverting_propagate( $values, $std_devs, $correlation )
 
-Like C<opamp_gain_inverting>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm -> none. Valid input: r_f not negative; r_in above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<opamp_gain_inverting>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm -> none. Valid input: r_f not negative; r_in above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 opamp_gain_inverting_u( $r_f, $r_in )
 
@@ -398,7 +398,7 @@ Calls C<opamp_gain_noninverting> of the library. Units: ohm, ohm -> none. Valid 
 
 =head2 opamp_gain_noninverting_propagate( $values, $std_devs, $correlation )
 
-Like C<opamp_gain_noninverting>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm -> none. Valid input: r_f not negative; r_g above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<opamp_gain_noninverting>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm -> none. Valid input: r_f not negative; r_g above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 opamp_gain_noninverting_u( $r_f, $r_g )
 
@@ -410,7 +410,7 @@ Calls C<opamp_output_difference> of the library. Units: none, V, V -> V. Valid i
 
 =head2 opamp_output_difference_propagate( $values, $std_devs, $correlation )
 
-Like C<opamp_output_difference>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none, V, V -> V. Valid input: all finite; result finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<opamp_output_difference>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: none, V, V -> V. Valid input: all finite; result finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 opamp_output_difference_u( $gain, $v_plus, $v_minus )
 
@@ -434,7 +434,7 @@ Calls C<power_from_current> of the library. Units: A, ohm -> W. Valid input: cur
 
 =head2 power_from_current_propagate( $values, $std_devs, $correlation )
 
-Like C<power_from_current>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm -> W. Valid input: current finite; resistance finite and not negative. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<power_from_current>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: A, ohm -> W. Valid input: current finite; resistance finite and not negative. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 power_from_current_u( $current, $resistance )
 
@@ -446,7 +446,7 @@ Calls C<power_from_voltage> of the library. Units: V, ohm -> W. Valid input: vol
 
 =head2 power_from_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<power_from_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm -> W. Valid input: voltage finite; resistance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<power_from_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm -> W. Valid input: voltage finite; resistance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 power_from_voltage_u( $voltage, $resistance )
 
@@ -458,7 +458,7 @@ Calls C<power_ratio_from_db> of the library. Units: dB -> none. Valid input: db 
 
 =head2 power_ratio_from_db_propagate( $values, $std_devs, $correlation )
 
-Like C<power_ratio_from_db>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dB -> none. Valid input: db finite; result finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<power_ratio_from_db>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dB -> none. Valid input: db finite; result finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 power_ratio_from_db_u( $db )
 
@@ -470,7 +470,7 @@ Calls C<quality_factor_parallel> of the library. Units: ohm, H, F -> number. Val
 
 =head2 quality_factor_parallel_propagate( $values, $std_devs, $correlation )
 
-Like C<quality_factor_parallel>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H, F -> number. Valid input: all finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<quality_factor_parallel>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H, F -> number. Valid input: all finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 quality_factor_parallel_u( $r, $inductance_h, $capacitance_f )
 
@@ -482,7 +482,7 @@ Calls C<quality_factor_series> of the library. Units: ohm, H, F -> number. Valid
 
 =head2 quality_factor_series_propagate( $values, $std_devs, $correlation )
 
-Like C<quality_factor_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H, F -> number. Valid input: all finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<quality_factor_series>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H, F -> number. Valid input: all finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 quality_factor_series_u( $r, $inductance_h, $capacitance_f )
 
@@ -494,7 +494,7 @@ Calls C<rc_charge_voltage> of the library. Units: V, ohm, F, s -> V. Valid input
 
 =head2 rc_charge_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_charge_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, s -> V. Valid input: v_in finite; r and c above 0; time not negative. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_charge_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, s -> V. Valid input: v_in finite; r and c above 0; time not negative. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_charge_voltage_u( $v_in, $r, $c, $time_s )
 
@@ -506,7 +506,7 @@ Calls C<rc_cutoff_hz> of the library. Units: ohm, F -> Hz. Valid input: r and c 
 
 =head2 rc_cutoff_hz_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_cutoff_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> Hz. Valid input: r and c finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_cutoff_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> Hz. Valid input: r and c finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_cutoff_hz_u( $r, $c )
 
@@ -518,7 +518,7 @@ Calls C<rc_discharge_voltage> of the library. Units: V, ohm, F, s -> V. Valid in
 
 =head2 rc_discharge_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_discharge_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, s -> V. Valid input: v_start finite; r and c above 0; time not negative. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_discharge_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, s -> V. Valid input: v_start finite; r and c above 0; time not negative. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_discharge_voltage_u( $v_start, $r, $c, $time_s )
 
@@ -530,7 +530,7 @@ Calls C<rc_highpass_gain> of the library. Units: Hz, ohm, F -> number. Valid inp
 
 =head2 rc_highpass_gain_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_highpass_gain>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> number. Valid input: frequency finite and not negative; r and c above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_highpass_gain>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> number. Valid input: frequency finite and not negative; r and c above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_highpass_gain_u( $frequency_hz, $r, $c )
 
@@ -542,7 +542,7 @@ Calls C<rc_highpass_phase_rad> of the library. Units: Hz, ohm, F -> rad. Valid i
 
 =head2 rc_highpass_phase_rad_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_highpass_phase_rad>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_highpass_phase_rad>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> rad. Valid input: frequency finite and not negative; r and c above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_highpass_phase_rad_u( $frequency_hz, $r, $c )
 
@@ -554,7 +554,7 @@ Calls C<rc_lowpass_gain> of the library. Units: Hz, ohm, F -> number. Valid inpu
 
 =head2 rc_lowpass_gain_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_lowpass_gain>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> number. Valid input: frequency finite and not negative; r and c above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_lowpass_gain>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> number. Valid input: frequency finite and not negative; r and c above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_lowpass_gain_u( $frequency_hz, $r, $c )
 
@@ -566,7 +566,7 @@ Calls C<rc_lowpass_phase_rad> of the library. Units: Hz, ohm, F -> rad. Valid in
 
 =head2 rc_lowpass_phase_rad_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_lowpass_phase_rad>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> rad. Valid input: frequency finite and not negative; r and c above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_lowpass_phase_rad>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, ohm, F -> rad. Valid input: frequency finite and not negative; r and c above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_lowpass_phase_rad_u( $frequency_hz, $r, $c )
 
@@ -574,7 +574,7 @@ Like C<rc_lowpass_phase_rad>; each input is a pair C<[value, std_dev]>. Units: H
 
 =head2 rc_pair_for_cutoff( $frequency_hz, $series, $c_min_f, $c_max_f )
 
-Calls C<rc_pair_for_cutoff> of the library. Units: Hz, series, F, F -> (ohm, F). Valid input: frequency above 0; 0 < c_min_f <= c_max_f <= 1e15. Returns a list reference of: r: a number; c: a number.
+Calls C<rc_pair_for_cutoff> of the library. Units: Hz, series, F, F -> (ohm, F). Valid input: frequency above 0; 0 < c_min_f <= c_max_f <= 1e15. Returns an array reference of: r: a number; c: a number.
 
 =head2 rc_time_constant( $r, $c )
 
@@ -582,7 +582,7 @@ Calls C<rc_time_constant> of the library. Units: ohm, F -> s. Valid input: r and
 
 =head2 rc_time_constant_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_time_constant>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> s. Valid input: r and c finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_time_constant>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> s. Valid input: r and c finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_time_constant_u( $r, $c )
 
@@ -594,7 +594,7 @@ Calls C<rc_time_to_voltage> of the library. Units: V, ohm, F, V -> s. Valid inpu
 
 =head2 rc_time_to_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<rc_time_to_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, V -> s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rc_time_to_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, F, V -> s. Valid input: v_in not 0; r and c above 0; v_target between 0 (included) and v_in (not included). Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rc_time_to_voltage_u( $v_in, $r, $c, $v_target )
 
@@ -606,7 +606,7 @@ Calls C<reactance_capacitor> of the library. Units: Hz, F -> ohm. Valid input: f
 
 =head2 reactance_capacitor_propagate( $values, $std_devs, $correlation )
 
-Like C<reactance_capacitor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, F -> ohm. Valid input: frequency and capacitance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<reactance_capacitor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, F -> ohm. Valid input: frequency and capacitance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 reactance_capacitor_u( $frequency_hz, $capacitance_f )
 
@@ -618,7 +618,7 @@ Calls C<reactance_inductor> of the library. Units: Hz, H -> ohm. Valid input: fr
 
 =head2 reactance_inductor_propagate( $values, $std_devs, $correlation )
 
-Like C<reactance_inductor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, H -> ohm. Valid input: frequency and inductance finite and not negative. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<reactance_inductor>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: Hz, H -> ohm. Valid input: frequency and inductance finite and not negative. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 reactance_inductor_u( $frequency_hz, $inductance_h )
 
@@ -634,11 +634,11 @@ Calls C<resistor_color_code> of the library. Units: ohm, percent. Valid input: v
 
 =head2 resistor_color_code_propagate( $tolerance_percent, $bands, $values, $std_devs, $correlation )
 
-Like C<resistor_color_code>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list reference of: colors: a list of colour names; result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<resistor_color_code>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns an array reference of: colors: a list of colour names; result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 resistor_color_code_u( $value, $tolerance_percent, $bands )
 
-Like C<resistor_color_code>; each input is a pair C<[value, std_dev]>. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns a list reference of: colors: a list of colour names; result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration).
+Like C<resistor_color_code>; each input is a pair C<[value, std_dev]>. Units: ohm, percent. Valid input: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5. Returns an array reference of: colors: a list of colour names; result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration).
 
 =head2 resistor_from_colors( $bands )
 
@@ -654,7 +654,7 @@ Calls C<rl_cutoff_hz> of the library. Units: ohm, H -> Hz. Valid input: r and in
 
 =head2 rl_cutoff_hz_propagate( $values, $std_devs, $correlation )
 
-Like C<rl_cutoff_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H -> Hz. Valid input: r and inductance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rl_cutoff_hz>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, H -> Hz. Valid input: r and inductance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rl_cutoff_hz_u( $r, $inductance_h )
 
@@ -666,7 +666,7 @@ Calls C<rl_time_constant> of the library. Units: H, ohm -> s. Valid input: induc
 
 =head2 rl_time_constant_propagate( $values, $std_devs, $correlation )
 
-Like C<rl_time_constant>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, ohm -> s. Valid input: inductance and r finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<rl_time_constant>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: H, ohm -> s. Valid input: inductance and r finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 rl_time_constant_u( $inductance_h, $r )
 
@@ -690,7 +690,7 @@ Calls C<timer_555_astable> of the library. Units: ohm, ohm, F -> s (high, low, p
 
 =head2 timer_555_astable_propagate( $values, $std_devs, $correlation )
 
-Like C<timer_555_astable>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm, F -> s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
+Like C<timer_555_astable>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, ohm, F -> s (high, low, period), Hz, duty. Valid input: ra, rb and c finite and above 0. Returns an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
 
 =head2 timer_555_astable_u( $ra, $rb, $c )
 
@@ -702,7 +702,7 @@ Calls C<timer_555_monostable> of the library. Units: ohm, F -> s. Valid input: r
 
 =head2 timer_555_monostable_propagate( $values, $std_devs, $correlation )
 
-Like C<timer_555_monostable>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> s. Valid input: r and c finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<timer_555_monostable>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm, F -> s. Valid input: r and c finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 timer_555_monostable_u( $r, $c )
 
@@ -710,7 +710,7 @@ Like C<timer_555_monostable>; each input is a pair C<[value, std_dev]>. Units: o
 
 =head2 timer_555_parts( $frequency_hz, $duty, $series, $c )
 
-Calls C<timer_555_parts> of the library. Units: Hz, none, series, F -> ohm, ohm. Valid input: frequency_hz and c above 0; duty above 1/2 and below 1. Returns a list reference of: ra: a number; rb: a number.
+Calls C<timer_555_parts> of the library. Units: Hz, none, series, F -> ohm, ohm. Valid input: frequency_hz and c above 0; duty above 1/2 and below 1. Returns an array reference of: ra: a number; rb: a number.
 
 =head2 tolerance( $value, $percent )
 
@@ -726,7 +726,7 @@ Calls C<voltage_divider_loaded> of the library. Units: V, ohm, ohm, ohm -> V. Va
 
 =head2 voltage_divider_loaded_propagate( $values, $std_devs, $correlation )
 
-Like C<voltage_divider_loaded>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, ohm, ohm -> V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<voltage_divider_loaded>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, ohm, ohm -> V. Valid input: v_in finite; r_top finite and not negative; r_bottom and r_load finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 voltage_divider_loaded_u( $v_in, $r_top, $r_bottom, $r_load )
 
@@ -734,7 +734,7 @@ Like C<voltage_divider_loaded>; each input is a pair C<[value, std_dev]>. Units:
 
 =head2 voltage_divider_propagate( $values, $std_devs, $correlation )
 
-Like C<voltage_divider>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, ohm -> V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<voltage_divider>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm, ohm -> V. Valid input: v_in finite; resistances finite, not negative, not both 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 voltage_divider_u( $v_in, $r_top, $r_bottom )
 
@@ -746,7 +746,7 @@ Calls C<watt_from_dbm> of the library. Units: dBm -> W. Valid input: dbm finite;
 
 =head2 watt_from_dbm_propagate( $values, $std_devs, $correlation )
 
-Like C<watt_from_dbm>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dBm -> W. Valid input: dbm finite; result finite. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<watt_from_dbm>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: dBm -> W. Valid input: dbm finite; result finite. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 watt_from_dbm_u( $dbm )
 
@@ -758,7 +758,7 @@ Calls C<wheatstone_unknown> of the library. Units: ohm x3 -> ohm. Valid input: e
 
 =head2 wheatstone_unknown_propagate( $values, $std_devs, $correlation )
 
-Like C<wheatstone_unknown>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm. Valid input: each resistance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<wheatstone_unknown>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm. Valid input: each resistance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 wheatstone_unknown_u( $r1, $r2, $r3 )
 
@@ -770,7 +770,7 @@ Calls C<wheatstone_voltage> of the library. Units: V, ohm x4 -> V. Valid input: 
 
 =head2 wheatstone_voltage_propagate( $values, $std_devs, $correlation )
 
-Like C<wheatstone_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm x4 -> V. Valid input: v_in finite; each resistance finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<wheatstone_voltage>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: V, ohm x4 -> V. Valid input: v_in finite; each resistance finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 wheatstone_voltage_u( $v_in, $r1, $r2, $r3, $r4 )
 
@@ -782,7 +782,7 @@ Calls C<wire_resistance> of the library. Units: m, m^2, ohm m -> ohm. Valid inpu
 
 =head2 wire_resistance_propagate( $values, $std_devs, $correlation )
 
-Like C<wire_resistance>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: m, m^2, ohm m -> ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns a list reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
+Like C<wire_resistance>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: m, m^2, ohm m -> ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers.
 
 =head2 wire_resistance_u( $length_m, $area_m2, $resistivity_ohm_m )
 
@@ -794,7 +794,7 @@ Calls C<wye_to_delta> of the library. Units: ohm x3 -> ohm x3. Valid input: each
 
 =head2 wye_to_delta_propagate( $values, $std_devs, $correlation )
 
-Like C<wye_to_delta>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm x3. Valid input: each resistance finite and above 0. Returns a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
+Like C<wye_to_delta>, with a list of values, a list of standard deviations and an optional correlation matrix; gives C<[result, gradient]>. Units: ohm x3 -> ohm x3. Valid input: each resistance finite and above 0. Returns an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers.
 
 =head2 wye_to_delta_u( $r_a, $r_b, $r_c )
 

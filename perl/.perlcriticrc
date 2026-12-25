@@ -1,0 +1,7 @@
+# The gate runs: perlcritic --profile perl/.perlcriticrc perl/lib perl/t
+severity = 4
+verbose = 8
+theme = core
+
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-Subroutines::ProhibitExcessComplexity]

@@ -76,7 +76,7 @@ def returns(name, sig):
         return "a Math::BigRat (the exact value)"
     if len(outs) == 1:
         return OUTDOC[outs[0]["t"]]
-    return "a list reference of: " + "; ".join(f"{o['n']}: {OUTDOC[o['t']]}" for o in outs)
+    return "an array reference of: " + "; ".join(f"{o['n']}: {OUTDOC[o['t']]}" for o in outs)
 
 
 def base_of(name, sigs):
@@ -150,7 +150,7 @@ def build():
     rows = ["| Function | Inputs | Units | Result |", "| --- | --- | --- | --- |"]
     for n in names:
         pn, _ = parameters(sigs[n]["args"])
-        units = gen_python.spec_fields(base_of(n, sigs)).get("units", "see the page of the function")
+        units = gen_python.spec_fields(base_of(n, sigs)).get("units", "SI units or none")
         rows.append(f"| `{n}` | {', '.join('`' + x + '`' for x in pn) or 'none'} | {units.replace('|', '/')} | "
                     f"{returns(n, sigs[n]).replace('|', '/')} |")
     readme = README.read_text(encoding="utf-8") if README.exists() else f"{BEGIN}\n{END}\n"
