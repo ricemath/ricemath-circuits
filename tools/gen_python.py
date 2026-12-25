@@ -226,16 +226,20 @@ def build():
             README: before + BEGIN + "\n" + "\n".join(rows) + "\n" + END + after}
 
 
-def main():
-    files = build()
+def write_or_check(files, tool, label):
+    """Write the generated files, or with --check fail when a committed file differs."""
     if "--check" in sys.argv:
         for path, text in files.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
-                sys.exit(f"{path.relative_to(ROOT)} differs from tools/gen_python.py output: run python3 -I tools/gen_python.py")
-        print(f"python package files: up to date ({len(files)} files)")
+                sys.exit(f"{path.relative_to(ROOT)} differs from tools/{tool} output: run python3 -I tools/{tool}")
+        print(f"{label}: up to date ({len(files)} files)")
         return
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")
+
+
+def main():
+    write_or_check(build(), "gen_python.py", "python package files")
 
 
 if __name__ == "__main__":
