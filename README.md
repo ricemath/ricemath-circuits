@@ -6,6 +6,8 @@ C programs can use the library through the `capi/` folder; see docs/c-api.md.
 
 Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/circuits`); see wasm/js/README.md.
 
+Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
+
 Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.

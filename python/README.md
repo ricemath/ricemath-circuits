@@ -1,3 +1,61 @@
+# pyrmathcircuits
+
+Everyday electronics formulas for Python: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface with `ctypes`. The package has no dependency and needs Python 3.10 or newer.
+
+## Install
+
+```sh
+pip install pyrmathcircuits
+```
+
+A wheel holds the C library (`libricemath_circuits_capi`) next to the Python files. To use another build of the library, set the environment variable `RICEMATH_CIRCUITS_LIB` to its path.
+
+## Example
+
+```python
+from pyrmathcircuits import rc_cutoff_hz, resistor_color_code, bandwidth_hz_u, CircuitsError
+
+print(rc_cutoff_hz(r=10000.0, c=1e-8))
+print(resistor_color_code(value=4700.0, tolerance_percent=5.0, bands=4))
+print(bandwidth_hz_u(center_hz=(1000.0, 10.0), q=(5.0, 0.1)))
+try:
+    rc_cutoff_hz(r=-1.0, c=1e-8)
+except CircuitsError as error:
+    print(error.kind, error.name, error.reason)
+```
+
+Output:
+
+```text
+1591.5494309189535
+['yellow', 'violet', 'red', 'gold']
+[200.0, 4.47213595499958, 'none']
+invalid r must be above 0
+```
+
+## Values
+
+- Each function has the name of the Rust function, and its keyword names are the Rust argument names. Units are in each docstring (volt, ohm, farad, henry, hertz, second, watt).
+- A number is an `int` or a `float`; a result is a `float`, an `int`, a `bool` or a `complex` (an impedance), or `fractions.Fraction` (`parallel_exact`).
+- A list is a `list` or a `tuple`. A series is `"E3"`, `"E6"`, `"E12"`, `"E24"`, `"E48"`, `"E96"` or `"E192"`. A colour is a name such as `"red"`, or `"none"`. Text (`resistor_from_mark`) is a `str`.
+- A value with a tolerance is a pair `(value, std_dev)`. A function that ends in `_u` takes such pairs and gives `[value, std_dev, warning]`; the warning is `"none"`, `"near_limit"` or `"outside_calibration"`.
+- A function that ends in `_propagate` takes `values`, `std_devs` and an optional `correlation` (a flat list of n by n numbers, or a list of rows). It gives `[result, gradient]`.
+- A function with one result returns it. A function with several results returns a list in the order of the table below.
+- `e_series_above_iter` and `e_series_below_iter` give the values of a series one after the other (rising or falling) as iterators; use `itertools.islice` to stop.
+- The functions use no global state and can be called from several threads.
+
+## Errors
+
+A rejected input raises a `CircuitsError`, which is also a `ValueError`. When a number does not fit, it raises a `CircuitsOverflowError`, which is also an `OverflowError`. Both have:
+
+- `kind`: `"invalid"` (a value outside its range, or a name that is not known), `"length"` (a list of the wrong size), `"overflow"`, `"null"` or `"internal"` (a fault of the library).
+- `name`: the name of the argument.
+- `reason`: the rule, in plain words.
+
+## Functions
+
+Every function of the Rust library is listed, with its `_u` and `_propagate` forms.
+
 <!-- functions:begin (written by tools/gen_python.py) -->
 | Function | Arguments | Result |
 | --- | --- | --- |

@@ -82,4 +82,10 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --targe
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
 node wasm/js/test/replay.mjs
+echo "== Python package: generated files, ruff, mypy, tests"
+python3 -I tools/gen_python.py --check
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
+if command -v ruff >/dev/null 2>&1; then ruff check python; fi
+if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
 printf '\nGATE GREEN\n'
