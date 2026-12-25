@@ -1,0 +1,7 @@
+name: current_divider
+signature: pub fn current_divider(i_in: f64, r_branch: f64, r_other: f64) -> Result<f64, Error>
+forms: [current_divider, current_divider_u, current_divider_propagate]
+units: A, ohm, ohm -> A
+valid_range: i_in finite; resistances finite, not negative, not both 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

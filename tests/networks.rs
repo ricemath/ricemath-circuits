@@ -234,7 +234,7 @@ fn equal_error_takes_the_smaller_total() {
     // Ratio 1/2: every equal pair is exact. The smallest total in range wins.
     assert_eq!(
         divider_best_pair(0.5, Series::E12, 100.0, 100_000.0).unwrap(),
-        (100.0, 100.0)
+        (56.0, 56.0)
     );
     assert_eq!(
         divider_best_pair(0.5, Series::E12, 2500.0, 100_000.0).unwrap(),

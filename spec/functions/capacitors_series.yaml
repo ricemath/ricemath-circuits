@@ -1,0 +1,7 @@
+name: capacitors_series
+signature: pub fn capacitors_series(values: &[f64]) -> Result<f64, Error>
+forms: [capacitors_series, capacitors_series_u]
+units: farad
+valid_range: at least one value; each finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

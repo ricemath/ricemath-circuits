@@ -1,0 +1,7 @@
+name: parallel
+signature: pub fn parallel(values: &[f64]) -> Result<f64, Error>
+forms: [parallel, parallel_u]
+units: ohm
+valid_range: at least one value; each finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

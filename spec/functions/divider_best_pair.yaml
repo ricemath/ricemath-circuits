@@ -1,0 +1,7 @@
+name: divider_best_pair
+signature: pub fn divider_best_pair(ratio: f64, series: Series, total_min: f64, total_max: f64) -> Result<(f64, f64), Error>
+forms: [divider_best_pair]
+units: ohm
+valid_range: ratio above 0 and below 1; 0 < total_min <= total_max <= 1e15
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

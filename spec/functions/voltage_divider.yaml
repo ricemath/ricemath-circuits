@@ -1,0 +1,7 @@
+name: voltage_divider
+signature: pub fn voltage_divider(v_in: f64, r_top: f64, r_bottom: f64) -> Result<f64, Error>
+forms: [voltage_divider, voltage_divider_u, voltage_divider_propagate]
+units: V, ohm, ohm -> V
+valid_range: v_in finite; resistances finite, not negative, not both 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

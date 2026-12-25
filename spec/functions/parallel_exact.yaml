@@ -1,0 +1,7 @@
+name: parallel_exact
+signature: pub fn parallel_exact(values: &[u64]) -> Result<(u64, u64), Error>
+forms: [parallel_exact]
+units: any unit of the integers -> (numerator, denominator)
+valid_range: at least one value; each above 0; the fraction fits in u64
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md
