@@ -642,7 +642,7 @@ Like C<resistor_color_code>; each input is a pair C<[value, std_dev]>. Units: oh
 
 =head2 resistor_from_colors( $bands )
 
-Calls C<resistor_from_colors> of the library. Units: ohm, percent, ppm per kelvin. Valid input: 3 to 6 bands; each colour fits its place. Returns [value, tolerance_percent, temp_coeff_ppm or undef].
+Calls C<resistor_from_colors> of the library. Units: ohm, percent, ppm per kelvin. Valid input: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow. Returns [value, tolerance_percent, temp_coeff_ppm or undef].
 
 =head2 resistor_from_mark( $text )
 
@@ -678,7 +678,7 @@ Calls C<series> of the library. Units: ohm. Valid input: at least one value; eac
 
 =head2 series_tolerance_percent( $series )
 
-Calls C<series_tolerance_percent> of the library. Units: percent. Valid input: every Series. Returns a number.
+Calls C<series_tolerance_percent> of the library. Units: percent. Valid input: every Series but E3. Returns a number.
 
 =head2 series_u( $values )
 

@@ -1,7 +1,7 @@
 name: series_tolerance_percent
-signature: pub const fn series_tolerance_percent(series: Series) -> f64
+signature: pub const fn series_tolerance_percent(series: Series) -> Result<f64, Error>
 forms: [series_tolerance_percent]
 units: percent
-valid_range: every Series
-errors: none
+valid_range: every Series but E3
+errors: Error::NoValue for E3
 example: docs/pages/functions.md

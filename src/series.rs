@@ -1,4 +1,4 @@
-//! The E series of standard values (IEC 60063) and the nearest standard part.
+//! The E series of standard values (free sources, see PROVENANCE.md) and the nearest standard part.
 //!
 //! The digits of each series are integers: the mantissa times 100 (`470` is 4.7). Values are valid from
 //! 1e-12 to 1e15 (any unit); the decades outside that range are not offered.
@@ -249,7 +249,7 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 }
 
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
-/// The usual tolerance of a part of the series, in percent: E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5.
+/// The usual tolerance of a part of the series, in percent: E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; E3 gives an error because no free source gives its value.
 ///
 /// Units: percent. Valid range: every [`Series`] but E3. Errors: `Error::NoValue` for E3. The data is in `spec/e_series.tsv`.
 ///

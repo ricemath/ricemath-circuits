@@ -235,7 +235,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `ResistorColorCode` | `double value, double tolerancePercent, int bands` | `ResistorColor[]` | the bands (3, 4 or 5) of an exact value; reading them gives the value back. |
 | `ResistorColorCodePropagate` | `double tolerancePercent, int bands, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(ResistorColor[] Colors, Uncertain Result, double[] Gradient)` | Form of `ResistorColorCode` with uncertainty. |
 | `ResistorColorCodeU` | `Measured value, double tolerancePercent, int bands` | `(ResistorColor[] Colors, Uncertain Result)` | Form of `ResistorColorCode` with uncertainty. |
-| `ResistorFromColors` | `ReadOnlySpan<ResistorColor> bands` | `ResistorColors` | value (ohm), tolerance (percent) and temperature coefficient (ppm/K, 6 bands) of 3, 4, 5 or 6 bands. Data in `spec/color_codes.tsv`. Errors: `bands`. |
+| `ResistorFromColors` | `ReadOnlySpan<ResistorColor> bands` | `ResistorColors` | value (ohm), tolerance (percent) and temperature coefficient (ppm/K, 6 bands) of 3, 4, 5 or 6 bands. Data in `spec/color_codes.tsv`. The sixth band black, green, blue, violet or grey gives an error (no free source gives its value). Errors: `bands`. |
 | `ResistorFromMark` | `string text` | `double` | ohm from `472`, `4702`, `4R7`, `4K7`, `4M7`. Errors: `text`. |
 | `RlCutoffHz` | `double r, double inductanceH` | `double` | Units: ohm, H -> Hz. |
 | `RlCutoffHzPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `RlCutoffHz` with uncertainty. |
@@ -244,7 +244,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `RlTimeConstantPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `RlTimeConstant` with uncertainty. |
 | `RlTimeConstantU` | `Measured inductanceH, Measured r` | `Uncertain` | Form of `RlTimeConstant` with uncertainty. |
 | `Series` | `ReadOnlySpan<double> values` | `double` | sum, or one over the sum of the reciprocals. A slice has a `_u` form (independent inputs) and no `_propagate` form (`spec/uncertainty.md` section 2). Errors: `values`. |
-| `SeriesTolerancePercent` | `ESeries series` | `double` | usual tolerance in percent (E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; data in `spec/e_series.tsv`). |
+| `SeriesTolerancePercent` | `ESeries series` | `double` | usual tolerance in percent (E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; E3 gives an error because no free source gives its value; data in `spec/e_series.tsv`). |
 | `SeriesU` | `ReadOnlySpan<Measured> values` | `Uncertain` | Form of `Series` with uncertainty. |
 | `Timer555Astable` | `double ra, double rb, double c` | `Astable555` | `Astable555` with `time_high_s` ln 2 (ra + rb) c, `time_low_s` ln 2 rb c, `period_s` (the sum), `frequency_hz` and `duty` (above 1/2). `_u` and `_propagate` give five results. `timer_555_monostable(r, c)`: ln 3 r c. `timer_555_parts(frequency_hz, duty, series, c)`: `(ra, rb)` of the series nearest to the ideal values, for a duty above 1/2 and below 1; no `_u` form (a step function). |
 | `Timer555AstablePropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain[] Result, double[] Jacobian)` | Form of `Timer555Astable` with uncertainty. |

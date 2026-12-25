@@ -112,7 +112,7 @@ Inputs are in the order shown. A range input takes a column or a row of cells.
 | `RL_CUTOFF_HZ` | `r`, `inductance_h` | one value. R / (2 pi L) |
 | `RL_TIME_CONSTANT` | `inductance_h`, `r` | one value. L / R |
 | `SERIES` | `values` | one value. sum, or one over the sum of the reciprocals |
-| `SERIES_TOLERANCE_PERCENT` | `series` | one value. usual tolerance in percent (E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; data in spec/e_series.tsv) |
+| `SERIES_TOLERANCE_PERCENT` | `series` | one value. usual tolerance in percent (E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; E3 gives an error because no free source gives its value; data in spec/e_series.tsv) |
 | `TIMER_555_ASTABLE` | `ra`, `rb`, `c` | an array (a row). Astable555 with time_high_s ln 2 (ra + rb) c, time_low_s ln 2 rb c, period_s (the sum), frequency_hz and duty (above 1/2) |
 | `TIMER_555_MONOSTABLE` | `r`, `c` | one value. ln 3 r c |
 | `TIMER_555_PARTS` | `frequency_hz`, `duty`, `series`, `c` | an array (a row). (ra, rb) of the series nearest to the ideal values, for a duty above 1/2 and below 1; no _u form (a step function) |

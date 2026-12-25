@@ -3,7 +3,7 @@
 \title{resistor_from_colors}
 \description{Calls the C function rm_circuits_resistor_from_colors of ricemath-circuits.
 Units: ohm, percent, ppm per kelvin.
-Valid input: 3 to 6 bands; each colour fits its place.
+Valid input: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow.
 }
 \usage{resistor_from_colors(bands)}
 \arguments{

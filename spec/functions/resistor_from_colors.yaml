@@ -2,6 +2,6 @@ name: resistor_from_colors
 signature: pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error>
 forms: [resistor_from_colors]
 units: ohm, percent, ppm per kelvin
-valid_range: 3 to 6 bands; each colour fits its place
-errors: Error::Invalid naming bands
+valid_range: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow
+errors: Error::Invalid naming bands; Error::NoValue for a sixth band black, green, blue, violet or grey
 example: docs/pages/functions.md

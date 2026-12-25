@@ -3,7 +3,7 @@
 \title{series_tolerance_percent}
 \description{Calls the C function rm_circuits_series_tolerance_percent of ricemath-circuits.
 Units: percent.
-Valid input: every Series.
+Valid input: every Series but E3.
 }
 \usage{series_tolerance_percent(series)}
 \arguments{
