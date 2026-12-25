@@ -14,9 +14,12 @@ README = ROOT / "java/README.md"
 BEGIN = "<!-- functions:begin (written by java/gen/gen_java.py) -->"
 END = "<!-- functions:end -->"
 
-spec = importlib.util.spec_from_file_location("gen_wasm", ROOT / "tools" / "gen_wasm.py")
-gen_wasm = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gen_wasm)
+spec = importlib.util.spec_from_file_location("gen_python", ROOT / "tools" / "gen_python.py")
+assert spec is not None and spec.loader is not None
+gen_python = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gen_python)
+gen_wasm = gen_python.gen_wasm
+spec_fields = gen_python.spec_fields
 
 IN_JAVA = {"d": "double", "i": "int", "u": "long", "z": "int", "s": "ESeries", "m": "Measured", "D": "double[]",
            "M": "Measured[]", "U": "long[]", "C": "Color[]", "T": "String"}
@@ -40,17 +43,6 @@ OUT_DOC = {"double": "the result", "long": "the result (an unsigned number for t
 
 def camel(name):
     return gen_wasm.camel(name)
-
-
-def spec_fields(name):
-    path = ROOT / "spec" / "functions" / f"{name}.yaml"
-    fields = {}
-    if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            key, sep, rest = line.partition(": ")
-            if sep and key in ("units", "valid_range"):
-                fields[key] = rest.strip()
-    return fields
 
 
 def inputs(base, params, group, is_prop):
@@ -107,6 +99,59 @@ def java_return(codes):
     return t, f"({t}) outs[0]" if t not in ("double", "long", "int", "boolean") else f"({ {'double': 'Double', 'long': 'Long', 'int': 'Integer', 'boolean': 'Boolean'}[t] }) outs[0]"
 
 
+def method_doc(base, plain, is_prop, fields):
+    if base.endswith("_u"):
+        doc = [f"Like {{@link #{camel(plain)}}}, but each input is a {{@link Measured}} number and the result has a spread."]
+    elif is_prop:
+        doc = [f"Like {{@link #{camel(plain)}}}, with the values, their standard deviations and an optional correlation matrix; gives the gradient too."]
+    else:
+        doc = [f"Calls {{@code {base}}} of the C library."]
+    if "units" in fields:
+        doc.append(f"Units: {html.escape(fields['units'].replace('->', 'to'))}.")
+    if "valid_range" in fields:
+        doc.append(f"Valid input: {html.escape(fields['valid_range'])}.")
+    return doc
+
+
+def param_lines(ins):
+    lines = []
+    for code, name in ins:
+        if code == "G":
+            lines += ["     * @param values one number for each input",
+                      "     * @param stdDevs the standard deviation of each input",
+                      "     * @param correlation a square matrix with one row for each input, or null for independent inputs"]
+        else:
+            lines.append(f"     * @param {name} the input {name}")
+    return lines
+
+
+def one_method(base, params, entry, is_prop):
+    """Returns the Java source of one method and the (name, params, result type, units) of its table row."""
+    group = next((a["count"] for a in entry["args"] if a["t"] == "group"), 0)
+    ins = inputs(base, params, group, is_prop)
+    codes = out_spec(entry["outs"])
+    rtype, rexpr = java_return(codes)
+    plain = base.removesuffix("_u").removesuffix("_propagate")
+    fields = spec_fields(plain)
+    java_params, spec_in, argnames = [], [], []
+    for code, name in ins:
+        if code == "G":
+            java_params += ["double[] values", "double[] stdDevs", "double[][] correlation"]
+            argnames += ["values", "stdDevs", "correlation"]
+        else:
+            java_params.append(f"{IN_JAVA[code]} {name}")
+            argnames.append(name)
+        spec_in.append(f"{code}:{name}")
+    lines = ["    /**"] + [f"     * {d}" for d in method_doc(base, plain, is_prop, fields)] + ["     *"]
+    lines += param_lines(ins)
+    lines += [f"     * @return {OUT_DOC[rtype]}", "     * @throws CircuitsException when the library rejects an input", "     */",
+              f"    public static {rtype} {camel(base)}({', '.join(java_params)}) {{"]
+    call = f'Native.call("{base}", "{" ".join(spec_in)}", "{" ".join(codes)}"' + ", new Object[] {" + ", ".join(argnames) + "})"
+    lines += [f"        Object[] outs = {call};", f"        return {rexpr};", "    }"]
+    units = fields.get("units", "").replace("|", "/")
+    return "\n".join(lines), f"| `{camel(base)}({', '.join(java_params)})` | `{rtype}` | {units} |"
+
+
 def build():
     funcs = gen_wasm.parse_header()
     table = gen_wasm.build_signatures(funcs, gen_wasm.multi_sizes())
@@ -114,60 +159,9 @@ def build():
     rows = []
     for sym, params in sorted(funcs.items()):
         base = sym.removeprefix("rm_circuits_")
-        entry = table[camel(base)]
-        is_prop = base.endswith("_propagate")
-        group = next((a["count"] for a in entry["args"] if a["t"] == "group"), 0)
-        ins = inputs(base, params, group, is_prop)
-        codes = out_spec(entry["outs"])
-        rtype, rexpr = java_return(codes)
-        jname = camel(base)
-        plain = base.removesuffix("_u").removesuffix("_propagate")
-        fields = spec_fields(plain)
-        java_params = []
-        spec_in = []
-        for code, name in ins:
-            if code == "G":
-                java_params += ["double[] values", "double[] stdDevs", "double[][] correlation"]
-                spec_in.append(f"G:{name}")
-            else:
-                java_params.append(f"{IN_JAVA[code]} {name}")
-                spec_in.append(f"{code}:{name}")
-        doc = []
-        if base.endswith("_u"):
-            doc.append(f"Like {{@link #{camel(plain)}}}, but each input is a {{@link Measured}} number and the result has a spread.")
-        elif is_prop:
-            doc.append(f"Like {{@link #{camel(plain)}}}, with the values, their standard deviations and an optional correlation matrix; gives the gradient too.")
-        else:
-            doc.append(f"Calls {{@code {base}}} of the C library.")
-        if "units" in fields:
-            doc.append(f"Units: {html.escape(fields['units'].replace('->', 'to'))}.")
-        if "valid_range" in fields:
-            doc.append(f"Valid input: {html.escape(fields['valid_range'])}.")
-        lines = ["    /**"]
-        lines += [f"     * {d}" for d in doc]
-        lines.append("     *")
-        for code, name in ins:
-            if code == "G":
-                lines += ["     * @param values one number for each input",
-                          "     * @param stdDevs the standard deviation of each input",
-                          "     * @param correlation a square matrix with one row for each input, or null for independent inputs"]
-            else:
-                lines.append(f"     * @param {name} the input {name}")
-        lines.append(f"     * @return {OUT_DOC[rtype]}")
-        lines.append("     * @throws CircuitsException when the library rejects an input")
-        lines.append("     */")
-        lines.append(f"    public static {rtype} {jname}({', '.join(java_params)}) {{")
-        argnames = []
-        for code, name in ins:
-            argnames += ["values", "stdDevs", "correlation"] if code == "G" else [name]
-        call = f'Native.call("{base}", "{" ".join(spec_in)}", "{" ".join(codes)}"' + ", new Object[] {" + ", ".join(argnames) + "})"
-        lines.append(f"        Object[] outs = {call};")
-        lines.append(f"        return {rexpr};")
-        lines.append("    }")
-        methods.append("\n".join(lines))
-        shown = ", ".join(a if True else a for a in argnames)
-        units = fields.get("units", "").replace("|", "/")
-        rows.append(f"| `{jname}({', '.join(j.split(' ', 1)[0] + ' ' + j.split(' ', 1)[1] for j in java_params)})` | `{rtype}` | {units} |")
+        method, row = one_method(base, params, table[camel(base)], base.endswith("_propagate"))
+        methods.append(method)
+        rows.append(row)
     java = ("package com.ricemath.circuits;\n\n"
             "/**\n * All functions of the library, one static method for each function of the C library.\n"
             " * Written by java/gen/gen_java.py from the header of the C library. Do not edit by hand.\n"
