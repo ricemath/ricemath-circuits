@@ -4,7 +4,7 @@ use crate::series::{MAX_EXP, MAX_VALUE, MIN_EXP, MIN_VALUE, scale};
 use crate::{Error, Series, e_series_above, e_series_below, e_series_values};
 
 /// Errors closer than this are equal (a relative error; real parts never differ by less).
-const EQUAL: f64 = 1e-15;
+const EQUAL: f64 = 1.0 / 1e15;
 
 /// Both series neighbours of `target` (clamped into the valid range of values).
 fn neighbours(target: f64, series: Series) -> [Option<f64>; 2] {
@@ -73,10 +73,9 @@ pub fn divider_best_pair(
             return;
         }
         let ideal = rb * (1.0 - ratio) / ratio;
-        let c = ideal.clamp(lo, hi);
-        let [a, b] = neighbours(c, series);
-        let [d, e] = [neighbours(lo, series)[1], neighbours(hi, series)[0]];
-        for rt in [a, b, d, e].into_iter().flatten() {
+        let [below, above] = neighbours(ideal.clamp(lo, hi), series);
+        let edges = [neighbours(lo, series)[1], neighbours(hi, series)[0]];
+        for rt in [below, above, edges[0], edges[1]].into_iter().flatten() {
             let total = rt + rb;
             if total < total_min || total > total_max {
                 continue;
@@ -86,7 +85,10 @@ pub fn divider_best_pair(
                 None => true,
                 Some((be, bt, brt, _)) => {
                     err < be - EQUAL
-                        || ((err - be).abs() <= EQUAL && (total < bt || (total == bt && rt < brt)))
+                        || ((err - be).abs() <= EQUAL
+                            && (total, rt)
+                                .partial_cmp(&(bt, brt))
+                                .is_some_and(core::cmp::Ordering::is_lt))
                 }
             };
             if better {
