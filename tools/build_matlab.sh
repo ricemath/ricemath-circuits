@@ -8,5 +8,6 @@ for tool in octave mkoctfile; do
     command -v "$tool" >/dev/null 2>&1 || { echo "build_matlab: $tool is not installed" >&2; exit 1; }
 done
 python3 -I tools/gen_matlab.py
-mkoctfile --mex -Wall -Icapi/include -o matlab/ricemath_circuits_mex.mex matlab/src/ricemath_circuits_mex.c "$LIB" -lm -lpthread -ldl
+# -fno-lto: the Octave flags ask for LTO, and gcc then fails on the Rust library ("original not compressed with zstd").
+mkoctfile --mex -fno-lto -Wall-Icapi/include -o matlab/ricemath_circuits_mex.mex matlab/src/ricemath_circuits_mex.c "$LIB" -lm -lpthread -ldl
 octave --no-gui --norc --eval "try, source('matlab/tests/run_tests.m'), catch e, disp(e.message), exit(1), end"
