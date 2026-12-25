@@ -1,0 +1,4 @@
++ricemath/
+src/*.o
+*.mex
+*.o

@@ -31,6 +31,7 @@ A function specification is spec/functions/<name>.yaml. Other data files in spec
 Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
 Perl package: perl/ holds Math-RiceMath-Circuits (FFI::Platypus over capi/). tools/gen_perl.py writes perl/lib/Math/RiceMath/Circuits/Functions.pm and perl/README.md from the C header; the gate checks them.
+The folder `matlab/` is generated from `capi/include/ricemath_circuits.h` by `tools/gen_matlab.py` (gateway and page are committed; the `.m` files are written at build time and are not committed). `tools/build_matlab.sh` builds the MEX gateway and runs `matlab/tests/run_tests.m` under Octave.
 
 ## Ada
 
