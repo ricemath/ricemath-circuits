@@ -6,6 +6,7 @@ export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
+python3 -I tools/gen_capi.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -50,8 +51,8 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
 nice -n 10 cargo fmt --all --check
-nice -n 10 cargo clippy --offline --locked -j 2 --all-targets -- -D warnings
-nice -n 10 cargo test --offline --locked -j 2
+nice -n 10 cargo clippy --workspace --offline --locked -j 2 --all-targets -- -D warnings
+nice -n 10 cargo test --workspace --offline --locked -j 2
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
@@ -69,5 +70,27 @@ fi
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
     nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --target aarch64-unknown-linux-gnu
-RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
+RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --workspace --offline --locked -j 2 --no-deps
+echo "== C interface: smoke test and the example of docs/c-api.md"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
+CAPI_TMP=$(mktemp -d)
+trap 'rm -rf "$CAPI_TMP"' EXIT
+CAPI_LIB=target/debug/libricemath_circuits_capi.a
+cc -std=c99 -Wall -Wextra -Werror -pedantic -o "$CAPI_TMP/smoke" capi/tests/smoke.c "$CAPI_LIB" -lm -lpthread -ldl
+"$CAPI_TMP/smoke"
+python3 -I - "$CAPI_TMP" <<'EOF'
+"""Writes the C example and its expected output from docs/c-api.md."""
+import re
+import sys
+
+text = open("docs/c-api.md", encoding="utf-8").read()
+tail = text.split("## Example", 1)[1]
+code = re.search(r"```c\n(.*?)```", tail, re.S).group(1)
+expected = re.search(r"```text\n(.*?)```", tail, re.S).group(1)
+open(sys.argv[1] + "/example.c", "w", encoding="utf-8").write(code)
+open(sys.argv[1] + "/expected.txt", "w", encoding="utf-8").write(expected)
+EOF
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
+"$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
+diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
 printf '\nGATE GREEN\n'
