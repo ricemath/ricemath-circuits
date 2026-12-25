@@ -8,3 +8,7 @@ Status: not released. The functions are being written.
 
 Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+## Ada
+
+An Ada 2022 port is in `ada/`. Its page is `ada/README.md`.
