@@ -1,6 +1,7 @@
 # Repository rules
 
 Read README.md and PLAN.md first. CLAUDE.md points here.
+The Go port is the folder `go/` (package `circuits`, standard library only); its user page is go/README.md and tools/gate.sh builds and tests it.
 Keep the crate `no_std`; no unsafe code. The folder `capi/` uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
 Read only sources recorded in PROVENANCE.md; record each new source before using it.

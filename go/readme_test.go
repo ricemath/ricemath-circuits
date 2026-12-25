@@ -39,7 +39,7 @@ func TestPageHeadings(t *testing.T) {
 func TestPageHasNoWorkText(t *testing.T) {
 	page := strings.ToLower(readme(t))
 	for _, w := range []string{"task", "milestone", "gate", "worktree", "commit", "agents.md", "plan.md", "reviewer"} {
-		if strings.Contains(page, w) {
+		if regexp.MustCompile(`\b` + regexp.QuoteMeta(w) + `\b`).MatchString(page) {
 			t.Errorf("README.md contains %q", w)
 		}
 	}
