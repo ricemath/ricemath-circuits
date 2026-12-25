@@ -141,7 +141,10 @@ def cobol_arg(param):
     param = re.sub(r"\w+$", "", param).strip()
     param = param.replace("const ", "").strip()
     if param.endswith("*"):
-        return "BY REFERENCE " + param[:-1].strip().replace("rm_circuits_", "").replace("_t", "")
+        inner = param[:-1].strip()
+        if inner in CTYPE:
+            return "BY REFERENCE " + CTYPE[inner]
+        return "BY REFERENCE record " + inner.replace("rm_circuits_", "RM-").replace("_t", "").upper()
     return "BY VALUE " + CTYPE.get(param, param)
 
 
