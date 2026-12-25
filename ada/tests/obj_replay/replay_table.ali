@@ -1,0 +1,41 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U replay_table%s	replay_table.ads	0cd68927 NE OO PK
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D replay_table.ads	20261225083311 0cd68927 replay_table%s
+D system.ads		20250523110204 14286b0f system%s
+D s-parame.ads		20260226150716 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s s [first_arg replay_table 5 13 none]
+G c Z s s [arg_count replay_table 60 13 none]
+X 1 replay_table.ads
+2K9*Replay_Table 114l5 114e17
+5V13*First_Arg{string} 5>24
+5a24 Name{string} 6r10 7r12 8r12 9r12 10r12 11r12 12r12 13r12 14r12 15r12
+. 16r12 17r12 18r12 19r12 20r12 21r12 22r12 23r12 24r12 25r12 26r12 27r12
+. 28r12 29r12 30r12 31r12 32r12 33r12 34r12 35r12 36r12 37r12 38r12 39r12
+. 40r12 41r12 42r12 43r12 44r12 45r12 46r12 47r12 48r12 49r12 50r12 51r12
+. 52r12 53r12 54r12 55r12 56r12
+60V13*Arg_Count{natural} 60>24
+60a24 Name{string} 61r10 62r12 63r12 64r12 65r12 66r12 67r12 68r12 69r12
+. 70r12 71r12 72r12 73r12 74r12 75r12 76r12 77r12 78r12 79r12 80r12 81r12
+. 82r12 83r12 84r12 85r12 86r12 87r12 88r12 89r12 90r12 91r12 92r12 93r12
+. 94r12 95r12 96r12 97r12 98r12 99r12 100r12 101r12 102r12 103r12 104r12
+. 105r12 106r12 107r12 108r12 109r12 110r12 111r12
+
