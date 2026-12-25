@@ -2,7 +2,8 @@
 //! coverage of the C header, and checks the user page.
 
 use ricemath_circuits_xll::{
-    ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard, type_text, xlAutoFree12,
+    ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard, type_text,
+    xlAutoFree12,
 };
 
 const FILES: [&str; 3] = [
@@ -15,7 +16,10 @@ const README: &str = include_str!("../README.md");
 
 fn find(name: &str) -> &'static Func {
     let full = format!("RM.CIRCUITS.{}", name.to_uppercase());
-    all().into_iter().find(|f| f.name == full).unwrap_or_else(|| panic!("no function {full}"))
+    all()
+        .into_iter()
+        .find(|f| f.name == full)
+        .unwrap_or_else(|| panic!("no function {full}"))
 }
 
 /// Calls a function and frees the result. Returns the number or the error code.
@@ -25,7 +29,9 @@ fn call(f: &Func, args: &[Xloper12]) -> Result<f64, i32> {
     let p = unsafe { (f.call)(&pointers) };
     // SAFETY: `p` is a value that the add-in gave out.
     let x = unsafe { *p };
-    let r = x.as_num().ok_or_else(|| x.as_err().expect("number or error"));
+    let r = x
+        .as_num()
+        .ok_or_else(|| x.as_err().expect("number or error"));
     // SAFETY: `p` came from the add-in and is freed once.
     unsafe { xlAutoFree12(p) };
     r
@@ -53,11 +59,16 @@ fn fixtures_agree_with_the_rust_results() {
             if c[0] != "fn" {
                 continue;
             }
-            let Some(f) = all().into_iter().find(|f| f.name.eq_ignore_ascii_case(&format!("RM.CIRCUITS.{}", c[1])))
-            else {
+            let Some(f) = all().into_iter().find(|f| {
+                f.name
+                    .eq_ignore_ascii_case(&format!("RM.CIRCUITS.{}", c[1]))
+            }) else {
                 continue;
             };
-            let args: Vec<Xloper12> = c[2].split_whitespace().map(|x| Xloper12::num(x.parse().unwrap())).collect();
+            let args: Vec<Xloper12> = c[2]
+                .split_whitespace()
+                .map(|x| Xloper12::num(x.parse().unwrap()))
+                .collect();
             let want: f64 = c[3].split_whitespace().next().unwrap().parse().unwrap();
             let got = call(f, &args).unwrap_or_else(|e| panic!("{}: error {e} for {line}", c[1]));
             let tol = 1e-12 * want.abs().max(f64::MIN_POSITIVE);
@@ -75,7 +86,14 @@ fn rejected_input_gives_num_and_the_kind_and_argument_name() {
     assert_eq!(call(f, &args), Err(XLERR_NUM));
     let last = text_of(find("last_error"));
     assert!(last.starts_with("invalid: v_supply: "), "{last}");
-    assert_eq!(call(f, &[Xloper12::num(5.0), Xloper12::num(2.0), Xloper12::num(0.02)]).map(|x| x.round()), Ok(150.0));
+    assert_eq!(
+        call(
+            f,
+            &[Xloper12::num(5.0), Xloper12::num(2.0), Xloper12::num(0.02)]
+        )
+        .map(|x| x.round()),
+        Ok(150.0)
+    );
     assert_eq!(text_of(find("last_error")), "");
 }
 
@@ -83,26 +101,66 @@ fn rejected_input_gives_num_and_the_kind_and_argument_name() {
 fn wrong_argument_types_give_value_and_the_argument_name() {
     let f = find("led_resistor");
     let mut buffer = Vec::new();
-    let args = [Xloper12::num(5.0), Xloper12::text(&mut buffer, "x"), Xloper12::num(0.02)];
+    let args = [
+        Xloper12::num(5.0),
+        Xloper12::text(&mut buffer, "x"),
+        Xloper12::num(0.02),
+    ];
     assert_eq!(call(f, &args), Err(XLERR_VALUE));
     assert!(text_of(find("last_error")).starts_with("value: v_forward: must be a number"));
-    assert_eq!(call(f, &[Xloper12::num(5.0), Xloper12::missing(), Xloper12::num(0.02)]), Err(XLERR_VALUE));
+    assert_eq!(
+        call(
+            f,
+            &[Xloper12::num(5.0), Xloper12::missing(), Xloper12::num(0.02)]
+        ),
+        Err(XLERR_VALUE)
+    );
     assert_eq!(call(f, &[Xloper12::num(5.0)]), Err(XLERR_VALUE));
     let series = find("nearest_e_series");
-    assert_eq!(call(series, &[Xloper12::num(4.0), Xloper12::num(1.5)]), Err(XLERR_VALUE));
-    assert_eq!(call(series, &[Xloper12::num(4.0), Xloper12::num(9.0)]), Err(XLERR_NUM));
+    assert_eq!(
+        call(series, &[Xloper12::num(4.0), Xloper12::num(1.5)]),
+        Err(XLERR_VALUE)
+    );
+    assert_eq!(
+        call(series, &[Xloper12::num(4.0), Xloper12::num(9.0)]),
+        Err(XLERR_NUM)
+    );
     assert!(text_of(find("last_error")).starts_with("invalid: series: "));
-    assert_eq!(call(find("db_from_power_ratio"), &[Xloper12::num(f64::NAN)]), Err(XLERR_NUM));
+    assert_eq!(
+        call(find("db_from_power_ratio"), &[Xloper12::num(f64::NAN)]),
+        Err(XLERR_NUM)
+    );
 }
 
 #[test]
 fn text_functions_read_marks() {
     let mut buffer = Vec::new();
-    assert_eq!(call(find("resistor_from_mark"), &[Xloper12::text(&mut buffer, "4K7")]), Ok(4700.0));
-    assert_eq!(call(find("capacitor_from_mark"), &[Xloper12::text(&mut buffer, "104")]), Ok(100_000.0));
-    assert_eq!(call(find("resistor_from_mark"), &[Xloper12::text(&mut buffer, "zz")]), Err(XLERR_NUM));
+    assert_eq!(
+        call(
+            find("resistor_from_mark"),
+            &[Xloper12::text(&mut buffer, "4K7")]
+        ),
+        Ok(4700.0)
+    );
+    assert_eq!(
+        call(
+            find("capacitor_from_mark"),
+            &[Xloper12::text(&mut buffer, "104")]
+        ),
+        Ok(100_000.0)
+    );
+    assert_eq!(
+        call(
+            find("resistor_from_mark"),
+            &[Xloper12::text(&mut buffer, "zz")]
+        ),
+        Err(XLERR_NUM)
+    );
     assert!(text_of(find("last_error")).starts_with("invalid: text: "));
-    assert_eq!(call(find("resistor_from_mark"), &[Xloper12::num(472.0)]), Err(XLERR_VALUE));
+    assert_eq!(
+        call(find("resistor_from_mark"), &[Xloper12::num(472.0)]),
+        Err(XLERR_VALUE)
+    );
 }
 
 #[test]
@@ -127,10 +185,17 @@ fn every_function_has_help_and_a_valid_registration() {
         assert!(!f.help.is_empty() && f.help.len() <= 255, "{}", f.name);
         assert!(f.args.len() <= 20);
         for ArgInfo { name, help } in f.args {
-            assert!(!name.is_empty() && !help.is_empty() && help.len() <= 255, "{}", f.name);
+            assert!(
+                !name.is_empty() && !help.is_empty() && help.len() <= 255,
+                "{}",
+                f.name
+            );
         }
         assert_eq!(type_text(f).len(), f.args.len() + 1);
-        assert_eq!(argument_text(f).matches(',').count() + usize::from(!f.args.is_empty()), f.args.len());
+        assert_eq!(
+            argument_text(f).matches(',').count() + usize::from(!f.args.is_empty()),
+            f.args.len()
+        );
     }
 }
 
@@ -152,8 +217,13 @@ fn each_public_function_is_registered_or_named_with_its_reason_on_the_page() {
     for n in plain {
         let name = format!("RM.CIRCUITS.{}", n.to_uppercase());
         if !registered.contains(&name) {
-            let line = README.lines().find(|l| l.contains(&format!("`{n}`")) && l.contains("not in Excel"));
-            assert!(line.is_some(), "{n} is neither registered nor named with a reason on the page");
+            let line = README
+                .lines()
+                .find(|l| l.contains(&format!("`{n}`")) && l.contains("not in Excel"));
+            assert!(
+                line.is_some(),
+                "{n} is neither registered nor named with a reason on the page"
+            );
         }
     }
 }
@@ -161,10 +231,17 @@ fn each_public_function_is_registered_or_named_with_its_reason_on_the_page() {
 #[test]
 fn the_page_describes_each_registered_function() {
     for f in all() {
-        let line = README.lines().find(|l| l.starts_with(&format!("- `{}(", f.name)));
+        let line = README
+            .lines()
+            .find(|l| l.starts_with(&format!("- `{}(", f.name)));
         assert!(line.is_some(), "{} is not on the page", f.name);
         for a in f.args {
-            assert!(line.unwrap().contains(a.name), "{}: argument {} is not on the page", f.name, a.name);
+            assert!(
+                line.unwrap().contains(a.name),
+                "{}: argument {} is not on the page",
+                f.name,
+                a.name
+            );
         }
     }
 }

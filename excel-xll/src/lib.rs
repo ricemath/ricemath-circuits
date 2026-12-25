@@ -59,19 +59,28 @@ impl Xloper12 {
     /// A number.
     #[must_use]
     pub const fn num(x: f64) -> Self {
-        Self { val: Val { num: x }, xltype: XLTYPE_NUM }
+        Self {
+            val: Val { num: x },
+            xltype: XLTYPE_NUM,
+        }
     }
 
     /// An error value.
     #[must_use]
     pub const fn err(code: i32) -> Self {
-        Self { val: Val { err: code }, xltype: XLTYPE_ERR }
+        Self {
+            val: Val { err: code },
+            xltype: XLTYPE_ERR,
+        }
     }
 
     /// A missing argument.
     #[must_use]
     pub const fn missing() -> Self {
-        Self { val: Val { raw: 0 }, xltype: XLTYPE_MISSING }
+        Self {
+            val: Val { raw: 0 },
+            xltype: XLTYPE_MISSING,
+        }
     }
 
     /// Text. `buffer` must stay alive as long as the value.
@@ -81,7 +90,12 @@ impl Xloper12 {
         buffer.push(0);
         buffer.extend(s.encode_utf16().take(usize::from(u16::MAX)));
         buffer[0] = u16::try_from(buffer.len() - 1).unwrap_or(u16::MAX);
-        Self { val: Val { str_: buffer.as_mut_ptr() }, xltype: XLTYPE_STR }
+        Self {
+            val: Val {
+                str_: buffer.as_mut_ptr(),
+            },
+            xltype: XLTYPE_STR,
+        }
     }
 
     /// The error code of an error value, or `None`.
@@ -142,7 +156,10 @@ fn set_last(text: &str) {
 }
 
 fn bad_value(argument: &str, reason: &str) -> Failure {
-    Failure { err: XLERR_VALUE, text: format!("value: {argument}: {reason}") }
+    Failure {
+        err: XLERR_VALUE,
+        text: format!("value: {argument}: {reason}"),
+    }
 }
 
 /// Reads a number argument.
@@ -154,7 +171,8 @@ pub fn number(p: *const Xloper12, name: &'static str) -> Result<f64, Failure> {
     let Some(x) = (unsafe { p.as_ref() }) else {
         return Err(bad_value(name, "is missing"));
     };
-    x.as_num().ok_or_else(|| bad_value(name, "must be a number"))
+    x.as_num()
+        .ok_or_else(|| bad_value(name, "must be a number"))
 }
 
 /// Reads a whole number argument.
@@ -218,16 +236,31 @@ pub fn finish(status: i32, detail: &capi::RmCircuitsDetail, out: f64) -> Result<
         return if out.is_finite() {
             Ok(out)
         } else {
-            Err(Failure { err: XLERR_NUM, text: "invalid: result: is not finite".to_string() })
+            Err(Failure {
+                err: XLERR_NUM,
+                text: "invalid: result: is not finite".to_string(),
+            })
         };
     }
-    let text = format!("{}: {}: {}", kind_name(status), c_text(&detail.argument), c_text(&detail.reason));
-    let err = if status == capi::STATUS_INVALID || status == capi::STATUS_OVERFLOW { XLERR_NUM } else { XLERR_VALUE };
+    let text = format!(
+        "{}: {}: {}",
+        kind_name(status),
+        c_text(&detail.argument),
+        c_text(&detail.reason)
+    );
+    let err = if status == capi::STATUS_INVALID || status == capi::STATUS_OVERFLOW {
+        XLERR_NUM
+    } else {
+        XLERR_VALUE
+    };
     Err(Failure { err, text })
 }
 
 fn give(x: Xloper12) -> *mut Xloper12 {
-    Box::into_raw(Box::new(Xloper12 { xltype: x.xltype | XLBIT_DLL_FREE, ..x }))
+    Box::into_raw(Box::new(Xloper12 {
+        xltype: x.xltype | XLBIT_DLL_FREE,
+        ..x
+    }))
 }
 
 /// Runs a function body. A panic or an error becomes an Excel error value; no panic goes out.
@@ -253,15 +286,24 @@ fn give_text(s: &str) -> *mut Xloper12 {
     units.extend(s.encode_utf16().take(usize::from(u16::MAX)));
     units[0] = u16::try_from(units.len() - 1).unwrap_or(u16::MAX);
     let raw = Box::into_raw(units.into_boxed_slice()).cast::<u16>();
-    give(Xloper12 { val: Val { str_: raw }, xltype: XLTYPE_STR })
+    give(Xloper12 {
+        val: Val { str_: raw },
+        xltype: XLTYPE_STR,
+    })
 }
 
-fn mark(p: *const Xloper12, f: unsafe extern "C" fn(*const u8, usize, *mut f64, *mut capi::RmCircuitsDetail) -> i32)
-    -> *mut Xloper12 {
+fn mark(
+    p: *const Xloper12,
+    f: unsafe extern "C" fn(*const u8, usize, *mut f64, *mut capi::RmCircuitsDetail) -> i32,
+) -> *mut Xloper12 {
     guard(|| {
         let text = string(p, "text")?;
         let mut out = 0.0_f64;
-        let mut detail = capi::RmCircuitsDetail { kind: 0, argument: [0; 32], reason: [0; 96] };
+        let mut detail = capi::RmCircuitsDetail {
+            kind: 0,
+            argument: [0; 32],
+            reason: [0; 96],
+        };
         // SAFETY: the pointer and the length describe `text`; `out` and `detail` are live locals.
         let status = unsafe { f(text.as_ptr(), text.len(), &raw mut out, &raw mut detail) };
         finish(status, &detail, out)
@@ -317,14 +359,20 @@ pub static OTHER: &[Func] = &[
         symbol: "xll_resistor_from_mark",
         name: "RM.CIRCUITS.RESISTOR_FROM_MARK",
         help: "Resistance in ohm of a mark such as 472, 4702, 4R7, 4K7 or 4M7.",
-        args: &[ArgInfo { name: "text", help: "The mark as text" }],
+        args: &[ArgInfo {
+            name: "text",
+            help: "The mark as text",
+        }],
         call: call_resistor_mark,
     },
     Func {
         symbol: "xll_capacitor_from_mark",
         name: "RM.CIRCUITS.CAPACITOR_FROM_MARK",
         help: "Capacitance in picofarad of a mark such as 47, 104, 4n7, 4p7 or 4u7.",
-        args: &[ArgInfo { name: "text", help: "The mark as text" }],
+        args: &[ArgInfo {
+            name: "text",
+            help: "The mark as text",
+        }],
         call: call_capacitor_mark,
     },
     Func {
@@ -413,7 +461,8 @@ mod register {
             fn LoadLibraryA(name: *const c_char) -> *mut c_void;
             fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
         }
-        type Excel12v = unsafe extern "system" fn(i32, *mut Xloper12, i32, *mut *mut Xloper12) -> i32;
+        type Excel12v =
+            unsafe extern "system" fn(i32, *mut Xloper12, i32, *mut *mut Xloper12) -> i32;
         const XL_GET_NAME: i32 = 0x8009;
         const XL_FREE: i32 = 0x4000;
         const XLF_REGISTER: i32 = 149;

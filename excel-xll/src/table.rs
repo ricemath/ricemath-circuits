@@ -2,8 +2,8 @@
 //! C function, the help text and the arguments (name, type, help). The C function has the same argument names.
 
 use crate::{ArgInfo, Failure, Func, Xloper12, finish, guard, number, whole};
-use ricemath_circuits_capi as capi;
 use core::ptr;
+use ricemath_circuits_capi as capi;
 
 /// Reads one argument as the type of the C function.
 pub(crate) trait Arg: Sized {
