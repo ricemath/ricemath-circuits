@@ -6,7 +6,6 @@ Plain words of the function list come from docs/pages/functions.md.
 """
 import importlib.util
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,115 +80,140 @@ def cs_type(t):
     return OUT_T[t]
 
 
-def wrapper(sym, params, sig, text, units):
-    base = sym.removeprefix("rm_circuits_")
-    name = pascal(base)
-    is_prop = base.endswith("_propagate")
-    if base == "e_series_values":
-        return (f"    /// <summary>The base values of a series, three digits each. Calls {sym}.</summary>\n"
-                "    public static ushort[] ESeriesValues(ESeries series)\n    {\n"
-                "        var values = new ushort[1024];\n        nuint needed = 0;\n"
-                "        NativeDetail detail = default;\n        int status;\n"
-                "        fixed (ushort* pValues = values)\n        {\n"
-                "            status = Native.ESeriesValues((int)series, pValues, (nuint)values.Length, &needed, &detail);\n"
-                "        }\n\n        if (status != 0)\n        {\n            throw Loader.Error(status, in detail);\n        }\n\n"
-                "        return values.AsSpan(0, (int)needed).ToArray();\n    }\n")
-    group_n = next((a["count"] for a in sig["args"] if a["t"] == "group"), 0)
-    outs = list(sig["outs"])
-    cs_params, pre, call, post_fixed, closers = [], [], [], [], 0
-    fixed_lines = []
-    guards = []
-    oi = 0
-    out_locals = []
-    i = 0
-    seen_group = False
-    while i < len(params) - 1:
-        pname, ctype, ptr, const = params[i]
+class Wrap:
+    """State of one wrapper method while its parameters are read."""
+
+    def __init__(self, outs, group_n):
+        self.outs = outs
+        self.group_n = group_n
+        self.cs_params, self.pre, self.call = [], [], []
+        self.fixed, self.guards, self.out_locals = [], [], []
+        self.oi = 0
+        self.seen_group = False
+
+    def guard(self, cond, kind, name, msg):
+        self.guards.append(f"        if ({cond})\n        {{\n            throw new CircuitsException("
+                           f"CircuitsErrorKind.{kind}, \"{name}\", \"{msg}\");\n        }}\n")
+
+    def group(self, pname):
+        n = self.group_n
+        if not self.seen_group:
+            self.seen_group = True
+            self.guard(f"values.Length != {n} || stdDevs.Length != {n} || "
+                       f"(correlation.Length != 0 && correlation.Length != {n * n})", "Length", "values",
+                       f"values and stdDevs need {n} items, correlation {n * n} or none")
+            self.fixed += [f"double* p{v[0].upper() + v[1:]} = {v}" for v in ("values", "stdDevs", "correlation")]
+        self.call.append({"values": "pValues", "std_devs": "pStdDevs", "correlation": "pCorrelation"}[pname])
+
+    def const_ptr(self, ctype, arg):
+        if ctype == "uint8_t":
+            self.cs_params.append("string text")
+            self.pre.append("        byte[] textBytes = System.Text.Encoding.UTF8.GetBytes(text);\n")
+            self.fixed.append("byte* pText = textBytes")
+            self.call += ["pText", "(nuint)textBytes.Length"]
+            return
+        el = {"double": "double", "uint64_t": "ulong", "rm_circuits_measured_t": "Measured", "int32_t": "ResistorColor"}[ctype]
+        self.cs_params.append(f"ReadOnlySpan<{el}> {arg}")
+        p = "p" + arg[0].upper() + arg[1:]
+        self.fixed.append(f"{el}* {p} = {arg}")
+        self.call += [f"(int*){p}" if el == "ResistorColor" else p, f"(nuint){arg}.Length"]
+
+    def scalar(self, pname, ctype, arg):
+        if ctype == "int32_t" and pname == "series":
+            self.cs_params.append("ESeries series")
+            self.call.append("(int)series")
+        elif ctype == "size_t":
+            self.cs_params.append(f"int {arg}")
+            self.guard(f"{arg} < 0", "Invalid", pname, "must not be negative")
+            self.call.append(f"(nuint){arg}")
+        else:
+            self.cs_params.append(f"{NATIVE_T[ctype]} {arg}")
+            self.call.append(arg)
+
+    def out(self):
+        o = self.outs[self.oi]
+        self.oi += 1
+        ot = o["t"]
+        ov = "o" + pascal(o["n"])
+        if ot in ("f64sOut", "uncertains", "colors"):
+            el = {"f64sOut": "double", "uncertains": "Uncertain", "colors": "ResistorColor"}[ot]
+            if o["count"] == "bands":
+                self.guard("bands > 16", "Invalid", "bands", "must be at most 16")
+            self.pre.append(f"        var {ov} = new {el}[{o['count']}];\n")
+            self.fixed.append(f"{el}* p{ov} = {ov}")
+            self.call.append(f"(int*)p{ov}" if el == "ResistorColor" else f"p{ov}")
+            self.out_locals.append((o["n"], cs_type(ot), ov))
+            return
+        self.pre.append(f"        {OUT_NATIVE.get(ot, OUT_T[ot])} {ov} = default;\n")
+        self.call.append(f"&{ov}")
+        expr = {"bool": f"{ov} != 0", "rcolors": f"{ov}.ToPublic()"}.get(ot, ov)
+        self.out_locals.append((o["n"], cs_type(ot), expr))
+
+
+ESERIES = (
+    "    /// <summary>The base values of a series, three digits each. Calls {sym}.</summary>\n"
+    "    public static ushort[] ESeriesValues(ESeries series)\n    {{\n"
+    "        var values = new ushort[1024];\n        nuint needed = 0;\n"
+    "        NativeDetail detail = default;\n        int status;\n"
+    "        fixed (ushort* pValues = values)\n        {{\n"
+    "            status = Native.ESeriesValues((int)series, pValues, (nuint)values.Length, &needed, &detail);\n"
+    "        }}\n\n        if (status != 0)\n        {{\n            throw Loader.Error(status, in detail);\n        }}\n\n"
+    "        return values.AsSpan(0, (int)needed).ToArray();\n    }}\n")
+
+
+def read_params(w, params, is_prop):
+    skip = False
+    for pname, ctype, ptr, const in params[:-1]:
+        if skip:
+            skip = False
+            continue
         arg = camel(pname)
         if ptr and const and is_prop and pname in ("values", "std_devs", "correlation"):
-            if not seen_group:
-                seen_group = True
-                guards.append(f"        if (values.Length != {group_n} || stdDevs.Length != {group_n} || "
-                              f"(correlation.Length != 0 && correlation.Length != {group_n * group_n}))\n        {{\n"
-                              "            throw new CircuitsException(CircuitsErrorKind.Length, \"values\", "
-                              f"\"values and stdDevs need {group_n} items, correlation {group_n * group_n} or none\");\n        }}\n")
-                for v in ("values", "stdDevs", "correlation"):
-                    fixed_lines.append(f"double* p{v[0].upper() + v[1:]} = {v}")
-            call.append({"values": "pValues", "std_devs": "pStdDevs", "correlation": "pCorrelation"}[pname])
+            w.group(pname)
         elif ptr and const:
-            if ctype == "uint8_t":
-                cs_params.append("string text")
-                pre.append("        byte[] textBytes = System.Text.Encoding.UTF8.GetBytes(text);\n")
-                fixed_lines.append("byte* pText = textBytes")
-                call += ["pText", "(nuint)textBytes.Length"]
-            else:
-                el = {"double": "double", "uint64_t": "ulong", "rm_circuits_measured_t": "Measured", "int32_t": "ResistorColor"}[ctype]
-                cs_params.append(f"ReadOnlySpan<{el}> {arg}")
-                p = "p" + arg[0].upper() + arg[1:]
-                fixed_lines.append(f"{el}* {p} = {arg}")
-                call += [f"(int*){p}" if el == "ResistorColor" else p, f"(nuint){arg}.Length"]
-            i += 1
+            w.const_ptr(ctype, arg)
+            skip = True
         elif not ptr:
-            if ctype == "int32_t" and pname == "series":
-                cs_params.append("ESeries series")
-                call.append("(int)series")
-            elif ctype == "size_t":
-                cs_params.append(f"int {arg}")
-                guards.append(f"        if ({arg} < 0)\n        {{\n            throw new CircuitsException(CircuitsErrorKind.Invalid, \"{pname}\", \"must not be negative\");\n        }}\n")
-                call.append(f"(nuint){arg}")
-            else:
-                cs_params.append(f"{NATIVE_T[ctype]} {arg}")
-                call.append(arg)
+            w.scalar(pname, ctype, arg)
         else:
-            o = outs[oi]
-            oi += 1
-            ot = o["t"]
-            ov = "o" + pascal(o["n"])
-            if ot in ("f64sOut", "uncertains", "colors"):
-                cnt = o["count"]
-                el = {"f64sOut": "double", "uncertains": "Uncertain", "colors": "ResistorColor"}[ot]
-                if cnt == "bands":
-                    guards.append(f"        if (bands > 16)\n        {{\n            throw new CircuitsException(CircuitsErrorKind.Invalid, \"bands\", \"must be at most 16\");\n        }}\n")
-                    cnt = "bands"
-                pre.append(f"        var {ov} = new {el}[{cnt}];\n")
-                fixed_lines.append(f"{el}* p{ov} = {ov}")
-                call.append(f"(int*)p{ov}" if el == "ResistorColor" else f"p{ov}")
-                out_locals.append((o["n"], cs_type(ot), ov))
-            else:
-                nat = OUT_NATIVE.get(ot, OUT_T[ot])
-                pre.append(f"        {nat} {ov} = default;\n")
-                call.append(f"&{ov}")
-                expr = {"bool": f"{ov} != 0", "rcolors": f"{ov}.ToPublic()"}.get(ot, ov)
-                out_locals.append((o["n"], cs_type(ot), expr))
-        i += 1
-    if seen_group:
-        cs_params += ["ReadOnlySpan<double> values", "ReadOnlySpan<double> stdDevs", "ReadOnlySpan<double> correlation = default"]
-    assert oi == len(outs), (sym, oi, outs)
-    if len(out_locals) == 1:
-        ret_t, ret_e = out_locals[0][1], out_locals[0][2]
+            w.out()
+
+
+def render(w, name, sym, units):
+    if len(w.out_locals) == 1:
+        ret_t, ret_e = w.out_locals[0][1], w.out_locals[0][2]
     else:
-        ret_t = "(" + ", ".join(f"{t} {pascal(n)}" for n, t, _e in out_locals) + ")"
-        ret_e = "(" + ", ".join(e for _n, _t, e in out_locals) + ")"
-    doc = f"    /// <summary>Calls {sym}."
-    if units:
-        doc += f" Units: {units}."
-    doc += "</summary>\n"
-    body = [doc, f"    public static {ret_t} {name}({', '.join(cs_params)})\n    {{\n"]
-    body += guards
-    body += pre
+        ret_t = "(" + ", ".join(f"{t} {pascal(n)}" for n, t, _e in w.out_locals) + ")"
+        ret_e = "(" + ", ".join(e for _n, _t, e in w.out_locals) + ")"
+    doc = f"    /// <summary>Calls {sym}." + (f" Units: {units}." if units else "") + "</summary>\n"
+    body = [doc, f"    public static {ret_t} {name}({', '.join(w.cs_params)})\n    {{\n"]
+    body += w.guards + w.pre
     body.append("        NativeDetail detail = default;\n        int status;\n")
-    call.append("&detail")
     ind = "        "
-    for fl in fixed_lines:
+    for fl in w.fixed:
         body.append(f"{ind}fixed ({fl})\n{ind}{{\n")
         ind += "    "
-    body.append(f"{ind}status = Native.{name}({', '.join(call)});\n")
-    for _ in fixed_lines:
+    body.append(f"{ind}status = Native.{name}({', '.join(w.call + ['&detail'])});\n")
+    for _ in w.fixed:
         ind = ind[:-4]
         body.append(f"{ind}}}\n")
     body.append("\n        if (status != 0)\n        {\n            throw Loader.Error(status, in detail);\n        }\n\n")
     body.append(f"        return {ret_e};\n    }}\n")
     return "".join(body)
+
+
+def wrapper(sym, params, sig, units):
+    base = sym.removeprefix("rm_circuits_")
+    if base == "e_series_values":
+        return ESERIES.format(sym=sym)
+    group_n = next((a["count"] for a in sig["args"] if a["t"] == "group"), 0)
+    w = Wrap(list(sig["outs"]), group_n)
+    read_params(w, params, base.endswith("_propagate"))
+    if w.seen_group:
+        w.cs_params += ["ReadOnlySpan<double> values", "ReadOnlySpan<double> stdDevs",
+                        "ReadOnlySpan<double> correlation = default"]
+    assert w.oi == len(w.outs), (sym, w.oi, w.outs)
+    return render(w, pascal(base), sym, units)
 
 
 def functions_md():
@@ -228,7 +252,7 @@ def build():
         native.append(("\n" if k else "") + native_decl(sym, params))
         base = sym.removeprefix("rm_circuits_")
         root = re.sub(r"_(u|propagate)$", "", base)
-        code = wrapper(sym, params, by_sym[sym], text, spec_units(root))
+        code = wrapper(sym, params, by_sym[sym], spec_units(root))
         pub.append(("\n" if k else "") + code)
         sig = code.split("public static ", 1)[1].split("\n", 1)[0]
         ret, _, rest = sig.partition(" " + pascal(base) + "(")
@@ -243,15 +267,7 @@ def build():
 
 
 def main():
-    files = build()
-    if "--check" in sys.argv:
-        for path, text in files.items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                sys.exit(f"{path.relative_to(ROOT)} differs from tools/gen_csharp.py output: run python3 -I tools/gen_csharp.py")
-        print(f"C# files: up to date ({len(files)} files)")
-        return
-    for path, text in files.items():
-        path.write_text(text, encoding="utf-8")
+    gp.write_or_check(build(), "gen_csharp.py", "C# files")
 
 
 if __name__ == "__main__":
