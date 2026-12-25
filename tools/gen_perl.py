@@ -2,7 +2,7 @@
 
 Usage: python3 -I tools/gen_perl.py [--check]   (--check fails when a committed file differs)
 It reuses the call table of tools/gen_wasm.py and the helpers of tools/gen_python.py. The units come
-from spec/functions/*.yaml and the plain words from docs/pages/functions.md.
+from spec/functions/*.yaml.
 """
 import importlib.util
 import re
@@ -41,21 +41,8 @@ OUT_DOC = {
 
 
 def pod_text(text):
-    """Markdown of docs/pages/functions.md to POD: code spans become C<< >>."""
-    text = text.replace("<", "E<lt>").replace(">", "E<gt>")
-    return re.sub(r"`([^`]+)`", lambda m: "C<< " + m.group(1) + " >>", text)
-
-
-def plain_words():
-    """name -> the line of docs/pages/functions.md that starts with the call of that name."""
-    words = {}
-    for line in (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8").splitlines():
-        if not line.startswith("- `"):
-            continue
-        head = line.split("): ", 1)[0]
-        for name in re.findall(r"`(\w+)\(", head):
-            words.setdefault(name, line[2:])
-    return words
+    """Plain text for POD: no angle brackets, no markdown."""
+    return text.replace("->", "to").replace("<=", "at most").replace(">=", "at least").replace("<", "below ").replace(">", "above ").replace("`", "")
 
 
 def ret_doc(outs):
@@ -77,31 +64,25 @@ def signature_text(sig):
     return " ".join(item(a) for a in sig["args"]) + " > " + " ".join(item(o) for o in sig["outs"])
 
 
-def build_sub(name, sig, words):
-    base = name
-    form = "plain"
+def build_sub(name, sig):
+    base, form = name, "plain"
     for tail in ("_u", "_propagate"):
         if name.endswith(tail):
             base, form = name.removesuffix(tail), tail
     fields = gen_python.spec_fields(base)
-    names = arg_names(sig["args"])
-    shown = ", ".join("$" + n if n != "correlation" else "$correlation" for n in names)
-    pod = [f"=head2 {name}", "", f"    my $result = {name}({shown});", ""]
+    shown = ", ".join("$" + n for n in arg_names(sig["args"]))
     if form == "_u":
-        pod.append(f"Like C<{base}>, but each input that is a measured number is a pair C<[value, std_dev]>, and the result has a spread.")
+        text = f"Like C<{base}>, with each measured input as a pair C<[value, std_dev]>; the result has a spread."
     elif form == "_propagate":
-        pod.append(f"Like C<{base}>, with array references C<$values> and C<$std_devs>, and C<$correlation> (undef, or n by n numbers).")
-        pod.append("It returns the result and the gradient.")
+        text = f"Like C<{base}>, with C<$values> and C<$std_devs> as array references and C<$correlation> as undef or n by n numbers; it also gives the gradient."
     else:
-        pod.append(f"Calls C<rm_circuits_{name}> of the C library.")
-    if base in words and form == "plain":
-        pod += ["", "In plain words: " + pod_text(words[base])]
+        text = f"Calls C<rm_circuits_{name}> of the C library."
     if "units" in fields:
-        pod += ["", f"Units: {pod_text(fields['units'])}."]
+        text += f" Units: {pod_text(fields['units'])}."
     if "valid_range" in fields:
-        pod.append(f"Valid input: {pod_text(fields['valid_range'])}.")
-    pod += ["", f"Returns: {ret_doc(sig['outs'])}.", "",
-            "Dies with a L<Math::RiceMath::Circuits::Error> that has kind, name and reason.", "", "=cut", ""]
+        text += f" Valid input: {pod_text(fields['valid_range'])}."
+    text += f" Returns {ret_doc(sig['outs'])}."
+    pod = [f"=head2 {name}", "", f"    my $result = {name}({shown});", "", text, "", "=cut", ""]
     if name == SPECIAL:
         code = f"sub {name} {{ return Math::RiceMath::Circuits::Core::e_series_values(@_) }}"
     else:
@@ -116,7 +97,6 @@ def build():
     for sig in table.values():
         name = gen_python.snake(sig["sym"])
         sigs[name] = {"sym": sig["sym"], "args": gen_python.fix_names(sig["args"]), "outs": gen_python.fix_names(sig["outs"])}
-    words = plain_words()
     names = sorted(sigs)
     head = f'''package Math::RiceMath::Circuits;
 
@@ -137,10 +117,6 @@ our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 sub call {{ return Math::RiceMath::Circuits::Core::call(@_) }}
 
-1;
-
-__END__
-
 =head1 NAME
 
 Math::RiceMath::Circuits - everyday electronics formulas over a C library
@@ -157,19 +133,21 @@ decibels. Each function has a plain form, a form that ends in C<_u> (each input 
 and a form that ends in C<_propagate> (the values, the standard deviations and a correlation).
 
 Pass the arguments in the order of the C<SYNOPSIS> of each function. A rejected input makes the function die
-with a L<Math::RiceMath::Circuits::Error>. Import a function by name, or all of them with C<:all>.
+with a L<Math::RiceMath::Circuits::Error> that has kind, name and reason. Import a function by name, or all of them with C<:all>.
 
 =head1 FUNCTIONS
 
+=cut
+
 '''
-    body = [build_sub(n, sigs[n], words) for n in names]
+    body = [build_sub(n, sigs[n]) for n in names]
     rows = ["| Function | Arguments | Result |", "| --- | --- | --- |"]
     for n in names:
         rows.append(f"| `{n}` | `{', '.join(arg_names(sigs[n]['args']))}` | {ret_doc(sigs[n]['outs']).replace('|', '/')} |")
     readme = README.read_text(encoding="utf-8") if README.exists() else f"{BEGIN}\n{END}\n"
     before, _, rest = readme.partition(BEGIN)
     _, _, after = rest.partition(END)
-    return {MODULE: head + "\n".join(body) + "\n=cut\n",
+    return {MODULE: head + "\n".join(body) + "\n1;\n",
             README: before + BEGIN + "\n" + "\n".join(rows) + "\n" + END + after}
 
 
