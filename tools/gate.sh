@@ -7,6 +7,7 @@ export RUSTUP_AUTO_INSTALL=0
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -76,4 +77,6 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== MATLAB and Octave package: generate, build the MEX gateway, run the tests under Octave"
+sh tools/build_matlab.sh "$CAPI_LIB"
 printf '\nGATE GREEN\n'
