@@ -24,14 +24,17 @@ LISTS = {"const double *": "F", "const uint64_t *": "U", "const rm_circuits_meas
 SCALARS = {"double": "f", "int32_t": "i", "uint32_t": "u", "size_t": "z", "rm_circuits_measured_t": "m"}
 
 
+def split_param(text):
+    """Splits `const double *x` into its type and its name."""
+    found = re.fullmatch(r"(.+?)(\w+)", text)
+    return (found[1].strip(), found[2]) if found else (text, "")
+
+
 def parse_header():
     text = HEADER.read_text()
     rows = []
-    for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.M):
-        params = []
-        for p in m.group(2).split(", "):
-            found = re.fullmatch(r"(.+?)(\w+)", p)
-            params.append((found.group(1).strip(), found.group(2)))
+    for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.MULTILINE):
+        params = [split_param(p) for p in m.group(2).split(", ")]
         rows.append((m.group(1), params[:-1]))  # the last one is the detail
     return rows
 
@@ -41,6 +44,27 @@ def form_of(name):
         if name.endswith(suffix):
             return name[: -len(suffix)], suffix[1:]
     return name, "plain"
+
+
+OUT_NAMES = ("out", "top", "bottom", "r", "c", "ra", "rb", "numerator", "denominator",
+             "gradient", "jacobian", "colors", "needed")
+OUT_KINDS = {"double *": "f", "uint32_t *": "u32", "int32_t *": "i32", "rm_circuits_uncertain_t *": "unc"}
+FIXED_OUTS = {"gradient": ("g", "gradient"), "jacobian": ("j", "jacobian"), "colors": ("colors", "colors"),
+              "numerator": ("u64p", "numerator,denominator")}
+
+
+def out_entry(t, n, params, i, has_size):
+    """Returns the result entry of an output parameter and how many parameters it uses."""
+    if n in FIXED_OUTS:
+        return FIXED_OUTS[n], 2 if n == "numerator" else 1
+    if n in ("top", "r", "ra"):
+        return ("f2", n + "," + params[i + 1][1]), 2
+    record = RECORDS.get(t[:-1].strip())
+    if record:
+        return ("rec:" + record, "value"), 1
+    if n == "out" and t == "int32_t *" and has_size:
+        return ("colors", "colors"), 1
+    return (OUT_KINDS[t], "value"), 1
 
 
 def classify(name, params):
@@ -54,37 +78,16 @@ def classify(name, params):
         elif t in LISTS and n != "needed":
             ins.append((LISTS[t], n))
             i += 2
-        elif n in ("out", "top", "bottom", "r", "c", "ra", "rb", "numerator", "denominator",
-                   "gradient", "jacobian", "colors", "needed") and t.endswith("*") or n == "capacity":
+        elif n == "capacity":
+            i += 1
+        elif n in OUT_NAMES and t.endswith("*"):
             if n == "out" and t == "uint16_t *":
                 outs.append(("esv", "values"))
                 i += 3
                 continue
-            if n == "capacity":
-                i += 1
-                continue
-            kinds = {"double *": "f", "uint32_t *": "u32", "int32_t *": "i32",
-                     "rm_circuits_uncertain_t *": "unc"}
-            if n == "gradient":
-                outs.append(("g", "gradient"))
-            elif n == "jacobian":
-                outs.append(("j", "jacobian"))
-            elif n == "colors":
-                outs.append(("colors", "colors"))
-            elif n in ("top", "r", "ra"):
-                outs.append(("f2", n + "," + params[i + 1][1]))
-                i += 1
-            elif n == "numerator":
-                outs.append(("u64p", "numerator,denominator"))
-                i += 1
-            elif t[:-1].strip() in RECORDS and t != "rm_circuits_measured_t *" or \
-                    t == "rm_circuits_measured_t *":
-                outs.append(("rec:" + RECORDS[t[:-1].strip()], "value"))
-            elif n == "out" and t == "int32_t *" and any(k == "z" for k, _ in ins):
-                outs.append(("colors", "colors"))
-            else:
-                outs.append((kinds[t], "value"))
-            i += 1
+            entry, used = out_entry(t, n, params, i, any(k == "z" for k, _ in ins))
+            outs.append(entry)
+            i += used
         else:
             ins.append((SCALARS[t], n))
             i += 1
@@ -122,11 +125,8 @@ def descriptions():
 
 
 def perl_args(ins):
-    out = []
-    for kind, n in ins:
-        out.append({"pv": "\\@values", "ps": "\\@std_devs", "pc": "\\@correlation or undef"}.get(kind) or
-                   ("\\@" + n if kind in "FUMB" else "$" + n))
-    return ", ".join(out)
+    fixed = {"pv": "\\@values", "ps": "\\@std_devs", "pc": "\\@correlation or undef"}
+    return ", ".join([fixed.get(k) or ("\\@" + n if k in "FUMB" else "$" + n) for k, n in ins])
 
 
 def functions_pm(table, desc):
@@ -255,9 +255,9 @@ def readme(table, desc):
             continue
         seen.add(base)
         items.append(f"- `{base}`: " + desc.get(base, "see the library documentation.").replace("C<", "`").replace(">", "`"))
-    text = HEAD.replace("@FUNCTIONS@", "\n".join(items))
-    text = text.replace("@EXAMPLE@", "150 ohm\n68.700 Hz, duty 0.5238")
-    return text.replace("@ERROR@", "invalid v_supply: must be above v_forward")
+    return (HEAD.replace("@FUNCTIONS@", "\n".join(items))
+            .replace("@EXAMPLE@", "150 ohm\n68.700 Hz, duty 0.5238")
+            .replace("@ERROR@", "invalid v_supply: must be above v_forward"))
 
 
 def main():
