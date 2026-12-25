@@ -204,14 +204,14 @@ refs = []
 ["resistor_from_colors"]
 kind = "published"
 method = "docs/methods/color.md#resistor_from_colors"
-note = "IEC 60062 was not read; the band table is data in spec/color_codes.tsv."
-refs = [{ work = "iec60062", locator = "missing", read = "none", role = "constants" }]
+note = "The free sources were not read in this run; the band table is data in spec/color_codes.tsv."
+refs = [{ work = "mil1285d", locator = "missing", read = "none", role = "constants" }, { work = "colostate", locator = "missing", read = "none", role = "constants" }, { work = "ohiostate", locator = "missing", read = "none", role = "constants" }]
 
 ["resistor_color_code"]
 kind = "published"
 method = "docs/methods/color.md#resistor_color_code"
-note = "IEC 60062 was not read; the band table is data in spec/color_codes.tsv."
-refs = [{ work = "iec60062", locator = "missing", read = "none", role = "constants" }]
+note = "The free sources were not read in this run; the band table is data in spec/color_codes.tsv."
+refs = [{ work = "mil1285d", locator = "missing", read = "none", role = "constants" }, { work = "colostate", locator = "missing", read = "none", role = "constants" }, { work = "ohiostate", locator = "missing", read = "none", role = "constants" }]
 
 ["rc_pair_for_cutoff"]
 kind = "algorithm"
@@ -623,12 +623,12 @@ refs = []
 ["resistor_from_mark"]
 kind = "published"
 method = "docs/methods/marks.md#resistor_from_mark"
-refs = [{ work = "iec60062", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "milprf39017g", locator = "missing", read = "none", role = "formula" }, { work = "milprf22684f", locator = "missing", read = "none", role = "formula" }, { work = "milprf49462c", locator = "missing", read = "none", role = "formula" }]
 
 ["capacitor_from_mark"]
 kind = "published"
 method = "docs/methods/marks.md#capacitor_from_mark"
-refs = [{ work = "iec60062", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "milprf20m", locator = "missing", read = "none", role = "formula" }, { work = "iitkgp", locator = "missing", read = "none", role = "formula" }, { work = "nistprefixes", locator = "missing", read = "none", role = "formula" }]
 
 ["divider_best_pair"]
 kind = "definition"
@@ -643,32 +643,32 @@ refs = [{ work = "ling2016", locator = "eq. (10.2), section 10.2", read = "direc
 ["e_series_values"]
 kind = "constants"
 method = "docs/methods/series.md#e_series_values"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "constants" }]
+refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "constants" }, { work = "milprf39017g", locator = "missing", read = "none", role = "constants" }]
 
 ["e_series_below"]
 kind = "algorithm"
 method = "docs/methods/series.md#e_series_below"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
 
 ["e_series_above"]
 kind = "algorithm"
 method = "docs/methods/series.md#e_series_above"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
 
 ["nearest_e_series"]
 kind = "algorithm"
 method = "docs/methods/series.md#nearest_e_series"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
 
 ["is_e_series"]
 kind = "algorithm"
 method = "docs/methods/series.md#is_e_series"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "algorithm" }]
+refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
 
 ["series_tolerance_percent"]
 kind = "constants"
 method = "docs/methods/series.md#series_tolerance_percent"
-refs = [{ work = "iec60063", locator = "missing", read = "none", role = "constants" }]
+refs = [{ work = "notredame", locator = "missing", read = "none", role = "constants" }, { work = "mil10509j", locator = "missing", read = "none", role = "constants" }]
 
 ["e_series_below_u"]
 kind = "same-as"

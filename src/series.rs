@@ -107,7 +107,8 @@ fn above_checked(value: f64, series: Series) -> f64 {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: constants.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/series.md#e_series_values`.
 ///
@@ -144,7 +145,8 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#e_series_below`.
 ///
@@ -172,7 +174,8 @@ pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#e_series_above`.
 ///
@@ -200,7 +203,8 @@ pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#nearest_e_series`.
 ///
@@ -232,7 +236,8 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#is_e_series`.
 ///
@@ -258,7 +263,8 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - University of Notre Dame (unknown), EIA Standard Resistor Values, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/series.md#series_tolerance_percent`.
 ///

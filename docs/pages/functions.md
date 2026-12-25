@@ -83,7 +83,7 @@ comment has a tested example.
 - `capacitor_energy_j` (textbook): Ling et al. 2016, eq. (8.10), section 8.3; [method](../methods/reactance.md#capacitor_energy_j).
 - `capacitor_energy_j_propagate`: same as `capacitor_energy_j`.
 - `capacitor_energy_j_u`: same as `capacitor_energy_j`.
-- `capacitor_from_mark` (published): IEC unknown, missing; [method](../methods/marks.md#capacitor_from_mark); not complete.
+- `capacitor_from_mark` (published): US Department of Defense unknown, missing; IIT Kharagpur Virtual Labs unknown, missing; NIST unknown, missing; [method](../methods/marks.md#capacitor_from_mark); not complete.
 - `capacitors_parallel` (textbook): Ling et al. 2016, eq. (8.8), section 8.2; [method](../methods/network.md#capacitors_parallel).
 - `capacitors_parallel_u`: same as `capacitors_parallel`.
 - `capacitors_series` (textbook): Ling et al. 2016, eq. (8.7), section 8.2; [method](../methods/network.md#capacitors_series).
@@ -98,13 +98,13 @@ comment has a tested example.
 - `delta_to_wye_propagate`: same as `delta_to_wye`.
 - `delta_to_wye_u`: same as `delta_to_wye`.
 - `divider_best_pair` (definition): no work; [method](../methods/pairs.md#divider_best_pair).
-- `e_series_above` (algorithm): IEC unknown, missing; [method](../methods/series.md#e_series_above); not complete.
+- `e_series_above` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_above); not complete.
 - `e_series_above_propagate`: same as `e_series_above`.
 - `e_series_above_u`: same as `e_series_above`.
-- `e_series_below` (algorithm): IEC unknown, missing; [method](../methods/series.md#e_series_below); not complete.
+- `e_series_below` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_below); not complete.
 - `e_series_below_propagate`: same as `e_series_below`.
 - `e_series_below_u`: same as `e_series_below`.
-- `e_series_values` (constants): IEC unknown, missing; [method](../methods/series.md#e_series_values); not complete.
+- `e_series_values` (constants): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_values); not complete.
 - `identity` (definition): no work; [method](../methods/lib.md#identity).
 - `impedance_rlc_parallel` (derived): Ling et al. 2016, eq. (15.11), section 15.3; [method](../methods/reactance.md#impedance_rlc_parallel).
 - `impedance_rlc_parallel_propagate`: same as `impedance_rlc_parallel`.
@@ -115,13 +115,13 @@ comment has a tested example.
 - `inductor_energy_j` (textbook): Ling et al. 2016, eq. (14.20), section 14.3; [method](../methods/reactance.md#inductor_energy_j).
 - `inductor_energy_j_propagate`: same as `inductor_energy_j`.
 - `inductor_energy_j_u`: same as `inductor_energy_j`.
-- `is_e_series` (algorithm): IEC unknown, missing; [method](../methods/series.md#is_e_series); not complete.
+- `is_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#is_e_series); not complete.
 - `lc_resonance_hz` (textbook): Ling et al. 2016, eq. (15.17), section 15.5; [method](../methods/reactance.md#lc_resonance_hz).
 - `lc_resonance_hz_propagate`: same as `lc_resonance_hz`.
 - `lc_resonance_hz_u`: same as `lc_resonance_hz`.
 - `led_resistor` (derived): no work; [method](../methods/led_timer.md#led_resistor).
 - `led_resistor_power_w` (derived): no work; [method](../methods/led_timer.md#led_resistor_power_w).
-- `nearest_e_series` (algorithm): IEC unknown, missing; [method](../methods/series.md#nearest_e_series); not complete.
+- `nearest_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#nearest_e_series); not complete.
 - `nearest_e_series_propagate`: same as `nearest_e_series`.
 - `nearest_e_series_u`: same as `nearest_e_series`.
 - `ohms_law_current` (textbook): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#ohms_law_current).
@@ -188,11 +188,11 @@ comment has a tested example.
 - `reactance_inductor_propagate`: same as `reactance_inductor`.
 - `reactance_inductor_u`: same as `reactance_inductor`.
 - `resistor_best_pair` (definition): Ling et al. 2016, eq. (10.2), section 10.2; Ling et al. 2016, eq. (10.3), section 10.2; [method](../methods/pairs.md#resistor_best_pair).
-- `resistor_color_code` (published): IEC unknown, missing; [method](../methods/color.md#resistor_color_code); not complete.
+- `resistor_color_code` (published): US Department of Defense 2019, missing; Colorado State University unknown, missing; Ohio State University unknown, missing; [method](../methods/color.md#resistor_color_code); not complete.
 - `resistor_color_code_propagate`: same as `resistor_color_code`.
 - `resistor_color_code_u`: same as `resistor_color_code`.
-- `resistor_from_colors` (published): IEC unknown, missing; [method](../methods/color.md#resistor_from_colors); not complete.
-- `resistor_from_mark` (published): IEC unknown, missing; [method](../methods/marks.md#resistor_from_mark); not complete.
+- `resistor_from_colors` (published): US Department of Defense 2019, missing; Colorado State University unknown, missing; Ohio State University unknown, missing; [method](../methods/color.md#resistor_from_colors); not complete.
+- `resistor_from_mark` (published): US Department of Defense unknown, missing; US Department of Defense unknown, missing; US Department of Defense unknown, missing; [method](../methods/marks.md#resistor_from_mark); not complete.
 - `rl_cutoff_hz` (derived): Ling et al. 2016, eq. (14.25), section 14.4; [method](../methods/reactance.md#rl_cutoff_hz).
 - `rl_cutoff_hz_propagate`: same as `rl_cutoff_hz`.
 - `rl_cutoff_hz_u`: same as `rl_cutoff_hz`.
@@ -200,7 +200,7 @@ comment has a tested example.
 - `rl_time_constant_propagate`: same as `rl_time_constant`.
 - `rl_time_constant_u`: same as `rl_time_constant`.
 - `series` (textbook): Ling et al. 2016, eq. (10.2), section 10.2; [method](../methods/network.md#series).
-- `series_tolerance_percent` (constants): IEC unknown, missing; [method](../methods/series.md#series_tolerance_percent); not complete.
+- `series_tolerance_percent` (constants): University of Notre Dame unknown, missing; US Department of Defense 2007, missing; [method](../methods/series.md#series_tolerance_percent); not complete.
 - `series_u`: same as `series`.
 - `timer_555_astable` (published): Texas Instruments 2026, section 6.3.2; [method](../methods/led_timer.md#timer_555_astable).
 - `timer_555_astable_propagate`: same as `timer_555_astable`.

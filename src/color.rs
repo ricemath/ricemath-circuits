@@ -176,7 +176,9 @@ pub(crate) fn scaled(n: u32, exp: i32) -> f64 {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2019), MIL-STD-1285D change 3: Marking of electrical and electronic parts (Table II), locator missing. Read: none. Role: constants.
+/// - Colorado State University (unknown), Standard Resistor color code, ECE103, locator missing. Read: none. Role: constants.
+/// - Ohio State University (unknown), Resistor colour code sheet, locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/color.md#resistor_from_colors`.
 ///
@@ -264,7 +266,9 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2019), MIL-STD-1285D change 3: Marking of electrical and electronic parts (Table II), locator missing. Read: none. Role: constants.
+/// - Colorado State University (unknown), Standard Resistor color code, ECE103, locator missing. Read: none. Role: constants.
+/// - Ohio State University (unknown), Resistor colour code sheet, locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/color.md#resistor_color_code`.
 ///
