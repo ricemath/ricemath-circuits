@@ -56,14 +56,17 @@ TYPES = """  integer(c_int32_t), parameter :: CIRCUITS_OK = 0, CIRCUITS_INVALID 
 
 def parse(text):
     out = []
-    for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.M):
+    for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.MULTILINE):
         args = []
         for a in m.group(2).split(", "):
             a = a.strip()
             const = a.startswith("const ")
             a = a.replace("const ", "")
             ptr = "*" in a
-            ctype, name = re.match(r"([\w]+)\s*\*?\s*(\w+)$", a.replace(" *", " ").replace("*", " ")).groups()
+            parsed = re.match(r"([\w]+)\s*\*?\s*(\w+)$", a.replace(" *", " ").replace("*", " "))
+            if parsed is None:
+                raise ValueError(f"cannot parse argument: {a}")
+            ctype, name = parsed.groups()
             args.append((ctype, ptr, const, name))
         out.append((m.group(1), args))
     return out
@@ -81,10 +84,8 @@ def decl(ctype, ptr, const, name):
         return f"{kind}, value :: {name}"
     if ctype == "uint8_t":
         return f"{kind}, intent(in) :: {name}(*)"
-    if const or name in ("values", "std_devs", "correlation", "gradient") or name in ("out", "colors") and ctype == "int32_t" and False:
+    if const or name in ("values", "std_devs", "correlation", "gradient"):
         return f"{kind}, intent({'in' if const else 'inout'}) :: {name}(*)"
-    if name == "out" and ctype in ("uint16_t", "int32_t") and "colors" not in name:
-        pass
     return f"{kind}, intent(out) :: {name}"
 
 
@@ -96,7 +97,7 @@ def decl_for(fn, a):
     ctype, ptr, const, name = a
     if ptr and not const and (fn, name) in ARRAY_OUT:
         return f"{SCALAR[ctype]}, intent(out) :: {name}(*)"
-    if ptr and not const and name in ("gradient",):
+    if ptr and not const and name == "gradient":
         return f"{SCALAR[ctype]}, intent(out) :: {name}(*)"
     return decl(ctype, ptr, const, name)
 
