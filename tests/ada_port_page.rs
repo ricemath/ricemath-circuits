@@ -61,8 +61,8 @@ fn example_output_is_true() {
     let src = root().join("ada/src");
     let built = Command::new("gnatmake")
         .current_dir(&dir)
-        .args(["-q", "-gnat2022", "-gnatwa", "-gnatwe", "-I"])
-        .arg(&src)
+        .args(["-q", "-gnat2022", "-gnatwa", "-gnatwe"])
+        .arg(format!("-I{}", src.display()))
         .arg("demo.adb")
         .output()
         .expect("gnatmake is not installed");
