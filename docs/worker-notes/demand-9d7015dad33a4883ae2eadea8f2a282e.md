@@ -6,3 +6,4 @@
 - core+error modules written (perl/lib/.../Core.pm, Error.pm); next tools/gen_perl.py, tests, README, gate step
 - tests t/*.t written; running prove; next README, gate step, AGENTS/PLAN/CHANGELOG
 - gate step + docs added; running perl gate block and focused cargo tests
+- done: perl gate block green, final summary next
