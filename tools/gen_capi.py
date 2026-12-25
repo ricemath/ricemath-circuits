@@ -134,16 +134,41 @@ def build():
     return PROLOGUE + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
 
 
+CALLS = os.path.join(ROOT, "capi", "tests", "smoke_calls.h")
+
+
+def default(ctype_text):
+    if "rm_circuits_measured_t" in ctype_text and "*" not in ctype_text:
+        return "(rm_circuits_measured_t){1.0, 0.0}"
+    if "*" in ctype_text:
+        return "NULL"
+    return "1"
+
+
+def build_calls():
+    """One call per export with every pointer NULL: each must answer RM_CIRCUITS_NULL."""
+    src = open(SRC, encoding="utf-8").read()
+    lines = ["/* Written by tools/gen_capi.py. Do not edit by hand. */"]
+    for name, params in exports(src):
+        args = ", ".join(default(ctype(t)) for _, t in params)
+        lines.append(f"CALL_NULL({name}({args}));")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     text = build()
+    calls = build_calls()
     if "--check" in sys.argv:
         current = open(HEADER, encoding="utf-8").read() if os.path.exists(HEADER) else ""
-        if current != text:
+        old = open(CALLS, encoding="utf-8").read() if os.path.exists(CALLS) else ""
+        if current != text or old != calls:
             sys.exit("capi header differs from tools/gen_capi.py output: run python3 -I tools/gen_capi.py")
         print(f"capi header: up to date ({text.count(chr(10))} lines)")
         return
     with open(HEADER, "w", encoding="utf-8") as f:
         f.write(text)
+    with open(CALLS, "w", encoding="utf-8") as f:
+        f.write(calls)
 
 
 main()
