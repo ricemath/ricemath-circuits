@@ -132,11 +132,130 @@ def replay(funcs):
     return "\n".join(out) + "\n", len(rows), len(names)
 
 
+CTYPE = {"double": "COMP-2", "float": "COMP-1", "int32_t": "S9(9) COMP-5", "uint32_t": "9(9) COMP-5",
+         "size_t": "9(18) COMP-5", "uint8_t": "X"}
+
+
+def cobol_arg(param):
+    """Kind of one C parameter in COBOL words."""
+    param = re.sub(r"\w+$", "", param).strip()
+    param = param.replace("const ", "").strip()
+    if param.endswith("*"):
+        return "BY REFERENCE " + param[:-1].strip().replace("rm_circuits_", "").replace("_t", "")
+    return "BY VALUE " + CTYPE.get(param, param)
+
+
+README_HEAD = """<!-- user-page -->
+# ricemath-circuits for COBOL
+
+Everyday electronics formulas for COBOL: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface with `CALL`. You need GnuCOBOL 3 or later (`cobc`).
+
+Languages: COBOL (this page), Python, JavaScript, C, Rust.
+
+## Install
+
+Build the C library once, then link it to your program. The folder `cobol/copy/` has two copybooks: `RMSTATUS.cpy` (the status codes) and `RMSTRUCT.cpy` (the records). The C header is `capi/include/ricemath_circuits.h`.
+
+```sh
+cargo build --release -p ricemath-circuits-capi
+cobc -x -free -fstatic-call -I cobol/copy -o myprogram myprogram.cob \\
+    target/release/libricemath_circuits_capi.a -lm -lpthread -ldl
+```
+
+## Example
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIVIDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY RMSTATUS.
+       01  NO-DETAIL   USAGE POINTER VALUE NULL.
+       01  RC          PIC S9(9) COMP-5.
+       01  V-IN        USAGE COMP-2.
+       01  R-TOP       USAGE COMP-2.
+       01  R-BOTTOM    USAGE COMP-2.
+       01  V-OUT       USAGE COMP-2.
+       01  SHOWN       PIC -9(4).9(4).
+       PROCEDURE DIVISION.
+           COMPUTE V-IN = 10
+           COMPUTE R-TOP = 1000
+           COMPUTE R-BOTTOM = 1000
+           CALL "rm_circuits_voltage_divider" USING
+               BY VALUE V-IN BY VALUE R-TOP BY VALUE R-BOTTOM
+               BY REFERENCE V-OUT BY VALUE NO-DETAIL
+               RETURNING RC
+           IF RC = RM-CIRCUITS-OK
+               MOVE V-OUT TO SHOWN
+               DISPLAY "output volts: " SHOWN
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+output volts: 0005.0000
+```
+
+## Values
+
+- A C `double` is `USAGE COMP-2`. A C `float` is `COMP-1`.
+- A C integer has the width of the C type: `int32_t` is `PIC S9(9) COMP-5`, `uint32_t` is `PIC 9(9) COMP-5`, `size_t` is `PIC 9(18) COMP-5`.
+- A number that the C function takes by value goes `BY VALUE`. An output, a list or a text goes `BY REFERENCE`.
+- A list is a table of `COMP-2` items followed by its length. A text is an alphanumeric item followed by its length.
+- No detail record wanted: pass a `POINTER` that holds `NULL`, `BY VALUE`.
+- `RMSTRUCT.cpy` has one record for each C struct: `RM-DETAIL`, `RM-MEASURED`, `RM-UNCERTAIN`, `RM-ASTABLE555`, `RM-IMPEDANCE`, `RM-PAIR` and `RM-RESISTOR-COLORS`.
+
+## Errors
+
+Each function returns a status in `RETURNING`: `RM-CIRCUITS-OK` (0), `RM-CIRCUITS-INVALID` (1, a value outside its range), `RM-CIRCUITS-LENGTH` (2, a list of the wrong size), `RM-CIRCUITS-OVERFLOW` (3), `RM-CIRCUITS-NULL` (4, a missing pointer) and `RM-CIRCUITS-INTERNAL` (5, a fault of the library). The program does not stop. When you pass the `RM-DETAIL` record as the last argument, it holds the kind, the name of the argument (`RM-DETAIL-ARGUMENT`) and the rule in plain words (`RM-DETAIL-REASON`). On an error the outputs do not change.
+
+## Functions that COBOL cannot call
+
+- The C interface has no callback, so no function needs a `PROCEDURE-POINTER`.
+- GnuCOBOL cannot pass a C struct by value. These functions take a `rm_circuits_measured_t` by value, so a COBOL program cannot call them. Use the plain form or the `_propagate` form of the same function instead:
+
+{blocked}
+
+All other functions can be called with `CALL`.
+
+## Functions
+
+Units of a value: any unit of the part (ohm, farad, henry); valid values are 1e-12 to 1e15. Plain words for each function (the COBOL name is `rm_circuits_` followed by the name):
+
+{functions}
+
+All calls with their COBOL argument kinds (generated from the C header):
+
+{table}
+
+## Release notes
+
+- First version: copybooks, fixture replay tests and this page.
+
+Source: https://github.com/ricemath/ricemath-circuits/tree/main/cobol
+"""
+
+
+def readme(funcs):
+    blocked = by_value_structs(funcs)
+    plain = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8").split("\n", 1)[1].strip()
+    rows = ["| Function | Arguments |", "| --- | --- |"]
+    for name, params in funcs.items():
+        if name in blocked:
+            continue
+        rows.append(f"| `{name}` | " + ", ".join(cobol_arg(p) for p in params) + " |")
+    lst = "\n".join(f"  - `{n}`" for n in blocked)
+    return README_HEAD.format(blocked=lst, functions=plain, table="\n".join(rows))
+
+
 def main():
     funcs = header_functions()
     files = copybooks()
     text, _, _ = replay(funcs)
     files["tests/REPLAY.cob"] = text
+    files["README.md"] = readme(funcs)
     bad = 0
     for rel, content in files.items():
         path = OUT / rel

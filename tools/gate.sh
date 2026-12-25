@@ -82,6 +82,20 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --targe
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
 node wasm/js/test/replay.mjs
+echo "== COBOL binding: copybooks, fixture replay, API tests"
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "cobc (GnuCOBOL 3 or later) is required and is not installed" >&2
+    exit 1
+fi
+case "$(cobc --version | head -n 1)" in
+    *" 3."*|*" 4."*|*" 5."*) ;;
+    *) echo "cobc must be GnuCOBOL 3 or later" >&2; exit 1 ;;
+esac
+python3 -I tools/gen_cobol.py --check
+for COBOL_TEST in REPLAY API; do
+    cobc -x -free -fstatic-call -I cobol/copy -o "$CAPI_TMP/cobol_$COBOL_TEST" "cobol/tests/$COBOL_TEST.cob" "$CAPI_LIB" -lm -lpthread -ldl
+    "$CAPI_TMP/cobol_$COBOL_TEST"
+done
 echo "== Python package: generated files, ruff, mypy, tests"
 python3 -I tools/gen_python.py --check
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
