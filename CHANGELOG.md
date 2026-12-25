@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Tests that start another program (`python3`, `gprbuild`, `gnatmake`, `/bin/sh`) print a `SKIP` line and pass when it is missing; `tests/tool_present/mod.rs` checks it. `tools/gate.sh` sets `RICEMATH_REPO_TESTS=1`, so a missing program fails the gate.
+
 ## 0.1.0
 
 First release.
