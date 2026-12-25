@@ -143,7 +143,7 @@ def wrapper(sym, params, sig, text, units):
                 cnt = o["count"]
                 el = {"f64sOut": "double", "uncertains": "Uncertain", "colors": "ResistorColor"}[ot]
                 if cnt == "bands":
-                    guards.append(f"        if (bands > 16)\n        {{\n            throw new CircuitsException(CircuitsErrorKind.Invalid, \"bands\", \"must be 3 to 6\");\n        }}\n")
+                    guards.append(f"        if (bands > 16)\n        {{\n            throw new CircuitsException(CircuitsErrorKind.Invalid, \"bands\", \"must be at most 16\");\n        }}\n")
                     cnt = "bands"
                 pre.append(f"        var {ov} = new {el}[{cnt}];\n")
                 fixed_lines.append(f"{el}* p{ov} = {ov}")

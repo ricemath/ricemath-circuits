@@ -3134,7 +3134,7 @@ public static unsafe partial class Circuits
         }
         if (bands > 16)
         {
-            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be 3 to 6");
+            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be at most 16");
         }
         var oColors = new ResistorColor[bands];
         NativeDetail detail = default;
@@ -3165,7 +3165,7 @@ public static unsafe partial class Circuits
         }
         if (bands > 16)
         {
-            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be 3 to 6");
+            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be at most 16");
         }
         var oColors = new ResistorColor[bands];
         Uncertain oResult = default;
@@ -3206,7 +3206,7 @@ public static unsafe partial class Circuits
         }
         if (bands > 16)
         {
-            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be 3 to 6");
+            throw new CircuitsException(CircuitsErrorKind.Invalid, "bands", "must be at most 16");
         }
         var oColors = new ResistorColor[bands];
         Uncertain oResult = default;
