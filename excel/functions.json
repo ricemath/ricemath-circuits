@@ -1,0 +1,2055 @@
+{
+  "allowCustomDataForDataTypeAny": true,
+  "functions": [
+    {
+      "id": "ADC_CODE",
+      "name": "ADC_CODE",
+      "description": "floor(v_in / v_ref 2^bits), at most 2^bits - 1; bits 1 to 24; v_in from 0 to v_ref; no _u form (a step function)",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_ref",
+          "description": "v_ref (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bits",
+          "description": "bits (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "ADC_VOLTAGE",
+      "name": "ADC_VOLTAGE",
+      "description": "code / 2^bits v_ref, the lower edge of the code",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "code (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_ref",
+          "description": "v_ref (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bits",
+          "description": "bits (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "AMPLITUDE_RATIO_FROM_DB",
+      "name": "AMPLITUDE_RATIO_FROM_DB",
+      "description": "the inverses",
+      "parameters": [
+        {
+          "name": "db",
+          "description": "db (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "AWG_AREA_MM2",
+      "name": "AWG_AREA_MM2",
+      "description": "gauge -3 (4/0) to 60; 1/0 is 0",
+      "parameters": [
+        {
+          "name": "gauge",
+          "description": "gauge (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "AWG_DIAMETER_MM",
+      "name": "AWG_DIAMETER_MM",
+      "description": "gauge -3 (4/0) to 60; 1/0 is 0",
+      "parameters": [
+        {
+          "name": "gauge",
+          "description": "gauge (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "AWG_FROM_DIAMETER_MM",
+      "name": "AWG_FROM_DIAMETER_MM",
+      "description": "the fractional gauge",
+      "parameters": [
+        {
+          "name": "diameter_mm",
+          "description": "diameter_mm (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "BANDWIDTH_HZ",
+      "name": "BANDWIDTH_HZ",
+      "description": "center_hz / q",
+      "parameters": [
+        {
+          "name": "center_hz",
+          "description": "center_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "q (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "BATTERY_LIFE_H",
+      "name": "BATTERY_LIFE_H",
+      "description": "capacity_ah / current_a in hour, an ideal value",
+      "parameters": [
+        {
+          "name": "capacity_ah",
+          "description": "capacity_ah (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current_a",
+          "description": "current_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "CAPACITOR_ENERGY_J",
+      "name": "CAPACITOR_ENERGY_J",
+      "description": "C V^2 / 2",
+      "parameters": [
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voltage",
+          "description": "voltage (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "CAPACITOR_FROM_MARK",
+      "name": "CAPACITOR_FROM_MARK",
+      "description": "picofarad from 47, 104, 4n7, 4p7, 4u7",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "text (text)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "CAPACITORS_PARALLEL",
+      "name": "CAPACITORS_PARALLEL",
+      "description": "sum, or one over the sum of the reciprocals",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "values (range)",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "CAPACITORS_SERIES",
+      "name": "CAPACITORS_SERIES",
+      "description": "sum, or one over the sum of the reciprocals",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "values (range)",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "CURRENT_DIVIDER",
+      "name": "CURRENT_DIVIDER",
+      "description": "the current in r_branch: i_in r_other / (r_branch + r_other)",
+      "parameters": [
+        {
+          "name": "i_in",
+          "description": "i_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_branch",
+          "description": "r_branch (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_other",
+          "description": "r_other (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "DB_FROM_AMPLITUDE_RATIO",
+      "name": "DB_FROM_AMPLITUDE_RATIO",
+      "description": "20 log10",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "ratio (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "DB_FROM_POWER_RATIO",
+      "name": "DB_FROM_POWER_RATIO",
+      "description": "10 log10",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "ratio (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "DBM_FROM_WATT",
+      "name": "DBM_FROM_WATT",
+      "description": "Function dbm_from_watt of the library.",
+      "parameters": [
+        {
+          "name": "watt",
+          "description": "watt (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "DELTA_TO_WYE",
+      "name": "DELTA_TO_WYE",
+      "description": "three results",
+      "parameters": [
+        {
+          "name": "r_ab",
+          "description": "r_ab (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_bc",
+          "description": "r_bc (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_ca",
+          "description": "r_ca (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "DIVIDER_BEST_PAIR",
+      "name": "DIVIDER_BEST_PAIR",
+      "description": "(r_top, r_bottom) of the series with the smallest relative error of r_bottom / (r_top + r_bottom) and a total in range; an equal error takes the smaller total",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "ratio (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_min",
+          "description": "total_min (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_max",
+          "description": "total_max (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "E_SERIES_ABOVE",
+      "name": "E_SERIES_ABOVE",
+      "description": "the smallest series value at least value",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "E_SERIES_BELOW",
+      "name": "E_SERIES_BELOW",
+      "description": "the largest series value at most value",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "E_SERIES_VALUES",
+      "name": "E_SERIES_VALUES",
+      "description": "the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192",
+      "parameters": [
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "IDENTITY",
+      "name": "IDENTITY",
+      "description": "Function identity of the library.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "IMPEDANCE_RLC_PARALLEL",
+      "name": "IMPEDANCE_RLC_PARALLEL",
+      "description": "an Impedance with real, imag, magnitude (ohm) and phase_rad",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "IMPEDANCE_RLC_SERIES",
+      "name": "IMPEDANCE_RLC_SERIES",
+      "description": "an Impedance with real, imag, magnitude (ohm) and phase_rad",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "INDUCTOR_ENERGY_J",
+      "name": "INDUCTOR_ENERGY_J",
+      "description": "L I^2 / 2",
+      "parameters": [
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current",
+          "description": "current (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "IS_E_SERIES",
+      "name": "IS_E_SERIES",
+      "description": "true when value is a series value in some decade",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "LC_RESONANCE_HZ",
+      "name": "LC_RESONANCE_HZ",
+      "description": "1 / (2 pi sqrt(L C))",
+      "parameters": [
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "LED_RESISTOR",
+      "name": "LED_RESISTOR",
+      "description": "(v_supply - v_forward) / current_a, in ohm",
+      "parameters": [
+        {
+          "name": "v_supply",
+          "description": "v_supply (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_forward",
+          "description": "v_forward (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current_a",
+          "description": "current_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "LED_RESISTOR_POWER_W",
+      "name": "LED_RESISTOR_POWER_W",
+      "description": "the heat in the resistor, in watt",
+      "parameters": [
+        {
+          "name": "v_supply",
+          "description": "v_supply (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_forward",
+          "description": "v_forward (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current_a",
+          "description": "current_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "NEAREST_E_SERIES",
+      "name": "NEAREST_E_SERIES",
+      "description": "the series value nearest by ratio",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OHMS_LAW_CURRENT",
+      "name": "OHMS_LAW_CURRENT",
+      "description": "V / R (A)",
+      "parameters": [
+        {
+          "name": "voltage",
+          "description": "voltage (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistance",
+          "description": "resistance (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OHMS_LAW_RESISTANCE",
+      "name": "OHMS_LAW_RESISTANCE",
+      "description": "V / I (ohm)",
+      "parameters": [
+        {
+          "name": "voltage",
+          "description": "voltage (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current",
+          "description": "current (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OHMS_LAW_VOLTAGE",
+      "name": "OHMS_LAW_VOLTAGE",
+      "description": "I R (V)",
+      "parameters": [
+        {
+          "name": "current",
+          "description": "current (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistance",
+          "description": "resistance (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OPAMP_BANDWIDTH_HZ",
+      "name": "OPAMP_BANDWIDTH_HZ",
+      "description": "gain_bandwidth_hz / noise_gain",
+      "parameters": [
+        {
+          "name": "gain_bandwidth_hz",
+          "description": "gain_bandwidth_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noise_gain",
+          "description": "noise_gain (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OPAMP_GAIN_INVERTING",
+      "name": "OPAMP_GAIN_INVERTING",
+      "description": "-r_f / r_in",
+      "parameters": [
+        {
+          "name": "r_f",
+          "description": "r_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_in",
+          "description": "r_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OPAMP_GAIN_NONINVERTING",
+      "name": "OPAMP_GAIN_NONINVERTING",
+      "description": "1 + r_f / r_g",
+      "parameters": [
+        {
+          "name": "r_f",
+          "description": "r_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_g",
+          "description": "r_g (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "OPAMP_OUTPUT_DIFFERENCE",
+      "name": "OPAMP_OUTPUT_DIFFERENCE",
+      "description": "gain (v_plus - v_minus), not clipped to the supply",
+      "parameters": [
+        {
+          "name": "gain",
+          "description": "gain (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_plus",
+          "description": "v_plus (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_minus",
+          "description": "v_minus (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "PARALLEL",
+      "name": "PARALLEL",
+      "description": "sum, or one over the sum of the reciprocals",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "values (range)",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "POWER_FROM_CURRENT",
+      "name": "POWER_FROM_CURRENT",
+      "description": "I^2 R (W)",
+      "parameters": [
+        {
+          "name": "current",
+          "description": "current (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistance",
+          "description": "resistance (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "POWER_FROM_VOLTAGE",
+      "name": "POWER_FROM_VOLTAGE",
+      "description": "V^2 / R (W)",
+      "parameters": [
+        {
+          "name": "voltage",
+          "description": "voltage (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistance",
+          "description": "resistance (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "POWER_RATIO_FROM_DB",
+      "name": "POWER_RATIO_FROM_DB",
+      "description": "the inverses",
+      "parameters": [
+        {
+          "name": "db",
+          "description": "db (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "QUALITY_FACTOR_PARALLEL",
+      "name": "QUALITY_FACTOR_PARALLEL",
+      "description": "R sqrt(C / L)",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "QUALITY_FACTOR_SERIES",
+      "name": "QUALITY_FACTOR_SERIES",
+      "description": "sqrt(L / C) / R",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_CHARGE_VOLTAGE",
+      "name": "RC_CHARGE_VOLTAGE",
+      "description": "v_in (1 - exp(-t / (R C)))",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "time_s",
+          "description": "time_s (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_CUTOFF_HZ",
+      "name": "RC_CUTOFF_HZ",
+      "description": "1 / (2 pi R C)",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_DISCHARGE_VOLTAGE",
+      "name": "RC_DISCHARGE_VOLTAGE",
+      "description": "v_start exp(-t / (R C))",
+      "parameters": [
+        {
+          "name": "v_start",
+          "description": "v_start (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "time_s",
+          "description": "time_s (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_HIGHPASS_GAIN",
+      "name": "RC_HIGHPASS_GAIN",
+      "description": "the gain, 1 / sqrt(2) at the cutoff",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_HIGHPASS_PHASE_RAD",
+      "name": "RC_HIGHPASS_PHASE_RAD",
+      "description": "Function rc_highpass_phase_rad of the library.",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_LOWPASS_GAIN",
+      "name": "RC_LOWPASS_GAIN",
+      "description": "the gain, 1 / sqrt(2) at the cutoff",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_LOWPASS_PHASE_RAD",
+      "name": "RC_LOWPASS_PHASE_RAD",
+      "description": "Function rc_lowpass_phase_rad of the library.",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_PAIR_FOR_CUTOFF",
+      "name": "RC_PAIR_FOR_CUTOFF",
+      "description": "(r, c) of the series with the smallest relative error of the cutoff and c in range; an equal error takes the smaller c, then the smaller r",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_min_f",
+          "description": "c_min_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_max_f",
+          "description": "c_max_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_TIME_CONSTANT",
+      "name": "RC_TIME_CONSTANT",
+      "description": "R C in second",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RC_TIME_TO_VOLTAGE",
+      "name": "RC_TIME_TO_VOLTAGE",
+      "description": "the time to charge from 0 V to v_target, -R C ln(1 - v_target / v_in); v_target must be below v_in in magnitude",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_target",
+          "description": "v_target (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "REACTANCE_CAPACITOR",
+      "name": "REACTANCE_CAPACITOR",
+      "description": "1 / (2 pi f C) in ohm",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "capacitance_f",
+          "description": "capacitance_f (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "REACTANCE_INDUCTOR",
+      "name": "REACTANCE_INDUCTOR",
+      "description": "2 pi f L in ohm",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RESISTOR_BEST_PAIR",
+      "name": "RESISTOR_BEST_PAIR",
+      "description": "one part, two in series or two in parallel; the result is a ResistorPair (kind, first, second, value)",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RESISTOR_COLOR_CODE",
+      "name": "RESISTOR_COLOR_CODE",
+      "description": "the bands (3, 4 or 5) of an exact value; reading them gives the value back",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tolerance_percent",
+          "description": "tolerance_percent (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bands",
+          "description": "bands (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RESISTOR_FROM_COLORS",
+      "name": "RESISTOR_FROM_COLORS",
+      "description": "value (ohm), tolerance (percent) and temperature coefficient (ppm/K, 6 bands) of 3, 4, 5 or 6 bands",
+      "parameters": [
+        {
+          "name": "bands",
+          "description": "bands (range)",
+          "type": "string",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RESISTOR_FROM_MARK",
+      "name": "RESISTOR_FROM_MARK",
+      "description": "ohm from 472, 4702, 4R7, 4K7, 4M7",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "text (text)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RL_CUTOFF_HZ",
+      "name": "RL_CUTOFF_HZ",
+      "description": "R / (2 pi L)",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "RL_TIME_CONSTANT",
+      "name": "RL_TIME_CONSTANT",
+      "description": "L / R",
+      "parameters": [
+        {
+          "name": "inductance_h",
+          "description": "inductance_h (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "SERIES",
+      "name": "SERIES",
+      "description": "sum, or one over the sum of the reciprocals",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "values (range)",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "SERIES_TOLERANCE_PERCENT",
+      "name": "SERIES_TOLERANCE_PERCENT",
+      "description": "usual tolerance in percent (E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; data in spec/e_series.tsv)",
+      "parameters": [
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "TIMER_555_ASTABLE",
+      "name": "TIMER_555_ASTABLE",
+      "description": "Astable555 with time_high_s ln 2 (ra + rb) c, time_low_s ln 2 rb c, period_s (the sum), frequency_hz and duty (above 1/2)",
+      "parameters": [
+        {
+          "name": "ra",
+          "description": "ra (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rb",
+          "description": "rb (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "TIMER_555_MONOSTABLE",
+      "name": "TIMER_555_MONOSTABLE",
+      "description": "ln 3 r c",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "r (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "TIMER_555_PARTS",
+      "name": "TIMER_555_PARTS",
+      "description": "(ra, rb) of the series nearest to the ideal values, for a duty above 1/2 and below 1; no _u form (a step function)",
+      "parameters": [
+        {
+          "name": "frequency_hz",
+          "description": "frequency_hz (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duty",
+          "description": "duty (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "TOLERANCE",
+      "name": "TOLERANCE",
+      "description": "a part with a tolerance as a Measured number",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "value (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "percent",
+          "description": "percent (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "VOLTAGE_DIVIDER",
+      "name": "VOLTAGE_DIVIDER",
+      "description": "v_in r_bottom / (r_top + r_bottom)",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_top",
+          "description": "r_top (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_bottom",
+          "description": "r_bottom (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "VOLTAGE_DIVIDER_LOADED",
+      "name": "VOLTAGE_DIVIDER_LOADED",
+      "description": "the divider with a load across r_bottom",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_top",
+          "description": "r_top (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_bottom",
+          "description": "r_bottom (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_load",
+          "description": "r_load (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WATT_FROM_DBM",
+      "name": "WATT_FROM_DBM",
+      "description": "Function watt_from_dbm of the library.",
+      "parameters": [
+        {
+          "name": "dbm",
+          "description": "dbm (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WHEATSTONE_UNKNOWN",
+      "name": "WHEATSTONE_UNKNOWN",
+      "description": "r2 r3 / r1",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "r1 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "r2 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r3",
+          "description": "r3 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WHEATSTONE_VOLTAGE",
+      "name": "WHEATSTONE_VOLTAGE",
+      "description": "v_in (r3 / (r1 + r3) - r4 / (r2 + r4)); balance when r1 / r3 = r2 / r4",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r1",
+          "description": "r1 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "r2 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r3",
+          "description": "r3 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r4",
+          "description": "r4 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WIRE_RESISTANCE",
+      "name": "WIRE_RESISTANCE",
+      "description": "rho L / A, the resistivity is an argument",
+      "parameters": [
+        {
+          "name": "length_m",
+          "description": "length_m (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_m2",
+          "description": "area_m2 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistivity_ohm_m",
+          "description": "resistivity_ohm_m (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WYE_TO_DELTA",
+      "name": "WYE_TO_DELTA",
+      "description": "three results",
+      "parameters": [
+        {
+          "name": "r_a",
+          "description": "r_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_b",
+          "description": "r_b (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_c",
+          "description": "r_c (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    }
+  ]
+}
