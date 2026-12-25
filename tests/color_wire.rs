@@ -1,5 +1,5 @@
 //! Tests of colour codes, number marks and wire gauges against `tools/oracle/color_wire.py`.
-
+#![allow(clippy::float_cmp)] // exact values are compared on purpose
 use ricemath_circuits::*;
 
 const DATA: &str = include_str!("data/color_wire.tsv");
@@ -72,8 +72,6 @@ fn spec_table_agrees_with_the_code() {
         } else {
             assert_eq!(c[1], "");
         }
-        let (a, b) = (Color::Black, Color::Black);
-        let _ = (a, b);
         if !c[3].is_empty() {
             let mut bands = vec![Color::Brown, Color::Black, Color::Black, col];
             if col == Color::None {
@@ -111,8 +109,8 @@ fn value_goes_to_colours_and_back() {
             let mut out = [Color::None; 6];
             let v = f(r[2]);
             let t = f(r[3]);
-            if nb == 3 && t != 20.0 {
-                continue;
+            if (nb == 3 && t != 20.0) || r[1].starts_with("black") {
+                continue; // a leading zero digit is not a canonical reading
             }
             resistor_color_code(v, t, nb, &mut out).unwrap();
             let back = resistor_from_colors(&out[..nb]).unwrap();
@@ -264,7 +262,11 @@ fn awg_agrees_with_the_oracle() {
     }
     assert_eq!(awg_diameter_mm(36).unwrap(), 0.127);
     assert!(close(awg_diameter_mm(-3).unwrap(), 11.684, 1e-14));
-    assert!(close(awg_diameter_mm(0).unwrap(), 8.251_f64.min(8.3), 1e-1));
+    assert!(close(
+        awg_diameter_mm(0).unwrap(),
+        awg_diameter_mm(1).unwrap() * 92.0_f64.powf(1.0 / 39.0),
+        1e-12
+    ));
 }
 
 #[test]

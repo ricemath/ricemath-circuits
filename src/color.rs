@@ -203,8 +203,8 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
     })
 }
 
-const MIN_VALUE: f64 = 1.0 / 100.0;
-const MAX_VALUE: f64 = 1e11;
+const MIN_VALUE: f64 = 1.0 / 10.0;
+const MAX_VALUE: f64 = 1e12;
 
 const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 
@@ -213,7 +213,7 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 /// `bands` is 3 (value, tolerance 20 percent only), 4 or 5. The value must be exactly digits times a multiplier:
 /// two digits for 3 or 4 bands, three digits for 5 bands, so that reading the bands gives the same value back.
 ///
-/// Units: ohm, percent. Valid range: `value` from 0.1 ohm to 1e11 ohm (finite); `tolerance_percent` one of 0.1,
+/// Units: ohm, percent. Valid range: `value` from 0.1 ohm to 1e12 ohm (finite); `tolerance_percent` one of 0.1,
 /// 0.25, 0.5, 1, 2, 5, 10, 20; `out` holds at least `bands` colours.
 ///
 /// # Errors
@@ -245,7 +245,7 @@ pub fn resistor_color_code(
         return Err(Error::invalid("value", "must be finite"));
     }
     if !(MIN_VALUE..=MAX_VALUE).contains(&value) {
-        return Err(Error::invalid("value", "must be from 0.01 to 1e11"));
+        return Err(Error::invalid("value", "must be from 0.1 to 1e12"));
     }
     let tol = BAND_COLORS
         .iter()
