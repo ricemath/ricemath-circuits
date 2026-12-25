@@ -20,8 +20,11 @@ public final class CircuitsException extends RuntimeException {
         LIBRARY
     }
 
+    /** The kind of error. */
     private final Kind kind;
+    /** The rejected argument. */
     private final String argument;
+    /** The reason. */
     private final String reason;
 
     /**
