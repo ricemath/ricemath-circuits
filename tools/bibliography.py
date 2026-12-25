@@ -38,7 +38,7 @@ def scan_file(text):
         m = re.match(r"    pub (?:const )?fn (\w+)", line)
         if m and owner:
             out.append((f"{owner}::{m.group(1)}", i))
-    for m in re.finditer(r"^forms!\(\s*(\w+),\s*(\w+),", text, re.M):
+    for m in re.finditer(r"^forms!\(\s*(\w+),\s*(\w+),", text, re.MULTILINE):
         out += [(m.group(1), None), (m.group(2), None)]
     return out
 
@@ -52,8 +52,7 @@ def scan(root):
 
 
 def anchor(heading):
-    slug = re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower())
-    return slug.replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def sections(path):
@@ -189,13 +188,13 @@ def check_spec(root, works, entries):
     errs = []
     for path in sorted((root / "spec").glob("**/*.yaml")):
         text = path.read_text(encoding="utf-8")
-        w = re.search(r"^work:\s*(\S+)", text, re.M)
+        w = re.search(r"^work:\s*(\S+)", text, re.MULTILINE)
         if not w:
             continue
         if w.group(1) not in works:
             errs.append(f"{path.name}: work {w.group(1)} is not in works.toml")
             continue
-        r = re.search(r"^read:\s*(\w+)", text, re.M)
+        r = re.search(r"^read:\s*(\w+)", text, re.MULTILINE)
         if r and RANK.get(r.group(1), 0) > best[w.group(1)]:
             errs.append(f"{path.name}: read {r.group(1)} is more than the register says for {w.group(1)}")
     return errs
@@ -208,7 +207,7 @@ def surname_list(authors):
 
 def ref_line(works, r):
     w = works.get(r.get("work"), {})
-    where = f"{r.get('locator')}" if r.get("locator") != "missing" else "locator missing"
+    where = str(r.get("locator")) if r.get("locator") != "missing" else "locator missing"
     return (f"{surname_list(w.get('authors', ['?']))} ({w.get('year', '?')}), {w.get('title', '?')}, {where}. "
             f"Read: {r.get('read')}. Role: {r.get('role')}.")
 
@@ -227,7 +226,7 @@ def block(name, entry, works, done):
 
 
 def render_file(text, entries, works, done_of):
-    text = re.sub(r"(?:[ ]*///\n)?[ ]*/// <!-- bib:begin -->.*?/// <!-- bib:end -->\n", "", text, flags=re.S)
+    text = re.sub(r"(?:[ ]*///\n)?[ ]*/// <!-- bib:begin -->.*?/// <!-- bib:end -->\n", "", text, flags=re.DOTALL)
     lines = text.split("\n")
     todo = [(i, n) for n, i in scan_file(text) if i is not None and lookup(entries, n) is not None]
     for i, name in sorted(todo, reverse=True):
@@ -269,7 +268,7 @@ def expected(root, works, entries, gaps, names, cache):
     for k in sorted(works):
         w = works[k]
         states = [r.get("read") for n in used.get(k, []) for r in entries[n].get("refs", []) if r.get("work") == k]
-        state = max(states, key=RANK.get) if states else "none"
+        state = max(states, key=lambda x: RANK.get(x, 0)) if states else "none"
         page += [f"## {k}", "", f"{', '.join(w['authors'])} ({w['year']}), {w['title']}."
                  + (f" {w['url']}" if w.get("url") else ""), "",
                  f"- Read state: {PLAIN[state]}.", f"- Checked: {w['checked']}.",
