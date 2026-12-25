@@ -76,8 +76,16 @@ single!(
     /// let r = ricemath_circuits::led_resistor(5.0, 2.0, 0.02).unwrap();
     /// assert!((r - 150.0).abs() < 1e-12);
     /// ```
-    led_resistor, led_resistor_u, led_resistor_propagate, led_core, led_grad, 3,
-    [v_supply, v_forward, current_a], LED, LED_L, ["5.0", "2.0", "0.02"]
+    led_resistor,
+    led_resistor_u,
+    led_resistor_propagate,
+    led_core,
+    led_grad,
+    3,
+    [v_supply, v_forward, current_a],
+    LED,
+    LED_L,
+    ["5.0", "2.0", "0.02"]
 );
 
 single!(
@@ -93,8 +101,16 @@ single!(
     /// let p = ricemath_circuits::led_resistor_power_w(5.0, 2.0, 0.02).unwrap();
     /// assert!((p - 0.06).abs() < 1e-12);
     /// ```
-    led_resistor_power_w, led_resistor_power_w_u, led_resistor_power_w_propagate, ledp_core, ledp_grad, 3,
-    [v_supply, v_forward, current_a], LED, LED_L, ["5.0", "2.0", "0.02"]
+    led_resistor_power_w,
+    led_resistor_power_w_u,
+    led_resistor_power_w_propagate,
+    ledp_core,
+    ledp_grad,
+    3,
+    [v_supply, v_forward, current_a],
+    LED,
+    LED_L,
+    ["5.0", "2.0", "0.02"]
 );
 
 // ---- 555 timer ----------------------------------------------------------------------------------------------
@@ -272,8 +288,16 @@ single!(
     /// let t = ricemath_circuits::timer_555_monostable(10_000.0, 1e-6).unwrap();
     /// assert!((t - 0.010_986_122_886_681_098).abs() < 1e-15);
     /// ```
-    timer_555_monostable, timer_555_monostable_u, timer_555_monostable_propagate, mono_core, mono_grad, 2,
-    [r, c], MONO, MONO_L, ["1e4", "1e-6"]
+    timer_555_monostable,
+    timer_555_monostable_u,
+    timer_555_monostable_propagate,
+    mono_core,
+    mono_grad,
+    2,
+    [r, c],
+    MONO,
+    MONO_L,
+    ["1e4", "1e-6"]
 );
 
 /// Standard values `(ra, rb)` of a 555 astable timer for a frequency and a duty above 1/2.
@@ -347,8 +371,16 @@ single!(
     /// ```
     /// assert_eq!(ricemath_circuits::opamp_gain_inverting(10_000.0, 1000.0).unwrap(), -10.0);
     /// ```
-    opamp_gain_inverting, opamp_gain_inverting_u, opamp_gain_inverting_propagate, inv_core, inv_grad, 2,
-    [r_f, r_in], INV, INV_L, ["1e4", "1e3"]
+    opamp_gain_inverting,
+    opamp_gain_inverting_u,
+    opamp_gain_inverting_propagate,
+    inv_core,
+    inv_grad,
+    2,
+    [r_f, r_in],
+    INV,
+    INV_L,
+    ["1e4", "1e3"]
 );
 
 single!(
@@ -363,8 +395,16 @@ single!(
     /// ```
     /// assert_eq!(ricemath_circuits::opamp_gain_noninverting(9000.0, 1000.0).unwrap(), 10.0);
     /// ```
-    opamp_gain_noninverting, opamp_gain_noninverting_u, opamp_gain_noninverting_propagate, non_core, non_grad, 2,
-    [r_f, r_g], NON, INV_L, ["9e3", "1e3"]
+    opamp_gain_noninverting,
+    opamp_gain_noninverting_u,
+    opamp_gain_noninverting_propagate,
+    non_core,
+    non_grad,
+    2,
+    [r_f, r_g],
+    NON,
+    INV_L,
+    ["9e3", "1e3"]
 );
 
 const DIFF: [&str; 3] = ["gain", "v_plus", "v_minus"];
@@ -390,8 +430,16 @@ single!(
     /// ```
     /// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.3, 0.1).unwrap(), 2.0);
     /// ```
-    opamp_output_difference, opamp_output_difference_u, opamp_output_difference_propagate, diff_core, diff_grad, 3,
-    [gain, v_plus, v_minus], DIFF, DIFF_L, ["10.0", "0.3", "0.1"]
+    opamp_output_difference,
+    opamp_output_difference_u,
+    opamp_output_difference_propagate,
+    diff_core,
+    diff_grad,
+    3,
+    [gain, v_plus, v_minus],
+    DIFF,
+    DIFF_L,
+    ["10.0", "0.3", "0.1"]
 );
 
 const BW: [&str; 2] = ["gain_bandwidth_hz", "noise_gain"];
@@ -416,8 +464,16 @@ single!(
     /// ```
     /// assert_eq!(ricemath_circuits::opamp_bandwidth_hz(1e6, 10.0).unwrap(), 1e5);
     /// ```
-    opamp_bandwidth_hz, opamp_bandwidth_hz_u, opamp_bandwidth_hz_propagate, bw_core, bw_grad, 2,
-    [gain_bandwidth_hz, noise_gain], BW, BW_L, ["1e6", "10.0"]
+    opamp_bandwidth_hz,
+    opamp_bandwidth_hz_u,
+    opamp_bandwidth_hz_propagate,
+    bw_core,
+    bw_grad,
+    2,
+    [gain_bandwidth_hz, noise_gain],
+    BW,
+    BW_L,
+    ["1e6", "10.0"]
 );
 
 // ---- Decibel ------------------------------------------------------------------------------------------------
@@ -475,8 +531,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::db_from_power_ratio(100.0).unwrap() - 20.0).abs() < 1e-12);
     /// ```
-    db_from_power_ratio, db_from_power_ratio_u, db_from_power_ratio_propagate, dbp_core, dbp_grad, 1,
-    [ratio], RATIO, RATIO_L, ["100.0"]
+    db_from_power_ratio,
+    db_from_power_ratio_u,
+    db_from_power_ratio_propagate,
+    dbp_core,
+    dbp_grad,
+    1,
+    [ratio],
+    RATIO,
+    RATIO_L,
+    ["100.0"]
 );
 single!(
     /// The level `20 log10(ratio)` (decibel) of an amplitude (voltage or current) ratio.
@@ -490,8 +554,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::db_from_amplitude_ratio(10.0).unwrap() - 20.0).abs() < 1e-12);
     /// ```
-    db_from_amplitude_ratio, db_from_amplitude_ratio_u, db_from_amplitude_ratio_propagate, dba_core, dba_grad, 1,
-    [ratio], RATIO, RATIO_L, ["10.0"]
+    db_from_amplitude_ratio,
+    db_from_amplitude_ratio_u,
+    db_from_amplitude_ratio_propagate,
+    dba_core,
+    dba_grad,
+    1,
+    [ratio],
+    RATIO,
+    RATIO_L,
+    ["10.0"]
 );
 single!(
     /// The power ratio `10^(db / 10)` of a level in decibel.
@@ -505,8 +577,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::power_ratio_from_db(20.0).unwrap() - 100.0).abs() < 1e-10);
     /// ```
-    power_ratio_from_db, power_ratio_from_db_u, power_ratio_from_db_propagate, prb_core, prb_grad, 1,
-    [db], DB, DB_L, ["20.0"]
+    power_ratio_from_db,
+    power_ratio_from_db_u,
+    power_ratio_from_db_propagate,
+    prb_core,
+    prb_grad,
+    1,
+    [db],
+    DB,
+    DB_L,
+    ["20.0"]
 );
 single!(
     /// The amplitude ratio `10^(db / 20)` of a level in decibel.
@@ -520,8 +600,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::amplitude_ratio_from_db(20.0).unwrap() - 10.0).abs() < 1e-12);
     /// ```
-    amplitude_ratio_from_db, amplitude_ratio_from_db_u, amplitude_ratio_from_db_propagate, arb_core, arb_grad, 1,
-    [db], DB, DB_L, ["20.0"]
+    amplitude_ratio_from_db,
+    amplitude_ratio_from_db_u,
+    amplitude_ratio_from_db_propagate,
+    arb_core,
+    arb_grad,
+    1,
+    [db],
+    DB,
+    DB_L,
+    ["20.0"]
 );
 single!(
     /// The level `10 log10(watt / 1 mW)` (dBm) of a power in watt.
@@ -535,8 +623,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::dbm_from_watt(1.0).unwrap() - 30.0).abs() < 1e-12);
     /// ```
-    dbm_from_watt, dbm_from_watt_u, dbm_from_watt_propagate, dbm_core, dbp_grad, 1,
-    [watt], WATT, RATIO_L, ["1.0"]
+    dbm_from_watt,
+    dbm_from_watt_u,
+    dbm_from_watt_propagate,
+    dbm_core,
+    dbp_grad,
+    1,
+    [watt],
+    WATT,
+    RATIO_L,
+    ["1.0"]
 );
 single!(
     /// The power `1 mW * 10^(dbm / 10)` (watt) of a level in dBm.
@@ -550,8 +646,16 @@ single!(
     /// ```
     /// assert!((ricemath_circuits::watt_from_dbm(30.0).unwrap() - 1.0).abs() < 1e-12);
     /// ```
-    watt_from_dbm, watt_from_dbm_u, watt_from_dbm_propagate, wdb_core, wdb_grad, 1,
-    [dbm], DBM, DB_L, ["30.0"]
+    watt_from_dbm,
+    watt_from_dbm_u,
+    watt_from_dbm_propagate,
+    wdb_core,
+    wdb_grad,
+    1,
+    [dbm],
+    DBM,
+    DB_L,
+    ["30.0"]
 );
 
 // ---- Converter and battery ----------------------------------------------------------------------------------
@@ -697,6 +801,14 @@ single!(
     /// ```
     /// assert_eq!(ricemath_circuits::battery_life_h(2.0, 0.5).unwrap(), 4.0);
     /// ```
-    battery_life_h, battery_life_h_u, battery_life_h_propagate, bat_core, bat_grad, 2,
-    [capacity_ah, current_a], BAT, BW_L, ["2.0", "0.5"]
+    battery_life_h,
+    battery_life_h_u,
+    battery_life_h_propagate,
+    bat_core,
+    bat_grad,
+    2,
+    [capacity_ah, current_a],
+    BAT,
+    BW_L,
+    ["2.0", "0.5"]
 );

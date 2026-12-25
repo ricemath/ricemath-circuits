@@ -1,0 +1,7 @@
+name: opamp_bandwidth_hz
+signature: pub fn opamp_bandwidth_hz(gain_bandwidth_hz: f64, noise_gain: f64) -> Result<f64, Error>
+forms: [opamp_bandwidth_hz, opamp_bandwidth_hz_u, opamp_bandwidth_hz_propagate]
+units: Hz, none -> Hz
+valid_range: both above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

@@ -1,0 +1,7 @@
+name: timer_555_parts
+signature: pub fn timer_555_parts(frequency_hz: f64, duty: f64, series: Series, c: f64) -> Result<(f64, f64), Error>
+forms: [timer_555_parts]
+units: Hz, none, series, F -> ohm, ohm
+valid_range: frequency_hz and c above 0; duty above 1/2 and below 1
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

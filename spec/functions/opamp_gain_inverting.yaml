@@ -1,0 +1,7 @@
+name: opamp_gain_inverting
+signature: pub fn opamp_gain_inverting(r_f: f64, r_in: f64) -> Result<f64, Error>
+forms: [opamp_gain_inverting, opamp_gain_inverting_u, opamp_gain_inverting_propagate]
+units: ohm, ohm -> none
+valid_range: r_f not negative; r_in above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

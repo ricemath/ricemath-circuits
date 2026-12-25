@@ -1,0 +1,7 @@
+name: opamp_output_difference
+signature: pub fn opamp_output_difference(gain: f64, v_plus: f64, v_minus: f64) -> Result<f64, Error>
+forms: [opamp_output_difference, opamp_output_difference_u, opamp_output_difference_propagate]
+units: none, V, V -> V
+valid_range: all finite; result finite
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

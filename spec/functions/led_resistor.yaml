@@ -1,0 +1,7 @@
+name: led_resistor
+signature: pub fn led_resistor(v_supply: f64, v_forward: f64, current_a: f64) -> Result<f64, Error>
+forms: [led_resistor, led_resistor_u, led_resistor_propagate]
+units: V, V, A -> ohm
+valid_range: v_supply above v_forward; v_forward not negative; current_a above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

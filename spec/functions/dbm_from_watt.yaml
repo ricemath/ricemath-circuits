@@ -1,0 +1,7 @@
+name: dbm_from_watt
+signature: pub fn dbm_from_watt(watt: f64) -> Result<f64, Error>
+forms: [dbm_from_watt, dbm_from_watt_u, dbm_from_watt_propagate]
+units: W -> dBm
+valid_range: watt above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

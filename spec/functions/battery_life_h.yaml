@@ -1,0 +1,7 @@
+name: battery_life_h
+signature: pub fn battery_life_h(capacity_ah: f64, current_a: f64) -> Result<f64, Error>
+forms: [battery_life_h, battery_life_h_u, battery_life_h_propagate]
+units: Ah, A -> h
+valid_range: both above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md
