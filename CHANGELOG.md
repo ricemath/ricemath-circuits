@@ -11,3 +11,4 @@
 - C interface in `capi/` (crate `ricemath-circuits-capi`, not published): `rm_circuits_<name>` exports with status codes, a generated header and `docs/c-api.md`.
 - npm package `@ricemath/circuits` in `wasm/` (crate `ricemath-circuits-wasm` and `wasm/js/`, not published): a wasm file without wasm-bindgen, camelCase functions, `bigint` for big integers, a `CircuitsError` with kind, argument and reason, and work memory given back after each call.
 - Python package `pyrmathcircuits` in `python/` (not published): `ctypes` calls to the C library, one function for each Rust function with the Rust names, type hints and docstrings, `_u` and `_propagate` forms, iterators for the E series, and a `CircuitsError` (a `ValueError`) with kind, name and reason.
+- Fortran module `ricemath_circuits` in `fortran/` (fpm, `iso_c_binding`, not published): an interface for each C function, plain routines with a status, tests that replay `tests/data`, and a gate step.
