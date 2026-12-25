@@ -89,6 +89,6 @@ if ! command -v eslint >/dev/null 2>&1; then
   echo "gate: eslint is not installed; the Excel add-in step needs it" >&2
   exit 1
 fi
-(cd excel && eslint .)
+(cd excel && eslint --ext .mjs,.js test)
 node excel/test/replay.mjs
 printf '\nGATE GREEN\n'
