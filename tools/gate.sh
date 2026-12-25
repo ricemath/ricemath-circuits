@@ -13,6 +13,7 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_release_files.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check
 echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
 for tool in go gofmt golangci-lint; do
@@ -117,6 +118,8 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== MATLAB and Octave package: generate, build the MEX gateway, run the tests under Octave"
+sh tools/build_matlab.sh "$CAPI_LIB"
 echo "== Excel add-in: build for x86_64-pc-windows-gnu and check the exports"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-xll --target x86_64-pc-windows-gnu
 XLL_DLL=target/x86_64-pc-windows-gnu/debug/ricemath_circuits_xll.dll
@@ -128,6 +131,25 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --targe
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
 node wasm/js/test/replay.mjs
+echo "== COBOL binding: copybooks, fixture replay, API tests"
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "cobc (GnuCOBOL 3 or later) is required and is not installed" >&2
+    exit 1
+fi
+case "$(cobc --version | head -n 1)" in
+    *" 3."*|*" 4."*|*" 5."*) ;;
+    *) echo "cobc must be GnuCOBOL 3 or later" >&2; exit 1 ;;
+esac
+python3 -I tools/gen_cobol.py --check
+# cobc output includes gmp.h; use the system C compiler, which finds it (a
+# toolchain earlier in PATH can lack the system include folders).
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then
+    export COB_CC=/usr/bin/gcc
+fi
+for COBOL_TEST in REPLAY API; do
+    cobc -x -free -fstatic-call -I cobol/copy -o "$CAPI_TMP/cobol_$COBOL_TEST" "cobol/tests/$COBOL_TEST.cob" "$CAPI_LIB" -lm -lpthread -ldl
+    "$CAPI_TMP/cobol_$COBOL_TEST"
+done
 echo "== Python package: generated files, ruff, mypy, tests"
 python3 -I tools/gen_python.py --check
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
