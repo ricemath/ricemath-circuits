@@ -1,0 +1,16 @@
+\name{ohms_law_current_u}
+\alias{ohms_law_current_u}
+\title{ohms_law_current_u}
+\description{Calls the C function rm_circuits_ohms_law_current_u of ricemath-circuits.
+Units: V, ohm -> A.
+Valid input: voltage finite; resistance finite and above 0.
+}
+\usage{ohms_law_current_u(voltage, resistance)}
+\arguments{
+\item{voltage}{An input of the function; see the units above.}
+\item{resistance}{An input of the function; see the units above.}
+}
+\value{list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration". A rejected input stops with an error of class ricemath_circuits_error (fields kind, name and reason).}
+\examples{
+\dontrun{ohms_law_current_u(voltage=..., resistance=...)}
+}
