@@ -24,7 +24,7 @@ IN_TYPE = {"f64": "number", "i32": "number", "u32": "number", "usize": "number",
 MATRIX_IN = {"f64s", "colors"}
 # Results that flatten to numbers, text or booleans.
 OUT_OK = {"f64", "u32", "i32", "bool", "u16s", "f64sOut", "colors", "measured", "uncertain", "uncertains",
-          "astable", "impedance", "pair", "rcolors", "u64"}
+          "astable", "impedance", "pair", "rcolors"}
 REASON = {"measured": "takes a number with a standard deviation", "measureds": "takes numbers with standard deviations",
           "group": "takes a group of values with standard deviations and a correlation",
           "u64": "takes whole numbers beyond 2^53", "u64s": "takes whole numbers beyond 2^53"}
@@ -46,13 +46,22 @@ def plain_words():
     for line in PAGE.read_text(encoding="utf-8").splitlines():
         if not line.startswith("- `"):
             continue
-        names = re.findall(r"`([a-z0-9_]+)\(", line)
-        rest = line.split("`: ", 1)
-        if len(rest) < 2 or not names:
+        marks = [(m.start(), m.group(1)) for m in re.finditer(r"`([a-z0-9_]+)\(", line)]
+        if not marks:
             continue
-        sentence = re.split(r"\. (?=[A-Z`])", rest[1], maxsplit=1)[0].rstrip(".")
-        for n in names:
-            words.setdefault(n, sentence)
+        cuts = [m[0] for m in marks] + [len(line)]
+        texts = []
+        for i in range(len(marks)):
+            seg = line[cuts[i]:cuts[i + 1]]
+            texts.append(seg.split("`: ", 1)[1] if "`: " in seg else None)
+        for i in range(len(marks) - 1, -1, -1):
+            if texts[i] is None and i + 1 < len(marks):
+                texts[i] = texts[i + 1]
+        for (_, n), t in zip(marks, texts):
+            if t:
+                t = t.strip().rstrip(",; ")
+                sentence = re.split(r"\. (?=[A-Z`])", t, maxsplit=1)[0].rstrip(".")
+                words.setdefault(n, sentence)
     return words
 
 
@@ -89,7 +98,7 @@ def functions_json(funcs):
             params.append(p)
         item = {"id": f["name"].upper(), "name": f["name"].upper(), "description": description(f),
                 "parameters": params,
-                "result": {"type": "any" if f["scalar"] else "any", "dimensionality": "scalar" if f["scalar"] else "matrix"},
+                "result": {"type": "any", "dimensionality": "scalar" if f["scalar"] else "matrix"},
                 "options": {"requiresAddress": False}}
         items.append(item)
     return json.dumps({"allowCustomDataForDataTypeAny": True, "functions": items}, indent=2) + "\n"
