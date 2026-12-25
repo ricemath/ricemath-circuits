@@ -1,0 +1,1 @@
+Plan: tools/gen_fortran.py makes fortran/src module (bind(C) interfaces for all header functions + scalar wrappers) and test dispatch; fpm test replays tests/data fn rows; gate step; README; CHANGELOG. No check_pages.py exists, so page only.
