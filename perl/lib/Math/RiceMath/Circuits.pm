@@ -170,10 +170,12 @@ sub _group {
         _fail( 'length', 'correlation', 'must have ' . $size * $size . ' items' ) if @flat != $size * $size;
         $correlation = pack 'd*', @flat;
     }
-    push @{$keep}, pack( 'd*', @values ), pack( 'd*', @devs );
-    push @{$keep}, $correlation if defined $correlation;
-    return ( _pointer( $keep->[-2 + ( defined $correlation ? -1 : 0 )] ), _pointer( $keep->[ defined $correlation ? -2 : -1 ] ),
-        defined $correlation ? _pointer( $keep->[-1] ) : undef );
+    my @blocks = ( pack( 'd*', @values ), pack( 'd*', @devs ) );
+    push @blocks, $correlation if defined $correlation;
+    my $base = @{$keep};
+    push @{$keep}, @blocks;
+    return ( _pointer( $keep->[$base] ), _pointer( $keep->[ $base + 1 ] ),
+        defined $correlation ? _pointer( $keep->[ $base + 2 ] ) : undef );
 }
 
 sub _warning {
