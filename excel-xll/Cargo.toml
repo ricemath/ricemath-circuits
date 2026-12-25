@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-circuits-xll"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Excel XLL add-in of ricemath-circuits."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_circuits_xll"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-circuits-capi = { path = "../capi" }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
