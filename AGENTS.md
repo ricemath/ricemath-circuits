@@ -1,7 +1,7 @@
 # Repository rules
 
 Read README.md and PLAN.md first. CLAUDE.md points here.
-Keep the crate `no_std`; no unsafe code. The folder `capi/` uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. The folder `wasm/` exports the C interface to WebAssembly and uses `unsafe` only for work memory, with a `// SAFETY:` comment. The folder `python/` calls the C interface with `ctypes`; its generated files come from `tools/gen_python.py`. Licence: MIT OR Apache-2.0.
+Keep the crate `no_std`; no unsafe code. The folder `capi/` uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment. The folder `wasm/` exports the C interface to WebAssembly and uses `unsafe` only for work memory, with a `// SAFETY:` comment. The folder `python/` calls the C interface with `ctypes`; its generated files come from `tools/gen_python.py`. The folder `csharp/` calls the C interface with source-generated P/Invoke; its generated files come from `tools/gen_csharp.py`. Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
 The folder `fortran/` is an fpm package (`iso_c_binding`) over the C interface; `tools/gen_fortran.py` writes its generated files.
 Read only sources recorded in PROVENANCE.md; record each new source before using it.
@@ -31,3 +31,7 @@ A function specification is spec/functions/<name>.yaml. Other data files in spec
 Each language is a folder of this repository. A language task may change its folder, tools/ and the files that it names.
 README.md is for users of the library: plain words, examples that run, nothing about the development work.
 Perl package: perl/ holds Math-RiceMath-Circuits (FFI::Platypus over capi/). tools/gen_perl.py writes perl/lib/Math/RiceMath/Circuits/Functions.pm and perl/README.md from the C header; the gate checks them.
+
+## Ada
+
+The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words, no text about the development work. `tools/gate.sh` builds it with all warnings as errors and runs the Ada tests; it stops and names a missing tool (`gprbuild`, `gnatmake`).
