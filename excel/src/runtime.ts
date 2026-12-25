@@ -37,10 +37,21 @@ function raise(code: "#VALUE!" | "#NUM!", message: string): Error {
   return new ExcelError(code, message);
 }
 
+/** An input of the wrong shape, found before the library is called. */
+class ArgError extends Error {
+  constructor(
+    readonly argument: string,
+    readonly reason: string,
+  ) {
+    super(`${argument}: ${reason}`);
+  }
+}
+
 const TEXT_ARGS = new Set(["series", "text", "colors"]);
 
 /** `#VALUE!` for an input of the wrong kind, `#NUM!` for a number that the library rejects. */
 export function toExcelError(error: unknown, spec: Spec): Error {
+  if (error instanceof ArgError) return raise("#VALUE!", error.message);
   if (!(error instanceof circuits.CircuitsError)) {
     return raise("#VALUE!", error instanceof Error ? error.message : String(error));
   }
@@ -70,7 +81,7 @@ function flatten(value: unknown, out: Cell[]): Cell[] {
 function toList(value: unknown, name: string): unknown[] {
   if (!Array.isArray(value)) return [value];
   const cells = (value as unknown[]).flat(1);
-  if (cells.some((c) => Array.isArray(c))) throw new circuits.CircuitsError(1, name, "must be a range of cells");
+  if (cells.some((c) => Array.isArray(c))) throw new ArgError(name, "must be a range of cells");
   return cells.filter((c) => c !== "" && c !== null);
 }
 
@@ -86,8 +97,10 @@ export function define(specs: Record<string, Spec>): Record<string, ExcelFunctio
       await start();
       try {
         const args = spec.args.map((a, i) => (a.t === "f64s" || a.t === "colors" ? toList(given[i], a.n) : given[i]));
-        const result = (circuits as unknown as Lib)[spec.call](...args);
-        return spec.scalar ? flatten(result, [])[0] : [flatten(result, [])];
+        const run = (circuits as unknown as Lib)[spec.call];
+        if (!run) throw new ArgError("function", `no library function ${spec.call}`);
+        const cells = flatten(run(...args), []);
+        return spec.scalar ? cells[0] : [cells];
       } catch (error) {
         throw toExcelError(error, spec);
       }
