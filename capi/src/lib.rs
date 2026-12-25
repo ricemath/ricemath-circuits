@@ -692,3 +692,139 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code(
         Ok(())
     })
 }
+
+// ---- functions with several outputs, and the `_u` and `_propagate` forms of the step functions ----
+
+fn put_set<const M: usize>(out: *mut RmCircuitsUncertain, r: &[rc::Uncertain<f64>; M]) -> Result<(), Fail> {
+    nn(out.cast_const(), "out")?;
+    for (i, x) in r.iter().enumerate() {
+        // SAFETY: `out` is not null and the caller promises room for `M` items.
+        unsafe { out.add(i).write(unc(*x)) };
+    }
+    Ok(())
+}
+
+/// The `_u` and `_propagate` exports of a function of `$n` numbers with `$m` outputs. `jacobian` is row by row.
+macro_rules! multi {
+    ($cu:ident, $u:ident, $cg:ident, $prop:ident, $m:literal, $n:literal, [$($arg:ident),+]) => {
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $cu(
+            $($arg: RmCircuitsMeasured,)+ out: *mut RmCircuitsUncertain, detail: *mut RmCircuitsDetail,
+        ) -> i32 {
+            guard(detail, || {
+                nn(out.cast_const(), "out")?;
+                put_set::<$m>(out, &rc::$u($(meas($arg)?),+)?)
+            })
+        }
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $cg(
+            values: *const f64, std_devs: *const f64, correlation: *const f64,
+            out: *mut RmCircuitsUncertain, jacobian: *mut f64, detail: *mut RmCircuitsDetail,
+        ) -> i32 {
+            guard(detail, || {
+                nn(out.cast_const(), "out")?;
+                nn(jacobian.cast_const(), "jacobian")?;
+                let v = array_in::<$n>(values, "values")?;
+                let s = array_in::<$n>(std_devs, "std_devs")?;
+                let c = corr_matrix::<$n>(correlation)?;
+                let p = rc::$prop(&v, &s, c.as_ref())?;
+                put_set::<$m>(out, &p.outputs)?;
+                for (k, row) in p.jacobian.iter().enumerate() {
+                    for (i, x) in row.iter().enumerate() {
+                        // SAFETY: `jacobian` is not null and the caller promises room for `$m` times `$n` numbers.
+                        unsafe { jacobian.add(k * $n + i).write(*x) };
+                    }
+                }
+                Ok(())
+            })
+        }
+    };
+}
+multi!(rm_circuits_timer_555_astable_u, timer_555_astable_u, rm_circuits_timer_555_astable_propagate, timer_555_astable_propagate, 5, 3, [ra, rb, c]);
+multi!(rm_circuits_delta_to_wye_u, delta_to_wye_u, rm_circuits_delta_to_wye_propagate, delta_to_wye_propagate, 3, 3, [r_ab, r_bc, r_ca]);
+multi!(rm_circuits_wye_to_delta_u, wye_to_delta_u, rm_circuits_wye_to_delta_propagate, wye_to_delta_propagate, 3, 3, [r_a, r_b, r_c]);
+multi!(rm_circuits_impedance_rlc_series_u, impedance_rlc_series_u, rm_circuits_impedance_rlc_series_propagate, impedance_rlc_series_propagate, 4, 4, [frequency_hz, r, inductance_h, capacitance_f]);
+multi!(rm_circuits_impedance_rlc_parallel_u, impedance_rlc_parallel_u, rm_circuits_impedance_rlc_parallel_propagate, impedance_rlc_parallel_propagate, 4, 4, [frequency_hz, r, inductance_h, capacitance_f]);
+
+/// The `_u` and `_propagate` exports of an E series step function (the gradient is 0).
+macro_rules! series_u {
+    ($cu:ident, $u:ident, $cg:ident, $prop:ident) => {
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $cu(
+            value: RmCircuitsMeasured, series: i32, out: *mut RmCircuitsUncertain, detail: *mut RmCircuitsDetail,
+        ) -> i32 {
+            guard(detail, || {
+                nn(out.cast_const(), "out")?;
+                put(out, unc(rc::$u(meas(value)?, series_of(series)?)?), "out")
+            })
+        }
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $cg(
+            values: *const f64, std_devs: *const f64, correlation: *const f64, series: i32,
+            out: *mut RmCircuitsUncertain, gradient: *mut f64, detail: *mut RmCircuitsDetail,
+        ) -> i32 {
+            guard(detail, || {
+                nn(out.cast_const(), "out")?;
+                nn(gradient.cast_const(), "gradient")?;
+                let v = array_in::<1>(values, "values")?;
+                let s = array_in::<1>(std_devs, "std_devs")?;
+                let c = corr_matrix::<1>(correlation)?;
+                let p = rc::$prop(&v, &s, c.as_ref(), series_of(series)?)?;
+                put(out, unc(p.output), "out")?;
+                put(gradient, p.gradient[0], "gradient")
+            })
+        }
+    };
+}
+series_u!(rm_circuits_e_series_below_u, e_series_below_u, rm_circuits_e_series_below_propagate, e_series_below_propagate);
+series_u!(rm_circuits_e_series_above_u, e_series_above_u, rm_circuits_e_series_above_propagate, e_series_above_propagate);
+series_u!(rm_circuits_nearest_e_series_u, nearest_e_series_u, rm_circuits_nearest_e_series_propagate, nearest_e_series_propagate);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_resistor_color_code_u(
+    value: RmCircuitsMeasured, tolerance_percent: f64, bands: usize, colors: *mut i32,
+    out: *mut RmCircuitsUncertain, detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        nn(colors.cast_const(), "colors")?;
+        if bands > 5 {
+            return Err(rc::Error::Invalid { input: "bands", rule: "must be 3, 4 or 5" }.into());
+        }
+        let mut buf = [rc::Color::None; 5];
+        let r = rc::resistor_color_code_u(meas(value)?, tolerance_percent, bands, &mut buf[..bands])?;
+        put(out, unc(r), "out")?;
+        for (i, c) in buf[..bands].iter().enumerate() {
+            // SAFETY: `colors` is not null and the caller promises room for `bands` items.
+            unsafe { colors.add(i).write(color_code(*c)) };
+        }
+        Ok(())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_resistor_color_code_propagate(
+    values: *const f64, std_devs: *const f64, correlation: *const f64, tolerance_percent: f64, bands: usize,
+    colors: *mut i32, out: *mut RmCircuitsUncertain, gradient: *mut f64, detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        nn(colors.cast_const(), "colors")?;
+        nn(gradient.cast_const(), "gradient")?;
+        if bands > 5 {
+            return Err(rc::Error::Invalid { input: "bands", rule: "must be 3, 4 or 5" }.into());
+        }
+        let v = array_in::<1>(values, "values")?;
+        let s = array_in::<1>(std_devs, "std_devs")?;
+        let c = corr_matrix::<1>(correlation)?;
+        let mut buf = [rc::Color::None; 5];
+        let p = rc::resistor_color_code_propagate(&v, &s, c.as_ref(), tolerance_percent, bands, &mut buf[..bands])?;
+        put(out, unc(p.output), "out")?;
+        put(gradient, p.gradient[0], "gradient")?;
+        for (i, c) in buf[..bands].iter().enumerate() {
+            // SAFETY: `colors` is not null and the caller promises room for `bands` items.
+            unsafe { colors.add(i).write(color_code(*c)) };
+        }
+        Ok(())
+    })
+}

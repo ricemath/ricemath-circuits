@@ -70,13 +70,23 @@ int32_t rm_circuits_dbm_from_watt(double watt, double *out, rm_circuits_detail_t
 int32_t rm_circuits_dbm_from_watt_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_dbm_from_watt_u(rm_circuits_measured_t watt, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_delta_to_wye(double r_ab, double r_bc, double r_ca, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_delta_to_wye_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
+int32_t rm_circuits_delta_to_wye_u(rm_circuits_measured_t r_ab, rm_circuits_measured_t r_bc, rm_circuits_measured_t r_ca, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_divider_best_pair(double ratio, int32_t series, double total_min, double total_max, double *top, double *bottom, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above(double value, int32_t series, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_e_series_above_propagate(const double *values, const double *std_devs, const double *correlation, int32_t series, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
+int32_t rm_circuits_e_series_above_u(rm_circuits_measured_t value, int32_t series, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_below(double value, int32_t series, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_e_series_below_propagate(const double *values, const double *std_devs, const double *correlation, int32_t series, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
+int32_t rm_circuits_e_series_below_u(rm_circuits_measured_t value, int32_t series, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_values(int32_t series, uint16_t *out, size_t capacity, size_t *needed, rm_circuits_detail_t *detail);
 int32_t rm_circuits_identity(double value, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_impedance_rlc_parallel(double frequency_hz, double r, double inductance_h, double capacitance_f, rm_circuits_impedance_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_impedance_rlc_parallel_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
+int32_t rm_circuits_impedance_rlc_parallel_u(rm_circuits_measured_t frequency_hz, rm_circuits_measured_t r, rm_circuits_measured_t inductance_h, rm_circuits_measured_t capacitance_f, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_impedance_rlc_series(double frequency_hz, double r, double inductance_h, double capacitance_f, rm_circuits_impedance_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_impedance_rlc_series_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
+int32_t rm_circuits_impedance_rlc_series_u(rm_circuits_measured_t frequency_hz, rm_circuits_measured_t r, rm_circuits_measured_t inductance_h, rm_circuits_measured_t capacitance_f, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_inductor_energy_j(double inductance_h, double current, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_inductor_energy_j_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_inductor_energy_j_u(rm_circuits_measured_t inductance_h, rm_circuits_measured_t current, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
@@ -91,6 +101,8 @@ int32_t rm_circuits_led_resistor_power_w_u(rm_circuits_measured_t v_supply, rm_c
 int32_t rm_circuits_led_resistor_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_led_resistor_u(rm_circuits_measured_t v_supply, rm_circuits_measured_t v_forward, rm_circuits_measured_t current_a, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_nearest_e_series(double value, int32_t series, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_nearest_e_series_propagate(const double *values, const double *std_devs, const double *correlation, int32_t series, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
+int32_t rm_circuits_nearest_e_series_u(rm_circuits_measured_t value, int32_t series, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_ohms_law_current(double voltage, double resistance, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_ohms_law_current_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_ohms_law_current_u(rm_circuits_measured_t voltage, rm_circuits_measured_t resistance, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
@@ -166,6 +178,8 @@ int32_t rm_circuits_reactance_inductor_propagate(const double *values, const dou
 int32_t rm_circuits_reactance_inductor_u(rm_circuits_measured_t frequency_hz, rm_circuits_measured_t inductance_h, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_resistor_best_pair(double value, int32_t series, rm_circuits_pair_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_resistor_color_code(double value, double tolerance_percent, size_t bands, int32_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_resistor_color_code_propagate(const double *values, const double *std_devs, const double *correlation, double tolerance_percent, size_t bands, int32_t *colors, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
+int32_t rm_circuits_resistor_color_code_u(rm_circuits_measured_t value, double tolerance_percent, size_t bands, int32_t *colors, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_resistor_from_colors(const int32_t *bands, size_t len, rm_circuits_resistor_colors_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_resistor_from_mark(const uint8_t *text_ptr, size_t len, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_rl_cutoff_hz(double r, double inductance_h, double *out, rm_circuits_detail_t *detail);
@@ -178,6 +192,8 @@ int32_t rm_circuits_series(const double *values, size_t len, double *out, rm_cir
 int32_t rm_circuits_series_tolerance_percent(int32_t series, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_series_u(const rm_circuits_measured_t *values, size_t len, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_timer_555_astable(double ra, double rb, double c, rm_circuits_astable555_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_timer_555_astable_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
+int32_t rm_circuits_timer_555_astable_u(rm_circuits_measured_t ra, rm_circuits_measured_t rb, rm_circuits_measured_t c, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_timer_555_monostable(double r, double c, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_timer_555_monostable_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_timer_555_monostable_u(rm_circuits_measured_t r, rm_circuits_measured_t c, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
@@ -202,6 +218,8 @@ int32_t rm_circuits_wire_resistance(double length_m, double area_m2, double resi
 int32_t rm_circuits_wire_resistance_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wire_resistance_u(rm_circuits_measured_t length_m, rm_circuits_measured_t area_m2, rm_circuits_measured_t resistivity_ohm_m, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta(double r_a, double r_b, double r_c, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_wye_to_delta_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
+int32_t rm_circuits_wye_to_delta_u(rm_circuits_measured_t r_a, rm_circuits_measured_t r_b, rm_circuits_measured_t r_c, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 
 #ifdef __cplusplus
 }

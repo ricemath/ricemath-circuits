@@ -77,6 +77,18 @@ def exports(src):
     for m in re.finditer(r"^impedance_fn!\((rm_circuits_\w+), \w+\);", src, re.M):
         found.append((m.group(1), [("frequency_hz", "f64"), ("r", "f64"), ("inductance_h", "f64"),
                                    ("capacitance_f", "f64"), ("out", "*mut RmCircuitsImpedance"), DETAIL]))
+    for m in re.finditer(r"^multi!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, (\d+), (\d+), \[([^\]]*)\]\);", src, re.M):
+        cu, cg, _, _, args = m.groups()
+        args = [a.strip() for a in args.split(",")]
+        found.append((cu, [(a, "RmCircuitsMeasured") for a in args] + [("out", "*mut RmCircuitsUncertain"), DETAIL]))
+        found.append((cg, [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
+                           ("out", "*mut RmCircuitsUncertain"), ("jacobian", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^series_u!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.M):
+        found.append((m.group(1), [("value", "RmCircuitsMeasured"), ("series", "i32"),
+                                   ("out", "*mut RmCircuitsUncertain"), DETAIL]))
+        found.append((m.group(2), [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
+                                   ("series", "i32"), ("out", "*mut RmCircuitsUncertain"), ("gradient", "*mut f64"),
+                                   DETAIL]))
     return sorted(found)
 
 

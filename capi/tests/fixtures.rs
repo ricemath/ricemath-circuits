@@ -327,14 +327,14 @@ fn null_pointer_and_rejected_input_give_status_and_detail() {
         assert_eq!(capi::rm_circuits_parallel_exact(big.as_ptr(), usize::MAX, &mut n, &mut den, &mut d), 2);
         assert_eq!(capi::rm_circuits_series(big.as_ptr().cast(), 0, &mut out, &mut d), 1);
         let mut cap = 0_usize;
-        let mut buf = [0_u16; 4];
-        assert_eq!(capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 4, &mut cap, &mut d), 0);
-        assert_eq!((cap, buf[..4].to_vec()), (6, vec![0; 4]).0.min(6).max(cap).into_pair(buf));
+        let mut buf = [0_u16; 6];
+        assert_eq!(capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 4, &mut cap, &mut d), 2);
+        assert_eq!((cap, buf), (6, [0; 6]));
+        assert_eq!(capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 6, &mut cap, &mut d), 0);
+        assert_eq!(buf, [100, 150, 220, 330, 470, 680]);
+        assert_eq!(capi::rm_circuits_e_series_values(9, buf.as_mut_ptr(), 6, &mut cap, &mut d), 1);
     }
 }
-
-trait IntoPair { fn into_pair(self, buf: [u16; 4]) -> (usize, Vec<u16>); }
-impl IntoPair for usize { fn into_pair(self, buf: [u16; 4]) -> (usize, Vec<u16>) { (self, buf.to_vec()) } }
 
 #[test]
 fn every_rust_function_has_a_c_export() {
@@ -352,10 +352,6 @@ fn every_rust_function_has_a_c_export() {
     }
     // `identity` is declared in lib.rs itself.
     assert!(has_export(capi_src, "identity"));
-    // The functions below have a different shape in C: see docs/c-api.md, section "Not exported".
-    let not_exported: &[&str] = &["tolerance_unused"];
-    missing.retain(|m| !not_exported.contains(&m.as_str()));
-    println!("missing: {missing:?}");
     assert!(missing.is_empty(), "no C export for: {missing:?}");
 }
 
