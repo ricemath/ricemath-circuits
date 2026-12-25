@@ -36,12 +36,12 @@ for my $file (qw(reactance networks led_timer)) {
     while ( my $line = <$fh> ) {
         chomp $line;
         my ( $tag, $name, $in, $out, $grad ) = split /\t/, $line;
-        next if !defined $tag or $tag ne 'fn';
+        next if !defined $tag || $tag ne 'fn';
         my $function = Math::RiceMath::Circuits->can($name) or next;
         my $propagate = Math::RiceMath::Circuits->can( $name . '_propagate' );
         my @in = split q{ }, $in;
         my @grad = split q{ }, $grad // q{};
-        next if !@in or @grad != @in;
+        next if !@in || @grad != @in;
         my $got = eval { $function->(@in) };
         if ( !defined $got ) {
             $rejected++;

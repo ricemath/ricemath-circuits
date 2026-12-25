@@ -48,8 +48,6 @@ is( $e->kind, 'overflow', 'overflow' );
 $e = failure( sub { adc_voltage_propagate( 5, 8, [ 3.3, 1 ], [0.1], undef ) } );
 is( $e->kind, 'length', 'length of the values' );
 
-$e = failure( sub { led_resistor_u( [ 5, 0 ], [ 2, 0 ] ) } ) if 0;
-
 # Given good input, then no error and the results are plain.
 is( led_resistor( 5.0, 2.0, 0.02 ), 150, 'led resistor' );
 is_deeply( [ parallel_exact( [ 2, 3 ] ) ], [ 6, 5 ], 'exact parallel' );
@@ -62,7 +60,6 @@ my $p = led_resistor_propagate( [ 5, 2, 0.02 ], [ 0.1, 0.1, 0.001 ], undef );
 is( $p->{value}, 150, 'value of the propagate form' );
 is( scalar @{ $p->{gradient} }, 3, 'gradient' );
 my $w = delta_to_wye( 10, 20, 30 );
-is_deeply( $w, [ 5, 10 / 3, 10 ], 'three results' ) if 0;
 is( scalar @{$w}, 3, 'three results' );
 is( scalar @{ delta_to_wye_propagate( [ 10, 20, 30 ], [ 1, 1, 1 ], undef )->{jacobian} }, 3, 'jacobian rows' );
 is( resistor_from_mark('4K7'), 4700, 'mark' );
