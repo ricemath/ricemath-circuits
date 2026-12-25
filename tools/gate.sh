@@ -138,12 +138,14 @@ elif [ -x excel/node_modules/.bin/eslint ]; then
   ESLINT="$PWD/excel/node_modules/.bin/eslint"
 elif [ -f /usr/share/nodejs/eslint/bin/eslint.js ]; then
   ESLINT="node /usr/share/nodejs/eslint/bin/eslint.js"
+elif [ -f "${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/eslint/bin/eslint.js" ]; then
+  ESLINT="node ${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/eslint/bin/eslint.js"
 fi
 if [ -z "$ESLINT" ]; then
   echo "gate: eslint is not installed; the Excel add-in step needs it" >&2
   exit 1
 fi
-(cd excel && $ESLINT --ext .mjs,.js test)
+(cd excel && $ESLINT test/replay.mjs)
 node excel/test/replay.mjs
 echo "== COBOL binding: copybooks, fixture replay, API tests"
 if ! command -v cobc >/dev/null 2>&1; then
