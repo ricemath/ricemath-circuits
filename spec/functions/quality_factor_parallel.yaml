@@ -1,0 +1,7 @@
+name: quality_factor_parallel
+signature: pub fn quality_factor_parallel(r: f64, inductance_h: f64, capacitance_f: f64) -> Result<f64, Error>
+forms: [quality_factor_parallel, quality_factor_parallel_u, quality_factor_parallel_propagate]
+units: ohm, H, F -> number
+valid_range: all finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

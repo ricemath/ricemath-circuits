@@ -1,0 +1,7 @@
+name: impedance_rlc_series
+signature: pub fn impedance_rlc_series(frequency_hz: f64, r: f64, inductance_h: f64, capacitance_f: f64) -> Result<Impedance, Error>
+forms: [impedance_rlc_series, impedance_rlc_series_u, impedance_rlc_series_propagate]
+units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase)
+valid_range: frequency and capacitance above 0; r and inductance not negative
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

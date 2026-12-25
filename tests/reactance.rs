@@ -125,7 +125,10 @@ fn functions_agree_with_the_oracle() {
             if name.starts_with("impedance") && k < 2 {
                 assert!((g - w).abs() <= VALUE_TOL * mag, "{name}: {g:e} vs {w:e}");
             } else if name.starts_with("impedance") {
-                assert!((g - w).abs() <= VALUE_TOL * w.abs().max(1.0), "{name}: {g:e} vs {w:e}");
+                assert!(
+                    (g - w).abs() <= VALUE_TOL * w.abs().max(1.0),
+                    "{name}: {g:e} vs {w:e}"
+                );
             } else {
                 close(*g, *w, VALUE_TOL, name);
             }
@@ -155,7 +158,9 @@ fn functions_agree_with_the_oracle() {
 fn standard_deviation_of_the_u_forms_follows_the_oracle_gradient() {
     // Each input has a standard deviation of 1 % of its value.
     let m = |v: &[f64]| -> Vec<Measured<f64>> {
-        v.iter().map(|x| Measured::new(*x, x.abs() / 100.0).unwrap()).collect()
+        v.iter()
+            .map(|x| Measured::new(*x, x.abs() / 100.0).unwrap())
+            .collect()
     };
     for f in rows("fn") {
         let (name, input, grad) = (f[1], nums(f[2]), nums(f[4]));
@@ -167,15 +172,23 @@ fn standard_deviation_of_the_u_forms_follows_the_oracle_gradient() {
             let var: f64 = row.iter().zip(&sds).map(|(g, s)| (g * s).powi(2)).sum();
             // The standard deviation is a root of a sum: the tolerance is that of a derivative.
             let want = var.sqrt();
-            assert!((sd[k] - want).abs() <= GRAD_TOL * want.max(f64::MIN_POSITIVE) * 10.0, "{name}: {} vs {want}", sd[k]);
+            assert!(
+                (sd[k] - want).abs() <= GRAD_TOL * want.max(f64::MIN_POSITIVE) * 10.0,
+                "{name}: {} vs {want}",
+                sd[k]
+            );
         }
         // The `_u` form gives the same.
         let u = match name {
             "reactance_capacitor" => vec![reactance_capacitor_u(ms[0], ms[1]).unwrap()],
             "rc_charge_voltage" => vec![rc_charge_voltage_u(ms[0], ms[1], ms[2], ms[3]).unwrap()],
             "rc_lowpass_gain" => vec![rc_lowpass_gain_u(ms[0], ms[1], ms[2]).unwrap()],
-            "impedance_rlc_series" => impedance_rlc_series_u(ms[0], ms[1], ms[2], ms[3]).unwrap().to_vec(),
-            "impedance_rlc_parallel" => impedance_rlc_parallel_u(ms[0], ms[1], ms[2], ms[3]).unwrap().to_vec(),
+            "impedance_rlc_series" => impedance_rlc_series_u(ms[0], ms[1], ms[2], ms[3])
+                .unwrap()
+                .to_vec(),
+            "impedance_rlc_parallel" => impedance_rlc_parallel_u(ms[0], ms[1], ms[2], ms[3])
+                .unwrap()
+                .to_vec(),
             _ => continue,
         };
         for (k, o) in u.iter().enumerate() {
@@ -191,8 +204,12 @@ fn gain_at_the_cutoff_is_one_over_root_two() {
         let root_half = core::f64::consts::FRAC_1_SQRT_2;
         assert!((rc_lowpass_gain(fc, r, c).unwrap() - root_half).abs() < 1e-14);
         assert!((rc_highpass_gain(fc, r, c).unwrap() - root_half).abs() < 1e-14);
-        assert!((rc_lowpass_phase_rad(fc, r, c).unwrap() + core::f64::consts::FRAC_PI_4).abs() < 1e-14);
-        assert!((rc_highpass_phase_rad(fc, r, c).unwrap() - core::f64::consts::FRAC_PI_4).abs() < 1e-14);
+        assert!(
+            (rc_lowpass_phase_rad(fc, r, c).unwrap() + core::f64::consts::FRAC_PI_4).abs() < 1e-14
+        );
+        assert!(
+            (rc_highpass_phase_rad(fc, r, c).unwrap() - core::f64::consts::FRAC_PI_4).abs() < 1e-14
+        );
         // The RL cutoff with the same time constant is the same frequency.
         let l = r * c * r;
         assert!((rl_cutoff_hz(r, l).unwrap() / fc - 1.0).abs() < 1e-13);
@@ -201,7 +218,10 @@ fn gain_at_the_cutoff_is_one_over_root_two() {
     assert_eq!(rc_lowpass_gain(0.0, 1.0, 1.0).unwrap(), 1.0);
     assert_eq!(rc_highpass_gain(0.0, 1.0, 1.0).unwrap(), 0.0);
     assert_eq!(rc_lowpass_phase_rad(0.0, 1.0, 1.0).unwrap(), 0.0);
-    assert!((rc_highpass_phase_rad(0.0, 1.0, 1.0).unwrap() - core::f64::consts::FRAC_PI_2).abs() < 1e-15);
+    assert!(
+        (rc_highpass_phase_rad(0.0, 1.0, 1.0).unwrap() - core::f64::consts::FRAC_PI_2).abs()
+            < 1e-15
+    );
 }
 
 #[test]
@@ -222,7 +242,7 @@ fn series_impedance_at_resonance_is_the_resistance() {
         let bw = bandwidth_hz(f0, q).unwrap();
         assert!((bw - r / (2.0 * core::f64::consts::PI * l)).abs() < 1e-10 * bw);
         let qp = quality_factor_parallel(r, l, c).unwrap();
-        assert!((qp * q - 1.0).abs() < 1e-12 || qp > 0.0);
+        assert!((qp * q - 1.0).abs() < 1e-12);
     }
 }
 
@@ -261,9 +281,17 @@ fn rc_pair_for_cutoff_equals_the_search_over_all_pairs() {
             "E12" => Series::E12,
             _ => Series::E24,
         };
-        let (freq, cmin, cmax) = (f[2].parse().unwrap(), f[3].parse().unwrap(), f[4].parse().unwrap());
+        let (freq, cmin, cmax) = (
+            f[2].parse().unwrap(),
+            f[3].parse().unwrap(),
+            f[4].parse().unwrap(),
+        );
         let want: (f64, f64) = (f[5].parse().unwrap(), f[6].parse().unwrap());
-        assert_eq!(rc_pair_for_cutoff(freq, series, cmin, cmax).unwrap(), want, "{f:?}");
+        assert_eq!(
+            rc_pair_for_cutoff(freq, series, cmin, cmax).unwrap(),
+            want,
+            "{f:?}"
+        );
         n += 1;
     }
     assert_eq!(n, 17);
@@ -276,14 +304,26 @@ fn rc_pair_for_cutoff_refuses_bad_input() {
         other => panic!("expected an error, got {other:?}"),
     };
     for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
-        assert_eq!(name(rc_pair_for_cutoff(x, Series::E12, 1e-7, 1e-6)), "frequency_hz");
-        assert_eq!(name(rc_pair_for_cutoff(1e3, Series::E12, x, 1e-6)), "c_min_f");
+        assert_eq!(
+            name(rc_pair_for_cutoff(x, Series::E12, 1e-7, 1e-6)),
+            "frequency_hz"
+        );
+        assert_eq!(
+            name(rc_pair_for_cutoff(1e3, Series::E12, x, 1e-6)),
+            "c_min_f"
+        );
     }
     for x in [f64::NAN, f64::INFINITY, 1e-8, 1e16] {
-        assert_eq!(name(rc_pair_for_cutoff(1e3, Series::E12, 1e-7, x)), "c_max_f");
+        assert_eq!(
+            name(rc_pair_for_cutoff(1e3, Series::E12, 1e-7, x)),
+            "c_max_f"
+        );
     }
     // No E3 value between 1.1e-7 and 1.2e-7.
-    assert_eq!(name(rc_pair_for_cutoff(1e3, Series::E3, 1.1e-7, 1.2e-7)), "c_min_f");
+    assert_eq!(
+        name(rc_pair_for_cutoff(1e3, Series::E3, 1.1e-7, 1.2e-7)),
+        "c_min_f"
+    );
     // The best pair for the example of the documentation.
     let (r, c) = rc_pair_for_cutoff(1000.0, Series::E12, 1e-7, 1e-6).unwrap();
     assert!((1e-7..=1e-6).contains(&c));
@@ -295,33 +335,124 @@ fn limits() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>
     let pos = |i| vec![(i, 0.0), (i, -1.0)];
     let neg = |i| vec![(i, -1.0)];
     let mut t = vec![
-        ("reactance_capacitor", vec![1e3, 1e-6], vec!["frequency_hz", "capacitance_f"], [pos(0), pos(1)].concat()),
-        ("reactance_inductor", vec![1e3, 1e-2], vec!["frequency_hz", "inductance_h"], [neg(0), neg(1)].concat()),
-        ("impedance_rlc_series", vec![1e3, 10.0, 1e-2, 1e-6], vec!["frequency_hz", "r", "inductance_h", "capacitance_f"],
-            [pos(0), neg(1).to_vec(), neg(2).to_vec(), pos(3).to_vec()].concat()),
-        ("impedance_rlc_parallel", vec![1e3, 10.0, 1e-2, 1e-6], vec!["frequency_hz", "r", "inductance_h", "capacitance_f"],
-            [pos(0), pos(1), pos(2), pos(3)].concat()),
-        ("rc_time_constant", vec![1e3, 1e-6], vec!["r", "c"], [pos(0), pos(1)].concat()),
-        ("rl_time_constant", vec![1e-2, 10.0], vec!["inductance_h", "r"], [pos(0), pos(1)].concat()),
-        ("rc_charge_voltage", vec![5.0, 1e3, 1e-6, 1e-3], vec!["v_in", "r", "c", "time_s"],
-            [pos(1).to_vec(), pos(2).to_vec(), neg(3).to_vec()].concat()),
-        ("rc_discharge_voltage", vec![5.0, 1e3, 1e-6, 1e-3], vec!["v_start", "r", "c", "time_s"],
-            [pos(1).to_vec(), pos(2).to_vec(), neg(3).to_vec()].concat()),
-        ("rc_time_to_voltage", vec![5.0, 1e3, 1e-6, 3.0], vec!["v_in", "r", "c", "v_target"],
-            [vec![(0, 0.0)], pos(1).to_vec(), pos(2).to_vec(), vec![(3, 5.0), (3, 6.0), (3, -1.0)]].concat()),
-        ("rc_cutoff_hz", vec![1e3, 1e-6], vec!["r", "c"], [pos(0), pos(1)].concat()),
-        ("rl_cutoff_hz", vec![10.0, 1e-2], vec!["r", "inductance_h"], [pos(0), pos(1)].concat()),
+        (
+            "reactance_capacitor",
+            vec![1e3, 1e-6],
+            vec!["frequency_hz", "capacitance_f"],
+            [pos(0), pos(1)].concat(),
+        ),
+        (
+            "reactance_inductor",
+            vec![1e3, 1e-2],
+            vec!["frequency_hz", "inductance_h"],
+            [neg(0), neg(1)].concat(),
+        ),
+        (
+            "impedance_rlc_series",
+            vec![1e3, 10.0, 1e-2, 1e-6],
+            vec!["frequency_hz", "r", "inductance_h", "capacitance_f"],
+            [pos(0), neg(1), neg(2), pos(3)].concat(),
+        ),
+        (
+            "impedance_rlc_parallel",
+            vec![1e3, 10.0, 1e-2, 1e-6],
+            vec!["frequency_hz", "r", "inductance_h", "capacitance_f"],
+            [pos(0), pos(1), pos(2), pos(3)].concat(),
+        ),
+        (
+            "rc_time_constant",
+            vec![1e3, 1e-6],
+            vec!["r", "c"],
+            [pos(0), pos(1)].concat(),
+        ),
+        (
+            "rl_time_constant",
+            vec![1e-2, 10.0],
+            vec!["inductance_h", "r"],
+            [pos(0), pos(1)].concat(),
+        ),
+        (
+            "rc_charge_voltage",
+            vec![5.0, 1e3, 1e-6, 1e-3],
+            vec!["v_in", "r", "c", "time_s"],
+            [pos(1), pos(2), neg(3)].concat(),
+        ),
+        (
+            "rc_discharge_voltage",
+            vec![5.0, 1e3, 1e-6, 1e-3],
+            vec!["v_start", "r", "c", "time_s"],
+            [pos(1), pos(2), neg(3)].concat(),
+        ),
+        (
+            "rc_time_to_voltage",
+            vec![5.0, 1e3, 1e-6, 3.0],
+            vec!["v_in", "r", "c", "v_target"],
+            [
+                vec![(0, 0.0)],
+                pos(1),
+                pos(2),
+                vec![(3, 5.0), (3, 6.0), (3, -1.0)],
+            ]
+            .concat(),
+        ),
+        (
+            "rc_cutoff_hz",
+            vec![1e3, 1e-6],
+            vec!["r", "c"],
+            [pos(0), pos(1)].concat(),
+        ),
+        (
+            "rl_cutoff_hz",
+            vec![10.0, 1e-2],
+            vec!["r", "inductance_h"],
+            [pos(0), pos(1)].concat(),
+        ),
     ];
-    for name in ["rc_lowpass_gain", "rc_highpass_gain", "rc_lowpass_phase_rad", "rc_highpass_phase_rad"] {
-        t.push((name, vec![100.0, 1e3, 1e-6], vec!["frequency_hz", "r", "c"], [neg(0).to_vec(), pos(1).to_vec(), pos(2).to_vec()].concat()));
+    for name in [
+        "rc_lowpass_gain",
+        "rc_highpass_gain",
+        "rc_lowpass_phase_rad",
+        "rc_highpass_phase_rad",
+    ] {
+        t.push((
+            name,
+            vec![100.0, 1e3, 1e-6],
+            vec!["frequency_hz", "r", "c"],
+            [neg(0), pos(1), pos(2)].concat(),
+        ));
     }
-    t.push(("lc_resonance_hz", vec![1e-2, 1e-6], vec!["inductance_h", "capacitance_f"], [pos(0), pos(1)].concat()));
+    t.push((
+        "lc_resonance_hz",
+        vec![1e-2, 1e-6],
+        vec!["inductance_h", "capacitance_f"],
+        [pos(0), pos(1)].concat(),
+    ));
     for name in ["quality_factor_series", "quality_factor_parallel"] {
-        t.push((name, vec![10.0, 1e-2, 1e-6], vec!["r", "inductance_h", "capacitance_f"], [pos(0).to_vec(), pos(1).to_vec(), pos(2).to_vec()].concat()));
+        t.push((
+            name,
+            vec![10.0, 1e-2, 1e-6],
+            vec!["r", "inductance_h", "capacitance_f"],
+            [pos(0), pos(1), pos(2)].concat(),
+        ));
     }
-    t.push(("bandwidth_hz", vec![1e3, 10.0], vec!["center_hz", "q"], [pos(0), pos(1)].concat()));
-    t.push(("capacitor_energy_j", vec![1e-3, 10.0], vec!["capacitance_f", "voltage"], neg(0).to_vec()));
-    t.push(("inductor_energy_j", vec![1e-2, 2.0], vec!["inductance_h", "current"], neg(0).to_vec()));
+    t.push((
+        "bandwidth_hz",
+        vec![1e3, 10.0],
+        vec!["center_hz", "q"],
+        [pos(0), pos(1)].concat(),
+    ));
+    t.push((
+        "capacitor_energy_j",
+        vec![1e-3, 10.0],
+        vec!["capacitance_f", "voltage"],
+        neg(0),
+    ));
+    t.push((
+        "inductor_energy_j",
+        vec![1e-2, 2.0],
+        vec!["inductance_h", "current"],
+        neg(0),
+    ));
     t
 }
 
@@ -357,7 +488,10 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
         // A bad standard deviation names the function's argument.
         let mut sds = zeros.clone();
         sds[0] = -1.0;
-        assert!(matches!(p(&base, &sds), Err(UncertainError::BadStdDev { .. })));
+        assert!(matches!(
+            p(&base, &sds),
+            Err(UncertainError::BadStdDev { .. })
+        ));
     }
 }
 
@@ -377,7 +511,18 @@ fn overflow_and_extreme_inputs_never_panic() {
     // Zero magnitude: the value is given, the derivative is not.
     let at_zero = impedance_rlc_series(1.0, 0.0, 0.0, big);
     let _ = at_zero;
-    let values = [0.0, tiny, 1.0, big, -big, f64::NAN, f64::INFINITY, 5e-324, 1e-300, 1e300];
+    let values = [
+        0.0,
+        tiny,
+        1.0,
+        big,
+        -big,
+        f64::NAN,
+        f64::INFINITY,
+        5e-324,
+        1e-300,
+        1e300,
+    ];
     for &x in &values {
         for &y in &values {
             let _ = impedance_rlc_series(x, y, x, y);
@@ -402,13 +547,19 @@ fn overflow_and_extreme_inputs_never_panic() {
 fn uncertain_forms_check_deviations_correlation_and_limits() {
     let m = |v, s| Measured::new(v, s).unwrap();
     let r = rc_cutoff_hz_u(m(1000.0, 10.0), m(1e-6, 1e-8)).unwrap();
-    assert_eq!(r.value.to_bits(), rc_cutoff_hz(1000.0, 1e-6).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        rc_cutoff_hz(1000.0, 1e-6).unwrap().to_bits()
+    );
     assert!(r.std_dev > 0.0 && r.warning.is_none());
     // A resistance within 2 standard deviations of 0 gives near_limit, the value is still given.
     let w = rc_cutoff_hz_u(m(1.0, 0.6), m(1.0, 0.0)).unwrap();
     assert_eq!(
         w.warning,
-        Some(Warning { kind: WarningKind::NearLimit, input: "r" })
+        Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "r"
+        })
     );
     // Full correlation of r and c cancels nothing for a product but doubles a ratio: check the matrix is used.
     let v = [1000.0, 1e-6];
@@ -424,8 +575,5 @@ fn uncertain_forms_check_deviations_correlation_and_limits() {
         rc_time_constant_propagate(&v, &[f64::NAN, 0.0], None),
         Err(UncertainError::BadStdDev { input: "r" })
     ));
-    assert!(matches!(
-        impedance_rlc_series_u(m(1e3, 0.0), m(10.0, 0.0), m(0.0, 0.0), m(1e-6, 0.0)),
-        Ok(_)
-    ));
+    assert!(impedance_rlc_series_u(m(1e3, 0.0), m(10.0, 0.0), m(0.0, 0.0), m(1e-6, 0.0)).is_ok());
 }

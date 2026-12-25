@@ -1,0 +1,7 @@
+name: bandwidth_hz
+signature: pub fn bandwidth_hz(center_hz: f64, q: f64) -> Result<f64, Error>
+forms: [bandwidth_hz, bandwidth_hz_u, bandwidth_hz_propagate]
+units: Hz, number -> Hz
+valid_range: both finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

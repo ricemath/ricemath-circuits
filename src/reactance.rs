@@ -1,5 +1,7 @@
 //! Reactance, impedance, RC and RL timing, filters, resonance and stored energy.
 
+#![allow(clippy::many_single_char_names)]
+
 use crate::network::{
     FREE, Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok,
     warning,
@@ -15,13 +17,13 @@ const TAU: f64 = 2.0 * PI;
 /// Makes the `_u` and `_propagate` forms of a function with one output.
 macro_rules! forms {
     ($u:ident, $p:ident, $plain:ident, $core:ident, $grad:ident, $n:literal, [$($arg:ident),+],
-     $names:ident, $limits:ident, [$($ex:expr),+]) => {
-        #[doc = concat!("[`", stringify!($plain), "`] for measured inputs, in the same order. The gradient is exact.\n\n# Errors\nAs the plain call, or a bad standard deviation.\n\n# Examples\n```\nuse ricemath_circuits::{Measured, ", stringify!($u), "};\nlet r = ", stringify!($u), "(", $(concat!("Measured::exact(", stringify!($ex), "),")),+, ").unwrap();\nassert!(r.value.is_finite() && r.std_dev == 0.0);\n```")]
+     $names:ident, $limits:ident, [$($ex:literal),+]) => {
+        #[doc = concat!("[`", stringify!($plain), "`] for measured inputs, in the same order. The gradient is exact.\n\n# Errors\nAs the plain call, or a bad standard deviation.\n\n# Examples\n```\nuse ricemath_circuits::{Measured, ", stringify!($u), "};\nlet r = ", stringify!($u), "(", $(concat!("Measured::exact(", $ex, "),")),+, ").unwrap();\nassert!(r.value.is_finite() && r.std_dev == 0.0);\n```")]
         pub fn $u($($arg: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
             $p(&[$($arg.value()),+], &[$($arg.std_dev()),+], None).map(|p| p.output)
         }
 
-        #[doc = concat!("[`", stringify!($plain), "`] with standard deviations, an optional correlation matrix and the gradient.\n\n# Errors\nAs the `_u` form, and `BadCorrelation`.\n\n# Examples\n```\nlet p = ricemath_circuits::", stringify!($p), "(&[", $(stringify!($ex), ","),+, "], &[0.0; ", $n, "], None).unwrap();\nassert!(p.gradient.iter().all(|g| g.is_finite()));\n```")]
+        #[doc = concat!("[`", stringify!($plain), "`] with standard deviations, an optional correlation matrix and the gradient.\n\n# Errors\nAs the `_u` form, and `BadCorrelation`.\n\n# Examples\n```\nlet p = ricemath_circuits::", stringify!($p), "(&[", $($ex, ","),+, "], &[0.0; ", $n, "], None).unwrap();\nassert!(p.gradient.iter().all(|g| g.is_finite()));\n```")]
         pub fn $p(
             values: &[f64; $n],
             std_devs: &[f64; $n],
@@ -60,8 +62,18 @@ pub fn reactance_capacitor(frequency_hz: f64, capacitance_f: f64) -> Result<f64,
     check_all(&[frequency_hz, capacitance_f], &XC, &XC_L)?;
     xc_core(&[frequency_hz, capacitance_f])
 }
-forms!(reactance_capacitor_u, reactance_capacitor_propagate, reactance_capacitor, xc_core, xc_grad, 2,
-    [frequency_hz, capacitance_f], XC, XC_L, [1000.0, 1e-6]);
+forms!(
+    reactance_capacitor_u,
+    reactance_capacitor_propagate,
+    reactance_capacitor,
+    xc_core,
+    xc_grad,
+    2,
+    [frequency_hz, capacitance_f],
+    XC,
+    XC_L,
+    ["1000.0", "1e-6"]
+);
 
 fn xl_core(v: &[f64; 2]) -> Result<f64, Error> {
     result_ok(TAU * v[0] * v[1])
@@ -88,8 +100,18 @@ pub fn reactance_inductor(frequency_hz: f64, inductance_h: f64) -> Result<f64, E
     check_all(&[frequency_hz, inductance_h], &XL, &XL_L)?;
     xl_core(&[frequency_hz, inductance_h])
 }
-forms!(reactance_inductor_u, reactance_inductor_propagate, reactance_inductor, xl_core, xl_grad, 2,
-    [frequency_hz, inductance_h], XL, XL_L, [1000.0, 0.01]);
+forms!(
+    reactance_inductor_u,
+    reactance_inductor_propagate,
+    reactance_inductor,
+    xl_core,
+    xl_grad,
+    2,
+    [frequency_hz, inductance_h],
+    XL,
+    XL_L,
+    ["1000.0", "0.01"]
+);
 
 // ---- Impedance ----------------------------------------------------------------------------------------------
 
@@ -166,16 +188,28 @@ fn z_checked(
         all_finite(row)?;
     }
     let warn = warning(values, std_devs, names, limits);
-    let mut outputs = [Uncertain { value: 0.0, std_dev: 0.0, warning: warn }; 4];
+    let mut outputs = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning: warn,
+    }; 4];
     for k in 0..4 {
         outputs[k].value = out[k];
         outputs[k].std_dev = propagate::std_dev(&jac[k], std_devs, correlation)?;
     }
-    Ok(PropagatedSet { outputs, jacobian: jac })
+    Ok(PropagatedSet {
+        outputs,
+        jacobian: jac,
+    })
 }
 
 fn to_impedance(out: [f64; 4]) -> Impedance {
-    Impedance { real: out[0], imag: out[1], magnitude: out[2], phase_rad: out[3] }
+    Impedance {
+        real: out[0],
+        imag: out[1],
+        magnitude: out[2],
+        phase_rad: out[3],
+    }
 }
 
 const ZS: [&str; 4] = ["frequency_hz", "r", "inductance_h", "capacitance_f"];
@@ -220,7 +254,7 @@ pub fn impedance_rlc_series(
 /// # Examples
 /// ```
 /// let p = ricemath_circuits::impedance_rlc_series_propagate(&[1000.0, 10.0, 0.01, 1e-6], &[0.0; 4], None).unwrap();
-/// assert_eq!(p.jacobian[0], [0.0, 1.0, 0.0, 0.0]);
+/// assert_eq!(p.jacobian[0], ["0.0", "1.0", "0.0", "0.0"]);
 /// ```
 pub fn impedance_rlc_series_propagate(
     values: &[f64; 4],
@@ -249,8 +283,18 @@ pub fn impedance_rlc_series_u(
     capacitance_f: Measured<f64>,
 ) -> Result<[Uncertain<f64>; 4], UncertainError> {
     impedance_rlc_series_propagate(
-        &[frequency_hz.value(), r.value(), inductance_h.value(), capacitance_f.value()],
-        &[frequency_hz.std_dev(), r.std_dev(), inductance_h.std_dev(), capacitance_f.std_dev()],
+        &[
+            frequency_hz.value(),
+            r.value(),
+            inductance_h.value(),
+            capacitance_f.value(),
+        ],
+        &[
+            frequency_hz.std_dev(),
+            r.std_dev(),
+            inductance_h.std_dev(),
+            capacitance_f.std_dev(),
+        ],
         None,
     )
     .map(|p| p.outputs)
@@ -321,8 +365,18 @@ pub fn impedance_rlc_parallel_u(
     capacitance_f: Measured<f64>,
 ) -> Result<[Uncertain<f64>; 4], UncertainError> {
     impedance_rlc_parallel_propagate(
-        &[frequency_hz.value(), r.value(), inductance_h.value(), capacitance_f.value()],
-        &[frequency_hz.std_dev(), r.std_dev(), inductance_h.std_dev(), capacitance_f.std_dev()],
+        &[
+            frequency_hz.value(),
+            r.value(),
+            inductance_h.value(),
+            capacitance_f.value(),
+        ],
+        &[
+            frequency_hz.std_dev(),
+            r.std_dev(),
+            inductance_h.std_dev(),
+            capacitance_f.std_dev(),
+        ],
         None,
     )
     .map(|p| p.outputs)
@@ -355,8 +409,18 @@ pub fn rc_time_constant(r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[r, c], &RC, &RC_L)?;
     tau_core(&[r, c])
 }
-forms!(rc_time_constant_u, rc_time_constant_propagate, rc_time_constant, tau_core, tau_grad, 2,
-    [r, c], RC, RC_L, [1000.0, 1e-6]);
+forms!(
+    rc_time_constant_u,
+    rc_time_constant_propagate,
+    rc_time_constant,
+    tau_core,
+    tau_grad,
+    2,
+    [r, c],
+    RC,
+    RC_L,
+    ["1000.0", "1e-6"]
+);
 
 const RL: [&str; 2] = ["inductance_h", "r"];
 const RL_L: [Limit; 2] = [POSITIVE, POSITIVE];
@@ -383,8 +447,18 @@ pub fn rl_time_constant(inductance_h: f64, r: f64) -> Result<f64, Error> {
     check_all(&[inductance_h, r], &RL, &RL_L)?;
     tau_rl_core(&[inductance_h, r])
 }
-forms!(rl_time_constant_u, rl_time_constant_propagate, rl_time_constant, tau_rl_core, tau_rl_grad, 2,
-    [inductance_h, r], RL, RL_L, [0.01, 10.0]);
+forms!(
+    rl_time_constant_u,
+    rl_time_constant_propagate,
+    rl_time_constant,
+    tau_rl_core,
+    tau_rl_grad,
+    2,
+    [inductance_h, r],
+    RL,
+    RL_L,
+    ["0.01", "10.0"]
+);
 
 const CH: [&str; 4] = ["v_in", "r", "c", "time_s"];
 const CH_L: [Limit; 4] = [FREE, POSITIVE, POSITIVE, NOT_NEGATIVE];
@@ -396,7 +470,12 @@ fn charge_grad(v: &[f64; 4]) -> [f64; 4] {
     let tau = v[1] * v[2];
     let u = v[3] / tau;
     let e = libm::exp(-u);
-    [-libm::expm1(-u), -v[0] * e * u / v[1], -v[0] * e * u / v[2], v[0] * e / tau]
+    [
+        -libm::expm1(-u),
+        -v[0] * e * u / v[1],
+        -v[0] * e * u / v[2],
+        v[0] * e / tau,
+    ]
 }
 
 /// The capacitor voltage `v_in (1 - exp(-t / (R C)))` (volt) while a capacitor charges from 0 V.
@@ -415,8 +494,18 @@ pub fn rc_charge_voltage(v_in: f64, r: f64, c: f64, time_s: f64) -> Result<f64, 
     check_all(&[v_in, r, c, time_s], &CH, &CH_L)?;
     charge_core(&[v_in, r, c, time_s])
 }
-forms!(rc_charge_voltage_u, rc_charge_voltage_propagate, rc_charge_voltage, charge_core, charge_grad, 4,
-    [v_in, r, c, time_s], CH, CH_L, [5.0, 1000.0, 1e-6, 1e-3]);
+forms!(
+    rc_charge_voltage_u,
+    rc_charge_voltage_propagate,
+    rc_charge_voltage,
+    charge_core,
+    charge_grad,
+    4,
+    [v_in, r, c, time_s],
+    CH,
+    CH_L,
+    ["5.0", "1000.0", "1e-6", "1e-3"]
+);
 
 fn discharge_core(v: &[f64; 4]) -> Result<f64, Error> {
     result_ok(v[0] * libm::exp(-v[3] / (v[1] * v[2])))
@@ -445,8 +534,18 @@ pub fn rc_discharge_voltage(v_start: f64, r: f64, c: f64, time_s: f64) -> Result
     check_all(&[v_start, r, c, time_s], &DI, &CH_L)?;
     discharge_core(&[v_start, r, c, time_s])
 }
-forms!(rc_discharge_voltage_u, rc_discharge_voltage_propagate, rc_discharge_voltage, discharge_core,
-    discharge_grad, 4, [v_start, r, c, time_s], DI, CH_L, [5.0, 1000.0, 1e-6, 1e-3]);
+forms!(
+    rc_discharge_voltage_u,
+    rc_discharge_voltage_propagate,
+    rc_discharge_voltage,
+    discharge_core,
+    discharge_grad,
+    4,
+    [v_start, r, c, time_s],
+    DI,
+    CH_L,
+    ["5.0", "1000.0", "1e-6", "1e-3"]
+);
 
 const TV: [&str; 4] = ["v_in", "r", "c", "v_target"];
 const TV_L: [Limit; 4] = [FREE, POSITIVE, POSITIVE, FREE];
@@ -489,8 +588,18 @@ pub fn rc_time_to_voltage(v_in: f64, r: f64, c: f64, v_target: f64) -> Result<f6
     check_all(&[v_in, r, c, v_target], &TV, &TV_L)?;
     ttv_core(&[v_in, r, c, v_target])
 }
-forms!(rc_time_to_voltage_u, rc_time_to_voltage_propagate, rc_time_to_voltage, ttv_core, ttv_grad, 4,
-    [v_in, r, c, v_target], TV, TV_L, [5.0, 1000.0, 1e-6, 3.0]);
+forms!(
+    rc_time_to_voltage_u,
+    rc_time_to_voltage_propagate,
+    rc_time_to_voltage,
+    ttv_core,
+    ttv_grad,
+    4,
+    [v_in, r, c, v_target],
+    TV,
+    TV_L,
+    ["5.0", "1000.0", "1e-6", "3.0"]
+);
 
 // ---- Cutoff frequency, gain and phase -----------------------------------------------------------------------
 
@@ -518,8 +627,18 @@ pub fn rc_cutoff_hz(r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[r, c], &RC, &RC_L)?;
     fc_rc_core(&[r, c])
 }
-forms!(rc_cutoff_hz_u, rc_cutoff_hz_propagate, rc_cutoff_hz, fc_rc_core, fc_rc_grad, 2,
-    [r, c], RC, RC_L, [1000.0, 1e-6]);
+forms!(
+    rc_cutoff_hz_u,
+    rc_cutoff_hz_propagate,
+    rc_cutoff_hz,
+    fc_rc_core,
+    fc_rc_grad,
+    2,
+    [r, c],
+    RC,
+    RC_L,
+    ["1000.0", "1e-6"]
+);
 
 const RLC: [&str; 2] = ["r", "inductance_h"];
 
@@ -546,8 +665,18 @@ pub fn rl_cutoff_hz(r: f64, inductance_h: f64) -> Result<f64, Error> {
     check_all(&[r, inductance_h], &RLC, &RC_L)?;
     fc_rl_core(&[r, inductance_h])
 }
-forms!(rl_cutoff_hz_u, rl_cutoff_hz_propagate, rl_cutoff_hz, fc_rl_core, fc_rl_grad, 2,
-    [r, inductance_h], RLC, RC_L, [10.0, 0.01]);
+forms!(
+    rl_cutoff_hz_u,
+    rl_cutoff_hz_propagate,
+    rl_cutoff_hz,
+    fc_rl_core,
+    fc_rl_grad,
+    2,
+    [r, inductance_h],
+    RLC,
+    RC_L,
+    ["10.0", "0.01"]
+);
 
 const FRC: [&str; 3] = ["frequency_hz", "r", "c"];
 const FRC_L: [Limit; 3] = [NOT_NEGATIVE, POSITIVE, POSITIVE];
@@ -613,8 +742,18 @@ pub fn rc_lowpass_gain(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error> 
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     lp_gain_core(&[frequency_hz, r, c])
 }
-forms!(rc_lowpass_gain_u, rc_lowpass_gain_propagate, rc_lowpass_gain, lp_gain_core, lp_gain_grad, 3,
-    [frequency_hz, r, c], FRC, FRC_L, [100.0, 1000.0, 1e-6]);
+forms!(
+    rc_lowpass_gain_u,
+    rc_lowpass_gain_propagate,
+    rc_lowpass_gain,
+    lp_gain_core,
+    lp_gain_grad,
+    3,
+    [frequency_hz, r, c],
+    FRC,
+    FRC_L,
+    ["100.0", "1000.0", "1e-6"]
+);
 
 /// The gain `(f / fc) / sqrt(1 + (f / fc)^2)` of an RC high-pass filter, a number from 0 to 1.
 ///
@@ -633,8 +772,18 @@ pub fn rc_highpass_gain(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error>
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     hp_gain_core(&[frequency_hz, r, c])
 }
-forms!(rc_highpass_gain_u, rc_highpass_gain_propagate, rc_highpass_gain, hp_gain_core, hp_gain_grad, 3,
-    [frequency_hz, r, c], FRC, FRC_L, [100.0, 1000.0, 1e-6]);
+forms!(
+    rc_highpass_gain_u,
+    rc_highpass_gain_propagate,
+    rc_highpass_gain,
+    hp_gain_core,
+    hp_gain_grad,
+    3,
+    [frequency_hz, r, c],
+    FRC,
+    FRC_L,
+    ["100.0", "1000.0", "1e-6"]
+);
 
 /// The phase `-atan(f / fc)` (radian) of an RC low-pass filter, from 0 down to -pi/2.
 ///
@@ -653,8 +802,18 @@ pub fn rc_lowpass_phase_rad(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Er
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     lp_phase_core(&[frequency_hz, r, c])
 }
-forms!(rc_lowpass_phase_rad_u, rc_lowpass_phase_rad_propagate, rc_lowpass_phase_rad, lp_phase_core,
-    lp_phase_grad, 3, [frequency_hz, r, c], FRC, FRC_L, [100.0, 1000.0, 1e-6]);
+forms!(
+    rc_lowpass_phase_rad_u,
+    rc_lowpass_phase_rad_propagate,
+    rc_lowpass_phase_rad,
+    lp_phase_core,
+    lp_phase_grad,
+    3,
+    [frequency_hz, r, c],
+    FRC,
+    FRC_L,
+    ["100.0", "1000.0", "1e-6"]
+);
 
 /// The phase `atan(fc / f)` (radian) of an RC high-pass filter, from pi/2 down to 0.
 ///
@@ -673,8 +832,18 @@ pub fn rc_highpass_phase_rad(frequency_hz: f64, r: f64, c: f64) -> Result<f64, E
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     hp_phase_core(&[frequency_hz, r, c])
 }
-forms!(rc_highpass_phase_rad_u, rc_highpass_phase_rad_propagate, rc_highpass_phase_rad, hp_phase_core,
-    lp_phase_grad, 3, [frequency_hz, r, c], FRC, FRC_L, [100.0, 1000.0, 1e-6]);
+forms!(
+    rc_highpass_phase_rad_u,
+    rc_highpass_phase_rad_propagate,
+    rc_highpass_phase_rad,
+    hp_phase_core,
+    lp_phase_grad,
+    3,
+    [frequency_hz, r, c],
+    FRC,
+    FRC_L,
+    ["100.0", "1000.0", "1e-6"]
+);
 
 // ---- Resonance, quality factor and energy -------------------------------------------------------------------
 
@@ -704,8 +873,18 @@ pub fn lc_resonance_hz(inductance_h: f64, capacitance_f: f64) -> Result<f64, Err
     check_all(&[inductance_h, capacitance_f], &LC, &RC_L)?;
     lc_core(&[inductance_h, capacitance_f])
 }
-forms!(lc_resonance_hz_u, lc_resonance_hz_propagate, lc_resonance_hz, lc_core, lc_grad, 2,
-    [inductance_h, capacitance_f], LC, RC_L, [0.01, 1e-6]);
+forms!(
+    lc_resonance_hz_u,
+    lc_resonance_hz_propagate,
+    lc_resonance_hz,
+    lc_core,
+    lc_grad,
+    2,
+    [inductance_h, capacitance_f],
+    LC,
+    RC_L,
+    ["0.01", "1e-6"]
+);
 
 const QN: [&str; 3] = ["r", "inductance_h", "capacitance_f"];
 const QN_L: [Limit; 3] = [POSITIVE, POSITIVE, POSITIVE];
@@ -741,8 +920,18 @@ pub fn quality_factor_series(r: f64, inductance_h: f64, capacitance_f: f64) -> R
     check_all(&[r, inductance_h, capacitance_f], &QN, &QN_L)?;
     qs_core(&[r, inductance_h, capacitance_f])
 }
-forms!(quality_factor_series_u, quality_factor_series_propagate, quality_factor_series, qs_core,
-    qs_grad, 3, [r, inductance_h, capacitance_f], QN, QN_L, [10.0, 0.01, 1e-6]);
+forms!(
+    quality_factor_series_u,
+    quality_factor_series_propagate,
+    quality_factor_series,
+    qs_core,
+    qs_grad,
+    3,
+    [r, inductance_h, capacitance_f],
+    QN,
+    QN_L,
+    ["10.0", "0.01", "1e-6"]
+);
 
 /// The quality factor `R sqrt(C / L)` of a parallel RLC circuit, a number.
 ///
@@ -756,12 +945,26 @@ forms!(quality_factor_series_u, quality_factor_series_propagate, quality_factor_
 /// let q = ricemath_circuits::quality_factor_parallel(1000.0, 0.01, 1e-6).unwrap();
 /// assert!((q - 10.0).abs() < 1e-12);
 /// ```
-pub fn quality_factor_parallel(r: f64, inductance_h: f64, capacitance_f: f64) -> Result<f64, Error> {
+pub fn quality_factor_parallel(
+    r: f64,
+    inductance_h: f64,
+    capacitance_f: f64,
+) -> Result<f64, Error> {
     check_all(&[r, inductance_h, capacitance_f], &QN, &QN_L)?;
     qp_core(&[r, inductance_h, capacitance_f])
 }
-forms!(quality_factor_parallel_u, quality_factor_parallel_propagate, quality_factor_parallel, qp_core,
-    qp_grad, 3, [r, inductance_h, capacitance_f], QN, QN_L, [1000.0, 0.01, 1e-6]);
+forms!(
+    quality_factor_parallel_u,
+    quality_factor_parallel_propagate,
+    quality_factor_parallel,
+    qp_core,
+    qp_grad,
+    3,
+    [r, inductance_h, capacitance_f],
+    QN,
+    QN_L,
+    ["1000.0", "0.01", "1e-6"]
+);
 
 const BW: [&str; 2] = ["center_hz", "q"];
 
@@ -787,8 +990,18 @@ pub fn bandwidth_hz(center_hz: f64, q: f64) -> Result<f64, Error> {
     check_all(&[center_hz, q], &BW, &RC_L)?;
     bw_core(&[center_hz, q])
 }
-forms!(bandwidth_hz_u, bandwidth_hz_propagate, bandwidth_hz, bw_core, bw_grad, 2,
-    [center_hz, q], BW, RC_L, [1000.0, 10.0]);
+forms!(
+    bandwidth_hz_u,
+    bandwidth_hz_propagate,
+    bandwidth_hz,
+    bw_core,
+    bw_grad,
+    2,
+    [center_hz, q],
+    BW,
+    RC_L,
+    ["1000.0", "10.0"]
+);
 
 const EC: [&str; 2] = ["capacitance_f", "voltage"];
 const EC_L: [Limit; 2] = [NOT_NEGATIVE, FREE];
@@ -816,8 +1029,18 @@ pub fn capacitor_energy_j(capacitance_f: f64, voltage: f64) -> Result<f64, Error
     check_all(&[capacitance_f, voltage], &EC, &EC_L)?;
     energy_core(&[capacitance_f, voltage])
 }
-forms!(capacitor_energy_j_u, capacitor_energy_j_propagate, capacitor_energy_j, energy_core, energy_grad,
-    2, [capacitance_f, voltage], EC, EC_L, [1e-3, 10.0]);
+forms!(
+    capacitor_energy_j_u,
+    capacitor_energy_j_propagate,
+    capacitor_energy_j,
+    energy_core,
+    energy_grad,
+    2,
+    [capacitance_f, voltage],
+    EC,
+    EC_L,
+    ["1e-3", "10.0"]
+);
 
 /// The energy `L I^2 / 2` (joule) in an inductor of `inductance_h` (henry) at `current` (ampere).
 ///
@@ -834,8 +1057,18 @@ pub fn inductor_energy_j(inductance_h: f64, current: f64) -> Result<f64, Error> 
     check_all(&[inductance_h, current], &EL, &EC_L)?;
     energy_core(&[inductance_h, current])
 }
-forms!(inductor_energy_j_u, inductor_energy_j_propagate, inductor_energy_j, energy_core, energy_grad,
-    2, [inductance_h, current], EL, EC_L, [0.01, 2.0]);
+forms!(
+    inductor_energy_j_u,
+    inductor_energy_j_propagate,
+    inductor_energy_j,
+    energy_core,
+    energy_grad,
+    2,
+    [inductance_h, current],
+    EL,
+    EC_L,
+    ["0.01", "2.0"]
+);
 
 // ---- The best RC pair for a cutoff frequency ----------------------------------------------------------------
 
@@ -884,14 +1117,19 @@ pub fn rc_pair_for_cutoff(
         if !ideal.is_finite() {
             return;
         }
-        for r in neighbours(ideal.clamp(MIN_VALUE, MAX_VALUE), series).into_iter().flatten() {
+        for r in neighbours(ideal.clamp(MIN_VALUE, MAX_VALUE), series)
+            .into_iter()
+            .flatten()
+        {
             let err = (1.0 / (TAU * r * c * frequency_hz) - 1.0).abs();
             let better = match best {
                 None => true,
                 Some((be, bc, br)) => {
                     err < be - EQUAL
                         || ((err - be).abs() <= EQUAL
-                            && (c, r).partial_cmp(&(bc, br)).is_some_and(core::cmp::Ordering::is_lt))
+                            && (c, r)
+                                .partial_cmp(&(bc, br))
+                                .is_some_and(core::cmp::Ordering::is_lt))
                 }
             };
             if better {
@@ -899,7 +1137,6 @@ pub fn rc_pair_for_cutoff(
             }
         }
     });
-    best.map(|(_, c, r)| (r, c)).ok_or_else(|| {
-        Error::invalid("c_min_f", "leaves no series value from c_min_f to c_max_f")
-    })
+    best.map(|(_, c, r)| (r, c))
+        .ok_or_else(|| Error::invalid("c_min_f", "leaves no series value from c_min_f to c_max_f"))
 }

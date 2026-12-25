@@ -1,0 +1,7 @@
+name: rl_cutoff_hz
+signature: pub fn rl_cutoff_hz(r: f64, inductance_h: f64) -> Result<f64, Error>
+forms: [rl_cutoff_hz, rl_cutoff_hz_u, rl_cutoff_hz_propagate]
+units: ohm, H -> Hz
+valid_range: r and inductance finite and above 0
+errors: Error::Invalid naming the argument
+example: docs/pages/functions.md

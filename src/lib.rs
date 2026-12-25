@@ -66,7 +66,7 @@ pub use network::{
 pub use pairs::{PairKind, ResistorPair, divider_best_pair, resistor_best_pair};
 
 pub use reactance::{
-    bandwidth_hz, bandwidth_hz_propagate, bandwidth_hz_u, capacitor_energy_j,
+    Impedance, bandwidth_hz, bandwidth_hz_propagate, bandwidth_hz_u, capacitor_energy_j,
     capacitor_energy_j_propagate, capacitor_energy_j_u, impedance_rlc_parallel,
     impedance_rlc_parallel_propagate, impedance_rlc_parallel_u, impedance_rlc_series,
     impedance_rlc_series_propagate, impedance_rlc_series_u, inductor_energy_j,
@@ -79,11 +79,10 @@ pub use reactance::{
     rc_highpass_gain_propagate, rc_highpass_gain_u, rc_highpass_phase_rad,
     rc_highpass_phase_rad_propagate, rc_highpass_phase_rad_u, rc_lowpass_gain,
     rc_lowpass_gain_propagate, rc_lowpass_gain_u, rc_lowpass_phase_rad,
-    rc_lowpass_phase_rad_propagate, rc_lowpass_phase_rad_u, rc_pair_for_cutoff,
-    rc_time_constant, rc_time_constant_propagate, rc_time_constant_u, rc_time_to_voltage,
+    rc_lowpass_phase_rad_propagate, rc_lowpass_phase_rad_u, rc_pair_for_cutoff, rc_time_constant,
+    rc_time_constant_propagate, rc_time_constant_u, rc_time_to_voltage,
     rc_time_to_voltage_propagate, rc_time_to_voltage_u, reactance_capacitor,
     reactance_capacitor_propagate, reactance_capacitor_u, reactance_inductor,
     reactance_inductor_propagate, reactance_inductor_u, rl_cutoff_hz, rl_cutoff_hz_propagate,
     rl_cutoff_hz_u, rl_time_constant, rl_time_constant_propagate, rl_time_constant_u,
-    Impedance,
 };
