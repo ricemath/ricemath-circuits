@@ -17,7 +17,7 @@ TARGET = os.path.join(ROOT, "docs", "validation-report.json")
 def build():
     run = subprocess.run(
         ["cargo", "run", "--quiet", "--offline", "--locked", "--example", "validation_report"],
-        cwd=ROOT, capture_output=True, text=True)
+        cwd=ROOT, capture_output=True, text=True, check=False)
     if run.returncode != 0:
         sys.exit("validation report: example failed:\n" + run.stderr)
     functions = {}
