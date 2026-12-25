@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Gate check: version of CHANGELOG.md, CITATION.cff, .zenodo.json and NOTICE agrees with Cargo.toml."""
 import json
 import os

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write docs/validation-report.json: cases and largest relative error for each function.
 
 The numbers come from examples/validation_report.rs, which compares the library with the
