@@ -22,6 +22,12 @@ impl Measured<f64> {
     /// assert!(Measured::new(1.0, -1.0).is_err());
     /// assert_eq!(Measured::new(1.0, 0.5).unwrap().std_dev(), 0.5);
     /// ```
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measurednew`.
+    /// <!-- bib:end -->
     pub fn new(value: f64, std_dev: f64) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= 0.0 {
             Ok(Self { value, std_dev })
@@ -36,6 +42,12 @@ impl Measured<f64> {
     /// ```
     /// assert_eq!(ricemath_circuits::Measured::exact(4.7).std_dev(), 0.0);
     /// ```
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
+    /// <!-- bib:end -->
     #[must_use]
     pub const fn exact(value: f64) -> Self {
         Self {
@@ -47,12 +59,24 @@ impl Measured<f64> {
 
 impl<T: Copy> Measured<T> {
     /// The value.
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredvalue`.
+    /// <!-- bib:end -->
     #[must_use]
     pub const fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// <!-- bib:begin -->
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredstd_dev`.
+    /// <!-- bib:end -->
     #[must_use]
     pub const fn std_dev(&self) -> T {
         self.std_dev
@@ -211,6 +235,14 @@ pub struct Budget<T> {
 /// assert_eq!(m.value(), 1000.0);
 /// assert!((m.std_dev() - 28.867_513_459_481_287).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - JCGM (2008), JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM), clause 4.3.7, eq. (7). Read: direct. Role: formula.
+///
+/// Method: `docs/methods/uncertain.md#tolerance`.
+/// <!-- bib:end -->
 pub fn tolerance(value: f64, percent: f64) -> Result<Measured<f64>, Error> {
     if !value.is_finite() {
         return Err(Error::invalid("value", "must be finite"));

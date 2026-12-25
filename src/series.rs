@@ -102,6 +102,16 @@ fn above_checked(value: f64, series: Series) -> f64 {
 /// use ricemath_circuits::{Series, e_series_values};
 /// assert_eq!(e_series_values(Series::E6), &[100, 150, 220, 330, 470, 680]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+///
+/// Method: `docs/methods/series.md#e_series_values`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 #[must_use]
 pub const fn e_series_values(series: Series) -> &'static [u16] {
     match series {
@@ -128,6 +138,16 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
 /// use ricemath_circuits::{Series, e_series_below};
 /// assert_eq!(e_series_below(5000.0, Series::E12).unwrap(), 4700.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+///
+/// Method: `docs/methods/series.md#e_series_below`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     Ok(below_checked(value, series))
@@ -145,6 +165,16 @@ pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
 /// use ricemath_circuits::{Series, e_series_above};
 /// assert_eq!(e_series_above(4800.0, Series::E12).unwrap(), 5600.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+///
+/// Method: `docs/methods/series.md#e_series_above`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     Ok(above_checked(value, series))
@@ -162,6 +192,16 @@ pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
 /// use ricemath_circuits::{Series, nearest_e_series};
 /// assert_eq!(nearest_e_series(5000.0, Series::E12).unwrap(), 4700.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+///
+/// Method: `docs/methods/series.md#nearest_e_series`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     let below = below_checked(value, series);
@@ -183,6 +223,16 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
 /// assert!(is_e_series(4700.0, Series::E12));
 /// assert!(!is_e_series(4800.0, Series::E12));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+///
+/// Method: `docs/methods/series.md#is_e_series`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 #[must_use]
 pub fn is_e_series(value: f64, series: Series) -> bool {
     check_value(value).is_ok() && below_checked(value, series).to_bits() == value.to_bits()
@@ -197,6 +247,16 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 /// use ricemath_circuits::{Series, series_tolerance_percent};
 /// assert_eq!(series_tolerance_percent(Series::E24), 5.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+///
+/// Method: `docs/methods/series.md#series_tolerance_percent`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 #[must_use]
 pub const fn series_tolerance_percent(series: Series) -> f64 {
     match series {
@@ -288,6 +348,12 @@ fn step_u(
 /// let r = nearest_e_series_u(Measured::new(4700.0, 10.0).unwrap(), Series::E12).unwrap();
 /// assert_eq!((r.value, r.std_dev), (4700.0, 0.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `nearest_e_series`.
+/// <!-- bib:end -->
 pub fn nearest_e_series_u(
     value: Measured<f64>,
     series: Series,
@@ -306,6 +372,12 @@ pub fn nearest_e_series_u(
 /// let p = nearest_e_series_propagate(&[4700.0], &[0.0], None, Series::E12).unwrap();
 /// assert_eq!((p.output.value, p.gradient[0]), (4700.0, 0.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `nearest_e_series`.
+/// <!-- bib:end -->
 pub fn nearest_e_series_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],
@@ -326,6 +398,12 @@ pub fn nearest_e_series_propagate(
 /// let r = e_series_below_u(Measured::exact(5000.0), Series::E12).unwrap();
 /// assert_eq!(r.value, 4700.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `e_series_below`.
+/// <!-- bib:end -->
 pub fn e_series_below_u(
     value: Measured<f64>,
     series: Series,
@@ -344,6 +422,12 @@ pub fn e_series_below_u(
 /// let p = e_series_below_propagate(&[5000.0], &[0.0], None, Series::E12).unwrap();
 /// assert_eq!(p.output.value, 4700.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `e_series_below`.
+/// <!-- bib:end -->
 pub fn e_series_below_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],
@@ -364,6 +448,12 @@ pub fn e_series_below_propagate(
 /// let r = e_series_above_u(Measured::exact(4800.0), Series::E12).unwrap();
 /// assert_eq!(r.value, 5600.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `e_series_above`.
+/// <!-- bib:end -->
 pub fn e_series_above_u(
     value: Measured<f64>,
     series: Series,
@@ -382,6 +472,12 @@ pub fn e_series_above_u(
 /// let p = e_series_above_propagate(&[4800.0], &[0.0], None, Series::E12).unwrap();
 /// assert_eq!(p.output.value, 5600.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `e_series_above`.
+/// <!-- bib:end -->
 pub fn e_series_above_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],

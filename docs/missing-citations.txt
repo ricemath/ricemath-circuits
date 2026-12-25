@@ -1,57 +1,19 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-adc_code	next part
-adc_voltage	next part
-adc_voltage_propagate	next part
-adc_voltage_u	next part
-amplitude_ratio_from_db	next part
-awg_area_mm2	next part
-awg_diameter_mm	next part
-awg_from_diameter_mm	next part
-awg_from_diameter_mm_propagate	next part
-awg_from_diameter_mm_u	next part
-battery_life_h	next part
-capacitor_from_mark	next part
-db_from_amplitude_ratio	next part
-db_from_power_ratio	next part
-dbm_from_watt	next part
-divider_best_pair	next part
-e_series_above	next part
-e_series_above_propagate	next part
-e_series_above_u	next part
-e_series_below	next part
-e_series_below_propagate	next part
-e_series_below_u	next part
-e_series_values	next part
-identity	next part
-is_e_series	next part
-led_resistor	next part
-led_resistor_power_w	next part
-nearest_e_series	next part
-nearest_e_series_propagate	next part
-nearest_e_series_u	next part
-opamp_bandwidth_hz	next part
-opamp_gain_inverting	next part
-opamp_gain_noninverting	next part
-opamp_output_difference	next part
-power_ratio_from_db	next part
+capacitor_from_mark	standard not read
+e_series_above	standard not read
+e_series_above_propagate	standard not read
+e_series_above_u	standard not read
+e_series_below	standard not read
+e_series_below_propagate	standard not read
+e_series_below_u	standard not read
+e_series_values	standard not read
+is_e_series	standard not read
+nearest_e_series	standard not read
+nearest_e_series_propagate	standard not read
+nearest_e_series_u	standard not read
 rc_pair_for_cutoff	A plain scan of the series with no published source; no source was read.
-resistor_best_pair	next part
 resistor_color_code	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
 resistor_color_code_propagate	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
 resistor_color_code_u	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
 resistor_from_colors	IEC 60062 was not read; the band table is data in spec/color_codes.tsv.
-resistor_from_mark	next part
-series_tolerance_percent	next part
-timer_555_astable	next part
-timer_555_astable_propagate	next part
-timer_555_astable_u	next part
-timer_555_monostable	next part
-timer_555_parts	next part
-tolerance	next part
-watt_from_dbm	next part
-wire_resistance	next part
-wire_resistance_propagate	next part
-wire_resistance_u	next part
+resistor_from_mark	standard not read
+series_tolerance_percent	standard not read

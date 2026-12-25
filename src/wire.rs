@@ -35,6 +35,14 @@ fn diameter(n: f64) -> f64 {
 /// assert_eq!(awg_diameter_mm(36).unwrap(), 0.127);
 /// assert!((awg_diameter_mm(-3).unwrap() - 11.684).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - National Bureau of Standards (1966), Copper Wire Tables, Handbook 100, section 2.2. Read: direct. Role: constants.
+///
+/// Method: `docs/methods/wire.md#awg_diameter_mm`.
+/// <!-- bib:end -->
 pub fn awg_diameter_mm(gauge: i32) -> Result<f64, Error> {
     check_gauge(gauge)?;
     Ok(diameter(f64::from(gauge)))
@@ -52,6 +60,14 @@ pub fn awg_diameter_mm(gauge: i32) -> Result<f64, Error> {
 /// use ricemath_circuits::awg_area_mm2;
 /// assert!((awg_area_mm2(10).unwrap() - 5.26).abs() < 0.01);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - National Bureau of Standards (1966), Copper Wire Tables, Handbook 100, section 2.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/wire.md#awg_area_mm2`.
+/// <!-- bib:end -->
 pub fn awg_area_mm2(gauge: i32) -> Result<f64, Error> {
     let d = awg_diameter_mm(gauge)?;
     Ok(PI / 4.0 * d * d)
@@ -80,6 +96,14 @@ fn gauge_of(d: f64) -> f64 {
 /// use ricemath_circuits::awg_from_diameter_mm;
 /// assert!((awg_from_diameter_mm(0.127).unwrap() - 36.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - National Bureau of Standards (1966), Copper Wire Tables, Handbook 100, section 2.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/wire.md#awg_from_diameter_mm`.
+/// <!-- bib:end -->
 pub fn awg_from_diameter_mm(diameter_mm: f64) -> Result<f64, Error> {
     if !diameter_mm.is_finite() {
         return Err(Error::invalid("diameter_mm", "must be finite"));
@@ -121,6 +145,12 @@ fn near(
 /// let r = awg_from_diameter_mm_u(Measured::exact(0.127)).unwrap();
 /// assert_eq!(r.std_dev, 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `awg_from_diameter_mm`.
+/// <!-- bib:end -->
 pub fn awg_from_diameter_mm_u(
     diameter_mm: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
@@ -139,6 +169,12 @@ pub fn awg_from_diameter_mm_u(
 /// let p = awg_from_diameter_mm_propagate(&[0.127], &[0.001], None).unwrap();
 /// assert!(p.gradient[0] < 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `awg_from_diameter_mm`.
+/// <!-- bib:end -->
 pub fn awg_from_diameter_mm_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],
@@ -173,6 +209,14 @@ pub fn awg_from_diameter_mm_propagate(
 /// let r = wire_resistance(100.0, 1e-6, 1.7e-8).unwrap();
 /// assert!((r - 1.7).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (9.9), section 9.3. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/wire.md#wire_resistance`.
+/// <!-- bib:end -->
 pub fn wire_resistance(length_m: f64, area_m2: f64, resistivity_ohm_m: f64) -> Result<f64, Error> {
     if !length_m.is_finite() || length_m < 0.0 {
         return Err(Error::invalid(
@@ -212,6 +256,12 @@ pub fn wire_resistance(length_m: f64, area_m2: f64, resistivity_ohm_m: f64) -> R
 /// let r = wire_resistance_u(e(100.0), e(1e-6), e(1.7e-8)).unwrap();
 /// assert_eq!(r.std_dev, 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `wire_resistance`.
+/// <!-- bib:end -->
 pub fn wire_resistance_u(
     length_m: Measured<f64>,
     area_m2: Measured<f64>,
@@ -241,6 +291,12 @@ pub fn wire_resistance_u(
 /// assert_eq!(p.output.value, 4.0);
 /// assert_eq!(p.gradient, [2.0, -1.0, 0.5]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `wire_resistance`.
+/// <!-- bib:end -->
 pub fn wire_resistance_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],

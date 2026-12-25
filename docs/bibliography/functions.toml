@@ -520,6 +520,7 @@ refs = []
 ["timer_555_astable"]
 kind = "published"
 method = "docs/methods/led_timer.md#timer_555_astable"
+note = "The data sheet writes 0.693 and 1.44; the code uses the exact ln 2 and 1/ln 2."
 refs = [{ work = "ti2026", locator = "section 6.3.2", read = "direct", role = "formula" }]
 
 ["timer_555_astable_u"]
@@ -533,6 +534,7 @@ of = "timer_555_astable"
 ["timer_555_monostable"]
 kind = "published"
 method = "docs/methods/led_timer.md#timer_555_monostable"
+note = "The data sheet writes 1.1; the code uses ln 3 = 1.0986."
 refs = [{ work = "ti2026", locator = "section 6.3.1", read = "direct", role = "formula" }]
 
 ["timer_555_parts"]

@@ -71,6 +71,12 @@ fn ledp_grad(v: &[f64; 3]) -> [f64; 3] {
 /// let r = ricemath_circuits::led_resistor(5.0, 2.0, 0.02).unwrap();
 /// assert!((r - 150.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#led_resistor`.
+/// <!-- bib:end -->
 pub fn led_resistor(v_supply: f64, v_forward: f64, current_a: f64) -> Result<f64, Error> {
     check_all(&[v_supply, v_forward, current_a], &LED, &LED_L)?;
     led_core(&[v_supply, v_forward, current_a])
@@ -101,6 +107,12 @@ single!(
 /// let p = ricemath_circuits::led_resistor_power_w(5.0, 2.0, 0.02).unwrap();
 /// assert!((p - 0.06).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#led_resistor_power_w`.
+/// <!-- bib:end -->
 pub fn led_resistor_power_w(v_supply: f64, v_forward: f64, current_a: f64) -> Result<f64, Error> {
     check_all(&[v_supply, v_forward, current_a], &LED, &LED_L)?;
     ledp_core(&[v_supply, v_forward, current_a])
@@ -220,6 +232,14 @@ fn to_astable(o: [f64; 5]) -> Astable555 {
 /// let t = ricemath_circuits::timer_555_astable(1000.0, 10_000.0, 1e-6).unwrap();
 /// assert!((t.period_s - 0.021 * core::f64::consts::LN_2).abs() < 1e-15);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Texas Instruments (2026), xx555 Precision Timers, data sheet SLFS022K, section 6.3.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#timer_555_astable`.
+/// <!-- bib:end -->
 pub fn timer_555_astable(ra: f64, rb: f64, c: f64) -> Result<Astable555, Error> {
     check_all(&[ra, rb, c], &AST, &AST_L)?;
     let out = ast_out(&[ra, rb, c]);
@@ -240,6 +260,12 @@ pub fn timer_555_astable(ra: f64, rb: f64, c: f64) -> Result<Astable555, Error> 
 /// let r = timer_555_astable_u(Measured::exact(1e3), Measured::exact(1e4), Measured::exact(1e-6)).unwrap();
 /// assert_eq!(r[0].std_dev, 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `timer_555_astable`.
+/// <!-- bib:end -->
 pub fn timer_555_astable_u(
     ra: Measured<f64>,
     rb: Measured<f64>,
@@ -263,6 +289,12 @@ pub fn timer_555_astable_u(
 /// let p = ricemath_circuits::timer_555_astable_propagate(&[1e3, 1e4, 1e-6], &[0.0; 3], None).unwrap();
 /// assert!(p.jacobian[4][2] == 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `timer_555_astable`.
+/// <!-- bib:end -->
 pub fn timer_555_astable_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -293,6 +325,14 @@ fn mono_grad(v: &[f64; 2]) -> [f64; 2] {
 /// let t = ricemath_circuits::timer_555_monostable(10_000.0, 1e-6).unwrap();
 /// assert!((t - 0.010_986_122_886_681_098).abs() < 1e-15);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Texas Instruments (2026), xx555 Precision Timers, data sheet SLFS022K, section 6.3.1. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#timer_555_monostable`.
+/// <!-- bib:end -->
 pub fn timer_555_monostable(r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[r, c], &MONO, &MONO_L)?;
     mono_core(&[r, c])
@@ -328,6 +368,14 @@ single!(
 /// let (ra, rb) = timer_555_parts(1000.0, 0.6, Series::E12, 1e-7).unwrap();
 /// assert!(ra > 0.0 && rb > 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Texas Instruments (2026), xx555 Precision Timers, data sheet SLFS022K, section 6.3.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/led_timer.md#timer_555_parts`.
+/// <!-- bib:end -->
 pub fn timer_555_parts(
     frequency_hz: f64,
     duty: f64,
@@ -381,6 +429,12 @@ const NON: [&str; 2] = ["r_f", "r_g"];
 /// ```
 /// assert_eq!(ricemath_circuits::opamp_gain_inverting(10_000.0, 1000.0).unwrap(), -10.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#opamp_gain_inverting`.
+/// <!-- bib:end -->
 pub fn opamp_gain_inverting(r_f: f64, r_in: f64) -> Result<f64, Error> {
     check_all(&[r_f, r_in], &INV, &INV_L)?;
     inv_core(&[r_f, r_in])
@@ -410,6 +464,12 @@ single!(
 /// ```
 /// assert_eq!(ricemath_circuits::opamp_gain_noninverting(9000.0, 1000.0).unwrap(), 10.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#opamp_gain_noninverting`.
+/// <!-- bib:end -->
 pub fn opamp_gain_noninverting(r_f: f64, r_g: f64) -> Result<f64, Error> {
     check_all(&[r_f, r_g], &NON, &INV_L)?;
     non_core(&[r_f, r_g])
@@ -450,6 +510,12 @@ fn diff_grad(v: &[f64; 3]) -> [f64; 3] {
 /// ```
 /// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.5, 0.25).unwrap(), 2.5);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#opamp_output_difference`.
+/// <!-- bib:end -->
 pub fn opamp_output_difference(gain: f64, v_plus: f64, v_minus: f64) -> Result<f64, Error> {
     check_all(&[gain, v_plus, v_minus], &DIFF, &DIFF_L)?;
     diff_core(&[gain, v_plus, v_minus])
@@ -489,6 +555,12 @@ fn bw_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::opamp_bandwidth_hz(1e6, 10.0).unwrap(), 1e5);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#opamp_bandwidth_hz`.
+/// <!-- bib:end -->
 pub fn opamp_bandwidth_hz(gain_bandwidth_hz: f64, noise_gain: f64) -> Result<f64, Error> {
     check_all(&[gain_bandwidth_hz, noise_gain], &BW, &BW_L)?;
     bw_core(&[gain_bandwidth_hz, noise_gain])
@@ -561,6 +633,14 @@ fn wdb_grad(v: &[f64; 1]) -> [f64; 1] {
 /// ```
 /// assert!((ricemath_circuits::db_from_power_ratio(100.0).unwrap() - 20.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#db_from_power_ratio`.
+/// <!-- bib:end -->
 pub fn db_from_power_ratio(ratio: f64) -> Result<f64, Error> {
     check_all(&[ratio], &RATIO, &RATIO_L)?;
     dbp_core(&[ratio])
@@ -589,6 +669,14 @@ single!(
 /// ```
 /// assert!((ricemath_circuits::db_from_amplitude_ratio(10.0).unwrap() - 20.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#db_from_amplitude_ratio`.
+/// <!-- bib:end -->
 pub fn db_from_amplitude_ratio(ratio: f64) -> Result<f64, Error> {
     check_all(&[ratio], &RATIO, &RATIO_L)?;
     dba_core(&[ratio])
@@ -617,6 +705,14 @@ single!(
 /// ```
 /// assert!((ricemath_circuits::power_ratio_from_db(20.0).unwrap() - 100.0).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#power_ratio_from_db`.
+/// <!-- bib:end -->
 pub fn power_ratio_from_db(db: f64) -> Result<f64, Error> {
     check_all(&[db], &DB, &DB_L)?;
     prb_core(&[db])
@@ -645,6 +741,14 @@ single!(
 /// ```
 /// assert!((ricemath_circuits::amplitude_ratio_from_db(20.0).unwrap() - 10.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/led_timer.md#amplitude_ratio_from_db`.
+/// <!-- bib:end -->
 pub fn amplitude_ratio_from_db(db: f64) -> Result<f64, Error> {
     check_all(&[db], &DB, &DB_L)?;
     arb_core(&[db])
@@ -673,6 +777,14 @@ single!(
 /// ```
 /// assert!((ricemath_circuits::dbm_from_watt(1.0).unwrap() - 30.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/led_timer.md#dbm_from_watt`.
+/// <!-- bib:end -->
 pub fn dbm_from_watt(watt: f64) -> Result<f64, Error> {
     check_all(&[watt], &WATT, &RATIO_L)?;
     dbm_core(&[watt])
@@ -701,6 +813,14 @@ single!(
 /// ```
 /// assert!((ricemath_circuits::watt_from_dbm(30.0).unwrap() - 1.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - ITU-R (2015), Recommendation ITU-R V.574-5: Use of the decibel and the neper in telecommunications, section 1.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/led_timer.md#watt_from_dbm`.
+/// <!-- bib:end -->
 pub fn watt_from_dbm(dbm: f64) -> Result<f64, Error> {
     check_all(&[dbm], &DBM, &DB_L)?;
     wdb_core(&[dbm])
@@ -751,6 +871,12 @@ fn check_ref(v_ref: f64) -> Result<(), Error> {
 /// ```
 /// assert_eq!(ricemath_circuits::adc_code(2.5, 5.0, 10).unwrap(), 512);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#adc_code`.
+/// <!-- bib:end -->
 pub fn adc_code(v_in: f64, v_ref: f64, bits: u32) -> Result<u32, Error> {
     let levels = check_bits(bits)?;
     check_ref(v_ref)?;
@@ -784,6 +910,12 @@ fn check_adc(code: u32, v_ref: f64, bits: u32) -> Result<f64, Error> {
 /// ```
 /// assert_eq!(ricemath_circuits::adc_voltage(512, 5.0, 10).unwrap(), 2.5);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#adc_voltage`.
+/// <!-- bib:end -->
 pub fn adc_voltage(code: u32, v_ref: f64, bits: u32) -> Result<f64, Error> {
     let levels = check_adc(code, v_ref, bits)?;
     result_ok(f64::from(code) / levels * v_ref)
@@ -800,6 +932,12 @@ pub fn adc_voltage(code: u32, v_ref: f64, bits: u32) -> Result<f64, Error> {
 /// let r = adc_voltage_u(512, Measured::new(5.0, 0.01).unwrap(), 10).unwrap();
 /// assert!((r.std_dev - 0.005).abs() < 1e-15);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `adc_voltage`.
+/// <!-- bib:end -->
 pub fn adc_voltage_u(
     code: u32,
     v_ref: Measured<f64>,
@@ -818,6 +956,12 @@ pub fn adc_voltage_u(
 /// let p = ricemath_circuits::adc_voltage_propagate(512, 10, &[5.0], &[0.0], None).unwrap();
 /// assert_eq!(p.gradient[0], 0.5);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `adc_voltage`.
+/// <!-- bib:end -->
 pub fn adc_voltage_propagate(
     code: u32,
     bits: u32,
@@ -861,6 +1005,12 @@ fn bat_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::battery_life_h(2.0, 0.5).unwrap(), 4.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/led_timer.md#battery_life_h`.
+/// <!-- bib:end -->
 pub fn battery_life_h(capacity_ah: f64, current_a: f64) -> Result<f64, Error> {
     check_all(&[capacity_ah, current_a], &BAT, &BW_L)?;
     bat_core(&[capacity_ah, current_a])
