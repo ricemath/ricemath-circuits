@@ -88,4 +88,19 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
 if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
+echo "== Java binding: generated files, javac, tests, javadoc"
+python3 -I java/gen/gen_java.py --check
+for tool in javac java javadoc; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is not installed (a JDK of version 22 or newer is required); install it and run again" >&2; exit 1; }
+done
+JAVA_CLASSES="$CAPI_TMP/java-classes"
+mkdir -p "$JAVA_CLASSES" "$CAPI_TMP/java-doc"
+javac -Xlint:all -Werror --release 22 -d "$JAVA_CLASSES" $(find java/src -name '*.java')
+JAVA_LIB="$PWD/target/debug/libricemath_circuits_capi.so"
+for test in CoverageTest ReplayTest ErrorTest ThreadTest ExampleTest; do
+    java --enable-native-access=ALL-UNNAMED -Dricemath.circuits.lib="$JAVA_LIB" -cp "$JAVA_CLASSES" "com.ricemath.circuits.$test"
+done
+env -u RICEMATH_CIRCUITS_LIB java --enable-native-access=ALL-UNNAMED -cp "$JAVA_CLASSES" com.ricemath.circuits.LoaderTest
+javadoc -quiet -Xdoclint:all --release 22 -d "$CAPI_TMP/java-doc" $(find java/src/main -name '*.java') > "$CAPI_TMP/javadoc.txt" 2>&1 || { cat "$CAPI_TMP/javadoc.txt"; exit 1; }
+if grep -qi "warning" "$CAPI_TMP/javadoc.txt"; then cat "$CAPI_TMP/javadoc.txt"; echo "javadoc: warnings found" >&2; exit 1; fi
 printf '\nGATE GREEN\n'
