@@ -185,7 +185,6 @@ sub _put {
 
 sub _group {
     my ( $keep, $spec, $value ) = @_;
-    $ERROR->throw( 1, 'values', 'needs [values, std_devs, correlation]' ) if ref $value ne 'ARRAY' || @{$value} != 3;
     my ( $values, $devs, $corr ) = @{$value};
     my $size = $spec->{count};
     my ( $pv, $nv ) = _doubles( $keep, $values, 'values' );
@@ -269,13 +268,21 @@ sub call {
     my ( $name, $text, @given ) = @_;
     my $sig = _parse($text);
     my @expect = @{ $sig->{args} };
-    $ERROR->throw( 1, 'arguments', 'needs ' . scalar(@expect) . ' arguments, got ' . scalar(@given) )
-        if @given != @expect;
+    my $group  = grep { $_->{t} eq 'group' } @expect;
+    my $low    = @expect + 1 * $group;
+    my $high   = @expect + 2 * $group;
+    $ERROR->throw( 1, 'arguments', "needs $low to $high arguments, got " . scalar(@given) )
+        if $group ? ( @given < $low || @given > $high ) : @given != $low;
     my ( @keep, @c_args, %named );
-    for my $i ( 0 .. $#expect ) {
-        my $spec = $expect[$i];
-        $named{ $spec->{n} } = $given[$i];
-        push @c_args, $spec->{t} eq 'group' ? _group( \@keep, $spec, $given[$i] ) : _put( \@keep, $spec, $given[$i] );
+    for my $spec (@expect) {
+        if ( $spec->{t} eq 'group' ) {
+            my @three = splice @given, 0, 3;
+            push @c_args, _group( \@keep, $spec, \@three );
+            next;
+        }
+        my $value = shift @given;
+        $named{ $spec->{n} } = $value;
+        push @c_args, _put( \@keep, $spec, $value );
     }
     my @outs;
     for my $spec ( @{ $sig->{outs} } ) {
@@ -303,6 +310,26 @@ sub call {
     return @result;
 }
 
+# The values of an E series: the C function writes into a buffer of 192 numbers.
+sub e_series_values {
+    my ($series) = @_;
+    my $code     = _index( $series, 'series', \@SERIES );
+    my $out      = "\0" x 384;
+    my $needed   = "\0" x 8;
+    my $detail   = "\0" x 132;
+    my ($p_out)    = scalar_to_pointer($out);
+    my ($p_needed) = scalar_to_pointer($needed);
+    my ($p_detail) = scalar_to_pointer($detail);
+    my $function = $function{rm_circuits_e_series_values} //=
+        _ffi()->function( 'rm_circuits_e_series_values' => [ 'sint32', 'opaque', 'size_t', 'opaque', 'opaque' ] => 'sint32' );
+    my $status = $function->call( $code, $p_out, 192, $p_needed, $p_detail );
+    if ( $status != 0 ) {
+        my ( undef, $argument, $reason ) = unpack 'l Z32 Z96', $detail;
+        $ERROR->throw( $status, $argument, $reason );
+    }
+    return [ unpack 'S' . unpack( 'Q', $needed ), $out ];
+}
+
 1;
 
 __END__
@@ -327,5 +354,11 @@ module, or from the system library path (the name C<ricemath_circuits_capi>).
 C<call($name, $signature, @arguments)> calls the C function C<rm_circuits_$name>. The signature is a text
 such as C<"v_in:f64 v_ref:f64 bits:u32 E<gt> out:u32"> that the generated wrapper passes. It returns the
 one output, or the list of outputs.
+
+=cut
+
+=head2 e_series_values
+
+C<e_series_values($series)> returns the values of a series as an array reference of integers.
 
 =cut
