@@ -276,7 +276,6 @@ static void f_capacitor_from_mark(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     char *t0;
-    
     n = 1; src = in[0];
     (void)shape("capacitor_from_mark", names, 1, nrhs, in, &n); n = 1;
     if (!mxIsChar(in[0])) { bad("capacitor_from_mark", "text", "must be text"); }
@@ -300,7 +299,6 @@ static void f_capacitors_parallel(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     size_t len0; const double *v0;
-    
     n = 1; src = in[0];
     (void)shape("capacitors_parallel", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);
@@ -324,7 +322,6 @@ static void f_capacitors_series(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     size_t len0; const double *v0;
-    
     n = 1; src = in[0];
     (void)shape("capacitors_series", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);
@@ -942,7 +939,6 @@ static void f_parallel(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     size_t len0; const double *v0;
-    
     n = 1; src = in[0];
     (void)shape("parallel", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);
@@ -969,7 +965,6 @@ static void f_parallel_exact(int nrhs, const mxArray **in, mxArray **res) {
     mxArray *a1; double *p1;
     size_t len0; const double *v0;
     uint64_t *w0;
-    
     n = 1; src = in[0];
     (void)shape("parallel_exact", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);
@@ -1449,7 +1444,6 @@ static void f_resistor_from_colors(int nrhs, const mxArray **in, mxArray **res) 
     mxArray *a3; double *p3;
     size_t len0; const double *v0;
     int32_t *w0;
-    
     n = 1; src = in[0];
     (void)shape("resistor_from_colors", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);
@@ -1486,7 +1480,6 @@ static void f_resistor_from_mark(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     char *t0;
-    
     n = 1; src = in[0];
     (void)shape("resistor_from_mark", names, 1, nrhs, in, &n); n = 1;
     if (!mxIsChar(in[0])) { bad("resistor_from_mark", "text", "must be text"); }
@@ -1554,7 +1547,6 @@ static void f_series(int nrhs, const mxArray **in, mxArray **res) {
     double o0;
     mxArray *a0; double *p0;
     size_t len0; const double *v0;
-    
     n = 1; src = in[0];
     (void)shape("series", names, 1, nrhs, in, &n); n = 1;
     len0 = mxGetNumberOfElements(in[0]);

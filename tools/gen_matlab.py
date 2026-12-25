@@ -19,11 +19,6 @@ PACKAGE = MATLAB / "+ricemath" / "+circuits"
 GATEWAY = MATLAB / "src" / "ricemath_circuits_mex.c"
 PAGE = MATLAB / "README.md"
 
-KINDS = ["invalid", "length", "overflow", "null", "internal"]
-SERIES_NUMBERS = [3, 6, 12, 24, 48, 96, 192]
-PRIM = {"double": "double", "int32_t": "double", "uint32_t": "double", "uint64_t": "double",
-        "uint16_t": "double", "size_t": "double"}
-
 DESC = {
     "adc_code": "Converts a voltage to the code of an ideal converter.",
     "adc_voltage": "Converts a converter code to the voltage at the lower edge of the code.",
@@ -193,6 +188,8 @@ def parse_header(text):
         for part in m.group(2).split(","):
             part = part.strip()
             mm = re.fullmatch(r"(const )?([\w ]+?)\s*(\*?)\s*(\w+)", part)
+            if mm is None:
+                raise ValueError(f"cannot parse parameter: {part}")
             params.append((bool(mm.group(1)), mm.group(2).strip(), bool(mm.group(3)), mm.group(4)))
         funcs.append((m.group(1), params[:-1]))
     return structs, funcs
@@ -238,8 +235,7 @@ def build_out(name, outs, structs):
     return decl, call, fields
 
 
-def gateway(structs, funcs):
-    out = ['''/* ricemath_circuits_mex.c: MEX gateway of the MATLAB and Octave package over capi/.
+PRELUDE = '''/* ricemath_circuits_mex.c: MEX gateway of the MATLAB and Octave package over capi/.
  * Written by tools/gen_matlab.py. Do not edit by hand.
  * Call: ricemath_circuits_mex("name", arg1, arg2, ...). Arrays work element by element. */
 #include <math.h>
@@ -311,123 +307,10 @@ static mxArray *make(const mxArray *src, size_t n) {
     return n == 1 ? mxCreateDoubleScalar(0.0)
                   : mxCreateNumericArray(mxGetNumberOfDimensions(src), mxGetDimensions(src), mxDOUBLE_CLASS, mxREAL);
 }
-''']
-    table = []
-    for name, params in funcs:
-        if re.search(r"_(u|propagate)$", name):
-            continue
-        inputs, outs = classify(name, params, structs)
-        table.append(name)
-        names = ", ".join(f'"{a}"' for _, a, _ in inputs)
-        body = [f"static void f_{name}(int nrhs, const mxArray **in, mxArray **res) {{",
-                f"    static const char *const names[] = {{{names}}};"]
-        if name == "resistor_color_code":
-            body += ['    size_t n; int32_t o[8]; rm_circuits_detail_t d; size_t b, k; mxArray *r; double *p;',
-                     '    (void)shape("resistor_color_code", names, 3, nrhs, in, &n);',
-                     '    b = (size_t)whole("resistor_color_code", "bands", mxGetScalar(in[2]), 0, 5);',
-                     '    memset(&d, 0, sizeof d);',
-                     '    {',
-                     '        int32_t st = rm_circuits_resistor_color_code(mxGetScalar(in[0]), mxGetScalar(in[1]), b, o, &d);',
-                     '        if (st) { fail(st, &d); }',
-                     '    }',
-                     '    r = mxCreateDoubleMatrix(1, (mwSize)b, mxREAL); p = mxGetPr(r);',
-                     '    for (k = 0; k < b; k++) { p[k] = (double)o[k]; }',
-                     '    res[0] = r;', "}\n"]
-            out += ["\n".join(body)]
-            continue
-        if name == "e_series_values":
-            body += ['    size_t n, needed = 0, k; uint16_t o[256]; rm_circuits_detail_t d; mxArray *r; double *p;',
-                     '    (void)shape("e_series_values", names, 1, nrhs, in, &n);',
-                     '    memset(&d, 0, sizeof d);',
-                     '    {',
-                     '        int32_t st = rm_circuits_e_series_values(series_index("e_series_values", mxGetScalar(in[0])), o, 256, &needed, &d);',
-                     '        if (st) { fail(st, &d); }',
-                     '    }',
-                     '    r = mxCreateDoubleMatrix(1, (mwSize)needed, mxREAL); p = mxGetPr(r);',
-                     '    for (k = 0; k < needed; k++) { p[k] = (double)o[k]; }',
-                     '    res[0] = r;', "}\n"]
-            out += ["\n".join(body)]
-            continue
-        decl, call, fields = build_out(name, outs, structs)
-        single = len(fields) == 1 and fields[0][0] == "out"
-        vec = [x for x in inputs if x[0] != "num"]
-        args, pre = [], []
-        for idx, (kind, arg, ctype) in enumerate(inputs):
-            if kind == "num":
-                if arg == "series":
-                    args.append(f'series_index("{name}", x{idx})')
-                elif ctype == "double":
-                    args.append(f"x{idx}")
-                else:
-                    lo, hi = ("-1e9", "1e9") if ctype == "int32_t" else ("0", "4294967295.0")
-                    args.append(f'({ctype})whole("{name}", "{arg}", x{idx}, {lo}, {hi})')
-            elif kind == "text":
-                pre.append(f'    if (!mxIsChar(in[{idx}])) {{ bad("{name}", "{arg}", "must be text"); }}')
-                pre.append(f"    t{idx} = mxArrayToString(in[{idx}]);")
-                args += [f"(const uint8_t *)t{idx}", f"strlen(t{idx})"]
-            else:
-                pre.append(f"    len{idx} = mxGetNumberOfElements(in[{idx}]);")
-                pre.append(f"    v{idx} = (const double *)mxGetPr(in[{idx}]);")
-                if ctype == "double":
-                    args += [f"v{idx}", f"len{idx}"]
-                else:
-                    pre.append(f"    w{idx} = ({ctype} *)mxMalloc((len{idx} + 1) * sizeof({ctype}));")
-                    pre.append(f'    for (k = 0; k < len{idx}; k++) {{ w{idx}[k] = ({ctype})whole("{name}", "{arg}", v{idx}[k], 0, 1e18); }}')
-                    args += [f"w{idx}", f"len{idx}"]
-        for idx, (kind, arg, ctype) in enumerate(inputs):
-            if kind == "num":
-                pre.insert(0, f"    double x{idx};")
-        body.append("    size_t n, k;")
-        body.append("    const mxArray *src;")
-        body.append("    rm_circuits_detail_t d;")
-        body.append("    int32_t st;")
-        body += [f"    {x}" for x in decl]
-        nf = len(fields)
-        for f in range(nf):
-            body.append(f"    mxArray *a{f}; double *p{f};")
-        for idx, (kind, arg, ctype) in enumerate(inputs):
-            if kind == "text":
-                body.append(f"    char *t{idx};")
-            elif kind == "vec":
-                body.append(f"    size_t len{idx}; const double *v{idx};")
-                if ctype != "double":
-                    body.append(f"    {ctype} *w{idx};")
-        # inputs that are numbers, with an element loop
-        nums = [(i, x) for i, x in enumerate(inputs) if x[0] == "num"]
-        body = [b for b in body if not b.startswith("    double x")]
-        body.append(f"    {'double ' + ', '.join('x%d' % i for i, _ in nums) + ';' if nums else ''}")
-        if vec:
-            body.append("    n = 1; src = in[0];")
-            body.append(f'    (void)shape("{name}", names, {len(inputs)}, nrhs, in, &n); n = 1;')
-        else:
-            body.append(f'    src = shape("{name}", names, {len(inputs)}, nrhs, in, &n);')
-        body += [b for b in pre if not b.startswith("    double x")]
-        for f in range(nf):
-            body.append(f"    a{f} = make(src, n); p{f} = mxGetPr(a{f});")
-        body.append("    for (k = 0; k < n; k++) {")
-        for i, _ in nums:
-            body.append(f"        x{i} = mxGetPr(in[{i}])[mxGetNumberOfElements(in[{i}]) == 1 ? 0 : k];")
-        body.append("        memset(&d, 0, sizeof d);")
-        body.append(f"        st = rm_circuits_{name}({', '.join(args + call)}, &d);")
-        body.append("        if (st) { fail(st, &d); }")
-        for f, (_, expr) in enumerate(fields):
-            body.append(f"        p{f}[k] = (double){expr};")
-        body.append("    }")
-        if single:
-            body.append("    res[0] = a0;")
-        else:
-            fl = ", ".join(f'"{f}"' for f, _ in fields)
-            body.append(f"    {{ static const char *f[] = {{{fl}}}; mxArray *s = mxCreateStructMatrix(1, 1, {nf}, f);")
-            for f in range(nf):
-                body.append(f'      mxSetField(s, 0, f[{f}], a{f});')
-            body.append("      res[0] = s; }")
-        body.append("}\n")
-        out.append("\n".join(body))
-    out.append("typedef void (*handler)(int, const mxArray **, mxArray **);")
-    out.append("static const struct { const char *name; handler fn; } TABLE[] = {")
-    out += [f'    {{"{n}", f_{n}}},' for n in table]
-    out.append("};\n")
-    out.append('''void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+'''
+
+
+MEX_FUNCTION = '''void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char *name;
     size_t i;
     (void)nlhs;
@@ -443,8 +326,158 @@ static mxArray *make(const mxArray *src, size_t n) {
     }
     mexErrMsgIdAndTxt("ricemath:circuits:arguments", "unknown function %s", name);
 }
-''')
+'''
+
+
+
+def _special_resistor(body):
+    body += ['    size_t n; int32_t o[8]; rm_circuits_detail_t d; size_t b, k; mxArray *r; double *p;',
+             '    (void)shape("resistor_color_code", names, 3, nrhs, in, &n);',
+             '    b = (size_t)whole("resistor_color_code", "bands", mxGetScalar(in[2]), 0, 5);',
+             '    memset(&d, 0, sizeof d);',
+             '    {',
+             '        int32_t st = rm_circuits_resistor_color_code(mxGetScalar(in[0]), mxGetScalar(in[1]), b, o, &d);',
+             '        if (st) { fail(st, &d); }',
+             '    }',
+             '    r = mxCreateDoubleMatrix(1, (mwSize)b, mxREAL); p = mxGetPr(r);',
+             '    for (k = 0; k < b; k++) { p[k] = (double)o[k]; }',
+             '    res[0] = r;', "}\n"]
+
+
+def _special_series(body):
+    body += ['    size_t n, needed = 0, k; uint16_t o[256]; rm_circuits_detail_t d; mxArray *r; double *p;',
+             '    (void)shape("e_series_values", names, 1, nrhs, in, &n);',
+             '    memset(&d, 0, sizeof d);',
+             '    {',
+             '        int32_t st = rm_circuits_e_series_values(series_index("e_series_values", mxGetScalar(in[0])), o, 256, &needed, &d);',
+             '        if (st) { fail(st, &d); }',
+             '    }',
+             '    r = mxCreateDoubleMatrix(1, (mwSize)needed, mxREAL); p = mxGetPr(r);',
+             '    for (k = 0; k < needed; k++) { p[k] = (double)o[k]; }',
+             '    res[0] = r;', "}\n"]
+
+
+SPECIAL = {"resistor_color_code": _special_resistor, "e_series_values": _special_series}
+
+
+def _num_arg(name, arg, ctype, idx):
+    if arg == "series":
+        return f'series_index("{name}", x{idx})'
+    if ctype == "double":
+        return f"x{idx}"
+    lo, hi = ("-1e9", "1e9") if ctype == "int32_t" else ("0", "4294967295.0")
+    return f'({ctype})whole("{name}", "{arg}", x{idx}, {lo}, {hi})'
+
+
+def _vec_arg(name, arg, ctype, idx):
+    pre = [f"    len{idx} = mxGetNumberOfElements(in[{idx}]);",
+           f"    v{idx} = (const double *)mxGetPr(in[{idx}]);"]
+    if ctype == "double":
+        return pre, [f"v{idx}", f"len{idx}"]
+    pre.append(f"    w{idx} = ({ctype} *)mxMalloc((len{idx} + 1) * sizeof({ctype}));")
+    pre.append(f'    for (k = 0; k < len{idx}; k++) {{ w{idx}[k] = ({ctype})whole("{name}", "{arg}", v{idx}[k], 0, 1e18); }}')
+    return pre, [f"w{idx}", f"len{idx}"]
+
+
+def _text_arg(name, arg, idx):
+    pre = [f'    if (!mxIsChar(in[{idx}])) {{ bad("{name}", "{arg}", "must be text"); }}',
+           f"    t{idx} = mxArrayToString(in[{idx}]);"]
+    return pre, [f"(const uint8_t *)t{idx}", f"strlen(t{idx})"]
+
+
+def _input_args(name, inputs):
+    args, pre = [], []
+    for idx, (kind, arg, ctype) in enumerate(inputs):
+        if kind == "num":
+            args.append(_num_arg(name, arg, ctype, idx))
+        elif kind == "text":
+            p, a = _text_arg(name, arg, idx)
+            pre += p
+            args += a
+        else:
+            p, a = _vec_arg(name, arg, ctype, idx)
+            pre += p
+            args += a
+    return args, pre
+
+
+def _input_decls(inputs):
+    decls = []
+    for idx, (kind, _arg, ctype) in enumerate(inputs):
+        if kind == "text":
+            decls.append(f"    char *t{idx};")
+        elif kind == "vec":
+            decls.append(f"    size_t len{idx}; const double *v{idx};")
+            if ctype != "double":
+                decls.append(f"    {ctype} *w{idx};")
+    return decls
+
+
+def _result_tail(fields, single):
+    if single:
+        return ["    res[0] = a0;"]
+    nf = len(fields)
+    fl = ", ".join(f'"{f}"' for f, _ in fields)
+    tail = [f"    {{ static const char *f[] = {{{fl}}}; mxArray *s = mxCreateStructMatrix(1, 1, {nf}, f);"]
+    tail += [f'      mxSetField(s, 0, f[{f}], a{f});' for f in range(nf)]
+    tail.append("      res[0] = s; }")
+    return tail
+
+
+def _generic(name, inputs, outs, structs, body):
+    decl, call, fields = build_out(name, outs, structs)
+    single = len(fields) == 1 and fields[0][0] == "out"
+    vec = [x for x in inputs if x[0] != "num"]
+    args, pre = _input_args(name, inputs)
+    nums = [i for i, x in enumerate(inputs) if x[0] == "num"]
+    nf = len(fields)
+    body += ["    size_t n, k;", "    const mxArray *src;", "    rm_circuits_detail_t d;", "    int32_t st;"]
+    body += [f"    {x}" for x in decl]
+    body += [f"    mxArray *a{f}; double *p{f};" for f in range(nf)]
+    body += _input_decls(inputs)
+    if nums:
+        body.append("    double " + ", ".join(f"x{i}" for i in nums) + ";")
+    if vec:
+        body.append("    n = 1; src = in[0];")
+        body.append(f'    (void)shape("{name}", names, {len(inputs)}, nrhs, in, &n); n = 1;')
+    else:
+        body.append(f'    src = shape("{name}", names, {len(inputs)}, nrhs, in, &n);')
+    body += pre
+    body += [f"    a{f} = make(src, n); p{f} = mxGetPr(a{f});" for f in range(nf)]
+    body.append("    for (k = 0; k < n; k++) {")
+    body += [f"        x{i} = mxGetPr(in[{i}])[mxGetNumberOfElements(in[{i}]) == 1 ? 0 : k];" for i in nums]
+    body.append("        memset(&d, 0, sizeof d);")
+    body.append(f"        st = rm_circuits_{name}({', '.join(args + call)}, &d);")
+    body.append("        if (st) { fail(st, &d); }")
+    body += [f"        p{f}[k] = (double){expr};" for f, (_, expr) in enumerate(fields)]
+    body.append("    }")
+    body += _result_tail(fields, single)
+    body.append("}\n")
+
+
+def gateway(structs, funcs):
+    out = [PRELUDE]
+    table = []
+    for name, _params in funcs:
+        if re.search(r"_(u|propagate)$", name):
+            continue
+        inputs, outs = classify(name, _params, structs)
+        table.append(name)
+        names = ", ".join(f'"{a}"' for _, a, _ in inputs)
+        body = [f"static void f_{name}(int nrhs, const mxArray **in, mxArray **res) {{",
+                f"    static const char *const names[] = {{{names}}};"]
+        if name in SPECIAL:
+            SPECIAL[name](body)
+        else:
+            _generic(name, inputs, outs, structs, body)
+        out.append("\n".join(body))
+    out.append("typedef void (*handler)(int, const mxArray **, mxArray **);")
+    out.append("static const struct { const char *name; handler fn; } TABLE[] = {")
+    out += [f'    {{"{n}", f_{n}}},' for n in table]
+    out.append("};\n")
+    out.append(MEX_FUNCTION)
     return "\n".join(out), table
+
 
 
 def example_args(name, inputs):
@@ -487,8 +520,8 @@ def page(funcs, structs):
              "and timers. Every function is in the package `ricemath.circuits`.", "",
              "## Install", "",
              "1. Build the library of the C interface: `cargo build --release -p ricemath-circuits-capi`.",
-             "2. In Octave, build the gateway: `mkoctfile --mex -Icapi/include -o matlab/ricemath_circuits_mex.mex "
-             "matlab/src/ricemath_circuits_mex.c target/release/libricemath_circuits_capi.a -lm -lpthread -ldl`.",
+             ("2. In Octave, build the gateway: `mkoctfile --mex -Icapi/include -o matlab/ricemath_circuits_mex.mex "
+              "matlab/src/ricemath_circuits_mex.c target/release/libricemath_circuits_capi.a -lm -lpthread -ldl`."),
              "3. Add the folder `matlab` to the path: `addpath('matlab')`.", "",
              "Run `tools/gate.sh` to build and test everything.", "",
              "## Example", "",
