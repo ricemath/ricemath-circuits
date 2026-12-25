@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate builds the library for `thumbv7em-none-eabihf` and runs its tests as AArch64 code under `qemu-aarch64`.
 - Initial dependency-free crate seed, documented identity function and offline gate.
 - Types `Measured`, `Uncertain`, `Error`, `tolerance`, and the E series (E3 to E192) with nearest, below, above and membership functions.
 - Resistor colour codes, number marks (`resistor_from_mark`, `capacitor_from_mark`) and AWG wire gauge functions with `wire_resistance`.
@@ -12,3 +13,4 @@
 - npm package `@ricemath/circuits` in `wasm/` (crate `ricemath-circuits-wasm` and `wasm/js/`, not published): a wasm file without wasm-bindgen, camelCase functions, `bigint` for big integers, a `CircuitsError` with kind, argument and reason, and work memory given back after each call.
 - Python package `pyrmathcircuits` in `python/` (not published): `ctypes` calls to the C library, one function for each Rust function with the Rust names, type hints and docstrings, `_u` and `_propagate` forms, iterators for the E series, and a `CircuitsError` (a `ValueError`) with kind, name and reason.
 - Java package `com.ricemath.circuits` in `java/` (not published): Foreign Function and Memory API calls to the C library, one method for each C function, records for structure results, `CircuitsException` with kind, argument and reason, and tests run by the gate.
+- Fortran module `ricemath_circuits` in `fortran/` (fpm, `iso_c_binding`, not published): an interface for each C function, plain routines with a status, tests that replay `tests/data`, and a gate step.

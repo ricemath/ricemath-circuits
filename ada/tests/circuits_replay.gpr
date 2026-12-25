@@ -1,0 +1,11 @@
+with "../ricemath_circuits.gpr";
+project Circuits_Replay is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj_replay";
+   for Exec_Dir use "obj_replay";
+   for Main use ("circuits_replay.adb");
+   for Create_Missing_Dirs use "True";
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-O0");
+   end Compiler;
+end Circuits_Replay;
