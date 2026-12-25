@@ -102,14 +102,22 @@ impl Xloper12 {
     #[must_use]
     pub fn as_err(&self) -> Option<i32> {
         // SAFETY: the type says that the value is an error code.
-        (self.xltype & 0x0fff == XLTYPE_ERR).then(|| unsafe { self.val.err })
+        if self.xltype & 0x0fff == XLTYPE_ERR {
+            Some(unsafe { self.val.err })
+        } else {
+            None
+        }
     }
 
     /// The number of a number value, or `None`.
     #[must_use]
     pub fn as_num(&self) -> Option<f64> {
         // SAFETY: the type says that the value is a number.
-        (self.xltype & 0x0fff == XLTYPE_NUM).then(|| unsafe { self.val.num })
+        if self.xltype & 0x0fff == XLTYPE_NUM {
+            Some(unsafe { self.val.num })
+        } else {
+            None
+        }
     }
 }
 
@@ -166,7 +174,7 @@ fn bad_value(argument: &str, reason: &str) -> Failure {
 ///
 /// # Errors
 /// `#VALUE!` when the argument is null, missing, or not a number.
-pub fn number(p: *const Xloper12, name: &'static str) -> Result<f64, Failure> {
+pub(crate) fn number(p: *const Xloper12, name: &'static str) -> Result<f64, Failure> {
     // SAFETY: Excel gives a valid pointer or the caller of the table gives null; null is handled here.
     let Some(x) = (unsafe { p.as_ref() }) else {
         return Err(bad_value(name, "is missing"));
@@ -179,7 +187,7 @@ pub fn number(p: *const Xloper12, name: &'static str) -> Result<f64, Failure> {
 ///
 /// # Errors
 /// `#VALUE!` when the argument is not a number or not a whole number.
-pub fn whole(p: *const Xloper12, name: &'static str) -> Result<i32, Failure> {
+pub(crate) fn whole(p: *const Xloper12, name: &'static str) -> Result<i32, Failure> {
     let x = number(p, name)?;
     if x.fract() == 0.0 && x >= f64::from(i32::MIN) && x <= f64::from(i32::MAX) {
         #[allow(clippy::cast_possible_truncation)]
@@ -192,7 +200,7 @@ pub fn whole(p: *const Xloper12, name: &'static str) -> Result<i32, Failure> {
 ///
 /// # Errors
 /// `#VALUE!` when the argument is not text.
-pub fn string(p: *const Xloper12, name: &'static str) -> Result<String, Failure> {
+pub(crate) fn string(p: *const Xloper12, name: &'static str) -> Result<String, Failure> {
     // SAFETY: as in `number`.
     let Some(x) = (unsafe { p.as_ref() }) else {
         return Err(bad_value(name, "is missing"));
@@ -406,7 +414,7 @@ pub unsafe extern "system" fn xlAutoFree12(p: *mut Xloper12) {
         unsafe {
             let s = x.val.str_;
             let len = usize::from(*s) + 1;
-            drop(Box::from_raw(core::slice::from_raw_parts_mut(s, len)));
+            drop(Box::from_raw(ptr::slice_from_raw_parts_mut(s, len)));
         }
     }
 }
