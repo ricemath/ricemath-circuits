@@ -31,3 +31,7 @@ folder of this repository, the user pages and the release files.
 ## Not in this library
 
 Circuit simulation, transistor models, antennas, and safety rules for mains wiring. The library gives no advice on safety.
+
+## Ada
+
+The folder `ada/` holds the Ada 2022 port (`ricemath_circuits`). It has the functions on `Long_Float`; the functions that take a series, text or colours follow in a later task.

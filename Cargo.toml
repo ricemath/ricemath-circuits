@@ -31,4 +31,4 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 
 [workspace]
-members = ["capi"]
+members = ["capi", "wasm"]
