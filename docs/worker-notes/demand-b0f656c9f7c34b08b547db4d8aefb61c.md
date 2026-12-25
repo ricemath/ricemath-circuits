@@ -3,3 +3,4 @@ Plan: write tools/bibliography.py (check+write), register for network/reactance/
 tool written; next data files
 network.md done
 all written; running full tests
+done; committed
