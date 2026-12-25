@@ -1,15 +1,14 @@
-#!/usr/bin/env python3
 """Writes capi/include/ricemath_circuits.h from the exports in capi/src/lib.rs.
 
 Usage: python3 -I tools/gen_capi.py [--check]   (--check fails when the committed header differs)
 """
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "capi", "src", "lib.rs")
-HEADER = os.path.join(ROOT, "capi", "include", "ricemath_circuits.h")
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "capi" / "src" / "lib.rs"
+HEADER = ROOT / "capi" / "include" / "ricemath_circuits.h"
 
 STRUCTS = {
     "RmCircuitsDetail": "rm_circuits_detail_t",
@@ -64,36 +63,36 @@ def flat(src):
 def exports(src):
     found = []
     src = flat(src)
-    for m in re.finditer(r'pub unsafe extern "C" fn (rm_circuits_\w+)\((.*?)\) -> i32', src, re.S):
+    for m in re.finditer(r'pub unsafe extern "C" fn (rm_circuits_\w+)\((.*?)\) -> i32', src, re.DOTALL):
         found.append((m.group(1), parse_params(m.group(2))))
     for m in re.finditer(r"^scalar!\((rm_circuits_\w+), (\w+), (rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, "
-                         r"(\d+), \[([^\]]*)\]\);", src, re.M):
-        cp, _, cu, cg, n, args = m.groups()
+                         r"(\d+), \[([^\]]*)\]\);", src, re.MULTILINE):
+        cp, _, cu, cg, _n, args = m.groups()
         args = [a.strip() for a in args.split(",")]
         found.append((cp, [(a, "f64") for a in args] + [("out", "*mut f64"), DETAIL]))
         found.append((cu, [(a, "RmCircuitsMeasured") for a in args] + [("out", "*mut RmCircuitsUncertain"), DETAIL]))
         found.append((cg, [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
                            ("out", "*mut RmCircuitsUncertain"), ("gradient", "*mut f64"), DETAIL]))
-    for m in re.finditer(r"^one_out!\((rm_circuits_\w+), \w+, \[([^\]]*)\]\);", src, re.M):
+    for m in re.finditer(r"^one_out!\((rm_circuits_\w+), \w+, \[([^\]]*)\]\);", src, re.MULTILINE):
         found.append((m.group(1), parse_params(m.group(2)) + [("out", "*mut f64"), DETAIL]))
-    for m in re.finditer(r"^slice_fn!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.M):
+    for m in re.finditer(r"^slice_fn!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.MULTILINE):
         found.append((m.group(1), [("values", "*const f64"), ("len", "usize"), ("out", "*mut f64"), DETAIL]))
         found.append((m.group(2), [("values", "*const RmCircuitsMeasured"), ("len", "usize"),
                                    ("out", "*mut RmCircuitsUncertain"), DETAIL]))
-    for m in re.finditer(r"^series_fn!\((rm_circuits_\w+), \w+\);", src, re.M):
+    for m in re.finditer(r"^series_fn!\((rm_circuits_\w+), \w+\);", src, re.MULTILINE):
         found.append((m.group(1), [("value", "f64"), ("series", "i32"), ("out", "*mut f64"), DETAIL]))
-    for m in re.finditer(r"^triple_fn!\((rm_circuits_\w+), \w+, \[(\w+), (\w+), (\w+)\]\);", src, re.M):
-        found.append((m.group(1), [(m.group(i), "f64") for i in (2, 3, 4)] + [("out", "*mut f64"), DETAIL]))
-    for m in re.finditer(r"^impedance_fn!\((rm_circuits_\w+), \w+\);", src, re.M):
+    for m in re.finditer(r"^triple_fn!\((rm_circuits_\w+), \w+, \[(\w+), (\w+), (\w+)\]\);", src, re.MULTILINE):
+        found.append((m.group(1), [(g, "f64") for g in m.groups()[1:4]] + [("out", "*mut f64"), DETAIL]))
+    for m in re.finditer(r"^impedance_fn!\((rm_circuits_\w+), \w+\);", src, re.MULTILINE):
         found.append((m.group(1), [("frequency_hz", "f64"), ("r", "f64"), ("inductance_h", "f64"),
                                    ("capacitance_f", "f64"), ("out", "*mut RmCircuitsImpedance"), DETAIL]))
-    for m in re.finditer(r"^multi!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, (\d+), (\d+), \[([^\]]*)\]\);", src, re.M):
+    for m in re.finditer(r"^multi!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, (\d+), (\d+), \[([^\]]*)\]\);", src, re.MULTILINE):
         cu, cg, _, _, args = m.groups()
         args = [a.strip() for a in args.split(",")]
         found.append((cu, [(a, "RmCircuitsMeasured") for a in args] + [("out", "*mut RmCircuitsUncertain"), DETAIL]))
         found.append((cg, [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
                            ("out", "*mut RmCircuitsUncertain"), ("jacobian", "*mut f64"), DETAIL]))
-    for m in re.finditer(r"^series_u!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.M):
+    for m in re.finditer(r"^series_u!\((rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+\);", src, re.MULTILINE):
         found.append((m.group(1), [("value", "RmCircuitsMeasured"), ("series", "i32"),
                                    ("out", "*mut RmCircuitsUncertain"), DETAIL]))
         found.append((m.group(2), [("values", "*const f64"), ("std_devs", "*const f64"), ("correlation", "*const f64"),
@@ -139,12 +138,12 @@ typedef struct { double value; double tolerance_percent; int32_t has_temp_coeff;
 
 
 def build():
-    src = open(SRC, encoding="utf-8").read()
+    src = SRC.read_text(encoding="utf-8")
     lines = [decl(n, p) for n, p in exports(src)]
     return PROLOGUE + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
 
 
-CALLS = os.path.join(ROOT, "capi", "tests", "smoke_calls.h")
+CALLS = ROOT / "capi" / "tests" / "smoke_calls.h"
 
 
 def default(ctype_text):
@@ -157,7 +156,7 @@ def default(ctype_text):
 
 def build_calls():
     """One call per export with every pointer NULL: each must answer RM_CIRCUITS_NULL."""
-    src = open(SRC, encoding="utf-8").read()
+    src = SRC.read_text(encoding="utf-8")
     lines = ["/* Written by tools/gen_capi.py. Do not edit by hand. */"]
     for name, params in exports(src):
         args = ", ".join(default(ctype(t)) for _, t in params)
@@ -169,16 +168,14 @@ def main():
     text = build()
     calls = build_calls()
     if "--check" in sys.argv:
-        current = open(HEADER, encoding="utf-8").read() if os.path.exists(HEADER) else ""
-        old = open(CALLS, encoding="utf-8").read() if os.path.exists(CALLS) else ""
+        current = HEADER.read_text(encoding="utf-8") if HEADER.exists() else ""
+        old = CALLS.read_text(encoding="utf-8") if CALLS.exists() else ""
         if current != text or old != calls:
             sys.exit("capi header differs from tools/gen_capi.py output: run python3 -I tools/gen_capi.py")
         print(f"capi header: up to date ({text.count(chr(10))} lines)")
         return
-    with open(HEADER, "w", encoding="utf-8") as f:
-        f.write(text)
-    with open(CALLS, "w", encoding="utf-8") as f:
-        f.write(calls)
+    HEADER.write_text(text, encoding="utf-8")
+    CALLS.write_text(calls, encoding="utf-8")
 
 
 main()
