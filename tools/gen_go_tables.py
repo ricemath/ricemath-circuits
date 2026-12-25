@@ -23,7 +23,7 @@ def render():
            "\tTolerancePercent float64", "}", "",
            "// ESeriesTable lists the E series of spec/e_series.tsv.", "var ESeriesTable = []SeriesInfo{"]
     for r in rows("e_series.tsv"):
-        out.append(f'\t{{"{r[0]}", {r[1]}, {r[2]}}},')
+        out.append(f'\t{{"{r[0]}", {r[1]}, {r[2] or "math.NaN()"}}},')
     out += ["}", "", "// ColorInfo is one row of the colour code table; an empty field is NaN (digit -1).",
             "type ColorInfo struct {", "\tName             string", "\tDigit            int",
             "\tMultiplierExp    float64", "\tTolerancePercent float64", "\tTempCoeffPpm     float64", "}", "",

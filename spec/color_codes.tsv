@@ -1,14 +1,14 @@
 color	digit	multiplier_exp	tolerance_percent	temp_coeff_ppm	source	locator	read
-black	0	0		250	IEC 60062	missing	none
-brown	1	1	1	100	IEC 60062	missing	none
-red	2	2	2	50	IEC 60062	missing	none
-orange	3	3		15	IEC 60062	missing	none
-yellow	4	4		25	IEC 60062	missing	none
-green	5	5	0.5	20	IEC 60062	missing	none
-blue	6	6	0.25	10	IEC 60062	missing	none
-violet	7	7	0.1	5	IEC 60062	missing	none
-grey	8	8		1	IEC 60062	missing	none
-white	9	9			IEC 60062	missing	none
-gold		-1	5		IEC 60062	missing	none
-silver		-2	10		IEC 60062	missing	none
-none			20		IEC 60062	missing	none
+black	0	0			MIL-STD-1285D change 3 (2019)	Table II	none
+brown	1	1	1	100	Colorado State University ECE103, Standard Resistor color code	missing	none
+red	2	2	2	50	Colorado State University ECE103, Standard Resistor color code	missing	none
+orange	3	3		15	Colorado State University ECE103, Standard Resistor color code	missing	none
+yellow	4	4		25	Colorado State University ECE103, Standard Resistor color code	missing	none
+green	5	5	0.5		Colorado State University ECE103, Standard Resistor color code	missing	none
+blue	6	6	0.25		Colorado State University ECE103, Standard Resistor color code	missing	none
+violet	7	7	0.1		Colorado State University ECE103, Standard Resistor color code	missing	none
+grey	8	8			MIL-STD-1285D change 3 (2019)	Table II	none
+white	9	9			MIL-STD-1285D change 3 (2019)	Table II	none
+gold		-1	5		MIL-STD-1285D change 3 (2019)	Table II	none
+silver		-2	10		MIL-STD-1285D change 3 (2019)	Table II	none
+none			20		MIL-STD-1285D change 3 (2019)	Table II	none
