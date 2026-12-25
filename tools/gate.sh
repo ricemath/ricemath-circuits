@@ -1,14 +1,29 @@
 #!/bin/sh
 # All checks are offline. Run from any directory.
 set -eu
+for tool in gprbuild gnatmake; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate: required tool is not installed: $tool" >&2; exit 1; }
+done
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
-PATH="$HOME/.local/rlang/bin:$PATH:${HOME:-/nonexistent}/.cargo/bin"
+PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
 export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
+python3 -I tools/check_release_files.py
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_go_tables.py --check
+echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
+for tool in go gofmt golangci-lint; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "gate stopped: the tool $tool is not installed" >&2; exit 1; }
+done
+UNFORMATTED=$(gofmt -l go)
+if [ -n "$UNFORMATTED" ]; then
+    echo "gofmt: not formatted: $UNFORMATTED" >&2
+    exit 1
+fi
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
 python3 -I tools/gen_wasm.py --check
 python3 -I tools/gen_fortran.py --check
 echo "== crates.io package: file list and size"
@@ -75,6 +90,11 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
     nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --target aarch64-unknown-linux-gnu
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --workspace --offline --locked -j 2 --no-deps
+echo "== Ada: build with all warnings as errors, then the replay program, coverage and page tests"
+(cd ada && nice -n 10 gprbuild -q -P ricemath_circuits.gpr)
+(cd ada/tests && nice -n 10 gprbuild -q -P circuits_checks.gpr)
+ada/tests/obj/circuits_checks
+nice -n 10 cargo test --offline --locked -j 2 --test ada_port_replay --test ada_port_page
 echo "== C interface: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 CAPI_TMP=$(mktemp -d)
@@ -129,6 +149,16 @@ done
 env -u RICEMATH_CIRCUITS_LIB java --enable-native-access=ALL-UNNAMED -cp "$JAVA_CLASSES" com.ricemath.circuits.LoaderTest
 javadoc -quiet -Xdoclint:all --release 22 -d "$CAPI_TMP/java-doc" $(find java/src/main -name '*.java') > "$CAPI_TMP/javadoc.txt" 2>&1 || { cat "$CAPI_TMP/javadoc.txt"; exit 1; }
 if grep -qi "warning" "$CAPI_TMP/javadoc.txt"; then cat "$CAPI_TMP/javadoc.txt"; echo "javadoc: warnings found" >&2; exit 1; fi
+echo "== R package: generated files, install, testthat"
+python3 -I tools/gen_r.py --check
+for tool in R Rscript; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "R package: $tool not found (looked in \$HOME/.local/rlang/bin and PATH)"; exit 1; }
+done
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || { echo "R package: testthat is not installed"; exit 1; }
+R_LIB_TMP=$(mktemp -d)
+trap 'rm -rf "$CAPI_TMP" "$R_LIB_TMP" r/src/*.o r/src/*.so' EXIT
+R CMD INSTALL --no-docs --library="$R_LIB_TMP" r
+R_LIBS="$R_LIB_TMP" Rscript -e 'library(testthat); library(ricemathcircuits); res <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathcircuits", load_package = "installed", reporter = "summary", stop_on_failure = FALSE)); if (any(res$failed > 0 | res$error)) quit(status = 1)'
 echo "== C# package: generated files, build, format, tests"
 python3 -I tools/gen_csharp.py --check
 if ! command -v dotnet >/dev/null 2>&1; then
@@ -149,4 +179,5 @@ FORTRAN_LIB="$CAPI_TMP/fortran-lib"
 mkdir -p "$FORTRAN_LIB"
 cp "$CAPI_LIB" "$FORTRAN_LIB/"
 (cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
+nice -n 10 python3 -I tools/validation_report.py --check
 printf '\nGATE GREEN\n'

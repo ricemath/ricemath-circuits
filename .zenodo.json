@@ -1,8 +1,8 @@
 {
   "title": "ricemath-circuits",
+  "version": "0.1.0",
   "upload_type": "software",
-  "creators": [{"name": "Rice, Kevin J.", "orcid": ""}],
-  "license": "MIT OR Apache-2.0",
-  "doi": "",
-  "publication_date": ""
+  "description": "Everyday electronics formulas with tolerances: standard values, colour codes, dividers, filters and timers.",
+  "license": "MIT",
+  "creators": [{"name": "Rice, Kevin J."}]
 }

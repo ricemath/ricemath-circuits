@@ -1,6 +1,8 @@
 # ricemath-circuits
 
-The everyday formulas of a person who builds or studies circuits: standard resistor values, colour codes, dividers, filters, resonance, timers and wire gauges. A tolerance is an uncertainty, so each result can say how far a real circuit can be from the calculated one.
+Everyday electronics formulas for Rust: standard resistor values, colour codes, dividers, filters, resonance, 555 timers, decibels and wire gauges.
+
+A part has a tolerance. This library treats a tolerance as an uncertainty, so a result can say how far a real circuit can be from the calculated one.
 
 The library is `no_std`, so it needs no standard library. The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
@@ -17,5 +19,33 @@ Java programs can use the package in `java/` (`com.ricemath.circuits`); see java
 
 Status: not released. The functions are being written.
 
-Licensed under MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
+The crate is `no_std`, uses `f64` only and does not allocate memory.
+
+## Example
+
+```rust
+use ricemath_circuits::{led_resistor, nearest_e_series, Series};
+
+// A 5 V supply, an LED of 2 V and 20 mA.
+let ohm = led_resistor(5.0, 2.0, 0.02).unwrap();
+assert_eq!(ohm, 150.0);
+// The nearest standard value of the E12 series.
+assert_eq!(nearest_e_series(ohm, Series::E12).unwrap(), 150.0);
+```
+
+Most functions come in three forms: `name` gives a number, `name_u` takes numbers with a standard deviation and gives a number with a standard deviation, and `name_propagate` also gives the derivatives.
+
+## More
+
+- `docs/pages/functions.md` lists each function with its units, range and errors.
+- `docs/pages/examples.md` has worked examples.
+- `docs/validation-report.json` shows the largest error of each function against independent reference values.
+
+## Licence
+
+MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+## Ada
+
+An Ada 2022 port is in `ada/`. Its page is `ada/README.md`.
