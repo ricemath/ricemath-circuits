@@ -12,12 +12,13 @@ mod uncertain;
 
 pub use error::Error;
 pub use series::{
-    Series, e_series_above, e_series_above_propagate, e_series_above_u, e_series_below, e_series_below_propagate,
-    e_series_below_u, e_series_values, is_e_series, nearest_e_series, nearest_e_series_propagate, nearest_e_series_u,
-    series_tolerance_percent,
+    Series, e_series_above, e_series_above_propagate, e_series_above_u, e_series_below,
+    e_series_below_propagate, e_series_below_u, e_series_values, is_e_series, nearest_e_series,
+    nearest_e_series_propagate, nearest_e_series_u, series_tolerance_percent,
 };
 pub use uncertain::{
-    Budget, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind, tolerance,
+    Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    WarningKind, tolerance,
 };
 
 /// Returns the input unchanged, including signed zero and non-finite values.

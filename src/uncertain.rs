@@ -38,7 +38,10 @@ impl Measured<f64> {
     /// ```
     #[must_use]
     pub const fn exact(value: f64) -> Self {
-        Self { value, std_dev: 0.0 }
+        Self {
+            value,
+            std_dev: 0.0,
+        }
     }
 }
 
@@ -151,8 +154,12 @@ impl From<Error> for UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => write!(f, "std_dev is negative, infinite or NaN"),
-            Self::BadStdDev { input } => write!(f, "std_dev of input `{input}` is negative, infinite or NaN"),
+            Self::BadStdDev { input: "" } => {
+                write!(f, "std_dev is negative, infinite or NaN")
+            }
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(u) => u.fmt(f),
             Self::Plain(e) => e.fmt(f),
@@ -213,7 +220,10 @@ pub fn tolerance(value: f64, percent: f64) -> Result<Measured<f64>, Error> {
     }
     let std_dev = percent / 100.0 * value.abs() / libm::sqrt(3.0);
     if !std_dev.is_finite() {
-        return Err(Error::invalid("value", "gives a standard deviation that is not finite"));
+        return Err(Error::invalid(
+            "value",
+            "gives a standard deviation that is not finite",
+        ));
     }
     Ok(Measured { value, std_dev })
 }

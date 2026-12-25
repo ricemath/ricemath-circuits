@@ -4,7 +4,9 @@
 //! 1e-12 to 1e15 (any unit); the decades outside that range are not offered.
 
 use crate::series_table::{E3, E6, E12, E24, E48, E96, E192};
-use crate::{Error, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind};
+use crate::{
+    Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 
 /// An E series of standard values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -164,7 +166,11 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     let below = below_checked(value, series);
     let above = above_checked(value, series);
-    Ok(if value / below <= above / value { below } else { above })
+    Ok(if value / below <= above / value {
+        below
+    } else {
+        above
+    })
 }
 
 /// Tells whether `value` is a value of the series, in any decade from 1e-12 to 1e15.
@@ -208,6 +214,7 @@ type Plain = fn(f64, Series) -> Result<f64, Error>;
 
 /// The result is a step function: its derivative is 0 except at the steps. Near a step the standard deviation
 /// is `Unavailable`, unless the steps in two standard deviations total at most 1 % of the standard deviation.
+#[allow(clippy::trivially_copy_pass_by_ref)] // same slice form as the public `_propagate` functions
 fn step_propagate(
     plain: Plain,
     values: &[f64; 1],
@@ -217,10 +224,13 @@ fn step_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     if let Some(r) = correlation {
         if r[0][0].to_bits() != 1.0_f64.to_bits() {
-            return Err(UncertainError::BadCorrelation { reason: "has a diagonal other than 1" });
+            return Err(UncertainError::BadCorrelation {
+                reason: "has a diagonal other than 1",
+            });
         }
     }
-    let measured = Measured::new(values[0], std_devs[0]).map_err(|_| UncertainError::BadStdDev { input: "value" })?;
+    let measured = Measured::new(values[0], std_devs[0])
+        .map_err(|_| UncertainError::BadStdDev { input: "value" })?;
     let (value, sd) = (measured.value(), measured.std_dev());
     let result = plain(value, series)?;
     let mut warning = None;
@@ -228,13 +238,19 @@ fn step_propagate(
     if sd > 0.0 {
         let (lo, hi) = (value - 2.0 * sd, value + 2.0 * sd);
         if lo < MIN_VALUE || hi > MAX_VALUE {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: "value" });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "value",
+            });
         }
         let f_lo = plain(lo.max(MIN_VALUE), series)?;
         let f_hi = plain(hi.min(MAX_VALUE), series)?;
         if f_lo.to_bits() != f_hi.to_bits() {
             if (f_hi - f_lo).abs() <= sd / 100.0 {
-                warning = Some(Warning { kind: WarningKind::NearLimit, input: "value" });
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: "value",
+                });
             } else {
                 return Err(UncertainError::Unavailable(Unavailable {
                     reason: "value is within 2 standard deviations of a step of the result",
@@ -243,10 +259,21 @@ fn step_propagate(
         }
         std_dev = 0.0;
     }
-    Ok(Propagated { output: Uncertain { value: result, std_dev, warning }, gradient: [0.0] })
+    Ok(Propagated {
+        output: Uncertain {
+            value: result,
+            std_dev,
+            warning,
+        },
+        gradient: [0.0],
+    })
 }
 
-fn step_u(plain: Plain, value: Measured<f64>, series: Series) -> Result<Uncertain<f64>, UncertainError> {
+fn step_u(
+    plain: Plain,
+    value: Measured<f64>,
+    series: Series,
+) -> Result<Uncertain<f64>, UncertainError> {
     step_propagate(plain, &[value.value()], &[value.std_dev()], None, series).map(|p| p.output)
 }
 
@@ -261,7 +288,10 @@ fn step_u(plain: Plain, value: Measured<f64>, series: Series) -> Result<Uncertai
 /// let r = nearest_e_series_u(Measured::new(4700.0, 10.0).unwrap(), Series::E12).unwrap();
 /// assert_eq!((r.value, r.std_dev), (4700.0, 0.0));
 /// ```
-pub fn nearest_e_series_u(value: Measured<f64>, series: Series) -> Result<Uncertain<f64>, UncertainError> {
+pub fn nearest_e_series_u(
+    value: Measured<f64>,
+    series: Series,
+) -> Result<Uncertain<f64>, UncertainError> {
     step_u(nearest_e_series, value, series)
 }
 
@@ -296,7 +326,10 @@ pub fn nearest_e_series_propagate(
 /// let r = e_series_below_u(Measured::exact(5000.0), Series::E12).unwrap();
 /// assert_eq!(r.value, 4700.0);
 /// ```
-pub fn e_series_below_u(value: Measured<f64>, series: Series) -> Result<Uncertain<f64>, UncertainError> {
+pub fn e_series_below_u(
+    value: Measured<f64>,
+    series: Series,
+) -> Result<Uncertain<f64>, UncertainError> {
     step_u(e_series_below, value, series)
 }
 
@@ -331,7 +364,10 @@ pub fn e_series_below_propagate(
 /// let r = e_series_above_u(Measured::exact(4800.0), Series::E12).unwrap();
 /// assert_eq!(r.value, 5600.0);
 /// ```
-pub fn e_series_above_u(value: Measured<f64>, series: Series) -> Result<Uncertain<f64>, UncertainError> {
+pub fn e_series_above_u(
+    value: Measured<f64>,
+    series: Series,
+) -> Result<Uncertain<f64>, UncertainError> {
     step_u(e_series_above, value, series)
 }
 

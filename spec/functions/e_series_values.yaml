@@ -1,0 +1,7 @@
+name: e_series_values
+signature: pub const fn e_series_values(series: Series) -> &'static [u16]
+forms: [e_series_values]
+units: mantissa times 100 (no unit)
+valid_range: every Series
+errors: none
+example: docs/pages/functions.md

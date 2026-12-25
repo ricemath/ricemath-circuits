@@ -1,4 +1,4 @@
-//! Tests of the E series and `tolerance` against fixtures of tools/oracle/e_series.py.
+//! Tests of the E series and `tolerance` against fixtures of `tools/oracle/e_series.py`.
 
 use ricemath_circuits::*;
 
@@ -28,7 +28,10 @@ const ALL: [(&str, Series); 7] = [
 ];
 
 fn rows(kind: &str) -> impl Iterator<Item = Vec<&'static str>> + '_ {
-    DATA.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>()).filter(move |f| f[0] == kind)
+    DATA.lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(move |f| f[0] == kind)
 }
 
 fn f(s: &str) -> f64 {
@@ -44,7 +47,10 @@ fn tables_agree_with_the_oracle() {
     let mut n = 0;
     for r in rows("table") {
         let d: u16 = r[3].parse().unwrap();
-        assert_eq!(e_series_values(series_of(r[1]))[r[2].parse::<usize>().unwrap()], d);
+        assert_eq!(
+            e_series_values(series_of(r[1]))[r[2].parse::<usize>().unwrap()],
+            d
+        );
         n += 1;
     }
     assert_eq!(n, 3 + 6 + 12 + 24 + 48 + 96 + 192);
@@ -53,7 +59,11 @@ fn tables_agree_with_the_oracle() {
 #[test]
 fn count_equals_name() {
     for (name, s) in ALL {
-        assert_eq!(e_series_values(s).len(), name[1..].parse::<usize>().unwrap(), "{name}");
+        assert_eq!(
+            e_series_values(s).len(),
+            name[1..].parse::<usize>().unwrap(),
+            "{name}"
+        );
     }
 }
 
@@ -64,7 +74,11 @@ fn series_are_nested() {
             assert!(e_series_values(big).contains(d));
         }
     }
-    for (small, big) in [(Series::E3, Series::E6), (Series::E6, Series::E12), (Series::E96, Series::E192)] {
+    for (small, big) in [
+        (Series::E3, Series::E6),
+        (Series::E6, Series::E12),
+        (Series::E96, Series::E192),
+    ] {
         let b = e_series_values(big);
         let expect: Vec<u16> = b.iter().step_by(2).copied().collect();
         assert_eq!(e_series_values(small), &expect[..]);
@@ -79,9 +93,24 @@ fn cases_agree_with_the_oracle() {
     for r in rows("case") {
         let s = series_of(r[1]);
         let v = f(r[2]);
-        assert_eq!(e_series_below(v, s).unwrap().to_bits(), f(r[3]).to_bits(), "below {v} {}", r[1]);
-        assert_eq!(e_series_above(v, s).unwrap().to_bits(), f(r[4]).to_bits(), "above {v} {}", r[1]);
-        assert_eq!(nearest_e_series(v, s).unwrap().to_bits(), f(r[5]).to_bits(), "nearest {v} {}", r[1]);
+        assert_eq!(
+            e_series_below(v, s).unwrap().to_bits(),
+            f(r[3]).to_bits(),
+            "below {v} {}",
+            r[1]
+        );
+        assert_eq!(
+            e_series_above(v, s).unwrap().to_bits(),
+            f(r[4]).to_bits(),
+            "above {v} {}",
+            r[1]
+        );
+        assert_eq!(
+            nearest_e_series(v, s).unwrap().to_bits(),
+            f(r[5]).to_bits(),
+            "nearest {v} {}",
+            r[1]
+        );
         assert_eq!(is_e_series(v, s), r[6] == "1", "is {v} {}", r[1]);
         n += 1;
     }
@@ -95,7 +124,10 @@ fn tolerance_agrees_with_the_oracle() {
         let m = tolerance(f(r[1]), f(r[2])).unwrap();
         assert_eq!(m.value(), f(r[1]));
         let want = f(r[3]);
-        assert!((m.std_dev() - want).abs() <= 1e-12 * want.abs().max(f64::MIN_POSITIVE), "{r:?}");
+        assert!(
+            (m.std_dev() - want).abs() <= 1e-12 * want.abs().max(f64::MIN_POSITIVE),
+            "{r:?}"
+        );
         n += 1;
     }
     assert_eq!(n, 40);
@@ -104,20 +136,43 @@ fn tolerance_agrees_with_the_oracle() {
 #[test]
 fn tolerance_invalid_inputs() {
     assert!(is_invalid(tolerance(f64::NAN, 5.0).unwrap_err(), "value"));
-    assert!(is_invalid(tolerance(f64::INFINITY, 5.0).unwrap_err(), "value"));
+    assert!(is_invalid(
+        tolerance(f64::INFINITY, 5.0).unwrap_err(),
+        "value"
+    ));
     assert!(is_invalid(tolerance(1.0, -1.0).unwrap_err(), "percent"));
     assert!(is_invalid(tolerance(1.0, f64::NAN).unwrap_err(), "percent"));
-    assert!(is_invalid(tolerance(1.0, f64::INFINITY).unwrap_err(), "percent"));
+    assert!(is_invalid(
+        tolerance(1.0, f64::INFINITY).unwrap_err(),
+        "percent"
+    ));
     assert!(is_invalid(tolerance(f64::MAX, 1e10).unwrap_err(), "value"));
     assert_eq!(tolerance(10.0, 0.0).unwrap().std_dev(), 0.0);
 }
 
 #[test]
 fn invalid_values_name_the_argument() {
-    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0, 1e-13, 1.1e15] {
-        assert!(is_invalid(e_series_below(bad, Series::E12).unwrap_err(), "value"), "{bad}");
-        assert!(is_invalid(e_series_above(bad, Series::E12).unwrap_err(), "value"));
-        assert!(is_invalid(nearest_e_series(bad, Series::E12).unwrap_err(), "value"));
+    for bad in [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        0.0,
+        -1.0,
+        1e-13,
+        1.1e15,
+    ] {
+        assert!(
+            is_invalid(e_series_below(bad, Series::E12).unwrap_err(), "value"),
+            "{bad}"
+        );
+        assert!(is_invalid(
+            e_series_above(bad, Series::E12).unwrap_err(),
+            "value"
+        ));
+        assert!(is_invalid(
+            nearest_e_series(bad, Series::E12).unwrap_err(),
+            "value"
+        ));
         assert!(!is_e_series(bad, Series::E12));
     }
 }
@@ -153,7 +208,10 @@ fn tolerances_per_series() {
 #[test]
 fn u_forms_equal_plain_bits() {
     let u = nearest_e_series_u(Measured::new(5000.0, 1.0).unwrap(), Series::E24).unwrap();
-    assert_eq!(u.value.to_bits(), nearest_e_series(5000.0, Series::E24).unwrap().to_bits());
+    assert_eq!(
+        u.value.to_bits(),
+        nearest_e_series(5000.0, Series::E24).unwrap().to_bits()
+    );
     assert_eq!(u.std_dev, 0.0);
     assert!(u.warning.is_none());
     let b = e_series_below_u(Measured::new(5000.0, 1.0).unwrap(), Series::E24).unwrap();
@@ -172,22 +230,47 @@ fn step_is_unavailable_and_small_step_warns() {
     let w = e_series_below_u(Measured::new(1000.0, 1e6).unwrap(), Series::E3);
     assert!(w.is_err() || w.unwrap().warning.is_some());
     let w = nearest_e_series_u(Measured::new(1e-12, 1e-14).unwrap(), Series::E3).unwrap();
-    assert_eq!(w.warning, Some(Warning { kind: WarningKind::NearLimit, input: "value" }));
-    assert_eq!(w.to_string(), "0.000000000001 +/- 0 (warning: near_limit: value)");
+    assert_eq!(
+        w.warning,
+        Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "value"
+        })
+    );
+    assert_eq!(
+        w.to_string(),
+        "0.000000000001 +/- 0 (warning: near_limit: value)"
+    );
 }
 
 #[test]
 fn u_and_propagate_errors() {
-    assert!(matches!(Measured::new(1.0, f64::NAN), Err(UncertainError::BadStdDev { .. })));
-    assert!(matches!(Measured::new(1.0, f64::INFINITY), Err(UncertainError::BadStdDev { .. })));
-    assert!(matches!(Measured::new(1.0, -0.1), Err(UncertainError::BadStdDev { .. })));
+    assert!(matches!(
+        Measured::new(1.0, f64::NAN),
+        Err(UncertainError::BadStdDev { .. })
+    ));
+    assert!(matches!(
+        Measured::new(1.0, f64::INFINITY),
+        Err(UncertainError::BadStdDev { .. })
+    ));
+    assert!(matches!(
+        Measured::new(1.0, -0.1),
+        Err(UncertainError::BadStdDev { .. })
+    ));
     let e = nearest_e_series_u(Measured::exact(0.0), Series::E12).unwrap_err();
     assert_eq!(e.to_string(), "`value` must be from 1e-12 to 1e15");
     let e = nearest_e_series_propagate(&[1.0], &[-1.0], None, Series::E12).unwrap_err();
-    assert_eq!(e.to_string(), "std_dev of input `value` is negative, infinite or NaN");
+    assert_eq!(
+        e.to_string(),
+        "std_dev of input `value` is negative, infinite or NaN"
+    );
     let e = nearest_e_series_propagate(&[1.0], &[0.0], Some(&[[0.5]]), Series::E12).unwrap_err();
-    assert_eq!(e.to_string(), "correlation matrix has a diagonal other than 1");
-    let e = nearest_e_series_propagate(&[1.0], &[0.0], Some(&[[f64::NAN]]), Series::E12).unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "correlation matrix has a diagonal other than 1"
+    );
+    let e =
+        nearest_e_series_propagate(&[1.0], &[0.0], Some(&[[f64::NAN]]), Series::E12).unwrap_err();
     assert!(matches!(e, UncertainError::BadCorrelation { .. }));
     let p = nearest_e_series_propagate(&[1.0], &[0.0], Some(&[[1.0]]), Series::E12).unwrap();
     assert_eq!(p.gradient, [0.0]);
@@ -197,15 +280,39 @@ fn u_and_propagate_errors() {
 
 #[test]
 fn display_texts() {
-    assert_eq!(Uncertain { value: 1.5, std_dev: 0.25, warning: None }.to_string(), "1.5 +/- 0.25");
+    assert_eq!(
+        Uncertain {
+            value: 1.5,
+            std_dev: 0.25,
+            warning: None
+        }
+        .to_string(),
+        "1.5 +/- 0.25"
+    );
     assert_eq!(Unavailable { reason: "x" }.to_string(), "unavailable: x");
-    assert_eq!(UncertainError::BadStdDev { input: "" }.to_string(), "std_dev is negative, infinite or NaN");
-    assert_eq!(tolerance(1.0, -1.0).unwrap_err().to_string(), "`percent` must be finite and not negative");
+    assert_eq!(
+        UncertainError::BadStdDev { input: "" }.to_string(),
+        "std_dev is negative, infinite or NaN"
+    );
+    assert_eq!(
+        tolerance(1.0, -1.0).unwrap_err().to_string(),
+        "`percent` must be finite and not negative"
+    );
 }
 
 #[test]
 fn no_value_panics() {
-    let specials = [0.0, -0.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MIN_POSITIVE, f64::MAX, 1e-12, 1e15];
+    let specials = [
+        0.0,
+        -0.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::MIN_POSITIVE,
+        f64::MAX,
+        1e-12,
+        1e15,
+    ];
     for (_, s) in ALL {
         for v in specials {
             let _ = e_series_below(v, s);

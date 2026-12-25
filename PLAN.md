@@ -19,7 +19,7 @@ Why a new library: no present ricemath library is electrical.
 
 | Task | Work |
 |---|---|
-| `CIRCUITS-TYPES-AND-STANDARD-VALUES-RS` | the types and the E series of standard values |
+| `CIRCUITS-TYPES-AND-STANDARD-VALUES-RS` (done) | the types and the E series of standard values |
 | `CIRCUITS-COLOR-CODES-SMD-MARKS-AND-WIRE-GAUGE-RS` | resistor colour codes, number marks and wire gauges |
 | `CIRCUITS-RESISTOR-NETWORKS-AND-DIVIDERS-RS` | series, parallel, dividers and the best pair of standard parts |
 | `CIRCUITS-REACTANCE-FILTERS-AND-RESONANCE-RS` | reactance, impedance, filters and resonance |

@@ -1,0 +1,7 @@
+name: e_series_above
+signature: pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error>
+forms: [e_series_above, e_series_above_u, e_series_above_propagate]
+units: any unit of the part (ohm, farad, ...)
+valid_range: value finite, from 1e-12 to 1e15
+errors: Error::Invalid naming value
+example: docs/pages/functions.md
