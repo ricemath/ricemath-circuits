@@ -150,7 +150,7 @@ EXAMPLE = {"r": "1000", "c": "1e-6", "v_in": "5", "v_ref": "3.3", "v_supply": "5
            "gain": "100", "gain_bandwidth_hz": "1e6", "noise_gain": "10", "center_hz": "1000", "q": "10",
            "capacity_ah": "2", "db": "20", "dbm": "10", "watt": "0.001", "percent": "5", "tolerance_percent": "5",
            "total_min": "1000", "total_max": "100000", "c_min_f": "1e-9", "c_max_f": "1e-6", "duty": "0.6",
-           "value": "4700", "voltage": "5", "resistance": "1000", "values": "[10 20 30]", "text": "'4k7'",
+           "value": "4700", "voltage": "5", "resistance": "1000", "values": "[10 20 30]", "text": "'4K7'",
            "bands": "[1 2 3 4]", "ra": "1000", "rb": "2000", "r_ab": "10", "r_bc": "20", "r_ca": "30",
            "r_a": "10", "r_b": "20", "r_c": "30", "r1": "100", "r2": "200", "r3": "300", "r4": "400",
            "r_f": "10000", "r_in": "1000", "r_g": "1000", "r_top": "1000", "r_bottom": "1000",
@@ -292,7 +292,7 @@ static const mxArray *shape(const char *fn, const char *const *names, int count,
     }
     for (i = 0; i < count; i++) {
         size_t m;
-        if (!mxIsDouble(in[i]) || mxIsComplex(in[i])) {
+        if (!mxIsChar(in[i]) && (!mxIsDouble(in[i]) || mxIsComplex(in[i]))) {
             bad(fn, names[i], "must be a real double array");
         }
         m = mxGetNumberOfElements(in[i]);

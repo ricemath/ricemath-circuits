@@ -51,7 +51,7 @@ static const mxArray *shape(const char *fn, const char *const *names, int count,
     }
     for (i = 0; i < count; i++) {
         size_t m;
-        if (!mxIsDouble(in[i]) || mxIsComplex(in[i])) {
+        if (!mxIsChar(in[i]) && (!mxIsDouble(in[i]) || mxIsComplex(in[i]))) {
             bad(fn, names[i], "must be a real double array");
         }
         m = mxGetNumberOfElements(in[i]);
