@@ -1,5 +1,65 @@
 # @ricemath/circuits
 
+Everyday electronics formulas for web pages and Node: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, built to WebAssembly. It has no dependency.
+
+## Install
+
+```sh
+npm install @ricemath/circuits
+```
+
+The package is an ES module with types (`index.d.ts`). Node 18 or newer and current browsers can run it.
+
+## Example
+
+```js
+import { init, rcCutoffHz, resistorColorCode, resistorBestPair, bandwidthHzU, CircuitsError } from "@ricemath/circuits";
+
+await init(); // loads ricemath_circuits.wasm once; in a browser, init(bytes) also works
+
+console.log(rcCutoffHz(10000, 1e-8));
+console.log(resistorColorCode(4700, 5, 4));
+console.log(resistorBestPair(1234, "E12"));
+console.log(bandwidthHzU({ value: 1000, stdDev: 10 }, { value: 5, stdDev: 0.1 }));
+try {
+  rcCutoffHz(-1, 1e-8);
+} catch (error) {
+  if (error instanceof CircuitsError) console.log(error.kind, error.argument, error.reason);
+}
+```
+
+Output:
+
+```text
+1591.5494309189535
+[ 'yellow', 'violet', 'red', 'gold' ]
+{ kind: 'series', first: 33, second: 1200, value: 1233 }
+{ value: 200, stdDev: 4.47213595499958, warning: 'none' }
+invalid r must be above 0
+```
+
+## Values
+
+- A number is a JavaScript `number`. A list is an array or a typed array (`Float64Array`).
+- An integer that can be above 2^53 (`parallelExact`) is a `bigint`.
+- Text (`resistorFromMark`, `capacitorFromMark`) is a `string`. A series is `"E3"`, `"E6"`, `"E12"`, `"E24"`, `"E48"`, `"E96"` or `"E192"`. A colour is a name such as `"red"`, or `"none"`.
+- A value with a tolerance is `{ value, stdDev }`. A function that ends in `U` takes such values and gives `{ value, stdDev, warning }`.
+- A function that ends in `Propagate` takes one object `{ values, stdDevs, correlation }` as its last argument (`correlation` is optional: a flat list of n by n numbers, row by row). It gives `{ result, gradient }`, or `{ result, jacobian }` when the function has several results.
+- A function with one result returns it. A function with several results returns an object with a name for each.
+- The functions use no global state. Work memory is given back after each call, also after an error (`liveBytes()` is 0 between calls).
+
+## Errors
+
+A rejected input throws a `CircuitsError`. It has `kind`, `argument` and `reason` (and `message` with all three):
+
+- `kind`: `"invalid"` (a value outside its range, or a name that is not known), `"length"` (a list of the wrong size), `"overflow"` (a result that does not fit), `"null"` or `"internal"` (a fault of the package).
+- `argument`: the name of the argument, in the form of the JavaScript function.
+- `reason`: the rule, in plain words.
+
+## Functions
+
+Every function is a named export. The list is the same as the functions of the Rust library; `U` and `Propagate` forms are listed too.
+
 <!-- functions:begin (written by tools/gen_wasm.py) -->
 | Function | Arguments | Result |
 | --- | --- | --- |
@@ -193,3 +253,7 @@
 | `wyeToDeltaPropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `wyeToDeltaU` | `rA, rB, rC` | `Uncertain[]` |
 <!-- functions:end -->
+
+## Licence
+
+MIT OR Apache-2.0, at your option. Copyright (c) 2026 Kevin J. Rice.
