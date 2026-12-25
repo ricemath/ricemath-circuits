@@ -6,15 +6,16 @@ Run: python3 -I tools/oracle/reactance.py   (from the repository root)
 """
 import operator
 import random
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 import mpmath
 from mpmath import atan, atan2, exp, mpc, mpf, pi, sqrt
 
-setattr(mpmath.mp, "prec", 170)
-E24 = [d * 10 for d in (10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91)]
-TABLES = {"E6": E24[::4], "E12": E24[::2], "E24": E24}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+mpmath.mp.prec = 170
+from networks import derivs, series_values  # noqa: E402  (shared oracle helpers)
 
 
 def fl(x) -> str:
@@ -93,14 +94,6 @@ def sample(g, name, sampler):
     return raw
 
 
-def derivs(f, args, k):
-    out = []
-    for i in range(len(args)):
-        order = tuple(1 if j == i else 0 for j in range(len(args)))
-        out.append(mpmath.diff(lambda *a: f(*a)[k], args, order))
-    return out
-
-
 def function_cases(rng, lines):
     for name, (formula, sampler) in FUNCS.items():
         for _ in range(12):
@@ -110,11 +103,6 @@ def function_cases(rng, lines):
             grads = [x for k in range(len(outs)) for x in derivs(formula, args, k)]
             lines.append("\t".join(["fn", name, " ".join(fl(x) for x in raw),
                                     " ".join(nstr(o) for o in outs), " ".join(nstr(x) for x in grads)]))
-
-
-def series_values(name, lo_exp, hi_exp):
-    return sorted({Fraction(float(Fraction(d, 100) * Fraction(10) ** e))
-                   for e in range(lo_exp, hi_exp + 1) for d in TABLES[name]})
 
 
 def pair_search(freq, name, cmin, cmax):

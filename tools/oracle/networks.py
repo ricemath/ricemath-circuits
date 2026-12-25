@@ -164,4 +164,5 @@ def main():
     Path("tests/data/networks.tsv").write_text("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
