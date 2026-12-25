@@ -80,10 +80,10 @@ export function deltaToWyePropagate(input: PropagateInput): { result: Uncertain[
 export function deltaToWyeU(rAb: Measured, rBc: Measured, rCa: Measured): Uncertain[];
 export function dividerBestPair(ratio: number, series: Series, totalMin: number, totalMax: number): { top: number; bottom: number };
 export function eSeriesAbove(value: number, series: Series): number;
-export function eSeriesAbovePropagate(input: PropagateInput, series: Series): { result: Uncertain; gradient: number[] };
+export function eSeriesAbovePropagate(series: Series, input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function eSeriesAboveU(value: Measured, series: Series): Uncertain;
 export function eSeriesBelow(value: number, series: Series): number;
-export function eSeriesBelowPropagate(input: PropagateInput, series: Series): { result: Uncertain; gradient: number[] };
+export function eSeriesBelowPropagate(series: Series, input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function eSeriesBelowU(value: Measured, series: Series): Uncertain;
 export function eSeriesValues(series: Series): number[];
 export function identity(value: number): number;
@@ -107,7 +107,7 @@ export function ledResistorPowerWU(vSupply: Measured, vForward: Measured, curren
 export function ledResistorPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function ledResistorU(vSupply: Measured, vForward: Measured, currentA: Measured): Uncertain;
 export function nearestESeries(value: number, series: Series): number;
-export function nearestESeriesPropagate(input: PropagateInput, series: Series): { result: Uncertain; gradient: number[] };
+export function nearestESeriesPropagate(series: Series, input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function nearestESeriesU(value: Measured, series: Series): Uncertain;
 export function ohmsLawCurrent(voltage: number, resistance: number): number;
 export function ohmsLawCurrentPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
@@ -184,7 +184,7 @@ export function reactanceInductorPropagate(input: PropagateInput): { result: Unc
 export function reactanceInductorU(frequencyHz: Measured, inductanceH: Measured): Uncertain;
 export function resistorBestPair(value: number, series: Series): ResistorPair;
 export function resistorColorCode(value: number, tolerancePercent: number, bands: number): Color[];
-export function resistorColorCodePropagate(input: PropagateInput, tolerancePercent: number, bands: number): { colors: Color[]; result: Uncertain; gradient: number[] };
+export function resistorColorCodePropagate(tolerancePercent: number, bands: number, input: PropagateInput): { colors: Color[]; result: Uncertain; gradient: number[] };
 export function resistorColorCodeU(value: Measured, tolerancePercent: number, bands: number): { colors: Color[]; result: Uncertain };
 export function resistorFromColors(bands: Color[]): ResistorColors;
 export function resistorFromMark(text: string): number;

@@ -46,10 +46,10 @@
 | `deltaToWyeU` | `rAb, rBc, rCa` | `Uncertain[]` |
 | `dividerBestPair` | `ratio, series, totalMin, totalMax` | `{ top: number; bottom: number }` |
 | `eSeriesAbove` | `value, series` | `number` |
-| `eSeriesAbovePropagate` | `input, series` | `{ result: Uncertain; gradient: number[] }` |
+| `eSeriesAbovePropagate` | `series, input` | `{ result: Uncertain; gradient: number[] }` |
 | `eSeriesAboveU` | `value, series` | `Uncertain` |
 | `eSeriesBelow` | `value, series` | `number` |
-| `eSeriesBelowPropagate` | `input, series` | `{ result: Uncertain; gradient: number[] }` |
+| `eSeriesBelowPropagate` | `series, input` | `{ result: Uncertain; gradient: number[] }` |
 | `eSeriesBelowU` | `value, series` | `Uncertain` |
 | `eSeriesValues` | `series` | `number[]` |
 | `identity` | `value` | `number` |
@@ -73,7 +73,7 @@
 | `ledResistorPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `ledResistorU` | `vSupply, vForward, currentA` | `Uncertain` |
 | `nearestESeries` | `value, series` | `number` |
-| `nearestESeriesPropagate` | `input, series` | `{ result: Uncertain; gradient: number[] }` |
+| `nearestESeriesPropagate` | `series, input` | `{ result: Uncertain; gradient: number[] }` |
 | `nearestESeriesU` | `value, series` | `Uncertain` |
 | `ohmsLawCurrent` | `voltage, resistance` | `number` |
 | `ohmsLawCurrentPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
@@ -150,7 +150,7 @@
 | `reactanceInductorU` | `frequencyHz, inductanceH` | `Uncertain` |
 | `resistorBestPair` | `value, series` | `ResistorPair` |
 | `resistorColorCode` | `value, tolerancePercent, bands` | `Color[]` |
-| `resistorColorCodePropagate` | `input, tolerancePercent, bands` | `{ colors: Color[]; result: Uncertain; gradient: number[] }` |
+| `resistorColorCodePropagate` | `tolerancePercent, bands, input` | `{ colors: Color[]; result: Uncertain; gradient: number[] }` |
 | `resistorColorCodeU` | `value, tolerancePercent, bands` | `{ colors: Color[]; result: Uncertain }` |
 | `resistorFromColors` | `bands` | `ResistorColors` |
 | `resistorFromMark` | `text` | `number` |

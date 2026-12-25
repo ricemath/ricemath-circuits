@@ -106,6 +106,8 @@ def signature(sym, params, funcs, sizes):
                 continue
             outs.append(out)
         i += 1
+    group = [a for a in args if a["t"] == "group"]
+    args = [a for a in args if a["t"] != "group"] + group
     if is_prop:
         for o in outs:
             if o["n"] == "out":
@@ -203,7 +205,11 @@ def build():
     table = build_signatures(funcs, multi_sizes())
     js = ("// signatures.js: the call table of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.\n"
           "export const signatures = " + json.dumps(table, indent=1) + ";\n")
-    files = {JS / "signatures.js": js, JS / "index.d.ts": build_dts(table)}
+    fns = ("// functions.js: one exported function for each export of the wasm file. Written by tools/gen_wasm.py.\n"
+           "// Do not edit by hand.\nimport { call } from \"./core.js\";\nimport { signatures } from \"./signatures.js\";\n\n")
+    fns += "".join(f"export const {n} = (...given) => call(signatures.{n}, given);\n"
+                   for n in table if n != "eSeriesValues")
+    files = {JS / "functions.js": fns, JS / "signatures.js": js, JS / "index.d.ts": build_dts(table)}
     readme = README.read_text(encoding="utf-8") if README.exists() else f"{BEGIN}\n{END}\n"
     head, _, rest = readme.partition(BEGIN)
     _, _, tail = rest.partition(END)

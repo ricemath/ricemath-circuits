@@ -825,13 +825,13 @@ export const signatures = {
   "sym": "rm_circuits_e_series_above_propagate",
   "args": [
    {
+    "n": "series",
+    "t": "series"
+   },
+   {
     "n": "input",
     "t": "group",
     "count": 1
-   },
-   {
-    "n": "series",
-    "t": "series"
    }
   ],
   "outs": [
@@ -888,13 +888,13 @@ export const signatures = {
   "sym": "rm_circuits_e_series_below_propagate",
   "args": [
    {
+    "n": "series",
+    "t": "series"
+   },
+   {
     "n": "input",
     "t": "group",
     "count": 1
-   },
-   {
-    "n": "series",
-    "t": "series"
    }
   ],
   "outs": [
@@ -1406,13 +1406,13 @@ export const signatures = {
   "sym": "rm_circuits_nearest_e_series_propagate",
   "args": [
    {
+    "n": "series",
+    "t": "series"
+   },
+   {
     "n": "input",
     "t": "group",
     "count": 1
-   },
-   {
-    "n": "series",
-    "t": "series"
    }
   ],
   "outs": [
@@ -3026,17 +3026,17 @@ export const signatures = {
   "sym": "rm_circuits_resistor_color_code_propagate",
   "args": [
    {
-    "n": "input",
-    "t": "group",
-    "count": 1
-   },
-   {
     "n": "tolerancePercent",
     "t": "f64"
    },
    {
     "n": "bands",
     "t": "usize"
+   },
+   {
+    "n": "input",
+    "t": "group",
+    "count": 1
    }
   ],
   "outs": [
