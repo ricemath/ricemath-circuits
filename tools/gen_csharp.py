@@ -108,7 +108,7 @@ def wrapper(sym, params, sig, text, units):
                               f"            throw new CircuitsException(CircuitsErrorKind.Length, \"values\", "
                               f"\"values and stdDevs need {group_n} items, correlation {group_n * group_n} or none\");\n        }}\n")
                 for v in ("values", "stdDevs", "correlation"):
-                    fixed_lines.append(f"p{v[0].upper() + v[1:]} = {v}")
+                    fixed_lines.append(f"double* p{v[0].upper() + v[1:]} = {v}")
             call.append({"values": "pValues", "std_devs": "pStdDevs", "correlation": "pCorrelation"}[pname])
         elif ptr and const:
             if ctype == "uint8_t":
@@ -175,7 +175,7 @@ def wrapper(sym, params, sig, text, units):
     call.append("&detail")
     ind = "        "
     for fl in fixed_lines:
-        body.append(f"{ind}fixed ({fl.replace(' = ', ' = ', 1) if ' ' in fl.split(' = ')[0] else fl})\n{ind}{{\n")
+        body.append(f"{ind}fixed ({fl})\n{ind}{{\n")
         ind += "    "
     body.append(f"{ind}status = Native.{name}({', '.join(call)});\n")
     for _ in fixed_lines:
