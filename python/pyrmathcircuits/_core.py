@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import ctypes
-import math
 import os
 import sys
 from fractions import Fraction
@@ -211,10 +210,17 @@ def call(sig: dict[str, Any], given: Sequence[Any]) -> Any:
         if spec["t"] == "group":
             values, n = _doubles(value[0], "values")
             devs, m = _doubles(value[1], "std_devs")
+            size = spec["count"]
+            if n != size:
+                raise make_error(2, "values", f"must have {size} items")
+            if m != size:
+                raise make_error(2, "std_devs", f"must have {size} items")
             if value[2] is None:
                 corr: Any = None
             else:
-                corr = _doubles(_flat(value[2], "correlation"), "correlation")[0]
+                corr, k = _doubles(_flat(value[2], "correlation"), "correlation")
+                if k != size * size:
+                    raise make_error(2, "correlation", f"must have {size * size} items")
             c_args += [values, devs, corr]
         else:
             c_args += _put(spec, value)
@@ -263,4 +269,4 @@ def e_series_values(series: str) -> list[int]:
     return list(out[: needed.value])
 
 
-__all__ = ["call", "e_series_values", "library", "math"]
+__all__ = ["call", "e_series_values", "library"]
