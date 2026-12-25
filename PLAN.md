@@ -25,6 +25,8 @@ Why a new library: no present ricemath library is electrical.
 | `CIRCUITS-REACTANCE-FILTERS-AND-RESONANCE-RS` (done) | reactance, impedance, filters and resonance |
 | `CIRCUITS-LED-TIMER-AMPLIFIER-AND-DECIBEL-RS` (done) | LED resistor, 555 timer, operational amplifier and decibel |
 
+The Go port (`go/`) is done for the network and reactance functions; the other functions have a reason on go/README.md.
+
 After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
 folder of this repository, the user pages and the release files.
 

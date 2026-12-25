@@ -4,10 +4,105 @@ The Go package `circuits` gives everyday circuit formulas: Ohm's law, series and
 networks, dividers, reactance, filters and resonance. It uses the standard library only.
 Each function returns a value and an error. An error names the argument and the rule.
 
+## Install
+
+```
+go get github.com/ricemath/ricemath-circuits/go
+```
+
+The module needs Go 1.24 or later. It has no other dependency.
+
+## Example
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	circuits "github.com/ricemath/ricemath-circuits/go"
+)
+
+func main() {
+	v, err := circuits.VoltageDivider(5, 10000, 10000)
+	fmt.Println(v, err)
+
+	_, err = circuits.OhmsLawCurrent(5, 0)
+	var ce *circuits.Error
+	if errors.As(err, &ce) {
+		fmt.Println(ce.Kind, ce.Arg)
+	}
+	fmt.Println(errors.Is(err, circuits.ErrNotPositive))
+}
+```
+
+Output:
+
+```
+2.5 <nil>
+not positive resistance
+true
+```
+
+## Errors
+
+A function that refuses an input returns `*circuits.Error`. It has three fields: `Kind`,
+`Arg` (the name of the argument) and `Rule`. The text of the error is the argument name
+and the rule.
+
+Use `errors.Is(err, circuits.ErrNotPositive)` to test the kind. Use `errors.As` to get
+the `*circuits.Error` and read `Arg`. The kinds are `ErrNotFinite`, `ErrNotPositive`,
+`ErrNegative`, `ErrEmpty`, `ErrResult` and `ErrZeroSum`.
+
+## Functions
+
+Each function returns a `float64` and an error. A value is in the unit of the part:
+ohm, farad, henry, volt, ampere, watt, hertz, second or joule. A valid value is finite.
+
+### Ohm's law and power
+
+- `OhmsLawVoltage(current, resistance)`: I R in volt. Current in ampere, resistance in ohm, not negative.
+- `OhmsLawCurrent(voltage, resistance)`: V / R in ampere. Resistance above 0.
+- `OhmsLawResistance(voltage, current)`: V / I in ohm. Current above 0.
+- `PowerFromVoltage(voltage, resistance)`: V^2 / R in watt. Resistance above 0.
+- `PowerFromCurrent(current, resistance)`: I^2 R in watt. Resistance not negative.
+
+### Networks and dividers
+
+- `Series(values)`: the sum of resistances in ohm. At least one value, none negative.
+- `Parallel(values)`: one over the sum of the reciprocals, in ohm. At least one value, none negative.
+- `CapacitorsSeries(values)`: the capacitance in farad of capacitors in series.
+- `CapacitorsParallel(values)`: the capacitance in farad of capacitors in parallel, the sum.
+- `VoltageDivider(vIn, rTop, rBottom)`: v_in r_bottom / (r_top + r_bottom) in volt.
+- `CurrentDivider(iIn, rBranch, rOther)`: the current in `rBranch` in ampere, i_in r_other / (r_branch + r_other).
+
+### Reactance, filters and resonance
+
+- `ReactanceCapacitor(frequencyHz, capacitanceF)`: 1 / (2 pi f C) in ohm.
+- `ReactanceInductor(frequencyHz, inductanceH)`: 2 pi f L in ohm.
+- `RcTimeConstant(r, c)`: R C in second.
+- `RlTimeConstant(inductanceH, r)`: L / R in second.
+- `RcChargeVoltage(vIn, r, c, timeS)`: v_in (1 - exp(-t / (R C))) in volt.
+- `RcDischargeVoltage(vStart, r, c, timeS)`: v_start exp(-t / (R C)) in volt.
+- `RcCutoffHz(r, c)`: 1 / (2 pi R C) in hertz.
+- `RlCutoffHz(r, inductanceH)`: R / (2 pi L) in hertz.
+- `RcLowpassGain(frequencyHz, r, c)` and `RcHighpassGain(frequencyHz, r, c)`: the gain, 1 / sqrt(2) at the cutoff.
+- `RcLowpassPhaseRad(frequencyHz, r, c)` (0 to -pi/2) and `RcHighpassPhaseRad(frequencyHz, r, c)` (pi/2 to 0): the phase in radian.
+- `LcResonanceHz(inductanceH, capacitanceF)`: 1 / (2 pi sqrt(L C)) in hertz.
+- `QualityFactorSeries(r, inductanceH, capacitanceF)`: sqrt(L / C) / R.
+- `BandwidthHz(centerHz, q)`: center_hz / q in hertz.
+- `CapacitorEnergyJ(capacitanceF, voltage)`: C V^2 / 2 in joule.
+- `InductorEnergyJ(inductanceH, current)`: L I^2 / 2 in joule.
+
+## Release notes
+
+- First release: the functions above, the error type and its kinds.
+
 ## Functions that this package does not have yet
 
 Each function below is in the Rust crate. It has no Go version in this release. The reason
-is the same for each: the Go port covers the network and reactance functions first, and the
+is the same for each: the Go package covers the network and reactance functions first, and the
 other groups follow in later releases. The `_u` and `_propagate` forms of uncertainty are
 also not in the package.
 
