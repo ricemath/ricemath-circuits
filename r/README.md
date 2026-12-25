@@ -1,3 +1,69 @@
+# ricemathcircuits
+
+Everyday electronics formulas for R: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface.
+
+Languages: Rust, C, Python, JavaScript (WebAssembly), R.
+
+## Install
+
+Install from the source folder. You need R 4.0 or newer, GNU make and a C compiler.
+
+```sh
+R CMD INSTALL r
+```
+
+The package links the static C library of the library, built with `cargo build -p ricemath-circuits-capi`. To use another build, set `RICEMATH_CIRCUITS_INCLUDE` (the folder of `ricemath_circuits.h`) and `RICEMATH_CIRCUITS_LIB` (the path of the `.a` file) before you install.
+
+## Example
+
+```r
+library(ricemathcircuits)
+
+print(rc_cutoff_hz(r = 10000, c = 1e-8))
+print(resistor_color_code(value = 4700, tolerance_percent = 5, bands = 4))
+str(bandwidth_hz_u(center_hz = c(1000, 10), q = c(5, 0.1)))
+err <- tryCatch(rc_cutoff_hz(r = -1, c = 1e-8), error = function(e) e)
+print(c(err$kind, err$name, err$reason))
+```
+
+Output:
+
+```text
+[1] 1591.549
+[1] "yellow" "violet" "red"    "gold"  
+List of 3
+ $ value  : num 200
+ $ std_dev: num 4.47
+ $ warning: chr "none"
+[1] "invalid"         "r"               "must be above 0"
+```
+
+## Values
+
+- Each function has the name of the library function, and its argument names are the library argument names. Units are volt, ohm, farad, henry, hertz, second and watt.
+- A number is a numeric of length one. A result is a number, a logical, a complex number (an impedance), a character vector (colours) or a list.
+- A list of numbers is a numeric vector. A series is `"E3"`, `"E6"`, `"E12"`, `"E24"`, `"E48"`, `"E96"` or `"E192"`. A colour is a name such as `"red"`, or `"none"`. Text (`resistor_from_mark`) is one string.
+- A value with a tolerance is a pair `c(value, std_dev)`. A function that ends in `_u` takes such pairs and gives `list(value, std_dev, warning)`; the warning is `"none"`, `"near_limit"` or `"outside_calibration"`.
+- A function that ends in `_propagate` takes `values`, `std_devs` and an optional `correlation` (an n by n matrix, or a flat vector row by row). It gives `list(result, gradient)`.
+- A function with several results returns a named list in the order of the table below.
+- `parallel_exact` gives `list(numerator, denominator)`. A whole number larger than 2^53 does not fit and is refused.
+- The identity function is `circuits_identity`, so that it does not hide `identity` of base R.
+- The functions use no global state.
+
+## Errors
+
+A rejected input stops with an error of class `ricemath_circuits_error`. When a number does not fit, the class is also `ricemath_circuits_overflow_error`. Catch it with `tryCatch`. The error has:
+
+- `kind`: `"invalid"` (a value outside its range, or a name that is not known), `"length"` (a list of the wrong size), `"overflow"`, `"null"` or `"internal"` (a fault of the library).
+- `name`: the name of the argument.
+- `reason`: the rule, in plain words.
+
+R does not stop; the next call works as usual.
+
+## Functions
+
+Every function of the library is listed, with its `_u` and `_propagate` forms. For each function the help page (`?name`) gives the units and the valid input. A value of a part is in ohm, farad or henry, from 1e-12 to 1e15. A function with a real input has the plain form, a `_u` form and a `_propagate` form.
+
 <!-- functions:begin (written by tools/gen_r.py) -->
 | Function | Arguments | Result |
 | --- | --- | --- |
@@ -191,3 +257,13 @@
 | `wye_to_delta_propagate` | `values, std_devs, correlation` | a named list: result: a list of list(value, std_dev, warning); jacobian: a numeric vector |
 | `wye_to_delta_u` | `r_a, r_b, r_c` | a list of list(value, std_dev, warning) |
 <!-- functions:end -->
+
+## Release notes
+
+- 0.1.0: first release. One R function for each function of the C interface.
+
+## Source
+
+The source folder is <https://github.com/ricemath/ricemath-circuits/tree/main/r>.
+
+<!-- user-page -->
