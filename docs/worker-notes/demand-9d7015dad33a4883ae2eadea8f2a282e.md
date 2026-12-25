@@ -5,3 +5,4 @@
 - 2026-12-25T16:37:07Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-9d7015dad33a4883ae2eadea8f2a282e.md.
 - core+error modules written (perl/lib/.../Core.pm, Error.pm); next tools/gen_perl.py, tests, README, gate step
 - tests t/*.t written; running prove; next README, gate step, AGENTS/PLAN/CHANGELOG
+- gate step + docs added; running perl gate block and focused cargo tests
