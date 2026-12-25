@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Circuits</AssemblyName>
+    <RootNamespace>RiceMath.Circuits</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Everyday electronics formulas: E series, colour codes, dividers, filters, 555 timers, wire gauges.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

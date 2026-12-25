@@ -97,6 +97,12 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== Excel add-in: build for x86_64-pc-windows-gnu and check the exports"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-xll --target x86_64-pc-windows-gnu
+XLL_DLL=target/x86_64-pc-windows-gnu/debug/ricemath_circuits_xll.dll
+for symbol in xlAutoOpen xlAutoClose xlAutoFree12 xll_led_resistor xll_last_error; do
+    grep -aq "$symbol" "$XLL_DLL" || { echo "Excel add-in: export $symbol missing"; exit 1; }
+done
 echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --target wasm32-unknown-unknown --release
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
@@ -122,6 +128,18 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
 if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
+echo "== C# package: generated files, build, format, tests"
+python3 -I tools/gen_csharp.py --check
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "dotnet is not installed: the C# steps of the gate cannot run. Install the .NET SDK 10; this gate does not skip them." >&2
+    exit 1
+fi
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+dotnet restore csharp/tests/RiceMath.Circuits.Tests.csproj --configfile csharp/nuget.config
+dotnet build csharp/tests/RiceMath.Circuits.Tests.csproj --no-restore -nologo
+dotnet format csharp/src/RiceMath.Circuits.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Circuits.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" dotnet run --no-build --project csharp/tests/RiceMath.Circuits.Tests.csproj
 echo "== Fortran binding: gfortran, fpm, fixtures"
 for tool in gfortran fpm; do
   command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required (PATH or HOME/.local/rlang/bin)" >&2; exit 1; }

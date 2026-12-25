@@ -36,7 +36,7 @@ fn files_under(dir: &Path, out: &mut Vec<PathBuf>) {
         if path.is_dir() {
             if !matches!(
                 path.file_name().and_then(|n| n.to_str()),
-                Some("obj" | "lib")
+                Some("obj" | "obj_replay" | "lib")
             ) {
                 files_under(&path, out);
             }
