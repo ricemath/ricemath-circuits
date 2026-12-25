@@ -32,7 +32,7 @@ static SEXP rm_r_adc_voltage_propagate(SEXP s_code, SEXP s_bits, SEXP s_input) {
   size_t o1_n = (size_t)1;
   double *o1 = (double *)R_alloc(o1_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_adc_voltage_propagate(code, bits, input_v, input_d, input_c, &o0, o1, &detail);
+  int32_t status = rm_circuits_adc_voltage_propagate(input_v, input_d, input_c, code, bits, &o0, o1, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(result, 0, rm_out_uncertain(&o0));
@@ -524,7 +524,7 @@ static SEXP rm_r_e_series_above_propagate(SEXP s_series, SEXP s_input) {
   size_t o1_n = (size_t)1;
   double *o1 = (double *)R_alloc(o1_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_e_series_above_propagate(series, input_v, input_d, input_c, &o0, o1, &detail);
+  int32_t status = rm_circuits_e_series_above_propagate(input_v, input_d, input_c, series, &o0, o1, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(result, 0, rm_out_uncertain(&o0));
@@ -562,7 +562,7 @@ static SEXP rm_r_e_series_below_propagate(SEXP s_series, SEXP s_input) {
   size_t o1_n = (size_t)1;
   double *o1 = (double *)R_alloc(o1_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_e_series_below_propagate(series, input_v, input_d, input_c, &o0, o1, &detail);
+  int32_t status = rm_circuits_e_series_below_propagate(input_v, input_d, input_c, series, &o0, o1, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(result, 0, rm_out_uncertain(&o0));
@@ -871,7 +871,7 @@ static SEXP rm_r_nearest_e_series_propagate(SEXP s_series, SEXP s_input) {
   size_t o1_n = (size_t)1;
   double *o1 = (double *)R_alloc(o1_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_nearest_e_series_propagate(series, input_v, input_d, input_c, &o0, o1, &detail);
+  int32_t status = rm_circuits_nearest_e_series_propagate(input_v, input_d, input_c, series, &o0, o1, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(result, 0, rm_out_uncertain(&o0));
@@ -1853,7 +1853,7 @@ static SEXP rm_r_resistor_color_code_propagate(SEXP s_tolerance_percent, SEXP s_
   size_t o2_n = (size_t)1;
   double *o2 = (double *)R_alloc(o2_n + 1, sizeof(double));
   rm_circuits_detail_t detail = {0};
-  int32_t status = rm_circuits_resistor_color_code_propagate(tolerance_percent, bands, input_v, input_d, input_c, o0, &o1, o2, &detail);
+  int32_t status = rm_circuits_resistor_color_code_propagate(input_v, input_d, input_c, tolerance_percent, bands, o0, &o1, o2, &detail);
   if (status != 0) rm_fail(status, &detail);
   SEXP result = PROTECT(allocVector(VECSXP, 3));
   SET_VECTOR_ELT(result, 0, rm_out_colors(o0, o0_n));

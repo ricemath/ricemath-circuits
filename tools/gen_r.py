@@ -108,7 +108,7 @@ def emit_function(name, sig):
         elif t == "group":
             lines.append(f"  const double *{n}_v, *{n}_d, *{n}_c;")
             lines.append(f"  rm_group({s}, {a['count']}, &{n}_v, &{n}_d, &{n}_c);")
-            call += [f"{n}_v", f"{n}_d", f"{n}_c"]
+            call[0:0] = [f"{n}_v", f"{n}_d", f"{n}_c"]  # the group comes first in the C call
         else:
             raise AssertionError(t)
     outs = []
@@ -233,7 +233,7 @@ def build():
     funcs = gen_wasm.parse_header()
     table = gen_wasm.build_signatures(funcs, gen_wasm.multi_sizes())
     sigs = {}
-    for _camel, sig in table.items():
+    for sig in table.values():
         sigs[gen_python.snake(sig["sym"])] = snake_sig(sig)
     names = sorted(sigs)
     c = ["/* The .Call entries of the R package. Written by tools/gen_r.py. Do not edit by hand. */",
