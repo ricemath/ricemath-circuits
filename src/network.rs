@@ -400,7 +400,7 @@ fn reciprocal_u(values: &[Measured<f64>]) -> Result<Uncertain<f64>, UncertainErr
         .iter()
         .map(|m| {
             let g = value / m.value();
-            g * g * m.std_dev() * m.std_dev()
+            g * g * g * g * m.std_dev() * m.std_dev()
         })
         .sum();
     u_finish(value, variance, u_warning(values, POSITIVE))

@@ -353,7 +353,7 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
     );
     // No pair has a total in this window.
     assert_eq!(
-        names(divider_best_pair(0.5, Series::E3, 1000.0, 1001.0).map(|p| p.0)),
+        names(divider_best_pair(0.5, Series::E3, 1e-13, 1e-13).map(|p| p.0)),
         "total_min"
     );
 }
