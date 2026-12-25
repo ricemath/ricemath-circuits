@@ -1,0 +1,38 @@
+use strict;
+use warnings;
+use Test::More;
+use FindBin qw($Bin);
+use File::Spec;
+
+use Math::RiceMath::Circuits qw(:all);
+
+# Given each public function of the C header, when this test runs, then the package has a Perl function
+# and a POD section of the same name.
+my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $header = File::Spec->catfile( $root, 'capi', 'include', 'ricemath_circuits.h' );
+open my $in, '<', $header or die "cannot read $header: $!";
+my @symbols = map { /\Aint32_t rm_circuits_(\w+)\(/ ? $1 : () } <$in>;
+close $in or die "cannot close $header: $!";
+cmp_ok( scalar @symbols, '>', 150, 'the header declares the functions' );
+
+my $module = $INC{'Math/RiceMath/Circuits/Functions.pm'};
+open my $pod_in, '<', $module or die "cannot read $module: $!";
+my %documented = map { /\A=head2 (\w+)/ ? ( $1 => 1 ) : () } <$pod_in>;
+close $pod_in or die "cannot close $module: $!";
+
+for my $name (@symbols) {
+    ok( Math::RiceMath::Circuits::Functions->can($name), "function $name" );
+    ok( $documented{$name}, "POD of $name" );
+}
+
+# Given each function of spec/functions, when the header is read, then it has the plain form.
+my $spec_dir = File::Spec->catdir( $root, 'spec', 'functions' );
+opendir my $dh, $spec_dir or die "cannot read $spec_dir: $!";
+my @specs = map { /\A(\w+)\.yaml\z/ ? $1 : () } readdir $dh;
+closedir $dh;
+my %have = map { $_ => 1 } @symbols;
+for my $name (@specs) {
+    ok( $have{$name}, "spec function $name has a Perl function" );
+}
+
+done_testing;

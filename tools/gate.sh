@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export RICEMATH_REPO_TESTS=1
-PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
+PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/perl5/bin:$PATH"
 export PATH
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
@@ -222,5 +222,22 @@ FORTRAN_LIB="$CAPI_TMP/fortran-lib"
 mkdir -p "$FORTRAN_LIB"
 cp "$CAPI_LIB" "$FORTRAN_LIB/"
 (cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
+echo "== Perl package: generated files, perl -c, perlcritic, podchecker, prove"
+python3 -I tools/gen_perl.py --check
+for tool in perl perlcritic podchecker prove; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required for the Perl package and is not installed (PATH or HOME/perl5/bin)" >&2; exit 1; }
+done
+if [ -d "$HOME/perl5/lib/perl5" ]; then
+  PERL5LIB="$HOME/perl5/lib/perl5:$(perl -MConfig -e 'print "$ENV{HOME}/perl5/lib/perl5/$Config::Config{archname}"')${PERL5LIB:+:$PERL5LIB}"
+  export PERL5LIB
+fi
+perl -MFFI::Platypus -e1 2>/dev/null || { echo "gate: the Perl module FFI::Platypus is required and is not installed" >&2; exit 1; }
+for PERL_FILE in $(find perl/lib perl/t -name '*.pm' -o -name '*.t'); do
+  perl -Iperl/lib -c "$PERL_FILE" 2>&1 | grep -qx "$PERL_FILE syntax OK" || { echo "perl -c failed: $PERL_FILE" >&2; exit 1; }
+done
+perlcritic --profile perl/.perlcriticrc perl/lib
+perlcritic --profile perl/.perlcriticrc --exclude RequireExplicitPackage --exclude RequireEndWithOne perl/t
+podchecker $(find perl/lib -name '*.pm') 2>&1 | grep -v "does not contain any pod commands" | grep -v "pod syntax OK" && { echo "podchecker found a problem" >&2; exit 1; }
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -I perl/lib perl/t
 nice -n 10 python3 -I tools/validation_report.py --check
 printf '\nGATE GREEN\n'
