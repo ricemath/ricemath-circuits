@@ -226,7 +226,7 @@ def build():
         pub.append(("\n" if k else "") + code)
         sig = code.split("public static ", 1)[1].split("\n", 1)[0]
         ret, _, rest = sig.partition(" " + pascal(base) + "(")
-        rows.append(f"| `{pascal(base)}` | `{rest.rstrip(')')}` | `{ret}` | {words.get(root, words.get(base, 'See the list above.')) if base == root else 'Form of `' + pascal(root) + '` with uncertainty.'} |")
+        rows.append(f"| `{pascal(base)}` | `{rest.rstrip(')')}` | `{ret}` | {words.get(root, words.get(base) or ('Units: ' + spec_units(root) + '.' if spec_units(root) else 'Calls `' + sym + '` of the C library.')) if base == root else 'Form of `' + pascal(root) + '` with uncertainty.'} |")
     native.append("}\n")
     pub.append("}\n")
     readme = README.read_text(encoding="utf-8") if README.exists() else f"{BEGIN}\n{END}\n"
