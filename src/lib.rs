@@ -40,6 +40,12 @@ pub use uncertain::{
 /// ```
 /// assert_eq!(ricemath_circuits::identity(2.0), 2.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/lib.md#identity`.
+/// <!-- bib:end -->
 #[must_use]
 pub const fn identity(value: f64) -> f64 {
     value

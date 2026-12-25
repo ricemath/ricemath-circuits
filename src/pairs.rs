@@ -44,6 +44,12 @@ pub(crate) fn each_value(series: Series, mut f: impl FnMut(f64)) {
 /// let (top, bottom) = divider_best_pair(0.5, Series::E12, 1000.0, 30000.0).unwrap();
 /// assert_eq!((top, bottom), (560.0, 560.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/pairs.md#divider_best_pair`.
+/// <!-- bib:end -->
 pub fn divider_best_pair(
     ratio: f64,
     series: Series,
@@ -154,6 +160,15 @@ fn rank(kind: PairKind) -> u8 {
 /// let p = resistor_best_pair(4700.0, Series::E12).unwrap();
 /// assert_eq!((p.kind, p.first, p.value), (PairKind::Single, 4700.0, 4700.0));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.2), section 10.2. Read: direct. Role: see-also.
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.3), section 10.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/pairs.md#resistor_best_pair`.
+/// <!-- bib:end -->
 pub fn resistor_best_pair(value: f64, series: Series) -> Result<ResistorPair, Error> {
     if !value.is_finite() {
         return Err(Error::invalid("value", "must be finite"));

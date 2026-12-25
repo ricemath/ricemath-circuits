@@ -80,6 +80,16 @@ fn parse(
 /// assert_eq!(resistor_from_mark("472").unwrap(), 4700.0);
 /// assert_eq!(resistor_from_mark("4R7").unwrap(), 4.7);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: formula.
+///
+/// Method: `docs/methods/marks.md#resistor_from_mark`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn resistor_from_mark(text: &str) -> Result<f64, Error> {
     parse(text, &[(b'R', 0), (b'K', 3), (b'M', 6)], 3, "text")
 }
@@ -101,6 +111,16 @@ pub fn resistor_from_mark(text: &str) -> Result<f64, Error> {
 /// assert_eq!(capacitor_from_mark("104").unwrap(), 100_000.0);
 /// assert_eq!(capacitor_from_mark("4n7").unwrap(), 4700.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: formula.
+///
+/// Method: `docs/methods/marks.md#capacitor_from_mark`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn capacitor_from_mark(text: &str) -> Result<f64, Error> {
     parse(
         text,
