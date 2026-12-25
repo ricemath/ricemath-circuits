@@ -189,6 +189,126 @@ comment has a tested example.
 - `adc_code(v_in, v_ref, bits)`: floor(v_in / v_ref 2^bits), at most 2^bits - 1; `bits` 1 to 24; `v_in` from 0 to `v_ref`; no `_u` form (a step function). `adc_voltage(code, v_ref, bits)`: code / 2^bits v_ref, the lower edge of the code; `adc_voltage_u(code, v_ref, bits)` takes a `Measured` `v_ref`; `adc_voltage_propagate(code, bits, values, std_devs, correlation)` takes one value.
 - `battery_life_h(capacity_ah, current_a)`: capacity_ah / current_a in hour, an ideal value.
 
+<!-- sources:start -->
+## Sources
+
+- `Color::digit` (definition): no work; [method](../methods/color.md#colordigit).
+- `Color::from_digit` (definition): no work; [method](../methods/color.md#colorfrom_digit).
+- `bandwidth_hz` (textbook): Ling et al. 2016, eq. (15.18), section 15.5; [method](../methods/reactance.md#bandwidth_hz).
+- `bandwidth_hz_propagate`: same as `bandwidth_hz`.
+- `bandwidth_hz_u`: same as `bandwidth_hz`.
+- `capacitor_energy_j` (textbook): Ling et al. 2016, eq. (8.10), section 8.3; [method](../methods/reactance.md#capacitor_energy_j).
+- `capacitor_energy_j_propagate`: same as `capacitor_energy_j`.
+- `capacitor_energy_j_u`: same as `capacitor_energy_j`.
+- `capacitors_parallel` (textbook): Ling et al. 2016, eq. (8.8), section 8.2; [method](../methods/network.md#capacitors_parallel).
+- `capacitors_parallel_u`: same as `capacitors_parallel`.
+- `capacitors_series` (textbook): Ling et al. 2016, eq. (8.7), section 8.2; [method](../methods/network.md#capacitors_series).
+- `capacitors_series_u`: same as `capacitors_series`.
+- `current_divider` (derived): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#current_divider).
+- `current_divider_propagate`: same as `current_divider`.
+- `current_divider_u`: same as `current_divider`.
+- `delta_to_wye` (derived): Ling et al. 2016, eqs. (10.2), (10.3), section 10.2; [method](../methods/network.md#delta_to_wye).
+- `delta_to_wye_propagate`: same as `delta_to_wye`.
+- `delta_to_wye_u`: same as `delta_to_wye`.
+- `impedance_rlc_parallel` (derived): Ling et al. 2016, eq. (15.11), section 15.3; [method](../methods/reactance.md#impedance_rlc_parallel).
+- `impedance_rlc_parallel_propagate`: same as `impedance_rlc_parallel`.
+- `impedance_rlc_parallel_u`: same as `impedance_rlc_parallel`.
+- `impedance_rlc_series` (textbook): Ling et al. 2016, eq. (15.11), section 15.3; [method](../methods/reactance.md#impedance_rlc_series).
+- `impedance_rlc_series_propagate`: same as `impedance_rlc_series`.
+- `impedance_rlc_series_u`: same as `impedance_rlc_series`.
+- `inductor_energy_j` (textbook): Ling et al. 2016, eq. (14.20), section 14.3; [method](../methods/reactance.md#inductor_energy_j).
+- `inductor_energy_j_propagate`: same as `inductor_energy_j`.
+- `inductor_energy_j_u`: same as `inductor_energy_j`.
+- `lc_resonance_hz` (textbook): Ling et al. 2016, eq. (15.17), section 15.5; [method](../methods/reactance.md#lc_resonance_hz).
+- `lc_resonance_hz_propagate`: same as `lc_resonance_hz`.
+- `lc_resonance_hz_u`: same as `lc_resonance_hz`.
+- `ohms_law_current` (textbook): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#ohms_law_current).
+- `ohms_law_current_propagate`: same as `ohms_law_current`.
+- `ohms_law_current_u`: same as `ohms_law_current`.
+- `ohms_law_resistance` (textbook): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#ohms_law_resistance).
+- `ohms_law_resistance_propagate`: same as `ohms_law_resistance`.
+- `ohms_law_resistance_u`: same as `ohms_law_resistance`.
+- `ohms_law_voltage` (textbook): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#ohms_law_voltage).
+- `ohms_law_voltage_propagate`: same as `ohms_law_voltage`.
+- `ohms_law_voltage_u`: same as `ohms_law_voltage`.
+- `parallel` (textbook): Ling et al. 2016, eq. (10.3), section 10.2; [method](../methods/network.md#parallel).
+- `parallel_exact` (derived): Ling et al. 2016, eq. (10.3), section 10.2; [method](../methods/network.md#parallel_exact).
+- `parallel_u`: same as `parallel`.
+- `power_from_current` (textbook): Ling et al. 2016, eq. (9.13), section 9.5; [method](../methods/network.md#power_from_current).
+- `power_from_current_propagate`: same as `power_from_current`.
+- `power_from_current_u`: same as `power_from_current`.
+- `power_from_voltage` (textbook): Ling et al. 2016, eq. (9.13), section 9.5; [method](../methods/network.md#power_from_voltage).
+- `power_from_voltage_propagate`: same as `power_from_voltage`.
+- `power_from_voltage_u`: same as `power_from_voltage`.
+- `quality_factor_parallel` (derived): Ling et al. 2016, eq. (15.19), section 15.5; [method](../methods/reactance.md#quality_factor_parallel).
+- `quality_factor_parallel_propagate`: same as `quality_factor_parallel`.
+- `quality_factor_parallel_u`: same as `quality_factor_parallel`.
+- `quality_factor_series` (textbook): Ling et al. 2016, eq. (15.19), section 15.5; [method](../methods/reactance.md#quality_factor_series).
+- `quality_factor_series_propagate`: same as `quality_factor_series`.
+- `quality_factor_series_u`: same as `quality_factor_series`.
+- `rc_charge_voltage` (textbook): Ling et al. 2016, eq. (10.8), section 10.5; [method](../methods/reactance.md#rc_charge_voltage).
+- `rc_charge_voltage_propagate`: same as `rc_charge_voltage`.
+- `rc_charge_voltage_u`: same as `rc_charge_voltage`.
+- `rc_cutoff_hz` (derived): Ling et al. 2016, eq. (10.9), section 10.5; [method](../methods/reactance.md#rc_cutoff_hz).
+- `rc_cutoff_hz_propagate`: same as `rc_cutoff_hz`.
+- `rc_cutoff_hz_u`: same as `rc_cutoff_hz`.
+- `rc_discharge_voltage` (textbook): Ling et al. 2016, eq. (10.11), section 10.5; [method](../methods/reactance.md#rc_discharge_voltage).
+- `rc_discharge_voltage_propagate`: same as `rc_discharge_voltage`.
+- `rc_discharge_voltage_u`: same as `rc_discharge_voltage`.
+- `rc_highpass_gain` (derived): Ling et al. 2016, eq. (15.3), section 15.2; [method](../methods/reactance.md#rc_highpass_gain).
+- `rc_highpass_gain_propagate`: same as `rc_highpass_gain`.
+- `rc_highpass_gain_u`: same as `rc_highpass_gain`.
+- `rc_highpass_phase_rad` (derived): Ling et al. 2016, eq. (15.3), section 15.2; [method](../methods/reactance.md#rc_highpass_phase_rad).
+- `rc_highpass_phase_rad_propagate`: same as `rc_highpass_phase_rad`.
+- `rc_highpass_phase_rad_u`: same as `rc_highpass_phase_rad`.
+- `rc_lowpass_gain` (derived): Ling et al. 2016, eq. (15.3), section 15.2; [method](../methods/reactance.md#rc_lowpass_gain).
+- `rc_lowpass_gain_propagate`: same as `rc_lowpass_gain`.
+- `rc_lowpass_gain_u`: same as `rc_lowpass_gain`.
+- `rc_lowpass_phase_rad` (derived): Ling et al. 2016, eq. (15.3), section 15.2; [method](../methods/reactance.md#rc_lowpass_phase_rad).
+- `rc_lowpass_phase_rad_propagate`: same as `rc_lowpass_phase_rad`.
+- `rc_lowpass_phase_rad_u`: same as `rc_lowpass_phase_rad`.
+- `rc_pair_for_cutoff` (algorithm): no work; [method](../methods/reactance.md#rc_pair_for_cutoff); not complete.
+- `rc_time_constant` (textbook): Ling et al. 2016, eq. (10.9), section 10.5; [method](../methods/reactance.md#rc_time_constant).
+- `rc_time_constant_propagate`: same as `rc_time_constant`.
+- `rc_time_constant_u`: same as `rc_time_constant`.
+- `rc_time_to_voltage` (derived): Ling et al. 2016, eq. (10.8), section 10.5; [method](../methods/reactance.md#rc_time_to_voltage).
+- `rc_time_to_voltage_propagate`: same as `rc_time_to_voltage`.
+- `rc_time_to_voltage_u`: same as `rc_time_to_voltage`.
+- `reactance_capacitor` (textbook): Ling et al. 2016, eq. (15.3), section 15.2; [method](../methods/reactance.md#reactance_capacitor).
+- `reactance_capacitor_propagate`: same as `reactance_capacitor`.
+- `reactance_capacitor_u`: same as `reactance_capacitor`.
+- `reactance_inductor` (textbook): Ling et al. 2016, eq. (15.8), section 15.2; [method](../methods/reactance.md#reactance_inductor).
+- `reactance_inductor_propagate`: same as `reactance_inductor`.
+- `reactance_inductor_u`: same as `reactance_inductor`.
+- `resistor_color_code` (published): IEC unknown, missing; [method](../methods/color.md#resistor_color_code); not complete.
+- `resistor_color_code_propagate`: same as `resistor_color_code`.
+- `resistor_color_code_u`: same as `resistor_color_code`.
+- `resistor_from_colors` (published): IEC unknown, missing; [method](../methods/color.md#resistor_from_colors); not complete.
+- `rl_cutoff_hz` (derived): Ling et al. 2016, eq. (14.25), section 14.4; [method](../methods/reactance.md#rl_cutoff_hz).
+- `rl_cutoff_hz_propagate`: same as `rl_cutoff_hz`.
+- `rl_cutoff_hz_u`: same as `rl_cutoff_hz`.
+- `rl_time_constant` (textbook): Ling et al. 2016, eq. (14.25), section 14.4; [method](../methods/reactance.md#rl_time_constant).
+- `rl_time_constant_propagate`: same as `rl_time_constant`.
+- `rl_time_constant_u`: same as `rl_time_constant`.
+- `series` (textbook): Ling et al. 2016, eq. (10.2), section 10.2; [method](../methods/network.md#series).
+- `series_u`: same as `series`.
+- `voltage_divider` (derived): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#voltage_divider).
+- `voltage_divider_loaded` (derived): Ling et al. 2016, eq. (10.3), section 10.2; [method](../methods/network.md#voltage_divider_loaded).
+- `voltage_divider_loaded_propagate`: same as `voltage_divider_loaded`.
+- `voltage_divider_loaded_u`: same as `voltage_divider_loaded`.
+- `voltage_divider_propagate`: same as `voltage_divider`.
+- `voltage_divider_u`: same as `voltage_divider`.
+- `wheatstone_unknown` (derived): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#wheatstone_unknown).
+- `wheatstone_unknown_propagate`: same as `wheatstone_unknown`.
+- `wheatstone_unknown_u`: same as `wheatstone_unknown`.
+- `wheatstone_voltage` (derived): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#wheatstone_voltage).
+- `wheatstone_voltage_propagate`: same as `wheatstone_voltage`.
+- `wheatstone_voltage_u`: same as `wheatstone_voltage`.
+- `wye_to_delta` (derived): Ling et al. 2016, eqs. (10.2), (10.3), section 10.2; [method](../methods/network.md#wye_to_delta).
+- `wye_to_delta_propagate`: same as `wye_to_delta`.
+- `wye_to_delta_u`: same as `wye_to_delta`.
+<!-- sources:end -->
+
 All calls with their COBOL argument kinds (generated from the C header):
 
 | Function | Arguments |

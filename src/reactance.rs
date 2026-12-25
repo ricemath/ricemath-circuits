@@ -58,6 +58,14 @@ const XC_L: [Limit; 2] = [POSITIVE, POSITIVE];
 /// let x = ricemath_circuits::reactance_capacitor(1000.0, 1e-6).unwrap();
 /// assert!((x - 159.154_943_091_895_35).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.3), section 15.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#reactance_capacitor`.
+/// <!-- bib:end -->
 pub fn reactance_capacitor(frequency_hz: f64, capacitance_f: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, capacitance_f], &XC, &XC_L)?;
     xc_core(&[frequency_hz, capacitance_f])
@@ -96,6 +104,14 @@ const XL_L: [Limit; 2] = [NOT_NEGATIVE, NOT_NEGATIVE];
 /// let x = ricemath_circuits::reactance_inductor(1000.0, 0.01).unwrap();
 /// assert!((x - 62.831_853_071_795_86).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.8), section 15.2. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#reactance_inductor`.
+/// <!-- bib:end -->
 pub fn reactance_inductor(frequency_hz: f64, inductance_h: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, inductance_h], &XL, &XL_L)?;
     xl_core(&[frequency_hz, inductance_h])
@@ -230,6 +246,14 @@ const ZP_L: [Limit; 4] = [POSITIVE, POSITIVE, POSITIVE, POSITIVE];
 /// assert_eq!(z.real, 10.0);
 /// assert!((z.imag + 159.154_943_091_895_35).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.11), section 15.3. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#impedance_rlc_series`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_series(
     frequency_hz: f64,
     r: f64,
@@ -256,6 +280,12 @@ pub fn impedance_rlc_series(
 /// let p = ricemath_circuits::impedance_rlc_series_propagate(&[1000.0, 10.0, 0.01, 1e-6], &[0.0; 4], None).unwrap();
 /// assert_eq!(p.jacobian[0], [0.0, 1.0, 0.0, 0.0]);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `impedance_rlc_series`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_series_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],
@@ -276,6 +306,12 @@ pub fn impedance_rlc_series_propagate(
 /// let z = impedance_rlc_series_u(m(1000.0), m(10.0), m(0.01), m(1e-6)).unwrap();
 /// assert_eq!(z[0].value, 10.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `impedance_rlc_series`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_series_u(
     frequency_hz: Measured<f64>,
     r: Measured<f64>,
@@ -313,6 +349,14 @@ pub fn impedance_rlc_series_u(
 /// let z = ricemath_circuits::impedance_rlc_parallel(1000.0, 100.0, 0.01, 1e-6).unwrap();
 /// assert!(z.magnitude < 100.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.11), section 15.3. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#impedance_rlc_parallel`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_parallel(
     frequency_hz: f64,
     r: f64,
@@ -338,6 +382,12 @@ pub fn impedance_rlc_parallel(
 /// let p = ricemath_circuits::impedance_rlc_parallel_propagate(&[1000.0, 100.0, 0.01, 1e-6], &[0.0; 4], None).unwrap();
 /// assert!(p.jacobian[2][1] > 0.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `impedance_rlc_parallel`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_parallel_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],
@@ -358,6 +408,12 @@ pub fn impedance_rlc_parallel_propagate(
 /// let z = impedance_rlc_parallel_u(m(1000.0), m(100.0), m(0.01), m(1e-6)).unwrap();
 /// assert!(z[2].value < 100.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `impedance_rlc_parallel`.
+/// <!-- bib:end -->
 pub fn impedance_rlc_parallel_u(
     frequency_hz: Measured<f64>,
     r: Measured<f64>,
@@ -405,6 +461,14 @@ fn tau_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::rc_time_constant(1000.0, 1e-6).unwrap(), 1e-3);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.9), section 10.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#rc_time_constant`.
+/// <!-- bib:end -->
 pub fn rc_time_constant(r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[r, c], &RC, &RC_L)?;
     tau_core(&[r, c])
@@ -443,6 +507,14 @@ fn tau_rl_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::rl_time_constant(0.01, 10.0).unwrap(), 1e-3);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (14.25), section 14.4. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#rl_time_constant`.
+/// <!-- bib:end -->
 pub fn rl_time_constant(inductance_h: f64, r: f64) -> Result<f64, Error> {
     check_all(&[inductance_h, r], &RL, &RL_L)?;
     tau_rl_core(&[inductance_h, r])
@@ -490,6 +562,14 @@ fn charge_grad(v: &[f64; 4]) -> [f64; 4] {
 /// let v = ricemath_circuits::rc_charge_voltage(5.0, 1000.0, 1e-6, 1e-3).unwrap();
 /// assert!((v - 3.160_602_794_142_788).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.8), section 10.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#rc_charge_voltage`.
+/// <!-- bib:end -->
 pub fn rc_charge_voltage(v_in: f64, r: f64, c: f64, time_s: f64) -> Result<f64, Error> {
     check_all(&[v_in, r, c, time_s], &CH, &CH_L)?;
     charge_core(&[v_in, r, c, time_s])
@@ -530,6 +610,14 @@ const DI: [&str; 4] = ["v_start", "r", "c", "time_s"];
 /// let v = ricemath_circuits::rc_discharge_voltage(5.0, 1000.0, 1e-6, 1e-3).unwrap();
 /// assert!((v - 1.839_397_205_857_212).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.11), section 10.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#rc_discharge_voltage`.
+/// <!-- bib:end -->
 pub fn rc_discharge_voltage(v_start: f64, r: f64, c: f64, time_s: f64) -> Result<f64, Error> {
     check_all(&[v_start, r, c, time_s], &DI, &CH_L)?;
     discharge_core(&[v_start, r, c, time_s])
@@ -584,6 +672,14 @@ fn ttv_grad(v: &[f64; 4]) -> [f64; 4] {
 /// let t = ricemath_circuits::rc_time_to_voltage(5.0, 1000.0, 1e-6, 3.160_602_794_142_788).unwrap();
 /// assert!((t - 1e-3).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.8), section 10.5. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_time_to_voltage`.
+/// <!-- bib:end -->
 pub fn rc_time_to_voltage(v_in: f64, r: f64, c: f64, v_target: f64) -> Result<f64, Error> {
     check_all(&[v_in, r, c, v_target], &TV, &TV_L)?;
     ttv_core(&[v_in, r, c, v_target])
@@ -623,6 +719,14 @@ fn fc_rc_grad(v: &[f64; 2]) -> [f64; 2] {
 /// let f = ricemath_circuits::rc_cutoff_hz(1000.0, 1e-6).unwrap();
 /// assert!((f - 159.154_943_091_895_35).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (10.9), section 10.5. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_cutoff_hz`.
+/// <!-- bib:end -->
 pub fn rc_cutoff_hz(r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[r, c], &RC, &RC_L)?;
     fc_rc_core(&[r, c])
@@ -661,6 +765,14 @@ fn fc_rl_grad(v: &[f64; 2]) -> [f64; 2] {
 /// let f = ricemath_circuits::rl_cutoff_hz(10.0, 0.01).unwrap();
 /// assert!((f - 159.154_943_091_895_35).abs() < 1e-10);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (14.25), section 14.4. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rl_cutoff_hz`.
+/// <!-- bib:end -->
 pub fn rl_cutoff_hz(r: f64, inductance_h: f64) -> Result<f64, Error> {
     check_all(&[r, inductance_h], &RLC, &RC_L)?;
     fc_rl_core(&[r, inductance_h])
@@ -738,6 +850,14 @@ fn hp_phase_core(v: &[f64; 3]) -> Result<f64, Error> {
 /// let g = ricemath_circuits::rc_lowpass_gain(fc, 1000.0, 1e-6).unwrap();
 /// assert!((g - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.3), section 15.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_lowpass_gain`.
+/// <!-- bib:end -->
 pub fn rc_lowpass_gain(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     lp_gain_core(&[frequency_hz, r, c])
@@ -768,6 +888,14 @@ forms!(
 /// let g = ricemath_circuits::rc_highpass_gain(fc, 1000.0, 1e-6).unwrap();
 /// assert!((g - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.3), section 15.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_highpass_gain`.
+/// <!-- bib:end -->
 pub fn rc_highpass_gain(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     hp_gain_core(&[frequency_hz, r, c])
@@ -798,6 +926,14 @@ forms!(
 /// let p = ricemath_circuits::rc_lowpass_phase_rad(fc, 1000.0, 1e-6).unwrap();
 /// assert!((p + core::f64::consts::FRAC_PI_4).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.3), section 15.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_lowpass_phase_rad`.
+/// <!-- bib:end -->
 pub fn rc_lowpass_phase_rad(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     lp_phase_core(&[frequency_hz, r, c])
@@ -828,6 +964,14 @@ forms!(
 /// let p = ricemath_circuits::rc_highpass_phase_rad(fc, 1000.0, 1e-6).unwrap();
 /// assert!((p - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.3), section 15.2. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#rc_highpass_phase_rad`.
+/// <!-- bib:end -->
 pub fn rc_highpass_phase_rad(frequency_hz: f64, r: f64, c: f64) -> Result<f64, Error> {
     check_all(&[frequency_hz, r, c], &FRC, &FRC_L)?;
     hp_phase_core(&[frequency_hz, r, c])
@@ -869,6 +1013,14 @@ fn lc_grad(v: &[f64; 2]) -> [f64; 2] {
 /// let f = ricemath_circuits::lc_resonance_hz(0.01, 1e-6).unwrap();
 /// assert!((f - 1_591.549_430_918_953_4).abs() < 1e-9);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.17), section 15.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#lc_resonance_hz`.
+/// <!-- bib:end -->
 pub fn lc_resonance_hz(inductance_h: f64, capacitance_f: f64) -> Result<f64, Error> {
     check_all(&[inductance_h, capacitance_f], &LC, &RC_L)?;
     lc_core(&[inductance_h, capacitance_f])
@@ -916,6 +1068,14 @@ fn qp_grad(v: &[f64; 3]) -> [f64; 3] {
 /// let q = ricemath_circuits::quality_factor_series(10.0, 0.01, 1e-6).unwrap();
 /// assert!((q - 10.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.19), section 15.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#quality_factor_series`.
+/// <!-- bib:end -->
 pub fn quality_factor_series(r: f64, inductance_h: f64, capacitance_f: f64) -> Result<f64, Error> {
     check_all(&[r, inductance_h, capacitance_f], &QN, &QN_L)?;
     qs_core(&[r, inductance_h, capacitance_f])
@@ -945,6 +1105,14 @@ forms!(
 /// let q = ricemath_circuits::quality_factor_parallel(1000.0, 0.01, 1e-6).unwrap();
 /// assert!((q - 10.0).abs() < 1e-12);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.19), section 15.5. Read: direct. Role: see-also.
+///
+/// Method: `docs/methods/reactance.md#quality_factor_parallel`.
+/// <!-- bib:end -->
 pub fn quality_factor_parallel(
     r: f64,
     inductance_h: f64,
@@ -986,6 +1154,14 @@ fn bw_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::bandwidth_hz(1000.0, 10.0).unwrap(), 100.0);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (15.18), section 15.5. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#bandwidth_hz`.
+/// <!-- bib:end -->
 pub fn bandwidth_hz(center_hz: f64, q: f64) -> Result<f64, Error> {
     check_all(&[center_hz, q], &BW, &RC_L)?;
     bw_core(&[center_hz, q])
@@ -1025,6 +1201,14 @@ fn energy_grad(v: &[f64; 2]) -> [f64; 2] {
 /// ```
 /// assert_eq!(ricemath_circuits::capacitor_energy_j(1e-3, 10.0).unwrap(), 0.05);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (8.10), section 8.3. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#capacitor_energy_j`.
+/// <!-- bib:end -->
 pub fn capacitor_energy_j(capacitance_f: f64, voltage: f64) -> Result<f64, Error> {
     check_all(&[capacitance_f, voltage], &EC, &EC_L)?;
     energy_core(&[capacitance_f, voltage])
@@ -1053,6 +1237,14 @@ forms!(
 /// ```
 /// assert_eq!(ricemath_circuits::inductor_energy_j(0.01, 2.0).unwrap(), 0.02);
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// - Ling et al. (2016), University Physics Volume 2, eq. (14.20), section 14.3. Read: direct. Role: formula.
+///
+/// Method: `docs/methods/reactance.md#inductor_energy_j`.
+/// <!-- bib:end -->
 pub fn inductor_energy_j(inductance_h: f64, current: f64) -> Result<f64, Error> {
     check_all(&[inductance_h, current], &EL, &EC_L)?;
     energy_core(&[inductance_h, current])
@@ -1090,6 +1282,14 @@ forms!(
 /// let (r, c) = rc_pair_for_cutoff(1000.0, Series::E12, 1e-7, 1e-6).unwrap();
 /// assert!(r > 0.0 && (1e-7..=1e-6).contains(&c));
 /// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/reactance.md#rc_pair_for_cutoff`.
+///
+/// The sources are not complete yet; see docs/missing-citations.txt.
+/// <!-- bib:end -->
 pub fn rc_pair_for_cutoff(
     frequency_hz: f64,
     series: Series,

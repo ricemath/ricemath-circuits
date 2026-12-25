@@ -42,6 +42,11 @@ Most functions come in three forms: `name` gives a number, `name_u` takes number
 - `docs/pages/examples.md` has worked examples.
 - `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, exact numbers, warnings and linked inputs.
 - `docs/validation-report.json` shows the largest error of each function against independent reference values.
+- Sources and methods: see [docs/pages/bibliography.md](docs/pages/bibliography.md).
+
+<!-- bibliography:start -->
+Sources: 110 of 167 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ## Licence
 
