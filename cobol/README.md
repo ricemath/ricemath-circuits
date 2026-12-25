@@ -1,0 +1,333 @@
+<!-- user-page -->
+# ricemath-circuits for COBOL
+
+Everyday electronics formulas for COBOL: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface with `CALL`. You need GnuCOBOL 3 or later (`cobc`).
+
+Languages: COBOL (this page), Python, JavaScript, C, Rust.
+
+## Install
+
+Build the C library once, then link it to your program. The folder `cobol/copy/` has two copybooks: `RMSTATUS.cpy` (the status codes) and `RMSTRUCT.cpy` (the records). The C header is `capi/include/ricemath_circuits.h`.
+
+```sh
+cargo build --release -p ricemath-circuits-capi
+cobc -x -free -fstatic-call -I cobol/copy -o myprogram myprogram.cob \
+    target/release/libricemath_circuits_capi.a -lm -lpthread -ldl
+```
+
+## Example
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DIVIDER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY RMSTATUS.
+       01  NO-DETAIL   USAGE POINTER VALUE NULL.
+       01  RC          PIC S9(9) COMP-5.
+       01  V-IN        USAGE COMP-2.
+       01  R-TOP       USAGE COMP-2.
+       01  R-BOTTOM    USAGE COMP-2.
+       01  V-OUT       USAGE COMP-2.
+       01  SHOWN       PIC -9(4).9(4).
+       PROCEDURE DIVISION.
+           COMPUTE V-IN = 10
+           COMPUTE R-TOP = 1000
+           COMPUTE R-BOTTOM = 1000
+           CALL "rm_circuits_voltage_divider" USING
+               BY VALUE V-IN BY VALUE R-TOP BY VALUE R-BOTTOM
+               BY REFERENCE V-OUT BY VALUE NO-DETAIL
+               RETURNING RC
+           IF RC = RM-CIRCUITS-OK
+               MOVE V-OUT TO SHOWN
+               DISPLAY "output volts: " SHOWN
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+output volts: 0005.0000
+```
+
+## Values
+
+- A C `double` is `USAGE COMP-2`. A C `float` is `COMP-1`.
+- A C integer has the width of the C type: `int32_t` is `PIC S9(9) COMP-5`, `uint32_t` is `PIC 9(9) COMP-5`, `size_t` is `PIC 9(18) COMP-5`.
+- A number that the C function takes by value goes `BY VALUE`. An output, a list or a text goes `BY REFERENCE`.
+- A list is a table of `COMP-2` items followed by its length. A text is an alphanumeric item followed by its length.
+- No detail record wanted: pass a `POINTER` that holds `NULL`, `BY VALUE`.
+- `RMSTRUCT.cpy` has one record for each C struct: `RM-DETAIL`, `RM-MEASURED`, `RM-UNCERTAIN`, `RM-ASTABLE555`, `RM-IMPEDANCE`, `RM-PAIR` and `RM-RESISTOR-COLORS`.
+
+## Errors
+
+Each function returns a status in `RETURNING`: `RM-CIRCUITS-OK` (0), `RM-CIRCUITS-INVALID` (1, a value outside its range), `RM-CIRCUITS-LENGTH` (2, a list of the wrong size), `RM-CIRCUITS-OVERFLOW` (3), `RM-CIRCUITS-NULL` (4, a missing pointer) and `RM-CIRCUITS-INTERNAL` (5, a fault of the library). The program does not stop. When you pass the `RM-DETAIL` record as the last argument, it holds the kind, the name of the argument (`RM-DETAIL-ARGUMENT`) and the rule in plain words (`RM-DETAIL-REASON`). On an error the outputs do not change.
+
+## Functions that COBOL cannot call
+
+- The C interface has no callback, so no function needs a `PROCEDURE-POINTER`.
+- GnuCOBOL cannot pass a C struct by value. These functions take a `rm_circuits_measured_t` by value, so a COBOL program cannot call them. Use the plain form or the `_propagate` form of the same function instead:
+
+  - `rm_circuits_adc_voltage_u`
+  - `rm_circuits_amplitude_ratio_from_db_u`
+  - `rm_circuits_awg_from_diameter_mm_u`
+  - `rm_circuits_bandwidth_hz_u`
+  - `rm_circuits_battery_life_h_u`
+  - `rm_circuits_capacitor_energy_j_u`
+  - `rm_circuits_current_divider_u`
+  - `rm_circuits_db_from_amplitude_ratio_u`
+  - `rm_circuits_db_from_power_ratio_u`
+  - `rm_circuits_dbm_from_watt_u`
+  - `rm_circuits_delta_to_wye_u`
+  - `rm_circuits_e_series_above_u`
+  - `rm_circuits_e_series_below_u`
+  - `rm_circuits_impedance_rlc_parallel_u`
+  - `rm_circuits_impedance_rlc_series_u`
+  - `rm_circuits_inductor_energy_j_u`
+  - `rm_circuits_lc_resonance_hz_u`
+  - `rm_circuits_led_resistor_power_w_u`
+  - `rm_circuits_led_resistor_u`
+  - `rm_circuits_nearest_e_series_u`
+  - `rm_circuits_ohms_law_current_u`
+  - `rm_circuits_ohms_law_resistance_u`
+  - `rm_circuits_ohms_law_voltage_u`
+  - `rm_circuits_opamp_bandwidth_hz_u`
+  - `rm_circuits_opamp_gain_inverting_u`
+  - `rm_circuits_opamp_gain_noninverting_u`
+  - `rm_circuits_opamp_output_difference_u`
+  - `rm_circuits_power_from_current_u`
+  - `rm_circuits_power_from_voltage_u`
+  - `rm_circuits_power_ratio_from_db_u`
+  - `rm_circuits_quality_factor_parallel_u`
+  - `rm_circuits_quality_factor_series_u`
+  - `rm_circuits_rc_charge_voltage_u`
+  - `rm_circuits_rc_cutoff_hz_u`
+  - `rm_circuits_rc_discharge_voltage_u`
+  - `rm_circuits_rc_highpass_gain_u`
+  - `rm_circuits_rc_highpass_phase_rad_u`
+  - `rm_circuits_rc_lowpass_gain_u`
+  - `rm_circuits_rc_lowpass_phase_rad_u`
+  - `rm_circuits_rc_time_constant_u`
+  - `rm_circuits_rc_time_to_voltage_u`
+  - `rm_circuits_reactance_capacitor_u`
+  - `rm_circuits_reactance_inductor_u`
+  - `rm_circuits_resistor_color_code_u`
+  - `rm_circuits_rl_cutoff_hz_u`
+  - `rm_circuits_rl_time_constant_u`
+  - `rm_circuits_timer_555_astable_u`
+  - `rm_circuits_timer_555_monostable_u`
+  - `rm_circuits_tolerance`
+  - `rm_circuits_voltage_divider_loaded_u`
+  - `rm_circuits_voltage_divider_u`
+  - `rm_circuits_watt_from_dbm_u`
+  - `rm_circuits_wheatstone_unknown_u`
+  - `rm_circuits_wheatstone_voltage_u`
+  - `rm_circuits_wire_resistance_u`
+  - `rm_circuits_wye_to_delta_u`
+
+All other functions can be called with `CALL`.
+
+## Functions
+
+Units of a value: any unit of the part (ohm, farad, henry); valid values are 1e-12 to 1e15. Plain words for each function (the COBOL name is `rm_circuits_` followed by the name):
+
+Each line: the plain call first, then the forms with uncertainty (`_u`, `_propagate`). Units of a value: any unit of the
+part (ohm, farad, henry); valid values are 1e-12 to 1e15. This library has no settings record, so there is no `_with` form.
+
+- `tolerance(value, percent)`: a part with a tolerance as a `Measured` number. Rule: uniform distribution, standard deviation `percent / 100 * |value| / sqrt(3)`. Errors: `value` or `percent` not finite, `percent` negative.
+- `e_series_values(series)`: the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192.
+- `nearest_e_series(value, series)`: the series value nearest by ratio. Forms: `nearest_e_series_u`, `nearest_e_series_propagate`. Errors: `value` out of range.
+- `e_series_below(value, series)`: the largest series value at most `value`. Forms: `e_series_below_u`, `e_series_below_propagate`.
+- `e_series_above(value, series)`: the smallest series value at least `value`. Forms: `e_series_above_u`, `e_series_above_propagate`.
+- `is_e_series(value, series)`: true when `value` is a series value in some decade.
+- `series_tolerance_percent(series)`: usual tolerance in percent (E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; data in `spec/e_series.tsv`).
+- `resistor_from_colors(bands)`: value (ohm), tolerance (percent) and temperature coefficient (ppm/K, 6 bands) of 3, 4, 5 or 6 bands. Data in `spec/color_codes.tsv`. Errors: `bands`.
+- `resistor_color_code(value, tolerance_percent, bands, out)`: the bands (3, 4 or 5) of an exact value; reading them gives the value back. Forms: `_u`, `_propagate` (a step function: derivative 0, `Unavailable` when the colours change within 2 standard deviations). Errors: `value`, `tolerance_percent`, `bands`, `out`. Not given: 6 bands (no temperature argument).
+- `resistor_from_mark(text)`: ohm from `472`, `4702`, `4R7`, `4K7`, `4M7`. Errors: `text`.
+- `capacitor_from_mark(text)`: picofarad from `47`, `104`, `4n7`, `4p7`, `4u7`. Errors: `text`.
+- `awg_diameter_mm(gauge)`, `awg_area_mm2(gauge)`: gauge -3 (4/0) to 60; 1/0 is 0. Errors: `gauge`.
+- `awg_from_diameter_mm(diameter_mm)`: the fractional gauge. Forms: `_u`, `_propagate` (derivative -39 / (ln 92 * d)). Errors: `diameter_mm`.
+- `wire_resistance(length_m, area_m2, resistivity_ohm_m)`: rho L / A, the resistivity is an argument. Forms: `_u`, `_propagate` (gradient R/L, -R/A, R/rho). Errors: each argument.
+
+The `_u` and `_propagate` forms of the three step functions have a derivative of 0. Within two standard deviations of a
+step the result is `Unavailable`. Each function has a tested example in its doc comment (`cargo test --doc`).
+
+## Networks, dividers and the best pair
+
+Units: ohm, volt, ampere, watt, farad. Each function with a real input has `name`, `name_u` and `name_propagate`,
+except where a line says otherwise. All forms refuse a value that is not finite and name the argument; each doc
+comment has a tested example.
+
+- `ohms_law_voltage(current, resistance)`: I R (V). Errors: `current`, `resistance` (not negative).
+- `ohms_law_current(voltage, resistance)`: V / R (A). Errors: `resistance` above 0.
+- `ohms_law_resistance(voltage, current)`: V / I (ohm). Errors: `current` above 0.
+- `power_from_voltage(voltage, resistance)`: V^2 / R (W). `power_from_current(current, resistance)`: I^2 R (W).
+- `series(values)`, `parallel(values)`, `capacitors_series(values)`, `capacitors_parallel(values)`: sum, or one over the sum of the reciprocals. A slice has a `_u` form (independent inputs) and no `_propagate` form (`spec/uncertainty.md` section 2). Errors: `values`.
+- `parallel_exact(values)`: integers in, the exact parallel value as `(numerator, denominator)` in lowest terms; an error on 0, an empty slice or an overflow of `u64`. Example: `[2, 3]` gives `(6, 5)`.
+- `voltage_divider(v_in, r_top, r_bottom)`: v_in r_bottom / (r_top + r_bottom).
+- `voltage_divider_loaded(v_in, r_top, r_bottom, r_load)`: the divider with a load across `r_bottom`.
+- `current_divider(i_in, r_branch, r_other)`: the current in `r_branch`: i_in r_other / (r_branch + r_other).
+- `divider_best_pair(ratio, series, total_min, total_max)`: `(r_top, r_bottom)` of the series with the smallest relative error of `r_bottom / (r_top + r_bottom)` and a total in range; an equal error takes the smaller total. No `_u` or `_propagate` form (a step function; see `docs/expansion/networks.md`).
+- `resistor_best_pair(value, series)`: one part, two in series or two in parallel; the result is a `ResistorPair` (`kind`, `first`, `second`, `value`). An equal error takes fewer parts. No `_u` or `_propagate` form.
+- `wheatstone_voltage(v_in, r1, r2, r3, r4)`: v_in (r3 / (r1 + r3) - r4 / (r2 + r4)); balance when r1 / r3 = r2 / r4. `wheatstone_unknown(r1, r2, r3)`: r2 r3 / r1.
+- `delta_to_wye(r_ab, r_bc, r_ca)` and `wye_to_delta(r_a, r_b, r_c)`: three results. The `_u` forms give three `Uncertain` numbers; the `_propagate` forms give a `PropagatedSet` with the Jacobian (the results are correlated).
+- `reactance_capacitor(frequency_hz, capacitance_f)`: 1 / (2 pi f C) in ohm. `reactance_inductor(frequency_hz, inductance_h)`: 2 pi f L in ohm.
+- `impedance_rlc_series(frequency_hz, r, inductance_h, capacitance_f)` and `impedance_rlc_parallel(...)`: an `Impedance` with `real`, `imag`, `magnitude` (ohm) and `phase_rad`. At resonance the series impedance is `r`. The `_u` forms give four `Uncertain` numbers (real, imag, magnitude, phase); the `_propagate` forms give a `PropagatedSet` with the Jacobian. A magnitude of exactly 0 has no derivative of the phase and gives an error.
+- `rc_time_constant(r, c)`: R C in second. `rl_time_constant(inductance_h, r)`: L / R.
+- `rc_charge_voltage(v_in, r, c, time_s)`: v_in (1 - exp(-t / (R C))). `rc_discharge_voltage(v_start, r, c, time_s)`: v_start exp(-t / (R C)). `rc_time_to_voltage(v_in, r, c, v_target)`: the time to charge from 0 V to `v_target`, -R C ln(1 - v_target / v_in); `v_target` must be below `v_in` in magnitude.
+- `rc_cutoff_hz(r, c)`: 1 / (2 pi R C). `rl_cutoff_hz(r, inductance_h)`: R / (2 pi L).
+- `rc_lowpass_gain(frequency_hz, r, c)` and `rc_highpass_gain(...)`: the gain, 1 / sqrt(2) at the cutoff. `rc_lowpass_phase_rad(...)` (0 to -pi/2) and `rc_highpass_phase_rad(...)` (pi/2 to 0).
+- `lc_resonance_hz(inductance_h, capacitance_f)`: 1 / (2 pi sqrt(L C)). `quality_factor_series(r, inductance_h, capacitance_f)`: sqrt(L / C) / R. `quality_factor_parallel(...)`: R sqrt(C / L). `bandwidth_hz(center_hz, q)`: center_hz / q.
+- `capacitor_energy_j(capacitance_f, voltage)`: C V^2 / 2. `inductor_energy_j(inductance_h, current)`: L I^2 / 2.
+- `rc_pair_for_cutoff(frequency_hz, series, c_min_f, c_max_f)`: `(r, c)` of the series with the smallest relative error of the cutoff and `c` in range; an equal error takes the smaller `c`, then the smaller `r`. No `_u` or `_propagate` form (a step function; see `docs/expansion/reactance.md`).
+- `led_resistor(v_supply, v_forward, current_a)`: (v_supply - v_forward) / current_a, in ohm. Example: `led_resistor(5.0, 2.0, 0.02)` is 150. `led_resistor_power_w(...)`: the heat in the resistor, in watt. Errors: `v_supply` not above `v_forward`, `current_a` not above 0.
+- `timer_555_astable(ra, rb, c)`: `Astable555` with `time_high_s` ln 2 (ra + rb) c, `time_low_s` ln 2 rb c, `period_s` (the sum), `frequency_hz` and `duty` (above 1/2). `_u` and `_propagate` give five results. `timer_555_monostable(r, c)`: ln 3 r c. `timer_555_parts(frequency_hz, duty, series, c)`: `(ra, rb)` of the series nearest to the ideal values, for a duty above 1/2 and below 1; no `_u` form (a step function).
+- `opamp_gain_inverting(r_f, r_in)`: -r_f / r_in. `opamp_gain_noninverting(r_f, r_g)`: 1 + r_f / r_g. `opamp_output_difference(gain, v_plus, v_minus)`: gain (v_plus - v_minus), not clipped to the supply. `opamp_bandwidth_hz(gain_bandwidth_hz, noise_gain)`: gain_bandwidth_hz / noise_gain.
+- `db_from_power_ratio(ratio)`: 10 log10. `db_from_amplitude_ratio(ratio)`: 20 log10. `power_ratio_from_db(db)` and `amplitude_ratio_from_db(db)`: the inverses. `dbm_from_watt(watt)` (0 dBm is 1 mW) and `watt_from_dbm(dbm)`. A ratio must be above 0.
+- `adc_code(v_in, v_ref, bits)`: floor(v_in / v_ref 2^bits), at most 2^bits - 1; `bits` 1 to 24; `v_in` from 0 to `v_ref`; no `_u` form (a step function). `adc_voltage(code, v_ref, bits)`: code / 2^bits v_ref, the lower edge of the code; `adc_voltage_u(code, v_ref, bits)` takes a `Measured` `v_ref`; `adc_voltage_propagate(code, bits, values, std_devs, correlation)` takes one value.
+- `battery_life_h(capacity_ah, current_a)`: capacity_ah / current_a in hour, an ideal value.
+
+All calls with their COBOL argument kinds (generated from the C header):
+
+| Function | Arguments |
+| --- | --- |
+| `rm_circuits_adc_code` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE 9(9) COMP-5, BY REFERENCE 9(9) COMP-5, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_adc_voltage` | BY VALUE 9(9) COMP-5, BY VALUE COMP-2, BY VALUE 9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_adc_voltage_propagate` | BY VALUE 9(9) COMP-5, BY VALUE 9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_amplitude_ratio_from_db` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_amplitude_ratio_from_db_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_awg_area_mm2` | BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_awg_diameter_mm` | BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_awg_from_diameter_mm` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_awg_from_diameter_mm_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_bandwidth_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_bandwidth_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_battery_life_h` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_battery_life_h_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitor_energy_j` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitor_energy_j_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitor_from_mark` | BY REFERENCE X, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitors_parallel` | BY REFERENCE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitors_parallel_u` | BY REFERENCE record RM-MEASURED, BY VALUE 9(18) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitors_series` | BY REFERENCE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_capacitors_series_u` | BY REFERENCE record RM-MEASURED, BY VALUE 9(18) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_current_divider` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_current_divider_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_db_from_amplitude_ratio` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_db_from_amplitude_ratio_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_db_from_power_ratio` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_db_from_power_ratio_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_dbm_from_watt` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_dbm_from_watt_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_delta_to_wye` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_delta_to_wye_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_divider_best_pair` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_e_series_above` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_e_series_above_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_e_series_below` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_e_series_below_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_e_series_values` | BY VALUE S9(9) COMP-5, BY REFERENCE record UINT16, BY VALUE 9(18) COMP-5, BY REFERENCE 9(18) COMP-5, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_identity` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_impedance_rlc_parallel` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE record RM-IMPEDANCE, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_impedance_rlc_parallel_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_impedance_rlc_series` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE record RM-IMPEDANCE, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_impedance_rlc_series_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_inductor_energy_j` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_inductor_energy_j_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_is_e_series` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE S9(9) COMP-5, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_lc_resonance_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_lc_resonance_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_led_resistor` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_led_resistor_power_w` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_led_resistor_power_w_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_led_resistor_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_nearest_e_series` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_nearest_e_series_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_current` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_current_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_resistance` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_resistance_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_ohms_law_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_bandwidth_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_bandwidth_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_gain_inverting` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_gain_inverting_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_gain_noninverting` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_gain_noninverting_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_output_difference` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_opamp_output_difference_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_parallel` | BY REFERENCE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_parallel_exact` | BY REFERENCE record UINT64, BY VALUE 9(18) COMP-5, BY REFERENCE record UINT64, BY REFERENCE record UINT64, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_parallel_u` | BY REFERENCE record RM-MEASURED, BY VALUE 9(18) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_from_current` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_from_current_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_from_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_from_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_ratio_from_db` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_power_ratio_from_db_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_quality_factor_parallel` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_quality_factor_parallel_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_quality_factor_series` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_quality_factor_series_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_charge_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_charge_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_cutoff_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_cutoff_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_discharge_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_discharge_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_highpass_gain` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_highpass_gain_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_highpass_phase_rad` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_highpass_phase_rad_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_lowpass_gain` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_lowpass_gain_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_lowpass_phase_rad` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_lowpass_phase_rad_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_pair_for_cutoff` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_time_constant` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_time_constant_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_time_to_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rc_time_to_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_reactance_capacitor` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_reactance_capacitor_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_reactance_inductor` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_reactance_inductor_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_resistor_best_pair` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-PAIR, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_resistor_color_code` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE S9(9) COMP-5, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_resistor_color_code_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY VALUE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE S9(9) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_resistor_from_colors` | BY REFERENCE S9(9) COMP-5, BY VALUE 9(18) COMP-5, BY REFERENCE record RM-RESISTOR_COLORS, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_resistor_from_mark` | BY REFERENCE X, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rl_cutoff_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rl_cutoff_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rl_time_constant` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_rl_time_constant_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_series` | BY REFERENCE COMP-2, BY VALUE 9(18) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_series_tolerance_percent` | BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_series_u` | BY REFERENCE record RM-MEASURED, BY VALUE 9(18) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_timer_555_astable` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE record RM-ASTABLE555, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_timer_555_astable_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_timer_555_monostable` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_timer_555_monostable_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_timer_555_parts` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_voltage_divider` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_voltage_divider_loaded` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_voltage_divider_loaded_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_voltage_divider_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_watt_from_dbm` | BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_watt_from_dbm_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wheatstone_unknown` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wheatstone_unknown_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wheatstone_voltage` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wheatstone_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wire_resistance` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wire_resistance_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wye_to_delta` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wye_to_delta_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+
+## Release notes
+
+- First version: copybooks, fixture replay tests and this page.
+
+Source: https://github.com/ricemath/ricemath-circuits/tree/main/cobol
