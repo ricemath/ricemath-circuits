@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * I impedance, P pair, R resistor colours, V(n) uncertain array, F(n) double array, C(name) colours,
  * H series values.
  */
+@SuppressWarnings("restricted")
 final class Native {
     private static final String PROPERTY = "ricemath.circuits.lib";
     private static final String ENVIRONMENT = "RICEMATH_CIRCUITS_LIB";
