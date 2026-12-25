@@ -3,6 +3,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -54,6 +57,9 @@ fn each_function_documented() {
 
 #[test]
 fn example_output_is_true() {
+    if !tool_present("gnatmake", "-v") {
+        return;
+    }
     let text = page();
     let dir = std::env::temp_dir().join(format!("ada_page_{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
@@ -87,6 +93,7 @@ fn user_text_only() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn missing_tool_stops_the_gate() {
     let out = Command::new("/bin/sh")

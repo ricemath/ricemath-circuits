@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::OnceLock;
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -66,6 +69,12 @@ fn replay(extra: &[&str]) -> Output {
 
 #[test]
 fn fixtures_agree_with_rust() {
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = replay(&[]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "replay failed:\n{text}");
@@ -81,6 +90,12 @@ fn fixtures_agree_with_rust() {
 
 #[test]
 fn mismatch_fails_and_names_the_fixture() {
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = replay(&["--perturb"]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(!out.status.success(), "a changed value must fail");
@@ -92,6 +107,9 @@ fn mismatch_fails_and_names_the_fixture() {
 
 #[test]
 fn generator_is_deterministic_and_stays_under_ada() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = root().join("ada/tests/obj_replay");
     fs::create_dir_all(&dir).unwrap();
     let (a, b) = (dir.join("table_a.ads"), dir.join("table_b.ads"));
@@ -190,6 +208,12 @@ fn missing_function_fails_and_is_named() {
 
 #[test]
 fn replay_checks_error_kind_and_argument_name() {
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // The replay program refuses a non-finite first input of each fixture function and
     // compares the message start with "invalid: `<first argument>`" (name from the spec table).
     let src = fs::read_to_string(root().join("ada/tests/circuits_replay.adb")).unwrap();

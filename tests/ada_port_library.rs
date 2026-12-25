@@ -4,6 +4,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
 
 /// Rust functions that take a series, a text, a colour list or an uncertainty type.
 /// The Ada port has no function for these yet.
@@ -183,12 +186,18 @@ fn model_epsilon_only() {
 
 #[test]
 fn warning_free_build() {
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
     let (lib_ok, text, _, _) = build_and_check();
     assert!(*lib_ok, "gprbuild is not clean:\n{text}");
 }
 
 #[test]
 fn invalid_input_raises_one_exception_and_edge_values_agree() {
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
     let (_, _, ran_ok, text) = build_and_check();
     assert!(
         *ran_ok && text.contains("ADA CHECKS OK"),

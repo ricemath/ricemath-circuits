@@ -7,6 +7,7 @@ done
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+export RICEMATH_REPO_TESTS=1
 PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$PATH"
 export PATH
 python3 -I tools/check_spec_functions.py
