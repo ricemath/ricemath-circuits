@@ -78,7 +78,7 @@ await test("a range gives an array and an array result is a row", async () => {
   const row = (await call("E_SERIES_VALUES", "E3"));
   assert.deepEqual(row, [[100, 220, 470]]);
   const bands = (await call("RESISTOR_COLOR_CODE", 4700, 5, 4));
-  assert.equal(bands[0]?.length, 4);
+  assert.equal((bands[0] || []).length, 4);
   assert.equal(await call("RESISTOR_FROM_MARK", "4R7"), 4.7);
 });
 
