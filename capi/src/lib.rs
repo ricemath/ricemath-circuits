@@ -904,11 +904,10 @@ macro_rules! slice_fn {
     };
 }
 
+type SliceU = fn(&[rc::Measured<f64>]) -> Result<rc::Uncertain<f64>, rc::UncertainError>;
+
 /// Calls a library `_u` function on a slice of measured numbers without allocation.
-fn fold_u(
-    s: &[RmCircuitsMeasured],
-    f: fn(&[rc::Measured<f64>]) -> Result<rc::Uncertain<f64>, rc::UncertainError>,
-) -> Result<rc::Uncertain<f64>, Fail> {
+fn fold_u(s: &[RmCircuitsMeasured], f: SliceU) -> Result<rc::Uncertain<f64>, Fail> {
     // `Measured` has the same layout rules as two numbers, but its fields are private: build items one by one
     // in a fixed stack buffer. The buffer holds at most 64 items.
     const MAX: usize = 64;
