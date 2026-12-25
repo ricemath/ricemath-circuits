@@ -1,5 +1,7 @@
 //! LED resistor, 555 timer, operational amplifier, decibel, converter and battery formulas.
-// The core functions share one signature (`&[f64; N]`), also for N = 1. #![allow(clippy::trivially_copy_pass_by_ref)]
+
+// The core functions share one signature (`&[f64; N]`), also for N = 1.
+#![allow(clippy::trivially_copy_pass_by_ref)]
 
 use crate::network::{
     Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok, warning,
@@ -446,7 +448,7 @@ fn diff_grad(v: &[f64; 3]) -> [f64; 3] {
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.3, 0.1).unwrap(), 2.0);
+/// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.5, 0.25).unwrap(), 2.5);
 /// ```
 pub fn opamp_output_difference(gain: f64, v_plus: f64, v_minus: f64) -> Result<f64, Error> {
     check_all(&[gain, v_plus, v_minus], &DIFF, &DIFF_L)?;
