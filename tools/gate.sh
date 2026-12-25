@@ -97,6 +97,12 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
+echo "== Excel add-in: build for x86_64-pc-windows-gnu and check the exports"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-xll --target x86_64-pc-windows-gnu
+XLL_DLL=target/x86_64-pc-windows-gnu/debug/ricemath_circuits_xll.dll
+for symbol in xlAutoOpen xlAutoClose xlAutoFree12 xll_led_resistor xll_last_error; do
+    grep -aq "$symbol" "$XLL_DLL" || { echo "Excel add-in: export $symbol missing"; exit 1; }
+done
 echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --target wasm32-unknown-unknown --release
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
