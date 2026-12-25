@@ -1,3 +1,70 @@
+# Math::RiceMath::Circuits
+
+Everyday electronics formulas for Perl: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance and tells you how far a real circuit can be from the calculated one.
+
+## Install
+
+You need Perl 5.20 or newer and the Perl module FFI::Platypus. The package calls the C library `ricemath_circuits_capi`. Build the library, then tell Perl where it is:
+
+```sh
+cpanm --installdeps perl
+export RICEMATH_CIRCUITS_LIB=/path/to/libricemath_circuits_capi.so
+export PERL5LIB=perl/lib
+```
+
+If you do not set `RICEMATH_CIRCUITS_LIB`, the package looks for the library in the usual places of your system.
+
+## Example
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Circuits qw(rc_cutoff_hz resistor_color_code bandwidth_hz_u);
+
+print rc_cutoff_hz( 10000, 1e-8 ), "\n";
+print join( q{ }, @{ resistor_color_code( 4700, 5, 4 ) } ), "\n";
+my $band = bandwidth_hz_u( [ 1000, 10 ], [ 5, 0.1 ] );
+print join( q{ }, @{$band} ), "\n";
+eval { rc_cutoff_hz( -1, 1e-8 ); 1 } or print $@->kind, q{ }, $@->name, q{ }, $@->reason, "\n";
+```
+
+Output:
+
+```text
+1591.54943091895
+yellow violet red gold
+200 4.47213595499958 none
+invalid r must be above 0
+```
+
+## Values
+
+- Each function has the name of the Rust function. The arguments are in the order of the table below.
+- A number is a Perl number. A list is an array reference, for example `[ 100, 220 ]`.
+- A series is the text `E3`, `E6`, `E12`, `E24`, `E48`, `E96` or `E192`. A colour is a name such as `red`, or `none`. A text (`resistor_from_mark`) is a string.
+- A value with a tolerance is a pair `[ value, std_dev ]`. A function that ends in `_u` takes such pairs and gives `[ value, std_dev, warning ]`. The warning is `none`, `near_limit` or `outside_calibration`.
+- A function that ends in `_propagate` takes a list of values, a list of standard deviations and an optional correlation (a list of rows, or `undef`). It gives `[ result, gradient ]`.
+- A function with one result returns it. A function with several results returns an array reference in the order of the table. An impedance is `[ real, imag, magnitude, phase_rad ]`.
+- `parallel_exact` gives a `Math::BigRat`, the exact value.
+- Each function is in the module `Math::RiceMath::Circuits`. Import the ones you use, or all with `:all`. Read the manual of each function with `perldoc Math::RiceMath::Circuits::Functions`.
+
+## Errors
+
+A function that rejects its input dies with an object of the class `Math::RiceMath::Circuits::Error`. Print it to see `kind: name: reason`. It has three methods:
+
+- `kind`: `invalid` (a value outside its range, or a name that is not known), `length` (a list of the wrong size), `overflow` (a number does not fit), `null` or `internal` (a fault of the library).
+- `name`: the name of the argument that was rejected.
+- `reason`: the rule, in plain words.
+
+```perl
+my $ok = eval { parallel( [] ); 1 };
+print "$@\n" if !$ok;    # invalid: values: must not be empty
+```
+
+## Functions
+
+Every function of the library is listed, with its `_u` and `_propagate` forms. A unit is in the name of an argument (`frequency_hz`, `length_m`); an argument without a unit in its name is in SI units or has no dimension.
+
 <!-- functions:begin (written by tools/gen_perl.py) -->
 | Function | Inputs | Units | Result |
 | --- | --- | --- | --- |
@@ -191,3 +258,7 @@
 | `wye_to_delta_propagate` | `values`, `std_devs`, `correlation` | ohm x3 -> ohm x3 | a list reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers |
 | `wye_to_delta_u` | `r_a`, `r_b`, `r_c` | ohm x3 -> ohm x3 | a list of [value, std_dev, warning] |
 <!-- functions:end -->
+
+## Release notes
+
+- 0.1.0: first version. One Perl function for each function of the C library, an error object with kind, name and reason, and the manual of each function in POD.
