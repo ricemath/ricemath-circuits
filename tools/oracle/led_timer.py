@@ -4,6 +4,7 @@ Writes tests/data/led_timer.tsv. Values come from mpmath (50 digits); derivative
 high precision; converter codes come from exact fractions; 555 parts come from a search over exact series values.
 Run: python3 -I tools/oracle/led_timer.py   (from the repository root)
 """
+
 import math
 import random
 import sys
@@ -14,7 +15,8 @@ import mpmath
 from mpmath import log, log10, mpf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from networks import derivs, series_values  # importing networks sets the 170-bit precision
+# importing networks sets the 170-bit precision
+from networks import derivs, series_values
 
 
 def fl(x) -> str:
@@ -40,29 +42,52 @@ def astable(ra, rb, c):
     return [high, low, period, 1 / period, high / period]
 
 
-FUNCS = {
-    "led_resistor": (lambda vs, vf, i: [(vs - vf) / i], lambda g: _led(g)),
-    "led_resistor_power_w": (lambda vs, vf, i: [(vs - vf) * i], lambda g: _led(g)),
-    "timer_555_astable": (astable, lambda g: [u(g, 2, 5), u(g, 2, 6), u(g, -10, -5)]),
-    "timer_555_monostable": (lambda r, c: [log(3) * r * c], lambda g: [u(g, 2, 6), u(g, -10, -4)]),
-    "opamp_gain_inverting": (lambda rf, r: [-rf / r], lambda g: [u(g, 2, 6), u(g, 2, 5)]),
-    "opamp_gain_noninverting": (lambda rf, r: [1 + rf / r], lambda g: [u(g, 2, 6), u(g, 2, 5)]),
-    "opamp_output_difference": (lambda a, p, m: [a * (p - m)],
-                                lambda g: [u(g, 0, 5), g.uniform(-2, 2), g.uniform(-2, 2)]),
-    "opamp_bandwidth_hz": (lambda gb, n: [gb / n], lambda g: [u(g, 5, 9), u(g, 0, 3)]),
-    "db_from_power_ratio": (lambda x: [10 * log10(x)], lambda g: [u(g, -6, 6)]),
-    "db_from_amplitude_ratio": (lambda x: [20 * log10(x)], lambda g: [u(g, -6, 6)]),
-    "power_ratio_from_db": (lambda d: [mpf(10) ** (d / 10)], lambda g: [g.uniform(-60, 60)]),
-    "amplitude_ratio_from_db": (lambda d: [mpf(10) ** (d / 20)], lambda g: [g.uniform(-120, 120)]),
-    "dbm_from_watt": (lambda w: [10 * log10(w / mpf("0.001"))], lambda g: [u(g, -12, 3)]),
-    "watt_from_dbm": (lambda d: [mpf("0.001") * mpf(10) ** (d / 10)], lambda g: [g.uniform(-90, 60)]),
-    "battery_life_h": (lambda cap, i: [cap / i], lambda g: [u(g, -2, 2), u(g, -6, 1)]),
-}
-
-
 def _led(g):
     vf = g.uniform(1.6, 3.4)
     return [vf + g.uniform(0.5, 20), vf, u(g, -3, -1)]
+
+
+FUNCS = {
+    "led_resistor": (lambda vs, vf, i: [(vs - vf) / i], _led),
+    "led_resistor_power_w": (lambda vs, vf, i: [(vs - vf) * i], _led),
+    "timer_555_astable": (astable, lambda g: [u(g, 2, 5), u(g, 2, 6), u(g, -10, -5)]),
+    "timer_555_monostable": (
+        lambda r, c: [log(3) * r * c],
+        lambda g: [u(g, 2, 6), u(g, -10, -4)],
+    ),
+    "opamp_gain_inverting": (
+        lambda rf, r: [-rf / r],
+        lambda g: [u(g, 2, 6), u(g, 2, 5)],
+    ),
+    "opamp_gain_noninverting": (
+        lambda rf, r: [1 + rf / r],
+        lambda g: [u(g, 2, 6), u(g, 2, 5)],
+    ),
+    "opamp_output_difference": (
+        lambda a, p, m: [a * (p - m)],
+        lambda g: [u(g, 0, 5), g.uniform(-2, 2), g.uniform(-2, 2)],
+    ),
+    "opamp_bandwidth_hz": (lambda gb, n: [gb / n], lambda g: [u(g, 5, 9), u(g, 0, 3)]),
+    "db_from_power_ratio": (lambda x: [10 * log10(x)], lambda g: [u(g, -6, 6)]),
+    "db_from_amplitude_ratio": (lambda x: [20 * log10(x)], lambda g: [u(g, -6, 6)]),
+    "power_ratio_from_db": (
+        lambda d: [mpf(10) ** (d / 10)],
+        lambda g: [g.uniform(-60, 60)],
+    ),
+    "amplitude_ratio_from_db": (
+        lambda d: [mpf(10) ** (d / 20)],
+        lambda g: [g.uniform(-120, 120)],
+    ),
+    "dbm_from_watt": (
+        lambda w: [10 * log10(w / mpf("0.001"))],
+        lambda g: [u(g, -12, 3)],
+    ),
+    "watt_from_dbm": (
+        lambda d: [mpf("0.001") * mpf(10) ** (d / 10)],
+        lambda g: [g.uniform(-90, 60)],
+    ),
+    "battery_life_h": (lambda cap, i: [cap / i], lambda g: [u(g, -2, 2), u(g, -6, 1)]),
+}
 
 
 def function_cases(rng, lines):
@@ -72,8 +97,17 @@ def function_cases(rng, lines):
             args = [mp(x) for x in raw]
             outs = formula(*args)
             grads = [x for k in range(len(outs)) for x in derivs(formula, args, k)]
-            lines.append("\t".join(["fn", name, " ".join(fl(x) for x in raw),
-                                    " ".join(nstr(o) for o in outs), " ".join(nstr(x) for x in grads)]))
+            lines.append(
+                "\t".join(
+                    [
+                        "fn",
+                        name,
+                        " ".join(fl(x) for x in raw),
+                        " ".join(nstr(o) for o in outs),
+                        " ".join(nstr(x) for x in grads),
+                    ]
+                )
+            )
 
 
 def adc_cases(rng, lines):
@@ -83,10 +117,16 @@ def adc_cases(rng, lines):
         v_in = v_ref * rng.random()
         if rng.random() < 0.1:
             v_in = v_ref
-        code = min(math.floor(Fraction(v_in) / Fraction(v_ref) * 2 ** bits), 2 ** bits - 1)
-        volt = Fraction(code, 2 ** bits) * Fraction(v_ref)
-        step = Fraction(code, 2 ** bits)  # derivative by v_ref
-        lines.append(f"adc\t{v_in!r}\t{v_ref!r}\t{bits}\t{code}\t{nstr(mpf(volt.numerator) / volt.denominator)}\t{nstr(mpf(step.numerator) / step.denominator)}")
+        code = min(math.floor(Fraction(v_in) / Fraction(v_ref) * 2**bits), 2**bits - 1)
+        volt = Fraction(code, 2**bits) * Fraction(v_ref)
+        step = Fraction(code, 2**bits)  # derivative by v_ref
+        lines.append(
+            f"adc\t{v_in!r}\t{v_ref!r}\t{bits}\t{code}\t{nstr(mpf(volt.numerator) / volt.denominator)}\t{nstr(mpf(step.numerator) / step.denominator)}"
+        )
+
+
+def nearest(vals, x):
+    return min(vals, key=lambda v: abs(log(v / x)))
 
 
 def parts_cases(rng, lines):
@@ -95,18 +135,19 @@ def parts_cases(rng, lines):
         for _ in range(6):
             f, duty, c = u(rng, 0, 4), rng.uniform(0.51, 0.95), u(rng, -9, -6)
             unit = 1 / (log(2) * mp(f) * mp(c))
-            def nearest(x):
-                return min(vals, key=lambda v: abs(log(v / x)))
-            ra, rb = nearest((2 * mp(duty) - 1) * unit), nearest((1 - mp(duty)) * unit)
+            ra = nearest(vals, (2 * mp(duty) - 1) * unit)
+            rb = nearest(vals, (1 - mp(duty)) * unit)
             lines.append(f"parts\t{name}\t{f!r}\t{duty!r}\t{c!r}\t{fl(ra)}\t{fl(rb)}")
 
 
 def main():
     rng = random.Random(20261227)
-    lines = ["# generated by tools/oracle/led_timer.py; do not edit",
-             "# fn: name, inputs, outputs, gradient (row by row)",
-             "# adc: v_in, v_ref, bits, code, voltage, d voltage / d v_ref",
-             "# parts: series, frequency_hz, duty, c, ra, rb"]
+    lines = [
+        "# generated by tools/oracle/led_timer.py; do not edit",
+        "# fn: name, inputs, outputs, gradient (row by row)",
+        "# adc: v_in, v_ref, bits, code, voltage, d voltage / d v_ref",
+        "# parts: series, frequency_hz, duty, c, ra, rb",
+    ]
     function_cases(rng, lines)
     adc_cases(rng, lines)
     parts_cases(rng, lines)
