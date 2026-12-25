@@ -1,0 +1,7 @@
+name: resistor_color_code
+signature: pub fn resistor_color_code(value: f64, tolerance_percent: f64, bands: usize, out: &mut [Color]) -> Result<(), Error>
+forms: [resistor_color_code, resistor_color_code_u, resistor_color_code_propagate]
+units: ohm, percent
+valid_range: value finite, 0.1 to 1e12, exactly digits times a multiplier; tolerance one of 0.1, 0.25, 0.5, 1, 2, 5, 10, 20; bands 3, 4 or 5
+errors: Error::Invalid naming value, tolerance_percent, bands or out
+example: docs/pages/functions.md

@@ -1,0 +1,7 @@
+name: awg_from_diameter_mm
+signature: pub fn awg_from_diameter_mm(diameter_mm: f64) -> Result<f64, Error>
+forms: [awg_from_diameter_mm, awg_from_diameter_mm_u, awg_from_diameter_mm_propagate]
+units: mm in, gauge number out
+valid_range: finite, from the diameter of gauge 60 to that of gauge -3
+errors: Error::Invalid naming diameter_mm
+example: docs/pages/functions.md

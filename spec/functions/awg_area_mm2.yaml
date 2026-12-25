@@ -1,0 +1,7 @@
+name: awg_area_mm2
+signature: pub fn awg_area_mm2(gauge: i32) -> Result<f64, Error>
+forms: [awg_area_mm2]
+units: mm^2
+valid_range: gauge from -3 (4/0) to 60
+errors: Error::Invalid naming gauge
+example: docs/pages/functions.md
