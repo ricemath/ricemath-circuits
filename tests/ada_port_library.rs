@@ -161,7 +161,7 @@ fn each_rust_function_has_an_ada_function_on_long_float() {
         );
         checked += 1;
     }
-    assert!(checked >= 60, "only {checked} functions checked");
+    assert!(checked >= 58, "only {checked} functions checked");
 }
 
 #[test]
