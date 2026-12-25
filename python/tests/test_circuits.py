@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-import pyrmathcircuits as pm  # noqa: E402
+import pyrmathcircuits as pm
 
 
 def rows():
@@ -49,7 +49,7 @@ def close(got, want, tol, what):
 class Coverage(unittest.TestCase):
     def test_every_c_function_has_a_typed_documented_python_function(self):
         header = (ROOT / "capi" / "include" / "ricemath_circuits.h").read_text(encoding="utf-8")
-        symbols = re.findall(r"^int32_t rm_circuits_(\w+)\(", header, re.M)
+        symbols = re.findall(r"^int32_t rm_circuits_(\w+)\(", header, re.MULTILINE)
         self.assertGreater(len(symbols), 150)
         for name in symbols:
             function = getattr(pm, name, None)
@@ -72,7 +72,7 @@ class Coverage(unittest.TestCase):
     def test_keyword_names_equal_the_rust_arguments(self):
         for path in (ROOT / "spec" / "functions").glob("*.yaml"):
             text = path.read_text(encoding="utf-8")
-            match = re.search(r"^signature: pub fn \w+\((.*)\) ->", text, re.M)
+            match = re.search(r"^signature: pub fn \w+\((.*)\) ->", text, re.MULTILINE)
             if not match:
                 continue
             rust = [a.split(":")[0].strip() for a in match.group(1).split(", ") if ":" in a and "&mut" not in a]

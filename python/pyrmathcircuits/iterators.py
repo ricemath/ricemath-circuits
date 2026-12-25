@@ -1,7 +1,7 @@
 """Iterator forms of the `e_series_above` and `e_series_below` functions."""
 from __future__ import annotations
 
-from typing import Iterator
+from collections.abc import Iterator
 
 from ._functions import e_series_above, e_series_below
 from .errors import CircuitsError
