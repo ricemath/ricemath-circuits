@@ -39,3 +39,7 @@ Circuit simulation, transistor models, antennas, and safety rules for mains wiri
 The folder `ada/` holds the Ada 2022 port (`ricemath_circuits`). It has the functions on `Long_Float`; the functions that take a series, text or colours follow in a later task.
 
 The page `ada/README.md` is the user page of the Ada port. The gate builds `ada/` with all warnings as errors, runs the Ada checks, the replay program, the coverage test and the page test, and stops when `gprbuild` or `gnatmake` is not installed.
+
+## Perl
+
+The folder `perl/` holds the Perl package `Math-RiceMath-Circuits`. It has one Perl function for each function of the C interface; an error is an object with kind, name and reason. The gate checks the generated files, `perl -c`, perlcritic, `podchecker` and the tests (coverage, fixtures, errors, the page).

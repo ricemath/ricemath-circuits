@@ -36,3 +36,7 @@ The folder `matlab/` is generated from `capi/include/ricemath_circuits.h` by `to
 ## Ada
 
 The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words, no text about the development work. `tools/gate.sh` builds it with all warnings as errors and runs the Ada tests; it stops and names a missing tool (`gprbuild`, `gnatmake`).
+
+## Perl
+
+The folder `perl/` is the Perl distribution `Math-RiceMath-Circuits` (`FFI::Platypus` over the C interface). `perl/lib/Math/RiceMath/Circuits.pm` is written by `tools/gen_perl.py`; `perl/README.md` is its user page (plain words, no text about the development work) and its function table is written by the same tool. `tools/gate.sh` runs `perl -c`, perlcritic with `perl/.perlcriticrc`, `podchecker` and `prove`; it stops and names a missing tool or module.

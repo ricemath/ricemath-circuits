@@ -221,5 +221,22 @@ FORTRAN_LIB="$CAPI_TMP/fortran-lib"
 mkdir -p "$FORTRAN_LIB"
 cp "$CAPI_LIB" "$FORTRAN_LIB/"
 (cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
+echo "== Perl package: generated files, perl -c, perlcritic, podchecker, prove"
+python3 -I tools/gen_perl.py --check
+for tool in perl perlcritic podchecker prove; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is not installed; the Perl step needs it" >&2; exit 1; }
+done
+if [ -d "$HOME/perl5/lib/perl5" ]; then
+  PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+  export PERL5LIB
+fi
+perl -MFFI::Platypus -MFFI::CheckLib -e 'exit(FFI::Platypus->VERSION("2.00") ? 0 : 1)' 2>/dev/null || { echo "gate: the Perl modules FFI::Platypus (2.00 or newer) and FFI::CheckLib are not installed" >&2; exit 1; }
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
+for PERL_FILE in $(find perl/lib -name '*.pm'); do
+  perl -Iperl/lib -c "$PERL_FILE"
+done
+perlcritic --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL
+podchecker $(find perl/lib -name '*.pm')
+RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -Iperl/lib perl/t
 nice -n 10 python3 -I tools/validation_report.py --check
 printf '\nGATE GREEN\n'

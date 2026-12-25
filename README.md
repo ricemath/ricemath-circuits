@@ -14,6 +14,7 @@ Excel users can use the functions as `RM.CIRCUITS.<NAME>` through the add-in in 
 Web pages and Node can use the WebAssembly package in `wasm/js/` (`@ricemath/circuits`); see wasm/js/README.md.
 
 Python programs can use the package in `python/` (`pyrmathcircuits`); see python/README.md.
+Perl programs can use the package in `perl/` (`Math::RiceMath::Circuits`); see perl/README.md.
 Fortran programs can use the module in `fortran/` (`ricemath_circuits`, built with fpm); see fortran/README.md.
 
 Java programs can use the package in `java/` (`com.ricemath.circuits`); see java/README.md.
