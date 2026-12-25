@@ -502,7 +502,7 @@ def page(funcs, structs):
              "`arguments`. The message starts with the name of the argument.", "",
              "```matlab", "try", "    ricemath.circuits.led_resistor(2, 5, 0.02)", "catch err", "    disp(err.identifier)",
              "    disp(err.message)", "end", "```", "", "Output:", "", "```text", "ricemath:circuits:invalid",
-             "v_supply: must be above v_forward", "```", "",
+             "ricemath_circuits_mex: v_supply: must be above v_forward", "```", "",
              "## What the package has not", "",
              "The forms with uncertainty (`_u` and `_propagate`) of the C interface are not in this package:",
              "the reason is that a plain call has one result and these forms have a set of results with a correlation",

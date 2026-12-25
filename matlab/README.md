@@ -45,7 +45,7 @@ Output:
 
 ```text
 ricemath:circuits:invalid
-v_supply: must be above v_forward
+ricemath_circuits_mex: v_supply: must be above v_forward
 ```
 
 ## What the package has not
