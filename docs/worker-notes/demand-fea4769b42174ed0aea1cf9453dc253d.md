@@ -1,0 +1,1 @@
+- fixed pyright/refurb/vulture findings in tools/oracle/networks.py; fixtures unchanged
