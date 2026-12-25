@@ -50,7 +50,7 @@
 | `e_series_below_propagate` | `series, values, std_devs, correlation` | a named list: result: list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration"; gradient: a numeric vector |
 | `e_series_below_u` | `value, series` | list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration" |
 | `e_series_values` | `series` | an integer vector |
-| `identity` | `value` | a number |
+| `circuits_identity` | `value` | a number |
 | `impedance_rlc_parallel` | `frequency_hz, r, inductance_h, capacitance_f` | a complex number (real, imag) |
 | `impedance_rlc_parallel_propagate` | `values, std_devs, correlation` | a named list: result: a list of list(value, std_dev, warning); jacobian: a numeric vector |
 | `impedance_rlc_parallel_u` | `frequency_hz, r, inductance_h, capacitance_f` | a list of list(value, std_dev, warning) |

@@ -9,6 +9,7 @@ test_that("every function of the C header has an R function", {
   symbols <- header_symbols()
   expect_gt(length(symbols), 150)
   for (name in symbols) {
+    if (name == "identity") name <- "circuits_identity"
     expect_true(is.function(get0(name, envir = asNamespace("ricemathcircuits"))), info = name)
   }
 })
@@ -16,7 +17,7 @@ test_that("every function of the C header has an R function", {
 test_that("fixture rows give the same results as the C library", {
   replayed <- 0
   for (f in Filter(function(r) r[1] == "fn", fixture_rows())) {
-    fun <- get0(f[2], envir = asNamespace("ricemathcircuits"))
+    fun <- get0(if (f[2] == "identity") "circuits_identity" else f[2], envir = asNamespace("ricemathcircuits"))
     if (is.null(fun)) next
     got <- flat(do.call(fun, as.list(nums(f[3]))))
     want <- nums(f[4])

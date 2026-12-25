@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+PATH="$HOME/.local/rlang/bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
@@ -88,4 +89,14 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
 if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
+echo "== R package: generated files, install, testthat"
+python3 -I tools/gen_r.py --check
+for tool in R Rscript; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "R package: $tool not found (looked in \$HOME/.local/rlang/bin and PATH)"; exit 1; }
+done
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || { echo "R package: testthat is not installed"; exit 1; }
+R_LIB_TMP=$(mktemp -d)
+trap 'rm -rf "$CAPI_TMP" "$R_LIB_TMP" r/src/*.o r/src/*.so' EXIT
+R CMD INSTALL --no-docs --library="$R_LIB_TMP" r
+R_LIBS="$R_LIB_TMP" Rscript -e 'library(testthat); library(ricemathcircuits); res <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathcircuits", load_package = "installed", reporter = "summary", stop_on_failure = FALSE)); if (any(res$failed > 0 | res$error)) quit(status = 1)'
 printf '\nGATE GREEN\n'

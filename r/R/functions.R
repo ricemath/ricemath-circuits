@@ -494,7 +494,7 @@ e_series_values <- function(series) {
 #'
 #' @return a number.
 #' @export
-identity <- function(value) {
+circuits_identity <- function(value) {
   .Call(C_rm_identity, value)
 }
 

@@ -51,6 +51,13 @@ DECL = {  # type -> (C declaration of the output, expression that passes it, exp
 }
 
 
+RENAME = {"identity": "circuits_identity"}  # base R has `identity`; a package must not mask it
+
+
+def rname(name):
+    return RENAME.get(name, name)
+
+
 def snake_sig(sig):
     return {"sym": sig["sym"], "args": gen_python.fix_names(sig["args"]), "outs": gen_python.fix_names(sig["outs"])}
 
@@ -209,12 +216,12 @@ def build_rd(name, sig, fields):
     if "valid_range" in fields:
         extra += f"Valid input: {fields['valid_range']}.\n"
     esc = ret_doc(sig).replace("%", "\\%").replace("{", "(").replace("}", ")")
-    return (f"\\name{{{name}}}\n\\alias{{{name}}}\n\\title{{{name}}}\n"
+    return (f"\\name{{{rname(name)}}}\n\\alias{{{rname(name)}}}\n\\title{{{rname(name)}}}\n"
             f"\\description{{Calls the C function {sig['sym']} of ricemath-circuits.\n{extra}}}\n"
-            f"\\usage{{{name}({', '.join(ps)})}}\n\\arguments{{\n{items}\n}}\n"
+            f"\\usage{{{rname(name)}({', '.join(ps)})}}\n\\arguments{{\n{items}\n}}\n"
             f"\\value{{{esc}. A rejected input stops with an error of class ricemath_circuits_error "
             "(fields kind, name and reason).}\n"
-            f"\\examples{{\n\\dontrun{{{name}({', '.join(p.split(' ')[0] + '=...' for p in ps)})}}\n}}\n")
+            f"\\examples{{\n\\dontrun{{{rname(name)}({', '.join(p.split(' ')[0] + '=...' for p in ps)})}}\n}}\n")
 
 
 def build_function(name, sig, fields):
@@ -226,7 +233,7 @@ def build_function(name, sig, fields):
         lines.append(f"#' Valid input: {fields['valid_range']}.")
     lines.append(f"#' @return {ret_doc(sig)}.")
     lines.append("#' @export")
-    lines.append(f"{name} <- function({', '.join(ps)}) {{")
+    lines.append(f"{rname(name)} <- function({', '.join(ps)}) {{")
     lines.append(f"  {r_call(name, sig)}")
     lines.append("}")
     return "\n".join(lines)
@@ -271,9 +278,9 @@ def build():
         r.append("")
         rd[PKG / "man" / f"{name}.Rd"] = build_rd(name, sig, fields)
         args = ", ".join(p.split(" ")[0] for p in r_params(sig))
-        rows.append(f"| `{name}` | `{args}` | {ret_doc(sig).replace('|', '/')} |")
+        rows.append(f"| `{rname(name)}` | `{args}` | {ret_doc(sig).replace('|', '/')} |")
     namespace = ("# Written by tools/gen_r.py. Do not edit by hand.\nuseDynLib(ricemathcircuits, .registration = TRUE, "
-                 ".fixes = \"C_\")\n" + "".join(f"export({n})\n" for n in names))
+                 ".fixes = \"C_\")\n" + "".join(f"export({rname(n)})\n" for n in names))
     readme_path = PKG / "README.md"
     readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else f"{BEGIN}\n{END}\n"
     before, _, rest = readme.partition(BEGIN)
