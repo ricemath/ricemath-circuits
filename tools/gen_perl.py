@@ -141,9 +141,11 @@ with a L<Math::RiceMath::Circuits::Error> that has kind, name and reason. Import
 
 '''
     body = [build_sub(n, sigs[n]) for n in names]
-    rows = ["| Function | Arguments | Result |", "| --- | --- | --- |"]
+    rows = ["| Function | Arguments | Units | Result |", "| --- | --- | --- | --- |"]
     for n in names:
-        rows.append(f"| `{n}` | `{', '.join(arg_names(sigs[n]['args']))}` | {ret_doc(sigs[n]['outs']).replace('|', '/')} |")
+        base = n.removesuffix("_propagate").removesuffix("_u")
+        units = pod_text(gen_python.spec_fields(base).get("units", "see the POD")).replace("|", "/")
+        rows.append(f"| `{n}` | `{', '.join(arg_names(sigs[n]['args']))}` | {units} | {ret_doc(sigs[n]['outs']).replace('|', '/')} |")
     readme = README.read_text(encoding="utf-8") if README.exists() else f"{BEGIN}\n{END}\n"
     before, _, rest = readme.partition(BEGIN)
     _, _, after = rest.partition(END)
