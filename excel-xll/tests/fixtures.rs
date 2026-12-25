@@ -161,7 +161,7 @@ fn each_public_function_is_registered_or_named_with_its_reason_on_the_page() {
 #[test]
 fn the_page_describes_each_registered_function() {
     for f in all() {
-        let line = README.lines().find(|l| l.starts_with(&format!("- `{}", f.name)));
+        let line = README.lines().find(|l| l.starts_with(&format!("- `{}(", f.name)));
         assert!(line.is_some(), "{} is not on the page", f.name);
         for a in f.args {
             assert!(line.unwrap().contains(a.name), "{}: argument {} is not on the page", f.name, a.name);

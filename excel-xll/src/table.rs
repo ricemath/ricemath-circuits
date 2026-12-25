@@ -23,7 +23,7 @@ impl Arg for i32 {
 }
 
 macro_rules! functions {
-    ($($sym:ident $name:literal $capi:ident $help:literal [$(($a:ident $t:ty $ah:literal)),+];)*) => {
+    ($($sym:ident $name:literal $capi:ident $help:literal [$(($a:ident $t:ident $ah:literal)),+];)*) => {
         $(
             #[doc = $help]
             ///
