@@ -91,4 +91,3 @@ func calc(names []string, lims []limit, f func(v []float64) float64, vals ...flo
 	}
 	return result(f(vals))
 }
-
