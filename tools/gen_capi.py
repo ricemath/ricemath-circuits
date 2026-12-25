@@ -52,8 +52,16 @@ def parse_params(text):
 DETAIL = ("detail", "*mut RmCircuitsDetail")
 
 
+def flat(src):
+    """One line per item: rustfmt may wrap a macro call over several lines."""
+    src = " ".join(src.split())
+    src = re.sub(r",\s*([\)\]])", r"\1", src)
+    return re.sub(r"(\);|\}) (?=\w+!\()", lambda m: m.group(1) + "\n", src)
+
+
 def exports(src):
     found = []
+    src = flat(src)
     for m in re.finditer(r'pub unsafe extern "C" fn (rm_circuits_\w+)\((.*?)\) -> i32', src, re.S):
         found.append((m.group(1), parse_params(m.group(2))))
     for m in re.finditer(r"^scalar!\((rm_circuits_\w+), (\w+), (rm_circuits_\w+), \w+, (rm_circuits_\w+), \w+, "
