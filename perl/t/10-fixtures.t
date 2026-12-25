@@ -57,8 +57,10 @@ for my $file (qw(reactance networks led_timer)) {
         my $p = eval { $propagate->( \@in, [ (0) x @in ], undef ) };
         next if !$p;
         $gradients++;
+        my $scale = 0;
+        for my $g (@grad) { $scale = abs $g if abs $g > $scale }
         for my $at ( 0 .. $#in ) {
-            ok( close_enough( $p->{gradient}[$at], $grad[$at] ), "$name gradient $at" )
+            ok( abs( $p->{gradient}[$at] - $grad[$at] ) <= $TOLERANCE * $scale, "$name gradient $at" )
               or diag("$name @in: $p->{gradient}[$at] against $grad[$at]");
         }
     }

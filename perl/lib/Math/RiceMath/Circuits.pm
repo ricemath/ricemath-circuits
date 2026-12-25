@@ -87,6 +87,13 @@ sub _pointer {
     return $pointer;
 }
 
+# Stores the bytes in the keep list and gives their address; the list keeps them alive for the call.
+sub _keep {
+    my ( $keep, $bytes ) = @_;
+    push @{$keep}, $bytes;
+    return _pointer( $keep->[-1] );
+}
+
 sub _ffi {
     return $FFI ||= FFI::Platypus->new( api => 2, lib => [ _library() ] );
 }
@@ -111,10 +118,9 @@ sub _input {
     }
     else {
         my $bytes = _pack_list( $kind, $name, $value );
-        push @{$keep}, $bytes;
         push @{$types}, 'opaque', 'size_t';
-        push @{$args}, @{$value} ? _pointer($bytes) : undef, scalar @{$value};
-        $args->[-2] = _pointer($bytes) if @{$value};
+        $bytes = "\0" if $bytes eq q{};
+        push @{$args}, _keep( $keep, $bytes ), scalar @{$value};
     }
     return;
 }
@@ -136,11 +142,10 @@ sub _pack_list {
 
 sub _build {
     my ( $name, $row ) = @_;
-    my ( $ins, $outs, $inames, $onames, $nin, $count ) = map { s/^\s+|\s+$//gr } split /\|/, $row;
+    my ( $ins, $outs, $inames, undef, $nin, $count ) = map { s/^\s+|\s+$//gr } split /\|/, $row;
     my @ins    = split q{ }, $ins;
     my @outs   = split q{ }, $outs;
     my @inames = split q{ }, $inames;
-    my @onames = split /\s(?!$)/, $onames;
     my $cname  = "rm_circuits_$name";
     my $cfunc;
     return sub {
@@ -155,19 +160,17 @@ sub _build {
                 my $text = $given[$at];
                 _fail( 'invalid', $arg, 'must be text' ) if !defined $text || ref $text;
                 utf8::encode( $text = "$text" );
-                push @keep, $text;
                 push @types, 'opaque', 'size_t';
                 my $size = length $text;
                 $text = "\0" if !$size;
-                push @args, _pointer($text), $size;
+                push @args, _keep( \@keep, $text ), $size;
             }
             elsif ( $kind eq 'pv' or $kind eq 'ps' ) {
                 _list( $given[$at], $arg );
                 _fail( 'length', $arg, "needs $nin numbers" ) if @{ $given[$at] } != $nin;
                 my $bytes = pack 'd*', map { _number( $_, $arg ) } @{ $given[$at] };
-                push @keep, $bytes;
                 push @types, 'opaque';
-                push @args,  _pointer($bytes);
+                push @args,  _keep( \@keep, $bytes );
             }
             elsif ( $kind eq 'pc' ) {
                 push @types, 'opaque';
@@ -175,8 +178,7 @@ sub _build {
                     my @flat = _flat( _list( $given[$at], $arg ) );
                     _fail( 'length', $arg, 'needs a square matrix' ) if @flat != $nin * $nin;
                     my $bytes = pack 'd*', map { _number( $_, $arg ) } @flat;
-                    push @keep, $bytes;
-                    push @args, _pointer($bytes);
+                    push @args, _keep( \@keep, $bytes );
                 }
                 else { push @args, undef; }
             }
@@ -203,6 +205,7 @@ sub _build {
             my @buffers = ( "\0" x $size );
             push @buffers, "\0" x 8 if $kind eq 'f2' or $kind eq 'u64p' or $kind eq 'esv';
             push @outbuf, \@buffers;
+            push @keep, \@buffers;
             if ( $kind eq 'esv' ) {
                 push @types, 'opaque', 'size_t', 'opaque';
                 push @args, _pointer( $buffers[0] ), 192, _pointer( $buffers[1] );
