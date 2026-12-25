@@ -37,7 +37,10 @@ sub near {
     return abs( $got - $want ) <= 1e-12 * $scale;
 }
 
-sub nums { return map { $_ + 0 } split q{ }, $_[0] }
+sub nums {
+    my ($text) = @_;
+    return map { $_ + 0 } split q{ }, $text;
+}
 
 my $bad      = 0;
 my $replayed = 0;
