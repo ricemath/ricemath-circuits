@@ -1,5 +1,10 @@
 //! Tests of the reactance, impedance, filter and resonance functions against `tools/oracle/reactance.py`.
-#![allow(clippy::many_single_char_names, clippy::type_complexity)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::type_complexity,
+    clippy::large_types_passed_by_value,
+    clippy::too_many_lines
+)]
 
 use ricemath_circuits::*;
 

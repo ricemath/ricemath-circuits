@@ -254,7 +254,7 @@ pub fn impedance_rlc_series(
 /// # Examples
 /// ```
 /// let p = ricemath_circuits::impedance_rlc_series_propagate(&[1000.0, 10.0, 0.01, 1e-6], &[0.0; 4], None).unwrap();
-/// assert_eq!(p.jacobian[0], ["0.0", "1.0", "0.0", "0.0"]);
+/// assert_eq!(p.jacobian[0], [0.0, 1.0, 0.0, 0.0]);
 /// ```
 pub fn impedance_rlc_series_propagate(
     values: &[f64; 4],
