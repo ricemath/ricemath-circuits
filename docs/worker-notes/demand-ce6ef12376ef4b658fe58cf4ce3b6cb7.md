@@ -1,0 +1,1 @@
+Plan: new module src/reactance.rs reusing helpers of src/network.rs (made pub(crate)); oracle tools/oracle/reactance.py -> tests/data/reactance.tsv; tests/reactance.rs; spec yaml per function; docs lines; CHANGELOG; PLAN.md mark.
