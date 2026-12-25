@@ -5,22 +5,18 @@ The replay program uses the first argument name to check the error message.
 Output goes only under ada/. The output has no date and is the same on each run.
 Usage: python3 -I tools/gen_ada_tables.py [output-path]
 """
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_OUT = os.path.join(ROOT, "ada", "tests", "replay_table.ads")
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OUT = ROOT / "ada" / "tests" / "replay_table.ads"
 
 
 def rows():
-    folder = os.path.join(ROOT, "spec", "functions")
-    for file in sorted(os.listdir(folder)):
-        if not file.endswith(".yaml"):
-            continue
-        with open(os.path.join(folder, file), encoding="utf-8") as handle:
-            text = handle.read()
-        match = re.search(r"^signature: pub fn (\w+)\(([^)]*)\)", text, re.M)
+    for file in sorted((ROOT / "spec" / "functions").glob("*.yaml")):
+        text = file.read_text(encoding="utf-8")
+        match = re.search(r"^signature: pub fn (\w+)\(([^)]*)\)", text, re.MULTILINE)
         if not match:
             continue
         args = [a.split(":")[0].strip() for a in match.group(2).split(",") if ":" in a]
@@ -52,11 +48,11 @@ def render():
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
-    if os.path.abspath(path).startswith(os.path.join(ROOT, "ada") + os.sep) is False:
+    path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else DEFAULT_OUT
+    if (ROOT / "ada") not in path.parents:
         sys.exit("gen_ada_tables: output must be under ada/")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render())
 
 
