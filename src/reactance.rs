@@ -1286,7 +1286,6 @@ forms!(
 /// <!-- bib:begin -->
 /// # References
 ///
-///
 /// Method: `docs/methods/reactance.md#rc_pair_for_cutoff`.
 ///
 /// The sources are not complete yet; see docs/missing-citations.txt.

@@ -62,7 +62,6 @@ impl Color {
     /// <!-- bib:begin -->
     /// # References
     ///
-    ///
     /// Method: `docs/methods/color.md#colordigit`.
     /// <!-- bib:end -->
     #[must_use]
@@ -84,7 +83,6 @@ impl Color {
     ///
     /// <!-- bib:begin -->
     /// # References
-    ///
     ///
     /// Method: `docs/methods/color.md#colorfrom_digit`.
     /// <!-- bib:end -->

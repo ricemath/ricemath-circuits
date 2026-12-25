@@ -220,7 +220,7 @@ def block(name, entry, works, done):
     else:
         out += [f"/// - {ref_line(works, r)}" for r in entry.get("refs", [])]
         if entry.get("method"):
-            out += ["///", f"/// Method: `{entry['method']}`."]
+            out += ["///"] * bool(entry.get("refs")) + [f"/// Method: `{entry['method']}`."]
         if not done:
             out += ["///", "/// The sources are not complete yet; see docs/missing-citations.txt."]
     return [BEGIN] + out + [END]
