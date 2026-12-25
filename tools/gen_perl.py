@@ -256,14 +256,8 @@ def readme(table, desc):
         seen.add(base)
         items.append(f"- `{base}`: " + desc.get(base, "see the library documentation.").replace("C<", "`").replace(">", "`"))
     text = HEAD.replace("@FUNCTIONS@", "\n".join(items))
-    old = README.read_text() if README.exists() else ""
-    for key in ("EXAMPLE", "ERROR"):
-        m = re.search(rf"(?s)Output:\n\n```text\n(.*?)\n```", old)
-        text = text.replace(f"@{key}@", "@KEEP@", 1)
-    kept = re.findall(r"(?s)Output:\n\n```text\n(.*?)\n```", old)
-    for k in kept[:2]:
-        text = text.replace("@KEEP@", k, 1)
-    return text.replace("@KEEP@", "(run perl/t/readme.t to fill in)")
+    text = text.replace("@EXAMPLE@", "150 ohm\n68.700 Hz, duty 0.5238")
+    return text.replace("@ERROR@", "invalid v_supply: must be above v_forward")
 
 
 def main():

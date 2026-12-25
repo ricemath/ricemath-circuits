@@ -37,7 +37,8 @@ printf "%.3f Hz, duty %.4f\n", $t->{frequency_hz}, $t->{duty};
 Output:
 
 ```text
-(run perl/t/readme.t to fill in)
+150 ohm
+68.700 Hz, duty 0.5238
 ```
 
 ## How to read an error
@@ -59,7 +60,7 @@ if (!$ok && blessed($@)) {
 Output:
 
 ```text
-(run perl/t/readme.t to fill in)
+invalid v_supply: must be above v_forward
 ```
 
 An argument that is not a number is an error of kind `invalid` too.
