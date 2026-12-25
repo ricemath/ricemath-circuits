@@ -6,6 +6,8 @@ A part has a tolerance. This library treats a tolerance as an uncertainty, so a 
 
 The library is `no_std`, so it needs no standard library. The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
+C programs can use the library through the `capi/` folder; see docs/c-api.md.
+
 Status: not released. The functions are being written.
 
 The crate is `no_std`, uses `f64` only and does not allocate memory.
