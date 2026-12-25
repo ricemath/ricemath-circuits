@@ -4,6 +4,7 @@ Usage: python3 -I tools/gen_capi.py [--check]   (--check fails when the committe
 """
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,7 +140,7 @@ typedef struct { double value; double tolerance_percent; int32_t has_temp_coeff;
 
 def build():
     src = SRC.read_text(encoding="utf-8")
-    lines = [decl(n, p) for n, p in exports(src)]
+    lines = list(starmap(decl, exports(src)))
     return PROLOGUE + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
 
 
