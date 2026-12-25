@@ -1,0 +1,22 @@
+{
+   "abstract" : "Everyday electronics formulas over a C library",
+   "author" : [ "Kevin J. Rice" ],
+   "dynamic_config" : 0,
+   "generated_by" : "written by hand",
+   "license" : [ "mit", "apache_2_0" ],
+   "meta-spec" : { "version" : 2, "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec" },
+   "name" : "Math-RiceMath-Circuits",
+   "prereqs" : {
+      "runtime" : {
+         "requires" : {
+            "FFI::CheckLib" : "0",
+            "FFI::Platypus" : "2.00",
+            "Scalar::Util" : "0",
+            "perl" : "5.014"
+         }
+      },
+      "test" : { "requires" : { "Test::More" : "0.98" } }
+   },
+   "release_status" : "stable",
+   "version" : "0.1.0"
+}

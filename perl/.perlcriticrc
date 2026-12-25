@@ -1,0 +1,10 @@
+severity = 3
+verbose = 8
+
+[-Subroutines::RequireArgUnpacking]
+[-ValuesAndExpressions::ProhibitNoisyQuotes]
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-RegularExpressions::RequireExtendedFormatting]
+[-RegularExpressions::RequireDotMatchAnything]
+[-RegularExpressions::RequireLineBoundaryMatching]
+[-Documentation::RequirePodSections]
