@@ -5,18 +5,19 @@ numerical differentiation of the formula at high precision). The integer fractio
 come from exact fractions and a search over all pairs.
 Run: python3 -I tools/oracle/networks.py   (from the repository root)
 """
+import operator
 import random
 from fractions import Fraction
 from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 50
-E24 = [d * 10 for d in [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]]
+mpmath.mp.prec = 170
+E24 = [d * 10 for d in (10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91)]
 TABLES = {"E6": E24[::4], "E12": E24[::2], "E24": E24}
 
 
-def fl(x):
+def fl(x) -> str:
     return repr(float(x))
 
 
@@ -25,8 +26,8 @@ def mp(x):
     return mpmath.mpf(f.numerator) / f.denominator
 
 
-def nstr(x):
-    return mpmath.nstr(x, 40)
+def nstr(x) -> str:
+    return str(mpmath.nstr(x, 40))
 
 
 # name: (formula over mp numbers returning a list of outputs, number of inputs, input sampler)
@@ -115,7 +116,7 @@ def exact_cases(rng, lines):
     for _ in range(40):
         vals = [rng.randint(1, 10 ** rng.randint(1, 4)) for _ in range(rng.randint(1, 5))]
         inv = sum(Fraction(1, v) for v in vals)
-        r = 1 / inv
+        r = Fraction(1) / inv
         lines.append(f"exact\t{' '.join(map(str, vals))}\t{r.numerator}\t{r.denominator}")
     # a case that overflows u64
     big = [18446744073709551557, 18446744073709551533]
@@ -138,23 +139,21 @@ def divider_search(ratio, name, tmin, tmax):
                 cands.append((abs(rb / t - r) / r, t, rt, rb))
     m = min(c[0] for c in cands)
     ties = [c for c in cands if c[0] <= m + Fraction(1, 10 ** 15)]
-    best = min(ties, key=lambda c: (c[1], c[2]))
+    best = min(ties, key=operator.itemgetter(1, 2))
     return best[2], best[3]
 
 
 def pair_search(value, name):
     vals = series_values(name, -12, 15)
     v = Fraction(value)
-    cands = []
-    for a in vals:
-        cands.append((abs(a / v - 1), 0, 0, a, Fraction(0), a))
+    cands = [(abs(a / v - 1), 0, 0, a, Fraction(0), a) for a in vals]
     for i, a in enumerate(vals):
         for b in vals[i:]:
             cands.append((abs((a + b) / v - 1), 2, 1, a, b, a + b))
             cands.append((abs((a * b / (a + b)) / v - 1), 2, 2, a, b, a * b / (a + b)))
     m = min(c[0] for c in cands)
     ties = [c for c in cands if c[0] <= m + Fraction(1, 10 ** 15)]
-    best = min(ties, key=lambda c: (c[1], c[2], c[3], c[4]))
+    best = min(ties, key=operator.itemgetter(1, 2, 3, 4))
     kind = ["single", "series", "parallel"][best[2]]
     return kind, best[3], best[4], best[5]
 
