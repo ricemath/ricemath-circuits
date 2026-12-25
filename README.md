@@ -4,6 +4,10 @@ Everyday electronics formulas for Rust: standard resistor values, colour codes, 
 
 A part has a tolerance. This library treats a tolerance as an uncertainty, so a result can say how far a real circuit can be from the calculated one.
 
+The library is `no_std`, so it needs no standard library. The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
+
+Status: not released. The functions are being written.
+
 The crate is `no_std`, uses `f64` only and does not allocate memory.
 
 ## Example
