@@ -1,4 +1,5 @@
 //! LED resistor, 555 timer, operational amplifier, decibel, converter and battery formulas.
+// The core functions share one signature (`&[f64; N]`), also for N = 1. #![allow(clippy::trivially_copy_pass_by_ref)]
 
 use crate::network::{
     Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok, warning,
@@ -9,14 +10,8 @@ use core::f64::consts::{LN_2, LN_10};
 
 /// Makes the plain function (with the given docs) and the `_u` and `_propagate` forms of a function with one output.
 macro_rules! single {
-    ($(#[$m:meta])* $plain:ident, $u:ident, $p:ident, $core:ident, $grad:ident, $n:literal,
+    ($plain:ident, $u:ident, $p:ident, $core:ident, $grad:ident, $n:literal,
      [$($arg:ident),+], $names:ident, $limits:ident, [$($ex:literal),+]) => {
-        $(#[$m])*
-        pub fn $plain($($arg: f64),+) -> Result<f64, Error> {
-            check_all(&[$($arg),+], &$names, &$limits)?;
-            $core(&[$($arg),+])
-        }
-
         #[doc = concat!("[`", stringify!($plain), "`] for measured inputs, in the same order. The gradient is exact.\n\n# Errors\nAs the plain call, or a bad standard deviation.\n\n# Examples\n```\nuse ricemath_circuits::{Measured, ", stringify!($u), "};\nlet r = ", stringify!($u), "(", $(concat!("Measured::exact(", $ex, "),")),+, ").unwrap();\nassert!(r.value.is_finite() && r.std_dev == 0.0);\n```")]
         pub fn $u($($arg: Measured<f64>),+) -> Result<Uncertain<f64>, UncertainError> {
             $p(&[$($arg.value()),+], &[$($arg.std_dev()),+], None).map(|p| p.output)
@@ -34,7 +29,6 @@ macro_rules! single {
 }
 
 const FINITE: Limit = (f64::NEG_INFINITY, false);
-const LN_3: f64 = 1.098_612_288_668_109_8;
 
 // ---- LED resistor -------------------------------------------------------------------------------------------
 
@@ -62,20 +56,25 @@ fn ledp_grad(v: &[f64; 3]) -> [f64; 3] {
     [v[2], -v[2], v[0] - v[1]]
 }
 
+/// The series resistor `(v_supply - v_forward) / current_a` (ohm) of an LED.
+///
+/// Units: volt, volt, ampere. Valid range: all finite; `v_forward` not negative; `current_a` above 0;
+/// `v_supply` above `v_forward`. The result must be finite.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// let r = ricemath_circuits::led_resistor(5.0, 2.0, 0.02).unwrap();
+/// assert!((r - 150.0).abs() < 1e-12);
+/// ```
+pub fn led_resistor(v_supply: f64, v_forward: f64, current_a: f64) -> Result<f64, Error> {
+    check_all(&[v_supply, v_forward, current_a], &LED, &LED_L)?;
+    led_core(&[v_supply, v_forward, current_a])
+}
+
 single!(
-    /// The series resistor `(v_supply - v_forward) / current_a` (ohm) of an LED.
-    ///
-    /// Units: volt, volt, ampere. Valid range: all finite; `v_forward` not negative; `current_a` above 0;
-    /// `v_supply` above `v_forward`. The result must be finite.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// let r = ricemath_circuits::led_resistor(5.0, 2.0, 0.02).unwrap();
-    /// assert!((r - 150.0).abs() < 1e-12);
-    /// ```
     led_resistor,
     led_resistor_u,
     led_resistor_propagate,
@@ -88,19 +87,24 @@ single!(
     ["5.0", "2.0", "0.02"]
 );
 
+/// The power `(v_supply - v_forward) * current_a` (watt) that the LED resistor turns into heat.
+///
+/// Units and valid range: as [`led_resistor`].
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// let p = ricemath_circuits::led_resistor_power_w(5.0, 2.0, 0.02).unwrap();
+/// assert!((p - 0.06).abs() < 1e-12);
+/// ```
+pub fn led_resistor_power_w(v_supply: f64, v_forward: f64, current_a: f64) -> Result<f64, Error> {
+    check_all(&[v_supply, v_forward, current_a], &LED, &LED_L)?;
+    ledp_core(&[v_supply, v_forward, current_a])
+}
+
 single!(
-    /// The power `(v_supply - v_forward) * current_a` (watt) that the LED resistor turns into heat.
-    ///
-    /// Units and valid range: as [`led_resistor`].
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// let p = ricemath_circuits::led_resistor_power_w(5.0, 2.0, 0.02).unwrap();
-    /// assert!((p - 0.06).abs() < 1e-12);
-    /// ```
     led_resistor_power_w,
     led_resistor_power_w_u,
     led_resistor_power_w_propagate,
@@ -269,25 +273,30 @@ const MONO: [&str; 2] = ["r", "c"];
 const MONO_L: [Limit; 2] = [POSITIVE, POSITIVE];
 
 fn mono_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(LN_3 * v[0] * v[1])
+    result_ok(libm::log(3.0) * v[0] * v[1])
 }
 fn mono_grad(v: &[f64; 2]) -> [f64; 2] {
-    [LN_3 * v[1], LN_3 * v[0]]
+    [libm::log(3.0) * v[1], libm::log(3.0) * v[0]]
+}
+
+/// The pulse width `ln 3 r c` (second) of a 555 timer in monostable mode.
+///
+/// Units: ohm, farad. Valid range: `r` and `c` finite and above 0. The result must be finite.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// let t = ricemath_circuits::timer_555_monostable(10_000.0, 1e-6).unwrap();
+/// assert!((t - 0.010_986_122_886_681_098).abs() < 1e-15);
+/// ```
+pub fn timer_555_monostable(r: f64, c: f64) -> Result<f64, Error> {
+    check_all(&[r, c], &MONO, &MONO_L)?;
+    mono_core(&[r, c])
 }
 
 single!(
-    /// The pulse width `ln 3 r c` (second) of a 555 timer in monostable mode.
-    ///
-    /// Units: ohm, farad. Valid range: `r` and `c` finite and above 0. The result must be finite.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// let t = ricemath_circuits::timer_555_monostable(10_000.0, 1e-6).unwrap();
-    /// assert!((t - 0.010_986_122_886_681_098).abs() < 1e-15);
-    /// ```
     timer_555_monostable,
     timer_555_monostable_u,
     timer_555_monostable_propagate,
@@ -359,18 +368,23 @@ fn non_grad(v: &[f64; 2]) -> [f64; 2] {
 }
 const NON: [&str; 2] = ["r_f", "r_g"];
 
+/// The gain `-r_f / r_in` of an inverting amplifier (no unit).
+///
+/// Units: ohm, ohm. Valid range: `r_f` finite and not negative; `r_in` finite and above 0.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_circuits::opamp_gain_inverting(10_000.0, 1000.0).unwrap(), -10.0);
+/// ```
+pub fn opamp_gain_inverting(r_f: f64, r_in: f64) -> Result<f64, Error> {
+    check_all(&[r_f, r_in], &INV, &INV_L)?;
+    inv_core(&[r_f, r_in])
+}
+
 single!(
-    /// The gain `-r_f / r_in` of an inverting amplifier (no unit).
-    ///
-    /// Units: ohm, ohm. Valid range: `r_f` finite and not negative; `r_in` finite and above 0.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_circuits::opamp_gain_inverting(10_000.0, 1000.0).unwrap(), -10.0);
-    /// ```
     opamp_gain_inverting,
     opamp_gain_inverting_u,
     opamp_gain_inverting_propagate,
@@ -383,18 +397,23 @@ single!(
     ["1e4", "1e3"]
 );
 
+/// The gain `1 + r_f / r_g` of a non-inverting amplifier (no unit).
+///
+/// Units: ohm, ohm. Valid range: `r_f` finite and not negative; `r_g` finite and above 0.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_circuits::opamp_gain_noninverting(9000.0, 1000.0).unwrap(), 10.0);
+/// ```
+pub fn opamp_gain_noninverting(r_f: f64, r_g: f64) -> Result<f64, Error> {
+    check_all(&[r_f, r_g], &NON, &INV_L)?;
+    non_core(&[r_f, r_g])
+}
+
 single!(
-    /// The gain `1 + r_f / r_g` of a non-inverting amplifier (no unit).
-    ///
-    /// Units: ohm, ohm. Valid range: `r_f` finite and not negative; `r_g` finite and above 0.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_circuits::opamp_gain_noninverting(9000.0, 1000.0).unwrap(), 10.0);
-    /// ```
     opamp_gain_noninverting,
     opamp_gain_noninverting_u,
     opamp_gain_noninverting_propagate,
@@ -417,19 +436,24 @@ fn diff_grad(v: &[f64; 3]) -> [f64; 3] {
     [v[1] - v[2], v[0], -v[0]]
 }
 
+/// The output voltage `gain * (v_plus - v_minus)` (volt) of an amplifier for the voltage between its inputs.
+///
+/// Units: none, volt, volt. Valid range: all finite. The result must be finite. The function does not clip
+/// the result to the supply.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.3, 0.1).unwrap(), 2.0);
+/// ```
+pub fn opamp_output_difference(gain: f64, v_plus: f64, v_minus: f64) -> Result<f64, Error> {
+    check_all(&[gain, v_plus, v_minus], &DIFF, &DIFF_L)?;
+    diff_core(&[gain, v_plus, v_minus])
+}
+
 single!(
-    /// The output voltage `gain * (v_plus - v_minus)` (volt) of an amplifier for the voltage between its inputs.
-    ///
-    /// Units: none, volt, volt. Valid range: all finite. The result must be finite. The function does not clip
-    /// the result to the supply.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_circuits::opamp_output_difference(10.0, 0.3, 0.1).unwrap(), 2.0);
-    /// ```
     opamp_output_difference,
     opamp_output_difference_u,
     opamp_output_difference_propagate,
@@ -452,18 +476,23 @@ fn bw_grad(v: &[f64; 2]) -> [f64; 2] {
     [1.0 / v[1], -v[0] / (v[1] * v[1])]
 }
 
+/// The bandwidth `gain_bandwidth_hz / noise_gain` (hertz) of a closed-loop amplifier.
+///
+/// Units: hertz, none. Valid range: both finite and above 0.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_circuits::opamp_bandwidth_hz(1e6, 10.0).unwrap(), 1e5);
+/// ```
+pub fn opamp_bandwidth_hz(gain_bandwidth_hz: f64, noise_gain: f64) -> Result<f64, Error> {
+    check_all(&[gain_bandwidth_hz, noise_gain], &BW, &BW_L)?;
+    bw_core(&[gain_bandwidth_hz, noise_gain])
+}
+
 single!(
-    /// The bandwidth `gain_bandwidth_hz / noise_gain` (hertz) of a closed-loop amplifier.
-    ///
-    /// Units: hertz, none. Valid range: both finite and above 0.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_circuits::opamp_bandwidth_hz(1e6, 10.0).unwrap(), 1e5);
-    /// ```
     opamp_bandwidth_hz,
     opamp_bandwidth_hz_u,
     opamp_bandwidth_hz_propagate,
@@ -510,27 +539,32 @@ fn arb_grad(v: &[f64; 1]) -> [f64; 1] {
     [libm::pow(10.0, v[0] / 20.0) * LN_10 / 20.0]
 }
 fn dbm_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(10.0 * libm::log10(v[0] / 1e-3))
+    result_ok(10.0 * (libm::log10(v[0]) + 3.0))
 }
 fn wdb_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(1e-3 * libm::pow(10.0, v[0] / 10.0))
+    result_ok(libm::pow(10.0, v[0] / 10.0) / 1e3)
 }
 fn wdb_grad(v: &[f64; 1]) -> [f64; 1] {
-    [1e-3 * libm::pow(10.0, v[0] / 10.0) * LN_10 / 10.0]
+    [libm::pow(10.0, v[0] / 10.0) * LN_10 / 10.0 / 1e3]
+}
+
+/// The level `10 log10(ratio)` (decibel) of a power ratio.
+///
+/// Valid range: `ratio` finite and above 0. A ratio of 1 gives 0 dB; the inverse is [`power_ratio_from_db`].
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::db_from_power_ratio(100.0).unwrap() - 20.0).abs() < 1e-12);
+/// ```
+pub fn db_from_power_ratio(ratio: f64) -> Result<f64, Error> {
+    check_all(&[ratio], &RATIO, &RATIO_L)?;
+    dbp_core(&[ratio])
 }
 
 single!(
-    /// The level `10 log10(ratio)` (decibel) of a power ratio.
-    ///
-    /// Valid range: `ratio` finite and above 0. A ratio of 1 gives 0 dB; the inverse is [`power_ratio_from_db`].
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::db_from_power_ratio(100.0).unwrap() - 20.0).abs() < 1e-12);
-    /// ```
     db_from_power_ratio,
     db_from_power_ratio_u,
     db_from_power_ratio_propagate,
@@ -542,18 +576,23 @@ single!(
     RATIO_L,
     ["100.0"]
 );
+/// The level `20 log10(ratio)` (decibel) of an amplitude (voltage or current) ratio.
+///
+/// Valid range: `ratio` finite and above 0. The inverse is [`amplitude_ratio_from_db`].
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::db_from_amplitude_ratio(10.0).unwrap() - 20.0).abs() < 1e-12);
+/// ```
+pub fn db_from_amplitude_ratio(ratio: f64) -> Result<f64, Error> {
+    check_all(&[ratio], &RATIO, &RATIO_L)?;
+    dba_core(&[ratio])
+}
+
 single!(
-    /// The level `20 log10(ratio)` (decibel) of an amplitude (voltage or current) ratio.
-    ///
-    /// Valid range: `ratio` finite and above 0. The inverse is [`amplitude_ratio_from_db`].
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::db_from_amplitude_ratio(10.0).unwrap() - 20.0).abs() < 1e-12);
-    /// ```
     db_from_amplitude_ratio,
     db_from_amplitude_ratio_u,
     db_from_amplitude_ratio_propagate,
@@ -565,18 +604,23 @@ single!(
     RATIO_L,
     ["10.0"]
 );
+/// The power ratio `10^(db / 10)` of a level in decibel.
+///
+/// Valid range: `db` finite; the result must be finite.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::power_ratio_from_db(20.0).unwrap() - 100.0).abs() < 1e-10);
+/// ```
+pub fn power_ratio_from_db(db: f64) -> Result<f64, Error> {
+    check_all(&[db], &DB, &DB_L)?;
+    prb_core(&[db])
+}
+
 single!(
-    /// The power ratio `10^(db / 10)` of a level in decibel.
-    ///
-    /// Valid range: `db` finite; the result must be finite.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::power_ratio_from_db(20.0).unwrap() - 100.0).abs() < 1e-10);
-    /// ```
     power_ratio_from_db,
     power_ratio_from_db_u,
     power_ratio_from_db_propagate,
@@ -588,18 +632,23 @@ single!(
     DB_L,
     ["20.0"]
 );
+/// The amplitude ratio `10^(db / 20)` of a level in decibel.
+///
+/// Valid range: `db` finite; the result must be finite.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::amplitude_ratio_from_db(20.0).unwrap() - 10.0).abs() < 1e-12);
+/// ```
+pub fn amplitude_ratio_from_db(db: f64) -> Result<f64, Error> {
+    check_all(&[db], &DB, &DB_L)?;
+    arb_core(&[db])
+}
+
 single!(
-    /// The amplitude ratio `10^(db / 20)` of a level in decibel.
-    ///
-    /// Valid range: `db` finite; the result must be finite.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::amplitude_ratio_from_db(20.0).unwrap() - 10.0).abs() < 1e-12);
-    /// ```
     amplitude_ratio_from_db,
     amplitude_ratio_from_db_u,
     amplitude_ratio_from_db_propagate,
@@ -611,18 +660,23 @@ single!(
     DB_L,
     ["20.0"]
 );
+/// The level `10 log10(watt / 1 mW)` (dBm) of a power in watt.
+///
+/// Valid range: `watt` finite and above 0. One milliwatt is 0 dBm.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::dbm_from_watt(1.0).unwrap() - 30.0).abs() < 1e-12);
+/// ```
+pub fn dbm_from_watt(watt: f64) -> Result<f64, Error> {
+    check_all(&[watt], &WATT, &RATIO_L)?;
+    dbm_core(&[watt])
+}
+
 single!(
-    /// The level `10 log10(watt / 1 mW)` (dBm) of a power in watt.
-    ///
-    /// Valid range: `watt` finite and above 0. One milliwatt is 0 dBm.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::dbm_from_watt(1.0).unwrap() - 30.0).abs() < 1e-12);
-    /// ```
     dbm_from_watt,
     dbm_from_watt_u,
     dbm_from_watt_propagate,
@@ -634,18 +688,23 @@ single!(
     RATIO_L,
     ["1.0"]
 );
+/// The power `1 mW * 10^(dbm / 10)` (watt) of a level in dBm.
+///
+/// Valid range: `dbm` finite; the result must be finite.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert!((ricemath_circuits::watt_from_dbm(30.0).unwrap() - 1.0).abs() < 1e-12);
+/// ```
+pub fn watt_from_dbm(dbm: f64) -> Result<f64, Error> {
+    check_all(&[dbm], &DBM, &DB_L)?;
+    wdb_core(&[dbm])
+}
+
 single!(
-    /// The power `1 mW * 10^(dbm / 10)` (watt) of a level in dBm.
-    ///
-    /// Valid range: `dbm` finite; the result must be finite.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert!((ricemath_circuits::watt_from_dbm(30.0).unwrap() - 1.0).abs() < 1e-12);
-    /// ```
     watt_from_dbm,
     watt_from_dbm_u,
     watt_from_dbm_propagate,
@@ -788,19 +847,24 @@ fn bat_grad(v: &[f64; 2]) -> [f64; 2] {
     [1.0 / v[1], -v[0] / (v[1] * v[1])]
 }
 
+/// The run time `capacity_ah / current_a` (hour) of a battery at a constant current.
+///
+/// Units: ampere hour, ampere. Valid range: both finite and above 0. The result is an ideal value: it ignores
+/// the loss of capacity at high current.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_circuits::battery_life_h(2.0, 0.5).unwrap(), 4.0);
+/// ```
+pub fn battery_life_h(capacity_ah: f64, current_a: f64) -> Result<f64, Error> {
+    check_all(&[capacity_ah, current_a], &BAT, &BW_L)?;
+    bat_core(&[capacity_ah, current_a])
+}
+
 single!(
-    /// The run time `capacity_ah / current_a` (hour) of a battery at a constant current.
-    ///
-    /// Units: ampere hour, ampere. Valid range: both finite and above 0. The result is an ideal value: it ignores
-    /// the loss of capacity at high current.
-    ///
-    /// # Errors
-    /// `Error::Invalid` naming the argument.
-    ///
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_circuits::battery_life_h(2.0, 0.5).unwrap(), 4.0);
-    /// ```
     battery_life_h,
     battery_life_h_u,
     battery_life_h_propagate,
