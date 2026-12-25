@@ -17,7 +17,7 @@ our $VERSION = '0.001';
 # One record for a measured number, passed by value.
 {
 
-    package Math::RiceMath::Circuits::Measured;
+    package Math::RiceMath::Circuits::Measured;    ## no critic (ProhibitMultiplePackages)
     use FFI::Platypus::Record;
     record_layout_1( double => 'value', double => 'std_dev' );
 }
@@ -82,7 +82,7 @@ sub _flat {
 }
 
 # The caller keeps the buffer alive: the pointer is the address of the argument itself.
-sub _pointer {
+sub _pointer {    ## no critic (RequireArgUnpacking)
     my ($pointer) = scalar_to_pointer( $_[0] );
     return $pointer;
 }

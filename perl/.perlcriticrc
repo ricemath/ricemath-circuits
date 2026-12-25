@@ -1,0 +1,8 @@
+severity = 4
+verbose = 8
+
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-InputOutput::RequireBriefOpen]
+# The test files are scripts: they have no package and no final 1.
+[-Modules::RequireExplicitPackage]
+[-Modules::RequireEndWithOne]

@@ -13,10 +13,10 @@ sub new {
     return bless { kind => $field{kind}, name => $field{name} // q{}, reason => $field{reason} // q{} }, $class;
 }
 
-sub kind    { return $_[0]{kind} }
-sub name    { return $_[0]{name} }
-sub reason  { return $_[0]{reason} }
-sub message { return "$_[0]{kind}: $_[0]{name}: $_[0]{reason}\n" }
+sub kind    { my ($self) = @_; return $self->{kind} }
+sub name    { my ($self) = @_; return $self->{name} }
+sub reason  { my ($self) = @_; return $self->{reason} }
+sub message { my ($self) = @_; return "$self->{kind}: $self->{name}: $self->{reason}\n" }
 
 1;
 
