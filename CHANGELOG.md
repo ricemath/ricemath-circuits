@@ -9,6 +9,7 @@
 - Ohm's law, series and parallel (also exact), dividers, Wheatstone bridge, delta and wye, and the best pair of standard parts, with `_u` and `_propagate` forms.
 - Reactance, impedance (series and parallel RLC), RC and RL time constants, RC charge and discharge, cutoff, filter gain and phase, resonance, quality factor, bandwidth, stored energy and `rc_pair_for_cutoff`, with `_u` and `_propagate` forms.
 - LED resistor, 555 timer (astable, monostable, standard parts), operational amplifier gain and bandwidth, decibel and dBm, converter code and voltage and battery life, with `_u` and `_propagate` forms.
+- Excel add-in in `excel-xll/` (crate `ricemath-circuits-xll`, not published): 54 `RM.CIRCUITS.*` worksheet functions with help text, `#NUM!` and `#VALUE!` errors, `RM.CIRCUITS.LAST_ERROR`, and a user page.
 - C interface in `capi/` (crate `ricemath-circuits-capi`, not published): `rm_circuits_<name>` exports with status codes, a generated header and `docs/c-api.md`.
 - Perl package in `perl/` (`Math-RiceMath-Circuits`, FFI::Platypus over the C library): a Perl function for each C function, error objects with kind, name and reason, tests of the fixtures; see perl/README.md.
 - npm package `@ricemath/circuits` in `wasm/` (crate `ricemath-circuits-wasm` and `wasm/js/`, not published): a wasm file without wasm-bindgen, camelCase functions, `bigint` for big integers, a `CircuitsError` with kind, argument and reason, and work memory given back after each call.
