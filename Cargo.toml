@@ -1,0 +1,31 @@
+[package]
+name = "ricemath-circuits"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Everyday electronics formulas with tolerances: standard values, colour codes, dividers, filters and timers. no_std."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-circuits"
+keywords = ["electronics", "resistor", "circuit", "uncertainty", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+]
+publish = false
+
+[lib]
+name = "ricemath_circuits"
+
+[dependencies]
+libm = { version = "0.2", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }

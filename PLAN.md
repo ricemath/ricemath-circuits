@@ -1,0 +1,33 @@
+# ricemath-circuits plan
+
+## Purpose
+
+The everyday formulas of a person who builds or studies circuits: standard resistor values, colour codes, dividers, filters, resonance, timers and wire gauges. A tolerance is an uncertainty, so each result can say how far a real circuit can be from the calculated one.
+
+Why a new library: no present ricemath library is electrical.
+
+## The rules of the design
+
+- `f64`, `no_std`, no memory allocation, no unsafe code. The only dependency is `libm`.
+- Each number is measured (a value and a standard deviation) or exact. Each function has a plain call for a novice;
+  the calls for uncertainty follow `spec/uncertainty.md`. An exact number stays exact (`spec/exact.md`).
+- A number that a source measured or chose is data with its citation, never a literal in a function.
+- Units: an argument with no unit in its name is SI or has no dimension. Each other unit is in the name.
+- An error names the argument and the rule. No input makes a function panic.
+
+## Tasks (a chain, in this order)
+
+| Task | Work |
+|---|---|
+| `CIRCUITS-TYPES-AND-STANDARD-VALUES-RS` | the types and the E series of standard values |
+| `CIRCUITS-COLOR-CODES-SMD-MARKS-AND-WIRE-GAUGE-RS` | resistor colour codes, number marks and wire gauges |
+| `CIRCUITS-RESISTOR-NETWORKS-AND-DIVIDERS-RS` | series, parallel, dividers and the best pair of standard parts |
+| `CIRCUITS-REACTANCE-FILTERS-AND-RESONANCE-RS` | reactance, impedance, filters and resonance |
+| `CIRCUITS-LED-TIMER-AMPLIFIER-AND-DECIBEL-RS` | LED resistor, 555 timer, operational amplifier and decibel |
+
+After the chain: the C library, the npm package and the Python package, then the other languages, each in its own
+folder of this repository, the user pages and the release files.
+
+## Not in this library
+
+Circuit simulation, transistor models, antennas, and safety rules for mains wiring. The library gives no advice on safety.
