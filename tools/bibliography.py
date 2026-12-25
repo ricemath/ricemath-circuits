@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bibliography register: --check fails on a gap that is not named; --write makes the generated files.
 
 Reads docs/bibliography/works.toml and functions.toml, docs/methods/*.md, docs/missing-citations.txt
@@ -124,16 +123,34 @@ def complete(root, name, entries, cache, seen=()):
                for r in entry.get("refs", []))
 
 
-def check(root):
-    works, entries, gaps, first = load(root)
-    names = scan(root)
-    errs, cache = [], {}
+def check_works(works):
+    errs = []
     for key, w in works.items():
         if w.get("kind") not in WORK_KINDS:
             errs.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
         for field in ("authors", "title", "year", "checked"):
             if field not in w:
                 errs.append(f"work {key}: write the field {field}")
+    return errs
+
+
+def check_ref(name, r, works):
+    errs = []
+    if r.get("work") not in works:
+        errs.append(f"{name}: ref names the work {r.get('work')}; add it to works.toml")
+    if r.get("read") not in READS or r.get("role") not in ROLES:
+        errs.append(f"{name}: ref needs read in {sorted(READS)} and role in {sorted(ROLES)}")
+    if r.get("read") == "via" and r.get("via") not in works:
+        errs.append(f"{name}: a via ref needs `via` = the key of the work that was read")
+    if r.get("read") in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
+        errs.append(f"{name}: a {r.get('read')} ref needs a locator; write it or set read none")
+    if r.get("read") == "none" and r.get("locator") != "missing":
+        errs.append(f"{name}: a ref with read none has locator \"missing\"")
+    return errs
+
+
+def check_entries(root, works, entries, names, cache):
+    errs = []
     for name, e in entries.items():
         if name not in names and not (name.endswith("::*") and any(n.startswith(name[:-1]) for n in names)):
             errs.append(f"{name}: not a public function in src/; remove the entry")
@@ -148,16 +165,12 @@ def check(root):
         if method_text(root, e, cache) is None:
             errs.append(f"{name}: write a section for `{method or 'method'}` in docs/methods/<module>.md")
         for r in e.get("refs", []):
-            if r.get("work") not in works:
-                errs.append(f"{name}: ref names the work {r.get('work')}; add it to works.toml")
-            if r.get("read") not in READS or r.get("role") not in ROLES:
-                errs.append(f"{name}: ref needs read in {sorted(READS)} and role in {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                errs.append(f"{name}: a via ref needs `via` = the key of the work that was read")
-            if r.get("read") in ("direct", "via") and r.get("locator", "missing") in ("", "missing"):
-                errs.append(f"{name}: a {r.get('read')} ref needs a locator; write it or set read none")
-            if r.get("read") == "none" and r.get("locator") != "missing":
-                errs.append(f"{name}: a ref with read none has locator \"missing\"")
+            errs += check_ref(name, r, works)
+    return errs
+
+
+def check_gaps(root, entries, gaps, first, names, cache):
+    errs = []
     for name in sorted(names):
         done = complete(root, name, entries, cache)
         if lookup(entries, name) is None and name not in gaps:
@@ -174,6 +187,16 @@ def check(root):
     for name in first:
         if name not in names:
             errs.append(f"{name}: in first-gaps.txt but not a public function in src/")
+    return errs
+
+
+def check(root):
+    works, entries, gaps, first = load(root)
+    names = scan(root)
+    cache = {}
+    errs = check_works(works)
+    errs += check_entries(root, works, entries, names, cache)
+    errs += check_gaps(root, entries, gaps, first, names, cache)
     errs += check_spec(root, works, entries)
     errs += check_files(root, works, entries, gaps, names, cache)
     return errs
@@ -334,6 +357,25 @@ def check_files(root, works, entries, gaps, names, cache):
     return errs
 
 
+def print_gaps(root):
+    _, entries, _, _ = load(root)
+    cache = {}
+    for n in sorted(scan(root)):
+        if not complete(root, n, entries, cache):
+            e = lookup(entries, n) or {}
+            if e.get("kind") == "same-as":
+                e = lookup(entries, e.get("of")) or {}
+            print(f"{n}\t{e.get('note') or 'next part'}")
+
+
+def write_all(root):
+    works, entries, gaps, _ = load(root)
+    names, cache = scan(root), {}
+    for rel, text in files(root, works, entries, gaps, names, cache).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -346,20 +388,9 @@ def main():
     if a.list:
         print("\n".join(sorted(scan(root))))
     elif a.gaps:
-        works, entries, gaps, first = load(root)
-        cache = {}
-        for n in sorted(scan(root)):
-            if not complete(root, n, entries, cache):
-                e = lookup(entries, n) or {}
-                if e.get("kind") == "same-as":
-                    e = lookup(entries, e.get("of")) or {}
-                print(f"{n}\t{e.get('note') or 'next part'}")
+        print_gaps(root)
     elif a.write:
-        works, entries, gaps, first = load(root)
-        names, cache = scan(root), {}
-        for rel, text in files(root, works, entries, gaps, names, cache).items():
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_text(text, encoding="utf-8")
+        write_all(root)
     elif a.check:
         errs = check(root)
         for e in errs:
