@@ -54,6 +54,30 @@ pub struct RmCircuitsAstable555 {
     pub duty: f64,
 }
 
+/// The answer of `led_resistor_from_e_series`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct RmCircuitsLedResistorChoice {
+    pub exact_ohm: f64,
+    pub resistor_ohm: f64,
+    pub real_current_a: f64,
+    pub resistor_power_w: f64,
+    pub led_power_w: f64,
+    pub supply_power_w: f64,
+    pub efficiency: f64,
+}
+
+/// The answer of `wire_voltage_drop`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct RmCircuitsWireVoltageDrop {
+    pub resistance_ohm: f64,
+    pub drop_v: f64,
+    pub drop_percent: f64,
+    pub load_voltage_v: f64,
+    pub loss_w: f64,
+}
+
 /// A complex impedance.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1208,6 +1232,86 @@ pub unsafe extern "C" fn rm_circuits_timer_555_astable(
                 period_s: a.period_s,
                 frequency_hz: a.frequency_hz,
                 duty: a.duty,
+            },
+            "out",
+        )
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_led_resistor_from_e_series(
+    v_supply: f64,
+    v_forward: f64,
+    current_a: f64,
+    leds_in_series: u32,
+    series: i32,
+    out: *mut RmCircuitsLedResistorChoice,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let c = rc::led_resistor_from_e_series(
+            v_supply,
+            v_forward,
+            current_a,
+            leds_in_series,
+            series_of(series)?,
+        )?;
+        put(
+            out,
+            RmCircuitsLedResistorChoice {
+                exact_ohm: c.exact_ohm,
+                resistor_ohm: c.resistor_ohm,
+                real_current_a: c.real_current_a,
+                resistor_power_w: c.resistor_power_w,
+                led_power_w: c.led_power_w,
+                supply_power_w: c.supply_power_w,
+                efficiency: c.efficiency,
+            },
+            "out",
+        )
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_wire_voltage_drop(
+    current_a: f64,
+    length_m: f64,
+    area_mm2: f64,
+    resistivity_ohm_m: f64,
+    v_supply: f64,
+    circuit: i32,
+    out: *mut RmCircuitsWireVoltageDrop,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let circuit = match circuit {
+            0 => rc::WireCircuit::TwoWire,
+            1 => rc::WireCircuit::ThreePhase,
+            _ => {
+                return Err(Fail::invalid(
+                    "circuit",
+                    "must be 0 (two wire) or 1 (three phase)",
+                ));
+            }
+        };
+        let w = rc::wire_voltage_drop(
+            current_a,
+            length_m,
+            area_mm2,
+            resistivity_ohm_m,
+            v_supply,
+            circuit,
+        )?;
+        put(
+            out,
+            RmCircuitsWireVoltageDrop {
+                resistance_ohm: w.resistance_ohm,
+                drop_v: w.drop_v,
+                drop_percent: w.drop_percent,
+                load_voltage_v: w.load_voltage_v,
+                loss_w: w.loss_w,
             },
             "out",
         )

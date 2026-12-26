@@ -16,6 +16,8 @@ STRUCTS = {
     "RmCircuitsMeasured": "rm_circuits_measured_t",
     "RmCircuitsUncertain": "rm_circuits_uncertain_t",
     "RmCircuitsAstable555": "rm_circuits_astable555_t",
+    "RmCircuitsLedResistorChoice": "rm_circuits_led_resistor_choice_t",
+    "RmCircuitsWireVoltageDrop": "rm_circuits_wire_voltage_drop_t",
     "RmCircuitsImpedance": "rm_circuits_impedance_t",
     "RmCircuitsPair": "rm_circuits_pair_t",
     "RmCircuitsResistorColors": "rm_circuits_resistor_colors_t",
@@ -130,6 +132,8 @@ typedef struct { double value; double std_dev; } rm_circuits_measured_t;
 /* warning: 0 none, 1 near limit, 2 outside calibration */
 typedef struct { double value; double std_dev; int32_t warning; } rm_circuits_uncertain_t;
 typedef struct { double time_high_s; double time_low_s; double period_s; double frequency_hz; double duty; } rm_circuits_astable555_t;
+typedef struct { double exact_ohm; double resistor_ohm; double real_current_a; double resistor_power_w; double led_power_w; double supply_power_w; double efficiency; } rm_circuits_led_resistor_choice_t;
+typedef struct { double resistance_ohm; double drop_v; double drop_percent; double load_voltage_v; double loss_w; } rm_circuits_wire_voltage_drop_t;
 typedef struct { double real; double imag; double magnitude; double phase_rad; } rm_circuits_impedance_t;
 /* kind: 0 single, 1 series, 2 parallel */
 typedef struct { int32_t kind; double first; double second; double value; } rm_circuits_pair_t;

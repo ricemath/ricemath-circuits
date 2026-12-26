@@ -63,6 +63,7 @@ CALL_NULL(rm_circuits_lc_resonance_hz(1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_lc_resonance_hz_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_lc_resonance_hz_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
 CALL_NULL(rm_circuits_led_resistor(1, 1, 1, NULL, NULL));
+CALL_NULL(rm_circuits_led_resistor_from_e_series(1, 1, 1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_led_resistor_power_w(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_led_resistor_power_w_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_led_resistor_power_w_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
@@ -185,6 +186,7 @@ CALL_NULL(rm_circuits_wheatstone_voltage_u((rm_circuits_measured_t){1.0, 0.0}, (
 CALL_NULL(rm_circuits_wire_resistance(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wire_resistance_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_wire_resistance_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
+CALL_NULL(rm_circuits_wire_voltage_drop(1, 1, 1, 1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
