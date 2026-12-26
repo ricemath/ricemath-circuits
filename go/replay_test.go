@@ -250,7 +250,7 @@ func TestPropagateCorrelationAndRefusals(t *testing.T) {
 		t.Errorf("negative std_dev: %v", err)
 	}
 	u, err := WheatstoneUnknownU(Exact(100), Measured{200, 20}, Exact(300))
-	if err != nil || u.Warning != nil || math.Abs(u.StdDev-600) > 1e-9 {
+	if err != nil || u.Warning != nil || math.Abs(u.StdDev-60) > 1e-9 {
 		t.Errorf("WheatstoneUnknownU: %v %v", u, err)
 	}
 	if w, _ := RcTimeToVoltageU(Exact(5), Exact(1), Measured{1, 0.6}, Exact(3)); w.Warning == nil || w.Warning.Input != "c" {

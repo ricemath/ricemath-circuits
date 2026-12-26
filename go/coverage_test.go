@@ -20,15 +20,32 @@ func camel(s string) string {
 	return strings.Join(p, "")
 }
 
-// rustFunctions lists the public functions of the Rust crate by their spec files.
+// rustFunctions lists the public functions of the C header by their full names, with the
+// _u and _propagate endings kept. The _batch forms are left out. A name whose plain form has no
+// spec file (as `identity`) is not a library function.
 func rustFunctions(t *testing.T) []string {
 	files, err := filepath.Glob(filepath.Join("..", "spec", "functions", "*.yaml"))
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no spec files: %v", err)
 	}
-	var names []string
+	plain := map[string]bool{}
 	for _, f := range files {
-		names = append(names, strings.TrimSuffix(filepath.Base(f), ".yaml"))
+		plain[strings.TrimSuffix(filepath.Base(f), ".yaml")] = true
+	}
+	header, err := os.ReadFile(filepath.Join("..", "capi", "include", "ricemath_circuits.h"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, m := range regexp.MustCompile(`rm_circuits_([a-z0-9_]+)\(`).FindAllStringSubmatch(string(header), -1) {
+		n := m[1]
+		base := strings.TrimSuffix(strings.TrimSuffix(n, "_propagate"), "_u")
+		if !strings.HasSuffix(n, "_batch") && plain[base] {
+			names = append(names, n)
+		}
+	}
+	if len(names) < len(plain) {
+		t.Fatalf("header has %d names for %d spec files", len(names), len(plain))
 	}
 	return names
 }
@@ -92,5 +109,45 @@ func TestMissingFunctionIsNamed(t *testing.T) {
 	}
 	if got := missing([]string{"parallel"}, have, "- `parallel`: not ported yet\n"); len(got) != 0 {
 		t.Errorf("a named reason must pass: %v", got)
+	}
+}
+
+// A function that the package has is not named on the page as missing, and a listed name is a header name.
+func TestPageListsOnlyMissingFunctions(t *testing.T) {
+	readme, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	have, rust := goFunctions(t, "."), map[string]bool{}
+	for _, n := range rustFunctions(t) {
+		rust[n] = true
+	}
+	for _, m := range reason.FindAllStringSubmatch(string(readme), -1) {
+		if have[camel(m[1])] {
+			t.Errorf("%s is in the package but the page lists it as missing", m[1])
+		}
+		if !rust[m[1]] && !strings.Contains(m[0], "(") {
+			t.Errorf("%s is listed on the page but is not in the C header", m[1])
+		}
+	}
+}
+
+// The functions of this row, with their _u and _propagate forms, are in the package.
+func TestRowFunctionsArePresent(t *testing.T) {
+	have := goFunctions(t, ".")
+	for _, n := range []string{"parallel_exact", "voltage_divider_loaded", "wheatstone_voltage", "wheatstone_unknown",
+		"delta_to_wye", "wye_to_delta", "impedance_rlc_series", "impedance_rlc_parallel", "rc_time_to_voltage",
+		"quality_factor_parallel", "tolerance"} {
+		if !have[camel(n)] {
+			t.Errorf("missing %s", n)
+		}
+		if n == "parallel_exact" || n == "tolerance" {
+			continue
+		}
+		for _, e := range []string{"_u", "_propagate"} {
+			if !have[camel(n+e)] {
+				t.Errorf("missing %s", n+e)
+			}
+		}
 	}
 }
