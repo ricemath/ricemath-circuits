@@ -8,7 +8,7 @@ examples/validation_report.rs 7
 excel-xll/src/lib.rs 7
 excel-xll/src/table.rs 2
 excel-xll/tests/fixtures.rs 5
-src/color.rs 3
+src/color.rs 1
 src/led_timer.rs 4
 src/marks.rs 1
 src/network.rs 1

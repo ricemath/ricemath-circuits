@@ -278,11 +278,6 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 ///
 /// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "value is checked and in range"
-)]
-#[expect(clippy::cast_sign_loss, reason = "value is checked and not negative")]
 pub fn resistor_color_code(
     value: f64,
     tolerance_percent: f64,
