@@ -208,5 +208,10 @@ package Ricemath_Circuits is
      (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated;
    function Nearest_E_Series_Propagate
      (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated;
+   function Resistor_Color_Code_U
+     (Value : Measured; Tolerance_Percent : Long_Float; Bands : Positive) return Uncertain;
+   function Resistor_Color_Code_Propagate
+     (Values, Std_Devs : Real_Array; Tolerance_Percent : Long_Float; Bands : Positive)
+      return Propagated;
 
 end Ricemath_Circuits;

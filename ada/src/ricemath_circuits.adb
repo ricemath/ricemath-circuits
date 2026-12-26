@@ -1421,4 +1421,54 @@ package body Ricemath_Circuits is
      (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated is
      (Step_Propagate (Nearest, Values, Std_Devs, Kind));
 
+   --  The colours are a step function of the value: no standard deviation is given, and a change of
+   --  the colours within 2 standard deviations of the value is an error.
+   function Resistor_Color_Code_Propagate
+     (Values, Std_Devs : Real_Array; Tolerance_Percent : Long_Float; Bands : Positive)
+      return Propagated
+   is
+      Color_Min : constant Real := 0.1;
+      Color_Max : constant Real := 1.0e12;
+      Result    : Uncertain;
+   begin
+      if Values'Length /= 1 or else Std_Devs'Length /= 1 then
+         Fail ("values", "must have one value and one standard deviation");
+      end if;
+      declare
+         Value : constant Real := Values (Values'First);
+         Sd    : constant Real := Std_Devs (Std_Devs'First);
+         Plain : constant Color_Array := Resistor_Color_Code (Value, Tolerance_Percent, Bands);
+      begin
+         Check_Std_Dev ("value", Sd);
+         Result := (Value, 0.0, No_Warning);
+         if Sd > 0.0 then
+            declare
+               Lo : constant Real := Value - 2.0 * Sd;
+               Hi : constant Real := Value + 2.0 * Sd;
+            begin
+               if Lo < Color_Min or else Hi > Color_Max then
+                  Result.Warning := Near_Limit;
+               end if;
+               if Plain'Length = 0
+                 or else Resistor_Color_Code (Real'Max (Lo, Color_Min), Tolerance_Percent, Bands)
+                         /= Resistor_Color_Code (Real'Min (Hi, Color_Max), Tolerance_Percent, Bands)
+               then
+                  raise Circuits_Error with
+                    "unavailable: value is within 2 standard deviations of a change of the colours";
+               end if;
+            exception
+               when Circuits_Error =>
+                  raise Circuits_Error with
+                    "unavailable: value is within 2 standard deviations of a change of the colours";
+            end;
+         end if;
+      end;
+      return (Count => 1, Output => Result, Gradient => [0.0]);
+   end Resistor_Color_Code_Propagate;
+
+   function Resistor_Color_Code_U
+     (Value : Measured; Tolerance_Percent : Long_Float; Bands : Positive) return Uncertain is
+     (Resistor_Color_Code_Propagate
+        ([Value.Value], [Value.Std_Dev], Tolerance_Percent, Bands).Output);
+
 end Ricemath_Circuits;
