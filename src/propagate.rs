@@ -1,5 +1,8 @@
 //! Helpers for the `_propagate` forms with correlated inputs.
-#![expect(clippy::indexing_slicing, reason = "numeric code with fixed-size and checked-length arrays")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code with fixed-size and checked-length arrays"
+)]
 
 use crate::{Error, UncertainError};
 

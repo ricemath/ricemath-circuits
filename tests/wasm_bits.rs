@@ -2,7 +2,10 @@
 //! `target/wasm-bits/native.tsv`. `wasm/js/test/replay.mjs` makes the same calls through the WebAssembly
 //! file and compares the bits as text, with no tolerance. Columns: file, row (line number), function,
 //! status (`ok` or `error`), and the bits of each output (16 hex digits per f64, `NaN` for a NaN).
-#![expect(clippy::std_instead_of_core, reason = "the crate uses the standard library here")]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "the crate uses the standard library here"
+)]
 
 use ricemath_circuits::*;
 use std::fmt::Write as _;

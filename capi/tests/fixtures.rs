@@ -1,6 +1,12 @@
 //! Replays the fixtures of `tests/data` through the C exports and compares the bits with the Rust results.
 #![expect(clippy::too_many_lines, reason = "long table-driven function")]
 #![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block per C interface call")]
+#![expect(clippy::panic, reason = "a failure stops the program on purpose")]
+#![expect(clippy::undocumented_unsafe_blocks, reason = "the safety rules are in the C header")]
+#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
+#![expect(clippy::borrow_as_ptr, reason = "the C interface takes pointers to local values")]
 
 use capi::{RmCircuitsDetail, RmCircuitsMeasured, RmCircuitsUncertain};
 use core::ptr;

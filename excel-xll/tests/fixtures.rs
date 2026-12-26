@@ -1,5 +1,10 @@
 //! Replays the fixtures of `tests/data` through the registered worksheet functions, checks the error values and the
 //! coverage of the C header, and checks the user page.
+#![expect(clippy::expect_used, reason = "a failure stops the program on purpose")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block per C interface call")]
+#![expect(clippy::panic, reason = "a failure stops the program on purpose")]
+#![expect(clippy::std_instead_of_core, reason = "the crate uses the standard library here")]
+#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 
 use ricemath_circuits_xll::{
     ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard, type_text,

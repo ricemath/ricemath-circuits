@@ -1,5 +1,8 @@
 //! Resistor colour codes (the data is in `spec/color_codes.tsv`).
-#![expect(clippy::indexing_slicing, reason = "numeric code with fixed-size and checked-length arrays")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code with fixed-size and checked-length arrays"
+)]
 
 use crate::{
     Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
@@ -275,7 +278,10 @@ const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 ///
 /// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
-#[expect(clippy::cast_possible_truncation, reason = "value is checked and in range")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "value is checked and in range"
+)]
 #[expect(clippy::cast_sign_loss, reason = "value is checked and not negative")]
 pub fn resistor_color_code(
     value: f64,

@@ -5,7 +5,12 @@
 //! documentation of the interface. Unsafe code is only at the boundary, and each use has a `// SAFETY:` comment.
 //! An error of the library gives `#NUM!`; an argument that is not a number (or not text) gives `#VALUE!`. A panic
 //! never goes through the boundary. `RM.CIRCUITS.LAST_ERROR()` gives the kind and the argument name of the last error.
-#![expect(clippy::missing_safety_doc, reason = "safety rules are in the C header")]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block per C interface call")]
+#![expect(clippy::std_instead_of_core, reason = "the crate uses the standard library here")]
+#![expect(clippy::undocumented_unsafe_blocks, reason = "the safety rules are in the C header")]
+#![expect(unreachable_pub, reason = "items of the C interface are public")]
+#![expect(missing_debug_implementations, reason = "the type has a union and cannot derive Debug")]
 
 mod table;
 
@@ -190,7 +195,10 @@ pub(crate) fn number(p: *const Xloper12, name: &'static str) -> Result<f64, Fail
 pub(crate) fn whole(p: *const Xloper12, name: &'static str) -> Result<i32, Failure> {
     let x = number(p, name)?;
     if x.fract() == 0.0 && x >= f64::from(i32::MIN) && x <= f64::from(i32::MAX) {
-        #[expect(clippy::cast_possible_truncation, reason = "value is checked and in range")]
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "value is checked and in range"
+        )]
         return Ok(x as i32);
     }
     Err(bad_value(name, "must be a whole number"))

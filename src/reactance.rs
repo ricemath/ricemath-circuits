@@ -1,5 +1,8 @@
 //! Reactance, impedance, RC and RL timing, filters, resonance and stored energy.
-#![expect(clippy::indexing_slicing, reason = "numeric code with fixed-size and checked-length arrays")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code with fixed-size and checked-length arrays"
+)]
 
 use crate::network::{
     FREE, Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok,

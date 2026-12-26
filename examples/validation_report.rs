@@ -5,7 +5,10 @@
 #![expect(clippy::expect_used, reason = "a failure stops the program on purpose")]
 #![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
 #![expect(clippy::panic, reason = "a failure stops the program on purpose")]
-#![expect(clippy::print_stdout, reason = "the program writes its report to the output")]
+#![expect(
+    clippy::print_stdout,
+    reason = "the program writes its report to the output"
+)]
 #![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 use ricemath_circuits::*;
 use std::collections::BTreeMap;

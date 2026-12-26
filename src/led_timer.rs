@@ -1,8 +1,13 @@
 //! LED resistor, 555 timer, operational amplifier, decibel, converter and battery formulas.
-#![expect(clippy::indexing_slicing, reason = "numeric code with fixed-size and checked-length arrays")]
-
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code with fixed-size and checked-length arrays"
+)]
 // The core functions share one signature (`&[f64; N]`), also for N = 1.
-#![expect(clippy::trivially_copy_pass_by_ref, reason = "same slice form as the public propagate functions")]
+#![expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "same slice form as the public propagate functions"
+)]
 
 use crate::network::{
     Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok, warning,
@@ -887,7 +892,10 @@ pub fn adc_code(v_in: f64, v_ref: f64, bits: u32) -> Result<u32, Error> {
     let code = libm::floor(v_in / v_ref * levels);
     let top = levels - 1.0;
     // `code` is an integer from 0 to 2^24, so the cast is exact.
-    #[expect(clippy::cast_possible_truncation, reason = "value is checked and in range")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "value is checked and in range"
+    )]
     #[expect(clippy::cast_sign_loss, reason = "value is checked and not negative")]
     Ok(if code > top { top } else { code } as u32)
 }
