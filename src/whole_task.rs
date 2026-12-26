@@ -1,0 +1,299 @@
+//! Whole-task functions: one call gives the complete answer of a common task as one record.
+
+use crate::network::{Limit, NOT_NEGATIVE, POSITIVE, all_finite, check_all, result_ok, warning};
+use crate::{
+    Error, Measured, Series, Uncertain, UncertainError, e_series_above, led_resistor,
+    propagate, wire_resistance,
+};
+
+/// The answer of [`led_resistor_from_e_series`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LedResistorChoice {
+    /// The exact resistor (ohm) for the wanted current.
+    pub exact_ohm: f64,
+    /// The selected series value (ohm): the smallest value that is at least `exact_ohm`.
+    pub resistor_ohm: f64,
+    /// The current (ampere) with the selected resistor.
+    pub real_current_a: f64,
+    /// The heat (watt) in the resistor at the real current.
+    pub resistor_power_w: f64,
+    /// The power (watt) of all LEDs together.
+    pub led_power_w: f64,
+    /// The power (watt) from the supply.
+    pub supply_power_w: f64,
+    /// The LED power over the supply power.
+    pub efficiency: f64,
+}
+
+/// The circuit of [`wire_voltage_drop`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WireCircuit {
+    /// Direct current, or one phase with a resistive load: go and return conductor.
+    TwoWire,
+    /// Balanced three phases, resistive load, `v_supply` between the lines.
+    ThreePhase,
+}
+
+impl WireCircuit {
+    fn k(self) -> f64 {
+        match self {
+            Self::TwoWire => 2.0,
+            Self::ThreePhase => libm::sqrt(3.0),
+        }
+    }
+    fn loss_factor(self) -> f64 {
+        match self {
+            Self::TwoWire => 2.0,
+            Self::ThreePhase => 3.0,
+        }
+    }
+}
+
+/// The answer of [`wire_voltage_drop`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WireVoltageDrop {
+    /// The resistance (ohm) of one conductor.
+    pub resistance_ohm: f64,
+    /// The voltage drop (volt): `k I R`, with `k` = 2 or the square root of 3.
+    pub drop_v: f64,
+    /// The drop in percent of `v_supply`.
+    pub drop_percent: f64,
+    /// The voltage (volt) at the load: `v_supply` less the drop.
+    pub load_voltage_v: f64,
+    /// The loss (watt) in the conductors: `2 I^2 R` or `3 I^2 R`.
+    pub loss_w: f64,
+}
+
+/// The resistor for LEDs in series, taken from an E series, and the real operating point.
+///
+/// Units: volt, volt, ampere, count. With `v_total = leds_in_series * v_forward`, the exact value is
+/// `led_resistor(v_supply, v_total, current_a)`; the resistor is the smallest value of `series` that is at
+/// least the exact value (so the real current is not above the wanted one; a series value within 1e-12 of the
+/// exact value is taken). Valid range: as [`led_resistor`]; `leds_in_series` 1 to 1000; `v_total` below
+/// `v_supply`.
+///
+/// Take a resistor with a power rating of at least two times `resistor_power_w`; this is a habit, not a number
+/// from a source. There is no `_u` form, because the selected value is a step. For the current with the selected
+/// resistor and its tolerance, use `ohms_law_current_u` with `tolerance`.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument. `v_forward` (one LED) or `leds_in_series` when the supply voltage is
+/// too low.
+///
+/// # Examples
+/// ```
+/// use ricemath_circuits::{Series, led_resistor_from_e_series};
+/// let c = led_resistor_from_e_series(12.0, 3.2, 0.02, 1, Series::E12).unwrap();
+/// assert_eq!(c.resistor_ohm, 470.0);
+/// assert!((c.real_current_a - 0.0187234042553).abs() < 1e-12);
+/// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/whole_task.md#led_resistor_from_e_series`.
+/// <!-- bib:end -->
+pub fn led_resistor_from_e_series(
+    v_supply: f64,
+    v_forward: f64,
+    current_a: f64,
+    leds_in_series: u32,
+    series: Series,
+) -> Result<LedResistorChoice, Error> {
+    if !(1..=1000).contains(&leds_in_series) {
+        return Err(Error::invalid("leds_in_series", "must be from 1 to 1000"));
+    }
+    check_all(
+        &[v_supply, v_forward, current_a],
+        &["v_supply", "v_forward", "current_a"],
+        &[(f64::NEG_INFINITY, false), NOT_NEGATIVE, POSITIVE],
+    )?;
+    let v_total = f64::from(leds_in_series) * v_forward;
+    if !(v_total < v_supply) {
+        return Err(if leds_in_series == 1 {
+            Error::invalid("v_forward", "is not below v_supply: the supply voltage is too low")
+        } else {
+            Error::invalid(
+                "leds_in_series",
+                "gives a total forward voltage not below v_supply: the supply voltage is too low",
+            )
+        });
+    }
+    let exact_ohm = led_resistor(v_supply, v_total, current_a)?;
+    let resistor_ohm = e_series_above(exact_ohm * (1.0 - 1e-12), series)?;
+    let drop = v_supply - v_total;
+    let real_current_a = result_ok(drop / resistor_ohm)?;
+    let resistor_power_w = result_ok(drop * real_current_a)?;
+    let led_power_w = result_ok(v_total * real_current_a)?;
+    let supply_power_w = result_ok(v_supply * real_current_a)?;
+    let efficiency = result_ok(v_total / v_supply)?;
+    Ok(LedResistorChoice {
+        exact_ohm,
+        resistor_ohm,
+        real_current_a,
+        resistor_power_w,
+        led_power_w,
+        supply_power_w,
+        efficiency,
+    })
+}
+
+const WIRE: [&str; 5] = [
+    "current_a",
+    "length_m",
+    "area_mm2",
+    "resistivity_ohm_m",
+    "v_supply",
+];
+const WIRE_L: [Limit; 5] = [NOT_NEGATIVE, NOT_NEGATIVE, POSITIVE, POSITIVE, POSITIVE];
+
+fn wire_out(v: &[f64; 5], circuit: WireCircuit) -> Result<[f64; 5], Error> {
+    let [i, l, a, rho, vs] = *v;
+    let r = wire_resistance(l, a * 1e-6, rho)?;
+    let drop = circuit.k() * i * r;
+    if !drop.is_finite() || drop >= vs {
+        return Err(Error::invalid(
+            "length_m",
+            "gives a voltage drop that is not less than v_supply",
+        ));
+    }
+    let out = [
+        r,
+        drop,
+        100.0 * drop / vs,
+        vs - drop,
+        circuit.loss_factor() * i * i * r,
+    ];
+    for x in out {
+        result_ok(x)?;
+    }
+    Ok(out)
+}
+
+fn wire_jac(v: &[f64; 5], circuit: WireCircuit) -> [[f64; 5]; 5] {
+    let [i, l, a, rho, vs] = *v;
+    let k = circuit.k();
+    let m = circuit.loss_factor();
+    let area = a * 1e-6;
+    let r = rho * l / area;
+    let dr = [0.0, rho / area * 1.0, -r / a, l / area, 0.0];
+    let mut dd = [0.0; 5];
+    let mut dl = [0.0; 5];
+    for j in 1..4 {
+        dd[j] = k * i * dr[j];
+        dl[j] = m * i * i * dr[j];
+    }
+    dd[0] = k * r;
+    dl[0] = 2.0 * m * i * r;
+    let drop = k * i * r;
+    let mut dp = [0.0; 5];
+    for j in 0..4 {
+        dp[j] = 100.0 * dd[j] / vs;
+    }
+    dp[4] = -100.0 * drop / (vs * vs);
+    let mut dv = [0.0; 5];
+    for j in 0..4 {
+        dv[j] = -dd[j];
+    }
+    dv[4] = 1.0;
+    [dr, dd, dp, dv, dl]
+}
+
+/// The voltage drop, load voltage and loss of a copper or other wire.
+///
+/// `length_m` is one way. Units: ampere, metre, square millimetre, ohm metre, volt. Valid range: `current_a`
+/// and `length_m` 0 or more; `area_mm2`, `resistivity_ohm_m` and `v_supply` above 0, all finite. The
+/// library has no resistivity: the caller gives it for the metal and the temperature. The resistance is
+/// `wire_resistance` with `area_mm2 * 1e-6`; the drop is `k I R`, with `k` = 2 ([`WireCircuit::TwoWire`]) or the
+/// square root of 3 ([`WireCircuit::ThreePhase`]); the loss is `2 I^2 R` or `3 I^2 R`.
+///
+/// There is no reactance and no temperature rise. For a gauge number use `awg_area_mm2`. This is no check of
+/// the permitted current of a cable.
+///
+/// # Errors
+/// `Error::Invalid` naming the argument, or `length_m` when the drop is not less than `v_supply`.
+///
+/// # Examples
+/// ```
+/// use ricemath_circuits::{WireCircuit, wire_voltage_drop};
+/// let w = wire_voltage_drop(10.0, 25.0, 2.5, 1.7e-8, 230.0, WireCircuit::TwoWire).unwrap();
+/// assert!((w.drop_v - 3.4).abs() < 1e-12);
+/// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/whole_task.md#wire_voltage_drop`.
+/// <!-- bib:end -->
+pub fn wire_voltage_drop(
+    current_a: f64,
+    length_m: f64,
+    area_mm2: f64,
+    resistivity_ohm_m: f64,
+    v_supply: f64,
+    circuit: WireCircuit,
+) -> Result<WireVoltageDrop, Error> {
+    let v = [current_a, length_m, area_mm2, resistivity_ohm_m, v_supply];
+    check_all(&v, &WIRE, &WIRE_L)?;
+    Ok(to_wire(wire_out(&v, circuit)?))
+}
+
+fn to_wire(o: [f64; 5]) -> WireVoltageDrop {
+    WireVoltageDrop {
+        resistance_ohm: o[0],
+        drop_v: o[1],
+        drop_percent: o[2],
+        load_voltage_v: o[3],
+        loss_w: o[4],
+    }
+}
+
+/// [`wire_voltage_drop`] for measured inputs: the five results in the order of [`WireVoltageDrop`]. The
+/// derivatives are exact. The circuit is not measured.
+///
+/// # Errors
+/// As the plain call, or a bad standard deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_circuits::{Measured, WireCircuit, wire_voltage_drop_u};
+/// let e = Measured::exact;
+/// let r = wire_voltage_drop_u(e(10.0), e(25.0), e(2.5), e(1.7e-8), e(230.0), WireCircuit::TwoWire).unwrap();
+/// assert_eq!(r[1].std_dev, 0.0);
+/// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `wire_voltage_drop`.
+/// <!-- bib:end -->
+pub fn wire_voltage_drop_u(
+    current_a: Measured<f64>,
+    length_m: Measured<f64>,
+    area_mm2: Measured<f64>,
+    resistivity_ohm_m: Measured<f64>,
+    v_supply: Measured<f64>,
+    circuit: WireCircuit,
+) -> Result<[Uncertain<f64>; 5], UncertainError> {
+    let m = [current_a, length_m, area_mm2, resistivity_ohm_m, v_supply];
+    let values = m.map(|x| x.value());
+    let std_devs = m.map(|x| x.std_dev());
+    propagate::check(&std_devs, None, &WIRE)?;
+    check_all(&values, &WIRE, &WIRE_L)?;
+    let out = wire_out(&values, circuit)?;
+    let jac = wire_jac(&values, circuit);
+    for row in &jac {
+        all_finite(row)?;
+    }
+    let warn = warning(&values, &std_devs, &WIRE, &WIRE_L);
+    let mut outputs = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning: warn,
+    }; 5];
+    for k in 0..5 {
+        outputs[k].value = out[k];
+        outputs[k].std_dev = propagate::std_dev(&jac[k], &std_devs, None)?;
+    }
+    Ok(outputs)
+}
