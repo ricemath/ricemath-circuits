@@ -1,5 +1,25 @@
 //! Replays the fixtures of `tests/data` through the C exports and compares the bits with the Rust results.
-#![allow(clippy::too_many_lines, clippy::type_complexity)]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
+#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(
+    clippy::single_match_else,
+    reason = "match with a default arm reads clearly here"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block per C interface call"
+)]
+#![expect(clippy::panic, reason = "a failure stops the program on purpose")]
+#![expect(
+    clippy::undocumented_unsafe_blocks,
+    reason = "the safety rules are in the C header"
+)]
+#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
+#![expect(
+    clippy::borrow_as_ptr,
+    reason = "the C interface takes pointers to local values"
+)]
 
 use capi::{RmCircuitsDetail, RmCircuitsMeasured, RmCircuitsUncertain};
 use core::ptr;
@@ -1693,7 +1713,7 @@ fn null_pointer_and_rejected_input_give_status_and_detail() {
         );
         assert_eq!(d.kind, 1);
         assert_eq!(&d.argument[..8], b"v_supply");
-        assert!(out == 7.0);
+        assert_eq!(out.to_bits(), 7.0_f64.to_bits());
         assert_eq!(
             capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, &mut out, ptr::null_mut()),
             1

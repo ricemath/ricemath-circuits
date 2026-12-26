@@ -1,5 +1,4 @@
 //! Tests of the whole-task functions against `tools/oracle/whole_task.py`.
-#![allow(clippy::type_complexity)]
 
 use ricemath_circuits::*;
 

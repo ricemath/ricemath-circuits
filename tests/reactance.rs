@@ -1,10 +1,10 @@
 //! Tests of the reactance, impedance, filter and resonance functions against `tools/oracle/reactance.py`.
-#![allow(
-    clippy::many_single_char_names,
-    clippy::type_complexity,
+#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
+#![expect(
     clippy::large_types_passed_by_value,
-    clippy::too_many_lines
+    reason = "test helper takes small arrays"
 )]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
 
 use ricemath_circuits::*;
 

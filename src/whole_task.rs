@@ -266,21 +266,27 @@ fn wire_jac(v: &[f64; 5], circuit: WireCircuit) -> [[f64; 5]; 5] {
     let dr = [0.0, rho / area * 1.0, -res / area_mm2, len / area, 0.0];
     let mut dd = [0.0; 5];
     let mut dl = [0.0; 5];
-    for jj in 1..4 {
-        dd[jj] = kk * cur * dr[jj];
-        dl[jj] = mm * cur * cur * dr[jj];
+    for ((d, l), r) in dd
+        .iter_mut()
+        .zip(dl.iter_mut())
+        .zip(dr.iter())
+        .skip(1)
+        .take(3)
+    {
+        *d = kk * cur * r;
+        *l = mm * cur * cur * r;
     }
     dd[0] = kk * res;
     dl[0] = 2.0 * mm * cur * res;
     let drop = kk * cur * res;
     let mut dp = [0.0; 5];
-    for jj in 0..4 {
-        dp[jj] = 100.0 * dd[jj] / vsup;
+    for (p, d) in dp.iter_mut().zip(dd.iter()).take(4) {
+        *p = 100.0 * d / vsup;
     }
     dp[4] = -100.0 * drop / (vsup * vsup);
     let mut dv = [0.0; 5];
-    for jj in 0..4 {
-        dv[jj] = -dd[jj];
+    for (v, d) in dv.iter_mut().zip(dd.iter()).take(4) {
+        *v = -d;
     }
     dv[4] = 1.0;
     [dr, dd, dp, dv, dl]
@@ -378,9 +384,9 @@ pub fn wire_voltage_drop_u(
         std_dev: 0.0,
         warning: warn,
     }; 5];
-    for k in 0..5 {
-        outputs[k].value = out[k];
-        outputs[k].std_dev = propagate::std_dev(&jac[k], &std_devs, None)?;
+    for ((o, val), row) in outputs.iter_mut().zip(out.iter()).zip(jac.iter()) {
+        o.value = *val;
+        o.std_dev = propagate::std_dev(row, &std_devs, None)?;
     }
     Ok(outputs)
 }

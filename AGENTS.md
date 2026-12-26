@@ -35,6 +35,10 @@ The folder `matlab/` is generated from `capi/include/ricemath_circuits.h` by `to
 
 A new public function comes with its entry in docs/bibliography/functions.toml and its method section in docs/methods/. Run `python3 -I tools/bibliography.py --write`; `--check` runs in tools/gate.sh. See docs/bibliography/README.md.
 
+## Lint
+
+The crate has lint standard v1: the tables are in the root `Cargo.toml` (`[workspace.lints.*]`), the thresholds are in `tools/lint/clippy.toml`, and `tools/lint/check_lints.py` checks them. New code in `src/` has no `[i]` index, no unwrap, no panic and no `#[allow]`. An exception is an `expect` with a reason, and its line in `tools/lint/baseline.txt` (`python3 -I tools/lint/check_lints.py --write` writes it). A new Python file has no ruff finding (`tools/lint/ruff.toml`; old findings are in `tools/lint/ruff-baseline.toml`).
+
 ## Ada
 
 The folder `ada/` is the Ada port. `ada/README.md` is its user page: plain words, no text about the development work. `tools/gate.sh` builds it with all warnings as errors and runs the Ada tests; it stops and names a missing tool (`gprbuild`, `gnatmake`).
