@@ -107,6 +107,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `deltaToWyePropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `deltaToWyeU` | `rAb, rBc, rCa` | `Uncertain[]` |
 | `dividerBestPair` | `ratio, series, totalMin, totalMax` | `{ top: number; bottom: number }` |
+| `dividerFromESeries` | `vIn, vOut, series, totalMin, totalMax` | `DividerChoice` |
 | `eSeriesAbove` | `value, series` | `number` |
 | `eSeriesAbovePropagate` | `series, input` | `{ result: Uncertain; gradient: number[] }` |
 | `eSeriesAboveU` | `value, series` | `Uncertain` |

@@ -15,6 +15,19 @@ Take a resistor with a power rating of at least two times `resistor_power_w`: th
 
 Derivation: Ohm's law gives the current of the series circuit as the voltage across the resistor over its resistance; the power of a part is its voltage times the current; the LEDs in series share one current, so their voltages add.
 
+## divider_from_e_series
+
+Calculates the two resistors of a voltage divider from an E series and the real result, as a `DividerChoice` with eight fields.
+`divider_best_pair(v_out / v_in, series, total_min, total_max)` selects `r_top` (input to output) and `r_bottom` (output to ground).
+`real_v_out = v_in r_bottom / (r_top + r_bottom)` (see `voltage_divider`); `error_percent = 100 (real_v_out / v_out - 1)`; `current_a = v_in / (r_top + r_bottom)`;
+`power_top_w = current_a^2 r_top` and `power_bottom_w = current_a^2 r_bottom` (see `power_from_current`); `source_resistance_ohm = r_top r_bottom / (r_top + r_bottom)` (see `parallel`): the resistance that a load sees.
+Units: volt, volt, series, ohm, ohm give ohm, ohm, volt, percent, ampere, watt, watt, ohm.
+Steps: check `v_in` above 0 and `v_out` above 0 and below `v_in`; select the pair (the error names `total_min` when no pair has a total in the range); then the values above.
+The result is without a load. A load of ten times `source_resistance_ohm` lowers the output by about 9 %; use `voltage_divider_loaded` for the exact value. A divider is not a power supply.
+There is no `_u` form, because the pair is a step function of the ratio. For a measured input use `voltage_divider_u` with the selected resistors and the standard deviation of their tolerance (see `tolerance`).
+
+Derivation: the same current flows through both resistors, so the output is the share of `r_bottom` in the total; the load sees the two resistors in parallel from the output node.
+
 ## wire_voltage_drop
 
 Calculates the drop of a cable as a `WireVoltageDrop` with five fields. `resistance_ohm = resistivity_ohm_m * length_m / (area_mm2 * 1e-6)` for one conductor (see `wire_resistance`);

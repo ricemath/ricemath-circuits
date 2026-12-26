@@ -4,7 +4,7 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -39,6 +39,11 @@ class _LedChoice(ctypes.Structure):
                                                "led_power_w", "supply_power_w", "efficiency")]
 
 
+class _DividerChoice(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_double) for n in ("r_top", "r_bottom", "real_v_out", "error_percent", "current_a",
+                                               "power_top_w", "power_bottom_w", "source_resistance_ohm")]
+
+
 class _WireDrop(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in ("resistance_ohm", "drop_v", "drop_percent", "load_voltage_v",
                                                "loss_w")]
@@ -60,7 +65,7 @@ class _RColors(ctypes.Structure):
 
 _SCALAR_OUT = {"f64": ctypes.c_double, "u32": ctypes.c_uint32, "i32": ctypes.c_int32, "bool": ctypes.c_int32,
                "u64": ctypes.c_uint64, "measured": _Measured, "uncertain": _Uncertain, "astable": _Astable,
-               "ledchoice": _LedChoice, "wiredrop": _WireDrop,
+               "ledchoice": _LedChoice, "wiredrop": _WireDrop, "dividerchoice": _DividerChoice,
                "impedance": _Impedance, "pair": _Pair, "rcolors": _RColors}
 _RANGE = {"u32": (0, 2**32 - 1), "i32": (-(2**31), 2**31 - 1), "usize": (0, 2**64 - 1), "u64": (0, 2**64 - 1)}
 
@@ -181,27 +186,35 @@ def _uncertain(c: _Uncertain) -> list[Any]:
     return [c.value, c.std_dev, WARNINGS[c.warning] if 0 <= c.warning < 3 else "none"]
 
 
+_FIELDS = {
+    "measured": ("value", "std_dev"),
+    "astable": ("time_high_s", "time_low_s", "period_s", "frequency_hz", "duty"),
+    "ledchoice": ("exact_ohm", "resistor_ohm", "real_current_a", "resistor_power_w", "led_power_w",
+                  "supply_power_w", "efficiency"),
+    "dividerchoice": ("r_top", "r_bottom", "real_v_out", "error_percent", "current_a", "power_top_w",
+                      "power_bottom_w", "source_resistance_ohm"),
+    "wiredrop": ("resistance_ohm", "drop_v", "drop_percent", "load_voltage_v", "loss_w"),
+}
+
+
+_SIMPLE: dict[str, Callable[[Any], Any]] = {
+    "f64": lambda b: b.value,
+    "u32": lambda b: b.value,
+    "i32": lambda b: b.value,
+    "u64": lambda b: b.value,
+    "bool": lambda b: b.value != 0,
+    "uncertain": _uncertain,
+    "uncertains": lambda b: [_uncertain(c) for c in b],
+    "impedance": lambda b: complex(b.real, b.imag),
+}
+
+
 def _read(spec: dict[str, Any], buffer: Any, count: int) -> Any:
     kind = spec["t"]
-    if kind in ("f64", "u32", "i32", "u64"):
-        return buffer.value
-    if kind == "bool":
-        return buffer.value != 0
-    if kind == "measured":
-        return [buffer.value, buffer.std_dev]
-    if kind == "uncertain":
-        return _uncertain(buffer)
-    if kind == "uncertains":
-        return [_uncertain(c) for c in buffer]
-    if kind == "astable":
-        return [buffer.time_high_s, buffer.time_low_s, buffer.period_s, buffer.frequency_hz, buffer.duty]
-    if kind == "ledchoice":
-        return [buffer.exact_ohm, buffer.resistor_ohm, buffer.real_current_a, buffer.resistor_power_w,
-                buffer.led_power_w, buffer.supply_power_w, buffer.efficiency]
-    if kind == "wiredrop":
-        return [buffer.resistance_ohm, buffer.drop_v, buffer.drop_percent, buffer.load_voltage_v, buffer.loss_w]
-    if kind == "impedance":
-        return complex(buffer.real, buffer.imag)
+    if kind in _FIELDS:
+        return [getattr(buffer, name) for name in _FIELDS[kind]]
+    if kind in _SIMPLE:
+        return _SIMPLE[kind](buffer)
     if kind == "pair":
         return [PAIR_KINDS[buffer.kind] if 0 <= buffer.kind < 3 else "single", buffer.first, buffer.second,
                 buffer.value]

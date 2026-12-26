@@ -146,6 +146,7 @@ library has no such type yet.
 - `e_series_below`: takes a series type.
 - `e_series_values`: takes a series type and returns a list of the series.
 - `is_e_series`: takes a series type.
+- `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `nearest_e_series`: takes a series type.
 - `parallel_exact`: takes exact integer fractions.

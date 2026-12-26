@@ -110,6 +110,7 @@ Every function of the library is listed, with its `_u` and `_propagate` forms. F
 | `delta_to_wye_propagate` | `values, std_devs, correlation` | a named list: result: a list of list(value, std_dev, warning); jacobian: a numeric vector |
 | `delta_to_wye_u` | `r_ab, r_bc, r_ca` | a list of list(value, std_dev, warning) |
 | `divider_best_pair` | `ratio, series, total_min, total_max` | a named list: top: a number; bottom: a number |
+| `divider_from_e_series` | `v_in, v_out, series, total_min, total_max` | c(r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm) |
 | `e_series_above` | `value, series` | a number |
 | `e_series_above_propagate` | `series, values, std_devs, correlation` | a named list: result: list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration"; gradient: a numeric vector |
 | `e_series_above_u` | `value, series` | list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration" |

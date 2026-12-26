@@ -96,6 +96,7 @@ comment has a tested example.
 - `delta_to_wye_propagate`: same as `delta_to_wye`.
 - `delta_to_wye_u`: same as `delta_to_wye`.
 - `divider_best_pair` (definition): no work; [method](../methods/pairs.md#divider_best_pair).
+- `divider_from_e_series` (derived): no work; [method](../methods/whole_task.md#divider_from_e_series).
 - `e_series_above` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_above); not complete.
 - `e_series_above_propagate`: same as `e_series_above`.
 - `e_series_above_u`: same as `e_series_above`.

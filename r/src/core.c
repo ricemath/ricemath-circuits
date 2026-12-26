@@ -253,6 +253,22 @@ SEXP rm_out_ledchoice(const rm_circuits_led_resistor_choice_t *v) {
   return out;
 }
 
+SEXP rm_out_dividerchoice(const rm_circuits_divider_choice_t *v) {
+  SEXP out = PROTECT(allocVector(REALSXP, 8));
+  REAL(out)[0] = v->r_top;
+  REAL(out)[1] = v->r_bottom;
+  REAL(out)[2] = v->real_v_out;
+  REAL(out)[3] = v->error_percent;
+  REAL(out)[4] = v->current_a;
+  REAL(out)[5] = v->power_top_w;
+  REAL(out)[6] = v->power_bottom_w;
+  REAL(out)[7] = v->source_resistance_ohm;
+  rm_names(out, 8, "r_top", "r_bottom", "real_v_out", "error_percent", "current_a", "power_top_w",
+           "power_bottom_w", "source_resistance_ohm");
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP rm_out_wiredrop(const rm_circuits_wire_voltage_drop_t *v) {
   SEXP out = PROTECT(allocVector(REALSXP, 5));
   REAL(out)[0] = v->resistance_ohm;

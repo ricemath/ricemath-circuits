@@ -24,13 +24,14 @@ OUT = {"double": "f64", "uint32_t": "u32", "uint64_t": "u64", "int32_t": "i32", 
        "rm_circuits_measured_t": "measured", "rm_circuits_uncertain_t": "uncertain",
        "rm_circuits_astable555_t": "astable", "rm_circuits_impedance_t": "impedance",
        "rm_circuits_pair_t": "pair", "rm_circuits_resistor_colors_t": "rcolors",
-       "rm_circuits_led_resistor_choice_t": "ledchoice", "rm_circuits_wire_voltage_drop_t": "wiredrop"}
+       "rm_circuits_led_resistor_choice_t": "ledchoice", "rm_circuits_wire_voltage_drop_t": "wiredrop",
+       "rm_circuits_divider_choice_t": "dividerchoice"}
 TS = {"f64": "number", "i32": "number", "u32": "number", "usize": "number", "u64": "bigint",
       "measured": "Measured", "series": "Series", "f64s": "ArrayLike<number>", "u64s": "ArrayLike<bigint>",
       "measureds": "Measured[]", "colors": "Color[]", "text": "string", "group": "PropagateInput",
       "bool": "boolean", "uncertain": "Uncertain", "astable": "Astable555", "impedance": "Impedance",
       "pair": "ResistorPair", "rcolors": "ResistorColors", "ledchoice": "LedResistorChoice",
-      "wiredrop": "WireVoltageDrop", "u16s": "number[]",
+      "wiredrop": "WireVoltageDrop", "dividerchoice": "DividerChoice", "u16s": "number[]",
       "f64sOut": "number[]", "uncertains": "Uncertain[]"}
 
 
@@ -165,6 +166,7 @@ export interface Astable555 { timeHighS: number; timeLowS: number; periodS: numb
 /** The answer of `ledResistorFromESeries`. */
 export interface LedResistorChoice { exactOhm: number; resistorOhm: number; realCurrentA: number; resistorPowerW: number; ledPowerW: number; supplyPowerW: number; efficiency: number }
 /** The answer of `wireVoltageDrop`. */
+export interface DividerChoice { rTop: number; rBottom: number; realVOut: number; errorPercent: number; currentA: number; powerTopW: number; powerBottomW: number; sourceResistanceOhm: number }
 export interface WireVoltageDrop { resistanceOhm: number; dropV: number; dropPercent: number; loadVoltageV: number; lossW: number }
 export interface Impedance { real: number; imag: number; magnitude: number; phaseRad: number }
 export interface ResistorPair { kind: "single" | "series" | "parallel"; first: number; second: number; value: number }

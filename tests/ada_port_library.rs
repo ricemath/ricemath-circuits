@@ -10,11 +10,12 @@ use tool_present::tool_present;
 
 /// Rust functions that take a series, a text, a colour list or an uncertainty type.
 /// The Ada port has no function for these yet.
-/// `led_resistor_from_e_series` and `wire_voltage_drop`: It gives a record of several results; the single
+/// `divider_from_e_series`, `led_resistor_from_e_series` and `wire_voltage_drop`: It gives a record of several results; the single
 /// functions that it joins are in this language.
-const NOT_YET_IN_ADA: [&str; 18] = [
+const NOT_YET_IN_ADA: [&str; 19] = [
     "capacitor_from_mark",
     "divider_best_pair",
+    "divider_from_e_series",
     "e_series_above",
     "e_series_below",
     "e_series_values",

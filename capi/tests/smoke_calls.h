@@ -41,6 +41,7 @@ CALL_NULL(rm_circuits_delta_to_wye(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_delta_to_wye_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_delta_to_wye_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
 CALL_NULL(rm_circuits_divider_best_pair(1, 1, 1, 1, NULL, NULL, NULL));
+CALL_NULL(rm_circuits_divider_from_e_series(1, 1, 1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_e_series_above(1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_e_series_above_propagate(NULL, NULL, NULL, 1, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_e_series_above_u((rm_circuits_measured_t){1.0, 0.0}, 1, NULL, NULL));

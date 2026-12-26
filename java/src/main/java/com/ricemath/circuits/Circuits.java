@@ -645,6 +645,24 @@ public final class Circuits {
     }
 
     /**
+     * Calls {@code divider_from_e_series} of the C library.
+     * Units: V, V, series, ohm, ohm to ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).
+     * Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 &lt; total_min &lt;= total_max &lt;= 1e15.
+     *
+     * @param vIn the input vIn
+     * @param vOut the input vOut
+     * @param series the input series
+     * @param totalMin the input totalMin
+     * @param totalMax the input totalMax
+     * @return the two resistors, the real output, the error, the current and the powers
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static DividerChoice dividerFromESeries(double vIn, double vOut, ESeries series, double totalMin, double totalMax) {
+        Object[] outs = Native.call("divider_from_e_series", "d:vIn d:vOut s:series d:totalMin d:totalMax", "Q", new Object[] {vIn, vOut, series, totalMin, totalMax});
+        return (DividerChoice) outs[0];
+    }
+
+    /**
      * Calls {@code e_series_above} of the C library.
      * Units: any unit of the part (ohm, farad, ...).
      * Valid input: value finite, from 1e-12 to 1e15.

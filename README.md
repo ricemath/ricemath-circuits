@@ -68,7 +68,7 @@ The page [docs/pages/functions.md](docs/pages/functions.md) lists each function 
 - Sources and methods: see [docs/pages/bibliography.md](docs/pages/bibliography.md).
 
 <!-- bibliography:start -->
-Sources: 147 of 166 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+Sources: 148 of 167 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Release notes

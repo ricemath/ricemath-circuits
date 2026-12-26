@@ -20,6 +20,7 @@ export interface Astable555 { timeHighS: number; timeLowS: number; periodS: numb
 /** The answer of `ledResistorFromESeries`. */
 export interface LedResistorChoice { exactOhm: number; resistorOhm: number; realCurrentA: number; resistorPowerW: number; ledPowerW: number; supplyPowerW: number; efficiency: number }
 /** The answer of `wireVoltageDrop`. */
+export interface DividerChoice { rTop: number; rBottom: number; realVOut: number; errorPercent: number; currentA: number; powerTopW: number; powerBottomW: number; sourceResistanceOhm: number }
 export interface WireVoltageDrop { resistanceOhm: number; dropV: number; dropPercent: number; loadVoltageV: number; lossW: number }
 export interface Impedance { real: number; imag: number; magnitude: number; phaseRad: number }
 export interface ResistorPair { kind: "single" | "series" | "parallel"; first: number; second: number; value: number }
@@ -83,6 +84,7 @@ export function deltaToWye(rAb: number, rBc: number, rCa: number): number[];
 export function deltaToWyePropagate(input: PropagateInput): { result: Uncertain[]; jacobian: number[] };
 export function deltaToWyeU(rAb: Measured, rBc: Measured, rCa: Measured): Uncertain[];
 export function dividerBestPair(ratio: number, series: Series, totalMin: number, totalMax: number): { top: number; bottom: number };
+export function dividerFromESeries(vIn: number, vOut: number, series: Series, totalMin: number, totalMax: number): DividerChoice;
 export function eSeriesAbove(value: number, series: Series): number;
 export function eSeriesAbovePropagate(series: Series, input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function eSeriesAboveU(value: Measured, series: Series): Uncertain;
