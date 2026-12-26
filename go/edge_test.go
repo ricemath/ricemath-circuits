@@ -1,7 +1,9 @@
 package circuits
 
 import (
+	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -55,3 +57,44 @@ func TestEdgeInputs(t *testing.T) {
 }
 
 func negInf() float64 { return -inf }
+
+// The pair rows of tests/data/reactance.tsv are replayed in place.
+func TestRcPairForCutoffReplay(t *testing.T) {
+	rs := rows(t, "reactance.tsv", "pair")
+	if len(rs) == 0 {
+		t.Fatal("no pair rows")
+	}
+	for _, f := range rs {
+		v := floats(t, strings.Join([]string{f[1], f[2], f[3], f[4], f[5]}, " "))
+		got, err := RcPairForCutoff(v[0], f[0], v[1], v[2])
+		if err != nil {
+			t.Fatalf("%v: %v", f, err)
+		}
+		if got.R != v[3] || got.C != v[4] {
+			t.Errorf("%v: got %v", f, got)
+		}
+	}
+}
+
+func TestRcPairForCutoffRejects(t *testing.T) {
+	cases := []struct {
+		name string
+		call func() (RcPair, error)
+		kind Kind
+		arg  string
+	}{
+		{"frequency", func() (RcPair, error) { return RcPairForCutoff(0, "E12", 1e-7, 1e-6) }, ErrNotPositive, "frequency_hz"},
+		{"nan", func() (RcPair, error) { return RcPairForCutoff(nan, "E12", 1e-7, 1e-6) }, ErrNotFinite, "frequency_hz"},
+		{"c_min", func() (RcPair, error) { return RcPairForCutoff(1, "E12", -1, 1) }, ErrNotPositive, "c_min_f"},
+		{"c_max", func() (RcPair, error) { return RcPairForCutoff(1, "E12", 1e-6, 1e-7) }, ErrNotPositive, "c_max_f"},
+		{"series", func() (RcPair, error) { return RcPairForCutoff(1, "E5", 1e-7, 1e-6) }, ErrEmpty, "series"},
+		{"no value", func() (RcPair, error) { return RcPairForCutoff(1, "E3", 1.1e-7, 1.2e-7) }, ErrEmpty, "c_min_f"},
+	}
+	for _, c := range cases {
+		_, err := c.call()
+		var e *Error
+		if !errors.As(err, &e) || e.Kind != c.kind || e.Arg != c.arg {
+			t.Errorf("%s: got %v", c.name, err)
+		}
+	}
+}

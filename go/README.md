@@ -97,66 +97,194 @@ ohm, farad, henry, volt, ampere, watt, hertz, second or joule. A valid value is 
 - `CapacitorEnergyJ(capacitanceF, voltage)`: C V^2 / 2 in joule.
 - `InductorEnergyJ(inductanceH, current)`: L I^2 / 2 in joule.
 
+### Uncertain numbers, more networks and more reactance
+
+A `Measured` is a value with a standard deviation (`NewMeasured`, `Exact`, `Tolerance`). A function
+with the ending `U` takes one `Measured` for each input and returns an `Uncertain` (value, standard
+deviation and an optional warning `near_limit`). A function with the ending `Propagate` takes the
+values, the standard deviations and an optional correlation matrix (`nil` for none) and also returns
+the exact gradient (or the Jacobian, one row for each output). The standard deviation of a result is
+sqrt(sum g_i g_j u_i u_j r_ij). Units are as the plain function. A function with several outputs gives
+`[3]float64` (`DeltaToWye`, `WyeToDelta`, in ohm) or an `Impedance` (real, imaginary and magnitude in ohm, phase in radian).
+
+- `ParallelExact(values)`: returns the exact parallel value 1 / sum(1 / x) of integer resistances as a fraction in lowest terms (numerator, denominator). Values above 0, at least one; the fraction must fit in uint64.
+- `VoltageDividerLoaded(vIn, rTop, rBottom, rLoad)`: returns the output volt of a divider with a load resistance in parallel with r_bottom: v_in (r_bottom || r_load) / (r_top + r_bottom || r_load).
+- `VoltageDividerLoadedU(vIn, rTop, rBottom, rLoad)`: is VoltageDividerLoaded for measured inputs.
+- `VoltageDividerLoadedPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `WheatstoneVoltage(vIn, r1, r2, r3, r4)`: returns the bridge output v_in (r3 / (r1 + r3) - r4 / (r2 + r4)) in volt.
+- `WheatstoneVoltageU(vIn, r1, r2, r3, r4)`: is WheatstoneVoltage for measured inputs.
+- `WheatstoneVoltagePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `WheatstoneUnknown(r1, r2, r3)`: returns r2 r3 / r1 in ohm, the unknown resistance of a balanced bridge.
+- `WheatstoneUnknownU(r1, r2, r3)`: is WheatstoneUnknown for measured inputs.
+- `WheatstoneUnknownPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `RcTimeToVoltage(vIn, r, c, vTarget)`: returns the time in second that an RC circuit needs to reach v_target from 0 with the source v_in: -R C ln(1 - v_target / v_in).
+- `RcTimeToVoltageU(vIn, r, c, vTarget)`: is RcTimeToVoltage for measured inputs.
+- `RcTimeToVoltagePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `QualityFactorParallel(r, inductanceH, capacitanceF)`: returns R sqrt(C / L), the quality factor of a parallel RLC circuit.
+- `QualityFactorParallelU(r, inductanceH, capacitanceF)`: is QualityFactorParallel for measured inputs.
+- `QualityFactorParallelPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `DeltaToWye(rAB, rBC, rCA)`: returns the wye resistances [r_a, r_b, r_c] in ohm of a delta r_ab, r_bc, r_ca.
+- `DeltaToWyeU(rAB, rBC, rCA)`: is DeltaToWye for measured inputs.
+- `DeltaToWyePropagate(values, stdDevs, correlation)`: gives the outputs, the exact Jacobian and correlated inputs.
+- `WyeToDelta(rA, rB, rC)`: returns the delta resistances [r_ab, r_bc, r_ca] in ohm of a wye r_a, r_b, r_c.
+- `WyeToDeltaU(rA, rB, rC)`: is WyeToDelta for measured inputs.
+- `WyeToDeltaPropagate(values, stdDevs, correlation)`: gives the outputs, the exact Jacobian and correlated inputs.
+- `ImpedanceRlcSeries(frequencyHz, r, inductanceH, capacitanceF)`: returns the impedance of R, L and C in series at a frequency in hertz.
+- `ImpedanceRlcSeriesU(f, r, l, c)`: is ImpedanceRlcSeries for measured inputs; the outputs are real, imag, magnitude, phase.
+- `ImpedanceRlcSeriesPropagate(values, stdDevs, correlation)`: gives the outputs, the exact Jacobian and correlated inputs.
+- `ImpedanceRlcParallel(frequencyHz, r, inductanceH, capacitanceF)`: returns the impedance of R, L and C in parallel at a frequency in hertz.
+- `ImpedanceRlcParallelU(f, r, l, c)`: is ImpedanceRlcParallel for measured inputs; the outputs are real, imag, magnitude, phase.
+- `ImpedanceRlcParallelPropagate(values, stdDevs, correlation)`: gives the outputs, the exact Jacobian and correlated inputs.
+- `OhmsLawVoltageU(current, resistance)`: is OhmsLawVoltage for measured inputs.
+- `OhmsLawVoltagePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OhmsLawCurrentU(voltage, resistance)`: is OhmsLawCurrent for measured inputs.
+- `OhmsLawCurrentPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OhmsLawResistanceU(voltage, current)`: is OhmsLawResistance for measured inputs.
+- `OhmsLawResistancePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `PowerFromVoltageU(voltage, resistance)`: is PowerFromVoltage for measured inputs.
+- `PowerFromVoltagePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `PowerFromCurrentU(current, resistance)`: is PowerFromCurrent for measured inputs.
+- `PowerFromCurrentPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `ReactanceCapacitorU(frequencyHz, capacitanceF)`: is ReactanceCapacitor for measured inputs.
+- `ReactanceCapacitorPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `ReactanceInductorU(frequencyHz, inductanceH)`: is ReactanceInductor for measured inputs.
+- `ReactanceInductorPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `RcTimeConstantU(r, c)`: is RcTimeConstant for measured inputs.
+- `RcTimeConstantPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `RlTimeConstantU(inductanceH, r)`: is RlTimeConstant for measured inputs.
+- `RlTimeConstantPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `QualityFactorSeriesU(r, inductanceH, capacitanceF)`: is QualityFactorSeries for measured inputs.
+- `QualityFactorSeriesPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `NewMeasured(value, stdDev)`: makes a Measured; the standard deviation must be finite and not negative.
+- `Exact(value)`: makes a Measured with standard deviation 0.
+- `RcPairForCutoff(frequencyHz, series, cMinF, cMaxF)`: gives an `RcPair{R, C}` in ohm and farad: the resistor and the capacitor of the E series (a name from "E3" to "E192") with the smallest relative error of the cutoff 1 / (2 pi R C) and C from cMinF to cMaxF; an equal error takes the smaller C, then the smaller R. Errors: `frequency_hz` or `c_min_f` not above 0, `c_max_f` below `c_min_f` or above 1e15, an unknown `series`, and `c_min_f` (kind empty) when no series value is in range. No `U` or `Propagate` form (a step function).
+- `Tolerance(value, percent)`: gives a part with a tolerance as a Measured: std_dev = percent / 100 |value| / sqrt(3) (uniform distribution, JCGM 100:2008 clause 4.3.7).
+
 ## Release notes
 
 - First release: the functions above, the error type and its kinds.
+- Added: network, reactance and uncertain-number functions with their `U` and `Propagate` forms.
 
 ## Functions that this package does not have yet
 
-Each function below is in the Rust crate. It has no Go version in this release. The reason
-is the same for each: the Go package covers the network and reactance functions first, and the
-other groups follow in later releases. The `_u` and `_propagate` forms of uncertainty are
-also not in the package.
+Each name below is in the Rust crate and the C header. It has no Go version in this release.
+The Go package covers the network and reactance functions first, and the other groups follow
+in later releases. A name with the ending `_u` or `_propagate` is the form with uncertainty.
 
 - `adc_code`: not ported yet; planned for a later release
 - `adc_voltage`: not ported yet; planned for a later release
+- `adc_voltage_propagate`: not ported yet; planned for a later release
+- `adc_voltage_u`: not ported yet; planned for a later release
 - `amplitude_ratio_from_db`: not ported yet; planned for a later release
+- `amplitude_ratio_from_db_propagate`: not ported yet; planned for a later release
+- `amplitude_ratio_from_db_u`: not ported yet; planned for a later release
 - `awg_area_mm2`: not ported yet; planned for a later release
 - `awg_diameter_mm`: not ported yet; planned for a later release
 - `awg_from_diameter_mm`: not ported yet; planned for a later release
+- `awg_from_diameter_mm_propagate`: not ported yet; planned for a later release
+- `awg_from_diameter_mm_u`: not ported yet; planned for a later release
+- `bandwidth_hz_propagate`: not ported yet; planned for a later release
+- `bandwidth_hz_u`: not ported yet; planned for a later release
 - `battery_life_h`: not ported yet; planned for a later release
+- `battery_life_h_propagate`: not ported yet; planned for a later release
+- `battery_life_h_u`: not ported yet; planned for a later release
+- `capacitor_energy_j_propagate`: not ported yet; planned for a later release
+- `capacitor_energy_j_u`: not ported yet; planned for a later release
 - `capacitor_from_mark`: not ported yet; planned for a later release
+- `capacitors_parallel_u`: not ported yet; planned for a later release
+- `capacitors_series_u`: not ported yet; planned for a later release
+- `current_divider_propagate`: not ported yet; planned for a later release
+- `current_divider_u`: not ported yet; planned for a later release
 - `db_from_amplitude_ratio`: not ported yet; planned for a later release
+- `db_from_amplitude_ratio_propagate`: not ported yet; planned for a later release
+- `db_from_amplitude_ratio_u`: not ported yet; planned for a later release
 - `db_from_power_ratio`: not ported yet; planned for a later release
+- `db_from_power_ratio_propagate`: not ported yet; planned for a later release
+- `db_from_power_ratio_u`: not ported yet; planned for a later release
 - `dbm_from_watt`: not ported yet; planned for a later release
-- `delta_to_wye`: not ported yet; planned for a later release
+- `dbm_from_watt_propagate`: not ported yet; planned for a later release
+- `dbm_from_watt_u`: not ported yet; planned for a later release
 - `divider_best_pair`: not ported yet; planned for a later release
-- `e_series_above`: not ported yet; planned for a later release
-- `e_series_below`: not ported yet; planned for a later release
-- `e_series_values`: not ported yet; planned for a later release
-- `impedance_rlc_parallel`: not ported yet; planned for a later release
-- `impedance_rlc_series`: not ported yet; planned for a later release
-- `is_e_series`: not ported yet; planned for a later release
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
+- `e_series_above`: not ported yet; planned for a later release
+- `e_series_above_propagate`: not ported yet; planned for a later release
+- `e_series_above_u`: not ported yet; planned for a later release
+- `e_series_below`: not ported yet; planned for a later release
+- `e_series_below_propagate`: not ported yet; planned for a later release
+- `e_series_below_u`: not ported yet; planned for a later release
+- `e_series_values`: not ported yet; planned for a later release
+- `inductor_energy_j_propagate`: not ported yet; planned for a later release
+- `inductor_energy_j_u`: not ported yet; planned for a later release
+- `is_e_series`: not ported yet; planned for a later release
+- `lc_resonance_hz_propagate`: not ported yet; planned for a later release
+- `lc_resonance_hz_u`: not ported yet; planned for a later release
 - `led_resistor`: not ported yet; planned for a later release
+- `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_power_w`: not ported yet; planned for a later release
+- `led_resistor_power_w_propagate`: not ported yet; planned for a later release
+- `led_resistor_power_w_u`: not ported yet; planned for a later release
+- `led_resistor_propagate`: not ported yet; planned for a later release
+- `led_resistor_u`: not ported yet; planned for a later release
 - `nearest_e_series`: not ported yet; planned for a later release
+- `nearest_e_series_propagate`: not ported yet; planned for a later release
+- `nearest_e_series_u`: not ported yet; planned for a later release
 - `opamp_bandwidth_hz`: not ported yet; planned for a later release
+- `opamp_bandwidth_hz_propagate`: not ported yet; planned for a later release
+- `opamp_bandwidth_hz_u`: not ported yet; planned for a later release
 - `opamp_gain_inverting`: not ported yet; planned for a later release
+- `opamp_gain_inverting_propagate`: not ported yet; planned for a later release
+- `opamp_gain_inverting_u`: not ported yet; planned for a later release
 - `opamp_gain_noninverting`: not ported yet; planned for a later release
+- `opamp_gain_noninverting_propagate`: not ported yet; planned for a later release
+- `opamp_gain_noninverting_u`: not ported yet; planned for a later release
 - `opamp_output_difference`: not ported yet; planned for a later release
-- `parallel_exact`: not ported yet; planned for a later release
+- `opamp_output_difference_propagate`: not ported yet; planned for a later release
+- `opamp_output_difference_u`: not ported yet; planned for a later release
+- `parallel_u`: not ported yet; planned for a later release
 - `power_ratio_from_db`: not ported yet; planned for a later release
-- `quality_factor_parallel`: not ported yet; planned for a later release
-- `rc_pair_for_cutoff`: not ported yet; planned for a later release
-- `rc_time_to_voltage`: not ported yet; planned for a later release
+- `power_ratio_from_db_propagate`: not ported yet; planned for a later release
+- `power_ratio_from_db_u`: not ported yet; planned for a later release
+- `rc_charge_voltage_propagate`: not ported yet; planned for a later release
+- `rc_charge_voltage_u`: not ported yet; planned for a later release
+- `rc_cutoff_hz_propagate`: not ported yet; planned for a later release
+- `rc_cutoff_hz_u`: not ported yet; planned for a later release
+- `rc_discharge_voltage_propagate`: not ported yet; planned for a later release
+- `rc_discharge_voltage_u`: not ported yet; planned for a later release
+- `rc_highpass_gain_propagate`: not ported yet; planned for a later release
+- `rc_highpass_gain_u`: not ported yet; planned for a later release
+- `rc_highpass_phase_rad_propagate`: not ported yet; planned for a later release
+- `rc_highpass_phase_rad_u`: not ported yet; planned for a later release
+- `rc_lowpass_gain_propagate`: not ported yet; planned for a later release
+- `rc_lowpass_gain_u`: not ported yet; planned for a later release
+- `rc_lowpass_phase_rad_propagate`: not ported yet; planned for a later release
+- `rc_lowpass_phase_rad_u`: not ported yet; planned for a later release
 - `resistor_best_pair`: not ported yet; planned for a later release
 - `resistor_color_code`: not ported yet; planned for a later release
+- `resistor_color_code_propagate`: not ported yet; planned for a later release
+- `resistor_color_code_u`: not ported yet; planned for a later release
 - `resistor_from_colors`: not ported yet; planned for a later release
 - `resistor_from_mark`: not ported yet; planned for a later release
+- `rl_cutoff_hz_propagate`: not ported yet; planned for a later release
+- `rl_cutoff_hz_u`: not ported yet; planned for a later release
 - `series_tolerance_percent`: not ported yet; planned for a later release
+- `series_u`: not ported yet; planned for a later release
 - `timer_555_astable`: not ported yet; planned for a later release
+- `timer_555_astable_propagate`: not ported yet; planned for a later release
+- `timer_555_astable_u`: not ported yet; planned for a later release
 - `timer_555_monostable`: not ported yet; planned for a later release
+- `timer_555_monostable_propagate`: not ported yet; planned for a later release
+- `timer_555_monostable_u`: not ported yet; planned for a later release
 - `timer_555_parts`: not ported yet; planned for a later release
-- `tolerance`: not ported yet; planned for a later release
-- `voltage_divider_loaded`: not ported yet; planned for a later release
-- `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+- `voltage_divider_propagate`: not ported yet; planned for a later release
+- `voltage_divider_u`: not ported yet; planned for a later release
 - `watt_from_dbm`: not ported yet; planned for a later release
-- `wheatstone_unknown`: not ported yet; planned for a later release
-- `wheatstone_voltage`: not ported yet; planned for a later release
+- `watt_from_dbm_propagate`: not ported yet; planned for a later release
+- `watt_from_dbm_u`: not ported yet; planned for a later release
 - `wire_resistance`: not ported yet; planned for a later release
-- `wye_to_delta`: not ported yet; planned for a later release
+- `wire_resistance_propagate`: not ported yet; planned for a later release
+- `wire_resistance_u`: not ported yet; planned for a later release
+- `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+- `wire_voltage_drop_u`: not ported yet; planned for a later release
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
