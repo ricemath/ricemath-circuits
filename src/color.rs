@@ -1,5 +1,10 @@
 //! Resistor colour codes (the data is in `spec/color_codes.tsv`).
 #![expect(
+    clippy::cast_possible_truncation,
+    reason = "values are checked and in range"
+)]
+#![expect(clippy::cast_sign_loss, reason = "values are checked and not negative")]
+#![expect(
     clippy::indexing_slicing,
     reason = "numeric code with fixed-size and checked-length arrays"
 )]
