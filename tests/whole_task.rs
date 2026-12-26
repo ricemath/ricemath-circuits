@@ -27,7 +27,12 @@ fn close(a: f64, b: f64, tol: f64, what: &str) {
 }
 
 fn series(code: f64) -> Series {
-    [Series::E3, Series::E6, Series::E12, Series::E24][code as usize]
+    match code.to_string().as_str() {
+        "0" => Series::E3,
+        "1" => Series::E6,
+        "2" => Series::E12,
+        _ => Series::E24,
+    }
 }
 
 fn led_fields(c: LedResistorChoice) -> [f64; 7] {
@@ -65,7 +70,11 @@ fn led_matches_oracle_and_direct_calls() {
     let data = rows("led");
     assert!(data.len() > 10);
     for r in data {
-        let (i, n, s) = (&r[0], r[0][3] as u32, series(r[1][0]));
+        let (i, n, s) = (
+            &r[0],
+            u32::try_from(r[0][3].to_string().parse::<u64>().unwrap()).unwrap(),
+            series(r[1][0]),
+        );
         let c = led_resistor_from_e_series(i[0], i[1], i[2], n, s).unwrap();
         for (k, (a, b)) in led_fields(c).iter().zip(&r[2]).enumerate() {
             close(*a, *b, 1e-9, &format!("led field {k}"));
@@ -89,14 +98,14 @@ fn led_worked_examples() {
     let c = led_resistor_from_e_series(12.0, 3.2, 0.02, 1, Series::E12).unwrap();
     close(c.exact_ohm, 440.0, 1e-9, "exact");
     close(c.resistor_ohm, 470.0, 1e-9, "resistor");
-    close(c.real_current_a, 0.0187234042553, 1e-9, "current");
-    close(c.resistor_power_w, 0.164765957447, 1e-9, "power");
-    close(c.led_power_w, 0.0599148936170, 1e-9, "led power");
-    close(c.efficiency, 0.266666666667, 1e-9, "efficiency");
+    close(c.real_current_a, 0.018_723_404_255_3, 1e-9, "current");
+    close(c.resistor_power_w, 0.164_765_957_447, 1e-9, "power");
+    close(c.led_power_w, 0.059_914_893_617_0, 1e-9, "led power");
+    close(c.efficiency, 0.266_666_666_667, 1e-9, "efficiency");
     let c = led_resistor_from_e_series(12.0, 2.1, 0.015, 3, Series::E12).unwrap();
     close(c.exact_ohm, 380.0, 1e-9, "exact");
     close(c.resistor_ohm, 390.0, 1e-9, "resistor");
-    close(c.led_power_w, 0.0920769230769, 1e-9, "led power");
+    close(c.led_power_w, 0.092_076_923_076_9, 1e-9, "led power");
 }
 
 #[test]
@@ -149,14 +158,14 @@ fn wire_worked_examples() {
     let w = wire_voltage_drop(10.0, 25.0, 2.5, 1.7e-8, 230.0, WireCircuit::TwoWire).unwrap();
     close(w.resistance_ohm, 0.17, 1e-9, "r");
     close(w.drop_v, 3.4, 1e-9, "drop");
-    close(w.drop_percent, 1.47826086957, 1e-9, "percent");
+    close(w.drop_percent, 1.478_260_869_57, 1e-9, "percent");
     close(w.load_voltage_v, 226.6, 1e-9, "load");
     close(w.loss_w, 34.0, 1e-9, "loss");
     let w = wire_voltage_drop(32.0, 60.0, 6.0, 1.8e-8, 400.0, WireCircuit::ThreePhase).unwrap();
     close(w.resistance_ohm, 0.18, 1e-9, "r");
-    close(w.drop_v, 9.97661265159, 1e-9, "drop");
-    close(w.drop_percent, 2.49415316290, 1e-9, "percent");
-    close(w.load_voltage_v, 390.023387348, 1e-9, "load");
+    close(w.drop_v, 9.976_612_651_59, 1e-9, "drop");
+    close(w.drop_percent, 2.494_153_162_90, 1e-9, "percent");
+    close(w.load_voltage_v, 390.023_387_348, 1e-9, "load");
     close(w.loss_w, 552.96, 1e-9, "loss");
 }
 
