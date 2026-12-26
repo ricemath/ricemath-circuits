@@ -58,8 +58,8 @@ func ResistorFromMark(text string) (float64, error) {
 }
 
 // CapacitorFromMark reads the number mark of a capacitor (1 to 4 characters: "4p7", "473",
-// "4n7", "4u7", "R47"; letters p, R, n and u) and gives the value in farad. The mark with
-// letter p is picofarad. The error has Arg "text".
+// "4n7", "4u7", "R47"; letters p, R, n and u) and gives the value in picofarad
+// ("4n7" is 4700). The error has Arg "text".
 func CapacitorFromMark(text string) (float64, error) {
 	return parseMark(text, []markLetter{{'p', 0}, {'R', 0}, {'n', 3}, {'u', 6}}, 1)
 }
