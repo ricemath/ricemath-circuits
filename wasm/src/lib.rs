@@ -2,7 +2,11 @@
 //!
 //! Every `rm_circuits_*` export of the C interface is also an export of the wasm file. The JavaScript
 //! module in `wasm/js/` calls them. This crate adds the three functions that give the caller work memory.
-#![allow(unsafe_code)]
+#![expect(unsafe_code, reason = "work memory for WebAssembly")]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "the crate uses the standard library here"
+)]
 
 use std::alloc::{Layout, alloc_zeroed, dealloc};
 use std::sync::atomic::{AtomicUsize, Ordering};

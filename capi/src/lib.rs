@@ -3,12 +3,24 @@
 //! Every export is `rm_circuits_<name>` and returns an `i32` status (see the `STATUS_*` constants). The header is
 //! `include/ricemath_circuits.h`, written by `tools/gen_capi.py` from this file. Unsafe code is only at the C
 //! boundary, and each use has a `// SAFETY:` comment.
-#![allow(clippy::missing_safety_doc, clippy::too_many_arguments)]
-#![allow(missing_docs)]
+#![expect(
+    clippy::missing_safety_doc,
+    reason = "safety rules are in the C header"
+)]
+#![expect(
+    missing_docs,
+    reason = "C interface items are documented in the header"
+)]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block per C interface call"
+)]
 
+use core::panic::AssertUnwindSafe;
 use core::slice;
 use ricemath_circuits as rc;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 
 pub const STATUS_OK: i32 = 0;
 pub const STATUS_INVALID: i32 = 1;
@@ -19,7 +31,7 @@ pub const STATUS_INTERNAL: i32 = 5;
 
 /// The detail of an error: the kind, the argument name and the reason (both end with a zero byte).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsDetail {
     pub kind: i32,
     pub argument: [u8; 32],
@@ -28,7 +40,7 @@ pub struct RmCircuitsDetail {
 
 /// A measured number: a value and a standard deviation.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsMeasured {
     pub value: f64,
     pub std_dev: f64,
@@ -36,7 +48,7 @@ pub struct RmCircuitsMeasured {
 
 /// A result with an uncertainty. `warning` is 0 (none), 1 (near limit) or 2 (outside calibration).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsUncertain {
     pub value: f64,
     pub std_dev: f64,
@@ -45,7 +57,7 @@ pub struct RmCircuitsUncertain {
 
 /// The times of a 555 timer in astable mode.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsAstable555 {
     pub time_high_s: f64,
     pub time_low_s: f64,
@@ -56,7 +68,7 @@ pub struct RmCircuitsAstable555 {
 
 /// A complex impedance.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsImpedance {
     pub real: f64,
     pub imag: f64,
@@ -66,7 +78,7 @@ pub struct RmCircuitsImpedance {
 
 /// A best pair of resistors. `kind` is 0 (single), 1 (series) or 2 (parallel).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsPair {
     pub kind: i32,
     pub first: f64,
@@ -76,7 +88,7 @@ pub struct RmCircuitsPair {
 
 /// The value read from resistor bands. `has_temp_coeff` is 0 or 1.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsResistorColors {
     pub value: f64,
     pub tolerance_percent: f64,
@@ -227,7 +239,7 @@ fn nn<T>(p: *const T, name: &'static str) -> Result<(), Fail> {
 /// Reads a slice of `len` items. A null pointer is an error, also when `len` is 0.
 fn input<'a, T>(p: *const T, len: usize, name: &'static str) -> Result<&'a [T], Fail> {
     nn(p, name)?;
-    if len > (isize::MAX as usize) / core::mem::size_of::<T>().max(1) {
+    if len > (isize::MAX as usize) / size_of::<T>().max(1) {
         return Err(Fail {
             kind: STATUS_LENGTH,
             argument: name,

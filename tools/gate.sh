@@ -75,6 +75,10 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== lint standard v1: tables, exceptions, ruff"
+python3 -I tools/lint/check_lints.py
+command -v ruff >/dev/null 2>&1 || { echo "gate: ruff is not installed; the lint step needs it" >&2; exit 1; }
+ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --workspace --offline --locked -j 2 --all-targets -- -D warnings
 nice -n 10 cargo test --workspace --offline --locked -j 2
