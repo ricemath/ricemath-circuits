@@ -186,30 +186,35 @@ def _uncertain(c: _Uncertain) -> list[Any]:
     return [c.value, c.std_dev, WARNINGS[c.warning] if 0 <= c.warning < 3 else "none"]
 
 
+_FIELDS = {
+    "measured": ("value", "std_dev"),
+    "astable": ("time_high_s", "time_low_s", "period_s", "frequency_hz", "duty"),
+    "ledchoice": ("exact_ohm", "resistor_ohm", "real_current_a", "resistor_power_w", "led_power_w",
+                  "supply_power_w", "efficiency"),
+    "dividerchoice": ("r_top", "r_bottom", "real_v_out", "error_percent", "current_a", "power_top_w",
+                      "power_bottom_w", "source_resistance_ohm"),
+    "wiredrop": ("resistance_ohm", "drop_v", "drop_percent", "load_voltage_v", "loss_w"),
+}
+
+
+_SIMPLE = {
+    "f64": lambda b: b.value,
+    "u32": lambda b: b.value,
+    "i32": lambda b: b.value,
+    "u64": lambda b: b.value,
+    "bool": lambda b: b.value != 0,
+    "uncertain": _uncertain,
+    "uncertains": lambda b: [_uncertain(c) for c in b],
+    "impedance": lambda b: complex(b.real, b.imag),
+}
+
+
 def _read(spec: dict[str, Any], buffer: Any, count: int) -> Any:
     kind = spec["t"]
-    if kind in ("f64", "u32", "i32", "u64"):
-        return buffer.value
-    if kind == "bool":
-        return buffer.value != 0
-    if kind == "measured":
-        return [buffer.value, buffer.std_dev]
-    if kind == "uncertain":
-        return _uncertain(buffer)
-    if kind == "uncertains":
-        return [_uncertain(c) for c in buffer]
-    if kind == "astable":
-        return [buffer.time_high_s, buffer.time_low_s, buffer.period_s, buffer.frequency_hz, buffer.duty]
-    if kind == "ledchoice":
-        return [buffer.exact_ohm, buffer.resistor_ohm, buffer.real_current_a, buffer.resistor_power_w,
-                buffer.led_power_w, buffer.supply_power_w, buffer.efficiency]
-    if kind == "dividerchoice":
-        return [buffer.r_top, buffer.r_bottom, buffer.real_v_out, buffer.error_percent, buffer.current_a,
-                buffer.power_top_w, buffer.power_bottom_w, buffer.source_resistance_ohm]
-    if kind == "wiredrop":
-        return [buffer.resistance_ohm, buffer.drop_v, buffer.drop_percent, buffer.load_voltage_v, buffer.loss_w]
-    if kind == "impedance":
-        return complex(buffer.real, buffer.imag)
+    if kind in _FIELDS:
+        return [getattr(buffer, name) for name in _FIELDS[kind]]
+    if kind in _SIMPLE:
+        return _SIMPLE[kind](buffer)
     if kind == "pair":
         return [PAIR_KINDS[buffer.kind] if 0 <= buffer.kind < 3 else "single", buffer.first, buffer.second,
                 buffer.value]

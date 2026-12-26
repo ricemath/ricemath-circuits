@@ -7,6 +7,7 @@ Run: python3 -I tools/oracle/whole_task.py   (from the repository root)
 
 import random
 import sys
+from operator import itemgetter
 from pathlib import Path
 
 import mpmath
@@ -45,7 +46,7 @@ def divider(vin, vout, name, tmin, tmax):
             if tmin <= t <= tmax:
                 cands.append((abs(rb / t - ratio) / ratio, t, rt, rb))
     m = min(c[0] for c in cands)
-    best = min((c for c in cands if c[0] <= m + Fraction(1, 10 ** 15)), key=lambda c: (c[1], c[2]))
+    best = min((c for c in cands if c[0] <= m + Fraction(1, 10 ** 15)), key=itemgetter(1, 2))
     vin, vout, rt, rb = mpf(vin), mpf(vout), mpf(best[2].numerator) / best[2].denominator, \
         mpf(best[3].numerator) / best[3].denominator
     total = rt + rb
