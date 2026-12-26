@@ -1,7 +1,9 @@
 package circuits
 
 import (
+	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 

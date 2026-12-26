@@ -157,6 +157,7 @@ sqrt(sum g_i g_j u_i u_j r_ij). Units are as the plain function. A function with
 - `QualityFactorSeriesPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
 - `NewMeasured(value, stdDev)`: makes a Measured; the standard deviation must be finite and not negative.
 - `Exact(value)`: makes a Measured with standard deviation 0.
+- `RcPairForCutoff(frequencyHz, series, cMinF, cMaxF)`: gives an `RcPair{R, C}` in ohm and farad: the resistor and the capacitor of the E series (a name from "E3" to "E192") with the smallest relative error of the cutoff 1 / (2 pi R C) and C from cMinF to cMaxF; an equal error takes the smaller C, then the smaller R. Errors: `frequency_hz` or `c_min_f` not above 0, `c_max_f` below `c_min_f` or above 1e15, an unknown `series`, and `c_min_f` (kind empty) when no series value is in range. No `U` or `Propagate` form (a step function).
 - `Tolerance(value, percent)`: gives a part with a tolerance as a Measured: std_dev = percent / 100 |value| / sqrt(3) (uniform distribution, JCGM 100:2008 clause 4.3.7).
 
 ## Release notes

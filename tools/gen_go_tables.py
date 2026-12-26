@@ -49,7 +49,7 @@ def render():
             "// ESeriesDigits holds the mantissa digits (mantissa times 100) of each series, from",
             "// tests/data/e_series.tsv.", "var ESeriesDigits = map[string][]int{"]
     for name, digits in series_digits().items():
-        out.append(f'\t"{name}": {{{", ".join(str(d) for d in digits)}}},')
+        out.append(f'\t{(chr(34) + name + chr(34) + ":").ljust(8)}{{{", ".join(str(d) for d in digits)}}},')
     out += ["}", ""]
     return "\n".join(out)
 
