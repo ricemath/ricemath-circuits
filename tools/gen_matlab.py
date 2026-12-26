@@ -84,6 +84,8 @@ DESC = {
     "rl_time_constant": "Gives the time constant of an inductor and a resistor.",
     "series": "Gives the resistance of resistors in series.",
     "series_tolerance_percent": "Gives the usual tolerance of an E series.",
+    "led_resistor_from_e_series": "Gives the LED resistor from an E series with the real current and the powers.",
+    "wire_voltage_drop": "Gives the voltage drop, the load voltage and the loss of a wire.",
     "timer_555_astable": "Gives the timing of a 555 timer that runs free.",
     "timer_555_monostable": "Gives the pulse length of a 555 timer in one-shot mode.",
     "timer_555_parts": "Finds standard resistors for a 555 frequency and duty with a given capacitor.",
@@ -106,6 +108,8 @@ RESULT_TEXT = {
     "tolerance": "struct with `value` (ohm or the unit of the part) and `std_dev`",
     "impedance_rlc_parallel": "struct with `real`, `imag`, `magnitude` (ohm) and `phase_rad`",
     "impedance_rlc_series": "struct with `real`, `imag`, `magnitude` (ohm) and `phase_rad`",
+    "led_resistor_from_e_series": "struct with `exact_ohm`, `resistor_ohm`, `real_current_a`, `resistor_power_w`, `led_power_w`, `supply_power_w` and `efficiency`",
+    "wire_voltage_drop": "struct with `resistance_ohm`, `drop_v`, `drop_percent`, `load_voltage_v` and `loss_w`",
     "timer_555_astable": "struct with `time_high_s`, `time_low_s`, `period_s`, `frequency_hz` and `duty`",
     "resistor_best_pair": "struct with `kind` (0 single, 1 series, 2 parallel), `first`, `second` and `value` (ohm)",
     "resistor_from_colors": "struct with `value` (ohm), `tolerance_percent`, `has_temp_coeff` and `temp_coeff_ppm`",
@@ -158,7 +162,11 @@ EXAMPLE_FN = {
     "timer_555_parts": {"c": "1e-6", "frequency_hz": "1000"}, "rc_pair_for_cutoff": {"frequency_hz": "1000"},
     "led_resistor": {"v_supply": "5", "v_forward": "2", "current_a": "0.02"},
     "rc_time_to_voltage": {"v_in": "5", "v_target": "3"}, "tolerance": {"value": "4700", "percent": "5"},
-    "wire_resistance": {}, "awg_from_diameter_mm": {"diameter_mm": "1"},
+    "wire_resistance": {},
+    "led_resistor_from_e_series": {"v_supply": "12", "v_forward": "3.2", "current_a": "0.02",
+                                   "leds_in_series": "1"},
+    "wire_voltage_drop": {"current_a": "10", "length_m": "25", "area_mm2": "2.5", "resistivity_ohm_m": "1.7e-8",
+                          "v_supply": "230", "circuit": "0"}, "awg_from_diameter_mm": {"diameter_mm": "1"},
 }
 
 

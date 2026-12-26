@@ -730,6 +730,57 @@ static void f_led_resistor(int nrhs, const mxArray **in, mxArray **res) {
     res[0] = a0;
 }
 
+static void f_led_resistor_from_e_series(int nrhs, const mxArray **in, mxArray **res) {
+    static const char *const names[] = {"v_supply", "v_forward", "current_a", "leds_in_series", "series"};
+    size_t n, k;
+    const mxArray *src;
+    rm_circuits_detail_t d;
+    int32_t st;
+    rm_circuits_led_resistor_choice_t o0;
+    mxArray *a0; double *p0;
+    mxArray *a1; double *p1;
+    mxArray *a2; double *p2;
+    mxArray *a3; double *p3;
+    mxArray *a4; double *p4;
+    mxArray *a5; double *p5;
+    mxArray *a6; double *p6;
+    double x0, x1, x2, x3, x4;
+    src = shape("led_resistor_from_e_series", names, 5, nrhs, in, &n);
+    a0 = make(src, n); p0 = mxGetPr(a0);
+    a1 = make(src, n); p1 = mxGetPr(a1);
+    a2 = make(src, n); p2 = mxGetPr(a2);
+    a3 = make(src, n); p3 = mxGetPr(a3);
+    a4 = make(src, n); p4 = mxGetPr(a4);
+    a5 = make(src, n); p5 = mxGetPr(a5);
+    a6 = make(src, n); p6 = mxGetPr(a6);
+    for (k = 0; k < n; k++) {
+        x0 = mxGetPr(in[0])[mxGetNumberOfElements(in[0]) == 1 ? 0 : k];
+        x1 = mxGetPr(in[1])[mxGetNumberOfElements(in[1]) == 1 ? 0 : k];
+        x2 = mxGetPr(in[2])[mxGetNumberOfElements(in[2]) == 1 ? 0 : k];
+        x3 = mxGetPr(in[3])[mxGetNumberOfElements(in[3]) == 1 ? 0 : k];
+        x4 = mxGetPr(in[4])[mxGetNumberOfElements(in[4]) == 1 ? 0 : k];
+        memset(&d, 0, sizeof d);
+        st = rm_circuits_led_resistor_from_e_series(x0, x1, x2, (uint32_t)whole("led_resistor_from_e_series", "leds_in_series", x3, 0, 4294967295.0), series_index("led_resistor_from_e_series", x4), &o0, &d);
+        if (st) { fail(st, &d); }
+        p0[k] = (double)o0.exact_ohm;
+        p1[k] = (double)o0.resistor_ohm;
+        p2[k] = (double)o0.real_current_a;
+        p3[k] = (double)o0.resistor_power_w;
+        p4[k] = (double)o0.led_power_w;
+        p5[k] = (double)o0.supply_power_w;
+        p6[k] = (double)o0.efficiency;
+    }
+    { static const char *f[] = {"exact_ohm", "resistor_ohm", "real_current_a", "resistor_power_w", "led_power_w", "supply_power_w", "efficiency"}; mxArray *s = mxCreateStructMatrix(1, 1, 7, f);
+      mxSetField(s, 0, f[0], a0);
+      mxSetField(s, 0, f[1], a1);
+      mxSetField(s, 0, f[2], a2);
+      mxSetField(s, 0, f[3], a3);
+      mxSetField(s, 0, f[4], a4);
+      mxSetField(s, 0, f[5], a5);
+      mxSetField(s, 0, f[6], a6);
+      res[0] = s; }
+}
+
 static void f_led_resistor_power_w(int nrhs, const mxArray **in, mxArray **res) {
     static const char *const names[] = {"v_supply", "v_forward", "current_a"};
     size_t n, k;
@@ -1843,6 +1894,50 @@ static void f_wire_resistance(int nrhs, const mxArray **in, mxArray **res) {
     res[0] = a0;
 }
 
+static void f_wire_voltage_drop(int nrhs, const mxArray **in, mxArray **res) {
+    static const char *const names[] = {"current_a", "length_m", "area_mm2", "resistivity_ohm_m", "v_supply", "circuit"};
+    size_t n, k;
+    const mxArray *src;
+    rm_circuits_detail_t d;
+    int32_t st;
+    rm_circuits_wire_voltage_drop_t o0;
+    mxArray *a0; double *p0;
+    mxArray *a1; double *p1;
+    mxArray *a2; double *p2;
+    mxArray *a3; double *p3;
+    mxArray *a4; double *p4;
+    double x0, x1, x2, x3, x4, x5;
+    src = shape("wire_voltage_drop", names, 6, nrhs, in, &n);
+    a0 = make(src, n); p0 = mxGetPr(a0);
+    a1 = make(src, n); p1 = mxGetPr(a1);
+    a2 = make(src, n); p2 = mxGetPr(a2);
+    a3 = make(src, n); p3 = mxGetPr(a3);
+    a4 = make(src, n); p4 = mxGetPr(a4);
+    for (k = 0; k < n; k++) {
+        x0 = mxGetPr(in[0])[mxGetNumberOfElements(in[0]) == 1 ? 0 : k];
+        x1 = mxGetPr(in[1])[mxGetNumberOfElements(in[1]) == 1 ? 0 : k];
+        x2 = mxGetPr(in[2])[mxGetNumberOfElements(in[2]) == 1 ? 0 : k];
+        x3 = mxGetPr(in[3])[mxGetNumberOfElements(in[3]) == 1 ? 0 : k];
+        x4 = mxGetPr(in[4])[mxGetNumberOfElements(in[4]) == 1 ? 0 : k];
+        x5 = mxGetPr(in[5])[mxGetNumberOfElements(in[5]) == 1 ? 0 : k];
+        memset(&d, 0, sizeof d);
+        st = rm_circuits_wire_voltage_drop(x0, x1, x2, x3, x4, (int32_t)whole("wire_voltage_drop", "circuit", x5, -1e9, 1e9), &o0, &d);
+        if (st) { fail(st, &d); }
+        p0[k] = (double)o0.resistance_ohm;
+        p1[k] = (double)o0.drop_v;
+        p2[k] = (double)o0.drop_percent;
+        p3[k] = (double)o0.load_voltage_v;
+        p4[k] = (double)o0.loss_w;
+    }
+    { static const char *f[] = {"resistance_ohm", "drop_v", "drop_percent", "load_voltage_v", "loss_w"}; mxArray *s = mxCreateStructMatrix(1, 1, 5, f);
+      mxSetField(s, 0, f[0], a0);
+      mxSetField(s, 0, f[1], a1);
+      mxSetField(s, 0, f[2], a2);
+      mxSetField(s, 0, f[3], a3);
+      mxSetField(s, 0, f[4], a4);
+      res[0] = s; }
+}
+
 static void f_wye_to_delta(int nrhs, const mxArray **in, mxArray **res) {
     static const char *const names[] = {"r_a", "r_b", "r_c"};
     size_t n, k;
@@ -1906,6 +2001,7 @@ static const struct { const char *name; handler fn; } TABLE[] = {
     {"is_e_series", f_is_e_series},
     {"lc_resonance_hz", f_lc_resonance_hz},
     {"led_resistor", f_led_resistor},
+    {"led_resistor_from_e_series", f_led_resistor_from_e_series},
     {"led_resistor_power_w", f_led_resistor_power_w},
     {"nearest_e_series", f_nearest_e_series},
     {"ohms_law_current", f_ohms_law_current},
@@ -1952,6 +2048,7 @@ static const struct { const char *name; handler fn; } TABLE[] = {
     {"wheatstone_unknown", f_wheatstone_unknown},
     {"wheatstone_voltage", f_wheatstone_voltage},
     {"wire_resistance", f_wire_resistance},
+    {"wire_voltage_drop", f_wire_voltage_drop},
     {"wye_to_delta", f_wye_to_delta},
 };
 

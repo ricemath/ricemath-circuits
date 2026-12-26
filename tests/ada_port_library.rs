@@ -10,13 +10,16 @@ use tool_present::tool_present;
 
 /// Rust functions that take a series, a text, a colour list or an uncertainty type.
 /// The Ada port has no function for these yet.
-const NOT_YET_IN_ADA: [&str; 16] = [
+/// `led_resistor_from_e_series` and `wire_voltage_drop`: It gives a record of several results; the single
+/// functions that it joins are in this language.
+const NOT_YET_IN_ADA: [&str; 18] = [
     "capacitor_from_mark",
     "divider_best_pair",
     "e_series_above",
     "e_series_below",
     "e_series_values",
     "is_e_series",
+    "led_resistor_from_e_series",
     "nearest_e_series",
     "parallel_exact",
     "rc_pair_for_cutoff",
@@ -27,6 +30,7 @@ const NOT_YET_IN_ADA: [&str; 16] = [
     "series_tolerance_percent",
     "timer_555_parts",
     "tolerance",
+    "wire_voltage_drop",
 ];
 
 fn root() -> PathBuf {

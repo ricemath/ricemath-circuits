@@ -116,6 +116,7 @@ comment has a tested example.
 - `lc_resonance_hz_propagate`: same as `lc_resonance_hz`.
 - `lc_resonance_hz_u`: same as `lc_resonance_hz`.
 - `led_resistor` (derived): no work; [method](../methods/led_timer.md#led_resistor).
+- `led_resistor_from_e_series` (derived): no work; [method](../methods/whole_task.md#led_resistor_from_e_series).
 - `led_resistor_power_w` (derived): no work; [method](../methods/led_timer.md#led_resistor_power_w).
 - `nearest_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#nearest_e_series); not complete.
 - `nearest_e_series_propagate`: same as `nearest_e_series`.
@@ -220,6 +221,8 @@ comment has a tested example.
 - `wire_resistance` (textbook): Ling et al. 2016, eq. (9.9), section 9.3; [method](../methods/wire.md#wire_resistance).
 - `wire_resistance_propagate`: same as `wire_resistance`.
 - `wire_resistance_u`: same as `wire_resistance`.
+- `wire_voltage_drop` (derived): no work; [method](../methods/whole_task.md#wire_voltage_drop).
+- `wire_voltage_drop_u`: same as `wire_voltage_drop`.
 - `wye_to_delta` (derived): Ling et al. 2016, eqs. (10.2), (10.3), section 10.2; [method](../methods/network.md#wye_to_delta).
 - `wye_to_delta_propagate`: same as `wye_to_delta`.
 - `wye_to_delta_u`: same as `wye_to_delta`.

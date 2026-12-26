@@ -24,6 +24,8 @@ OUTDOC = {"f64": "a number", "u32": "an integer", "i32": "an integer", "u64": "a
           "uncertain": "[value, std_dev, warning] (warning: none, near_limit or outside_calibration)",
           "uncertains": "a list of [value, std_dev, warning]",
           "astable": "[time_high_s, time_low_s, period_s, frequency_hz, duty]",
+          "ledchoice": "[exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency]",
+          "wiredrop": "[resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w]",
           "impedance": "[real, imag, magnitude, phase_rad]",
           "pair": "[kind (single, series or parallel), first, second, value]",
           "rcolors": "[value, tolerance_percent, temp_coeff_ppm or undef]",

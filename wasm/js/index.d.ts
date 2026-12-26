@@ -17,6 +17,10 @@ export interface PropagateInput {
   correlation?: ArrayLike<number> | null;
 }
 export interface Astable555 { timeHighS: number; timeLowS: number; periodS: number; frequencyHz: number; duty: number }
+/** The answer of `ledResistorFromESeries`. */
+export interface LedResistorChoice { exactOhm: number; resistorOhm: number; realCurrentA: number; resistorPowerW: number; ledPowerW: number; supplyPowerW: number; efficiency: number }
+/** The answer of `wireVoltageDrop`. */
+export interface WireVoltageDrop { resistanceOhm: number; dropV: number; dropPercent: number; loadVoltageV: number; lossW: number }
 export interface Impedance { real: number; imag: number; magnitude: number; phaseRad: number }
 export interface ResistorPair { kind: "single" | "series" | "parallel"; first: number; second: number; value: number }
 export interface ResistorColors { value: number; tolerancePercent: number; tempCoeffPpm: number | null }
@@ -101,6 +105,7 @@ export function lcResonanceHz(inductanceH: number, capacitanceF: number): number
 export function lcResonanceHzPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function lcResonanceHzU(inductanceH: Measured, capacitanceF: Measured): Uncertain;
 export function ledResistor(vSupply: number, vForward: number, currentA: number): number;
+export function ledResistorFromESeries(vSupply: number, vForward: number, currentA: number, ledsInSeries: number, series: Series): LedResistorChoice;
 export function ledResistorPowerW(vSupply: number, vForward: number, currentA: number): number;
 export function ledResistorPowerWPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function ledResistorPowerWU(vSupply: Measured, vForward: Measured, currentA: Measured): Uncertain;
@@ -223,6 +228,8 @@ export function wheatstoneVoltageU(vIn: Measured, r1: Measured, r2: Measured, r3
 export function wireResistance(lengthM: number, areaM2: number, resistivityOhmM: number): number;
 export function wireResistancePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function wireResistanceU(lengthM: Measured, areaM2: Measured, resistivityOhmM: Measured): Uncertain;
+export function wireVoltageDrop(currentA: number, lengthM: number, areaMm2: number, resistivityOhmM: number, vSupply: number, circuit: number): WireVoltageDrop;
+export function wireVoltageDropU(currentA: Measured, lengthM: Measured, areaMm2: Measured, resistivityOhmM: Measured, vSupply: Measured, circuit: number): Uncertain;
 export function wyeToDelta(rA: number, rB: number, rC: number): number[];
 export function wyeToDeltaPropagate(input: PropagateInput): { result: Uncertain[]; jacobian: number[] };
 export function wyeToDeltaU(rA: Measured, rB: Measured, rC: Measured): Uncertain[];

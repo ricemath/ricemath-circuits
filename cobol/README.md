@@ -124,6 +124,7 @@ Each function returns a status in `RETURNING`: `RM-CIRCUITS-OK` (0), `RM-CIRCUIT
   - `rm_circuits_wheatstone_unknown_u`
   - `rm_circuits_wheatstone_voltage_u`
   - `rm_circuits_wire_resistance_u`
+  - `rm_circuits_wire_voltage_drop_u`
   - `rm_circuits_wye_to_delta_u`
 
 All other functions can be called with `CALL`.
@@ -248,6 +249,7 @@ comment has a tested example.
 - `lc_resonance_hz_propagate`: same as `lc_resonance_hz`.
 - `lc_resonance_hz_u`: same as `lc_resonance_hz`.
 - `led_resistor` (derived): no work; [method](../methods/led_timer.md#led_resistor).
+- `led_resistor_from_e_series` (derived): no work; [method](../methods/whole_task.md#led_resistor_from_e_series).
 - `led_resistor_power_w` (derived): no work; [method](../methods/led_timer.md#led_resistor_power_w).
 - `nearest_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#nearest_e_series); not complete.
 - `nearest_e_series_propagate`: same as `nearest_e_series`.
@@ -352,6 +354,8 @@ comment has a tested example.
 - `wire_resistance` (textbook): Ling et al. 2016, eq. (9.9), section 9.3; [method](../methods/wire.md#wire_resistance).
 - `wire_resistance_propagate`: same as `wire_resistance`.
 - `wire_resistance_u`: same as `wire_resistance`.
+- `wire_voltage_drop` (derived): no work; [method](../methods/whole_task.md#wire_voltage_drop).
+- `wire_voltage_drop_u`: same as `wire_voltage_drop`.
 - `wye_to_delta` (derived): Ling et al. 2016, eqs. (10.2), (10.3), section 10.2; [method](../methods/network.md#wye_to_delta).
 - `wye_to_delta_propagate`: same as `wye_to_delta`.
 - `wye_to_delta_u`: same as `wye_to_delta`.
@@ -412,6 +416,7 @@ All calls with their COBOL argument kinds (generated from the C header):
 | `rm_circuits_lc_resonance_hz` | BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_lc_resonance_hz_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_led_resistor` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_led_resistor_from_e_series` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE 9(9) COMP-5, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-LED_RESISTOR_CHOICE, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_led_resistor_power_w` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_led_resistor_power_w_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_led_resistor_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
@@ -496,6 +501,7 @@ All calls with their COBOL argument kinds (generated from the C header):
 | `rm_circuits_wheatstone_voltage_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_wire_resistance` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_wire_resistance_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_wire_voltage_drop` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-WIRE_VOLTAGE_DROP, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_wye_to_delta` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_wye_to_delta_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 

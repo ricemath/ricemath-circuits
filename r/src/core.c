@@ -238,6 +238,33 @@ SEXP rm_out_astable(const rm_circuits_astable555_t *v) {
   return out;
 }
 
+SEXP rm_out_ledchoice(const rm_circuits_led_resistor_choice_t *v) {
+  SEXP out = PROTECT(allocVector(REALSXP, 7));
+  REAL(out)[0] = v->exact_ohm;
+  REAL(out)[1] = v->resistor_ohm;
+  REAL(out)[2] = v->real_current_a;
+  REAL(out)[3] = v->resistor_power_w;
+  REAL(out)[4] = v->led_power_w;
+  REAL(out)[5] = v->supply_power_w;
+  REAL(out)[6] = v->efficiency;
+  rm_names(out, 7, "exact_ohm", "resistor_ohm", "real_current_a", "resistor_power_w", "led_power_w",
+           "supply_power_w", "efficiency");
+  UNPROTECT(1);
+  return out;
+}
+
+SEXP rm_out_wiredrop(const rm_circuits_wire_voltage_drop_t *v) {
+  SEXP out = PROTECT(allocVector(REALSXP, 5));
+  REAL(out)[0] = v->resistance_ohm;
+  REAL(out)[1] = v->drop_v;
+  REAL(out)[2] = v->drop_percent;
+  REAL(out)[3] = v->load_voltage_v;
+  REAL(out)[4] = v->loss_w;
+  rm_names(out, 5, "resistance_ohm", "drop_v", "drop_percent", "load_voltage_v", "loss_w");
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP rm_out_impedance(const rm_circuits_impedance_t *v) {
   SEXP out = PROTECT(allocVector(CPLXSXP, 1));
   COMPLEX(out)[0].r = v->real;

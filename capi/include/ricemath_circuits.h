@@ -26,6 +26,8 @@ typedef struct { double value; double std_dev; } rm_circuits_measured_t;
 /* warning: 0 none, 1 near limit, 2 outside calibration */
 typedef struct { double value; double std_dev; int32_t warning; } rm_circuits_uncertain_t;
 typedef struct { double time_high_s; double time_low_s; double period_s; double frequency_hz; double duty; } rm_circuits_astable555_t;
+typedef struct { double exact_ohm; double resistor_ohm; double real_current_a; double resistor_power_w; double led_power_w; double supply_power_w; double efficiency; } rm_circuits_led_resistor_choice_t;
+typedef struct { double resistance_ohm; double drop_v; double drop_percent; double load_voltage_v; double loss_w; } rm_circuits_wire_voltage_drop_t;
 typedef struct { double real; double imag; double magnitude; double phase_rad; } rm_circuits_impedance_t;
 /* kind: 0 single, 1 series, 2 parallel */
 typedef struct { int32_t kind; double first; double second; double value; } rm_circuits_pair_t;
@@ -95,6 +97,7 @@ int32_t rm_circuits_lc_resonance_hz(double inductance_h, double capacitance_f, d
 int32_t rm_circuits_lc_resonance_hz_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_lc_resonance_hz_u(rm_circuits_measured_t inductance_h, rm_circuits_measured_t capacitance_f, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_led_resistor(double v_supply, double v_forward, double current_a, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_led_resistor_from_e_series(double v_supply, double v_forward, double current_a, uint32_t leds_in_series, int32_t series, rm_circuits_led_resistor_choice_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_led_resistor_power_w(double v_supply, double v_forward, double current_a, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_led_resistor_power_w_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_led_resistor_power_w_u(rm_circuits_measured_t v_supply, rm_circuits_measured_t v_forward, rm_circuits_measured_t current_a, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
@@ -217,6 +220,8 @@ int32_t rm_circuits_wheatstone_voltage_u(rm_circuits_measured_t v_in, rm_circuit
 int32_t rm_circuits_wire_resistance(double length_m, double area_m2, double resistivity_ohm_m, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wire_resistance_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wire_resistance_u(rm_circuits_measured_t length_m, rm_circuits_measured_t area_m2, rm_circuits_measured_t resistivity_ohm_m, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_wire_voltage_drop(double current_a, double length_m, double area_mm2, double resistivity_ohm_m, double v_supply, int32_t circuit, rm_circuits_wire_voltage_drop_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_wire_voltage_drop_u(rm_circuits_measured_t current_a, rm_circuits_measured_t length_m, rm_circuits_measured_t area_mm2, rm_circuits_measured_t resistivity_ohm_m, rm_circuits_measured_t v_supply, int32_t circuit, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta(double r_a, double r_b, double r_c, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta_u(rm_circuits_measured_t r_a, rm_circuits_measured_t r_b, rm_circuits_measured_t r_c, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
