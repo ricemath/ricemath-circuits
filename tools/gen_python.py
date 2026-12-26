@@ -171,7 +171,7 @@ def build_function(name, sym, sig, fx, table):
     lines += [("    " + d).rstrip() for d in doc[1:]]
     lines.append('    """')
     given = ", ".join(a["n"] if a["t"] != "group" else "(values, std_devs, correlation)" for a in args)
-    lines.append(f"    return call(_SIGNATURES[{name!r}], ({given}{',' if len(args) == 1 else ''}))")
+    lines.append(f"    return cast({ret_hint(sym, outs)!r}, call(_SIGNATURES[{name!r}], ({given}{',' if len(args) == 1 else ''})))")
     return "\n".join(lines)
 
 
@@ -186,7 +186,7 @@ def build():
             "from typing import Any\n\nSIGNATURES: dict[str, dict[str, Any]] = " + pprint.pformat(sigs, width=110) + "\n")
     body = ['"""One Python function for each C function. Written by tools/gen_python.py. Do not edit by hand."""',
             "from __future__ import annotations", "", "from fractions import Fraction",
-            "from typing import Any, Sequence", "", "from ._core import call, e_series_values as _e_series_values",
+            "from typing import Any, Sequence, cast", "", "from ._core import call, e_series_values as _e_series_values",
             "from ._signatures import SIGNATURES as _SIGNATURES", "", ""]
     names = []
     for name, sig in sigs.items():
