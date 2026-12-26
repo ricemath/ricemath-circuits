@@ -1,4 +1,4 @@
-//! The user-page check (tools/check_pages.py): it passes on this repository and fails on a page without the footer.
+//! The user-page check (`tools/check_pages.py`): it passes on this repository and fails on a page without the footer.
 
 #[path = "tool_present/mod.rs"]
 mod tool_present;
