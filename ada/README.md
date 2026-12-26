@@ -159,7 +159,7 @@ Measured and uncertain numbers (`Measured` has `Value` and `Std_Dev`, `Std_Dev` 
 - `Nearest_E_Series_U (Value, Kind)`: a `Measured` value and a series; the same rules, for the nearest standard value.
 - `E_Series_Below_Propagate (Values, Std_Devs, Kind)`: one value and one standard deviation in `Real_Array`s and a series; a `Propagated` record with `Output` and `Gradient` (0).
 - `E_Series_Above_Propagate (Values, Std_Devs, Kind)`: the same inputs; the same record, with the next standard value.
-- `Nearest_E_Series_Propagate (Values, Std_Devs, Kind)`: the same inputs; the same record, with the next standard value.
+- `Nearest_E_Series_Propagate (Values, Std_Devs, Kind)`: the same inputs; the same record, with the nearest standard value.
 - `Resistor_Color_Code_U (Value, Tolerance_Percent, Bands)`: a `Measured` resistance, a tolerance and bands; an `Uncertain` result, and `Circuits_Error` ("unavailable") when the colours change within 2 standard deviations.
 - `Resistor_Color_Code_Propagate (Values, Std_Devs, Tolerance_Percent, Bands)`: one value and one standard deviation, a tolerance and bands; a `Propagated` record.
 
