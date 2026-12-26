@@ -1,5 +1,4 @@
 //! Tests of the whole-task functions against `tools/oracle/whole_task.py`.
-#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
 
 use ricemath_circuits::*;
 

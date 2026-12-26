@@ -68,7 +68,7 @@ pub struct RmCircuitsAstable555 {
 
 /// The answer of `led_resistor_from_e_series`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsLedResistorChoice {
     pub exact_ohm: f64,
     pub resistor_ohm: f64,
@@ -81,7 +81,7 @@ pub struct RmCircuitsLedResistorChoice {
 
 /// The answer of `wire_voltage_drop`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsWireVoltageDrop {
     pub resistance_ohm: f64,
     pub drop_v: f64,

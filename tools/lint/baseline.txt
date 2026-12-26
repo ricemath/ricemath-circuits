@@ -20,5 +20,4 @@ tests/led_timer.rs 3
 tests/networks.rs 4
 tests/reactance.rs 3
 tests/wasm_bits.rs 1
-tests/whole_task.rs 1
 wasm/src/lib.rs 2
