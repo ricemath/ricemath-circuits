@@ -257,3 +257,33 @@ func TestPropagateCorrelationAndRefusals(t *testing.T) {
 		t.Errorf("no near_limit warning: %v", w)
 	}
 }
+
+// The _propagate forms of the older functions give the value and the gradient of the data lines.
+func TestReplayOlderFunctionForms(t *testing.T) {
+	forms := map[string]form{"ohms_law_voltage": ohmsLawVoltageForm, "ohms_law_current": ohmsLawCurrentForm,
+		"ohms_law_resistance": ohmsLawResistanceForm, "power_from_voltage": powerFromVoltageForm,
+		"power_from_current": powerFromCurrentForm, "reactance_capacitor": reactanceCapacitorForm,
+		"reactance_inductor": reactanceInductorForm, "rc_time_constant": rcTimeConstantForm,
+		"rl_time_constant": rlTimeConstantForm, "quality_factor_series": qualityFactorSeriesForm}
+	n := 0
+	for _, r := range replayRows(t) {
+		f, ok := forms[r[0]]
+		if !ok {
+			continue
+		}
+		n++
+		in, out, grad := floats(t, r[1]), floats(t, r[2]), floats(t, r[3])
+		p, err := f.propagate(in, make([]float64, len(in)), nil)
+		if err != nil || !close9(p.Output.Value, out[0]) {
+			t.Fatalf("%s: %v %v", r[0], p, err)
+		}
+		for i := range grad {
+			if !close9(p.Gradient[i], grad[i]) {
+				t.Fatalf("%s gradient[%d] = %v, want %v", r[0], i, p.Gradient[i], grad[i])
+			}
+		}
+	}
+	if n < 100 {
+		t.Errorf("only %d lines replayed", n)
+	}
+}
