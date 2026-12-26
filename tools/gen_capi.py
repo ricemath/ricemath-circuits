@@ -17,6 +17,7 @@ STRUCTS = {
     "RmCircuitsUncertain": "rm_circuits_uncertain_t",
     "RmCircuitsAstable555": "rm_circuits_astable555_t",
     "RmCircuitsLedResistorChoice": "rm_circuits_led_resistor_choice_t",
+    "RmCircuitsDividerChoice": "rm_circuits_divider_choice_t",
     "RmCircuitsWireVoltageDrop": "rm_circuits_wire_voltage_drop_t",
     "RmCircuitsImpedance": "rm_circuits_impedance_t",
     "RmCircuitsPair": "rm_circuits_pair_t",

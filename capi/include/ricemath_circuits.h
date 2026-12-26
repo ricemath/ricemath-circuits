@@ -75,6 +75,7 @@ int32_t rm_circuits_delta_to_wye(double r_ab, double r_bc, double r_ca, double *
 int32_t rm_circuits_delta_to_wye_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
 int32_t rm_circuits_delta_to_wye_u(rm_circuits_measured_t r_ab, rm_circuits_measured_t r_bc, rm_circuits_measured_t r_ca, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_divider_best_pair(double ratio, int32_t series, double total_min, double total_max, double *top, double *bottom, rm_circuits_detail_t *detail);
+int32_t rm_circuits_divider_from_e_series(double v_in, double v_out, int32_t series, double total_min, double total_max, rm_circuits_divider_choice_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above(double value, int32_t series, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above_propagate(const double *values, const double *std_devs, const double *correlation, int32_t series, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above_u(rm_circuits_measured_t value, int32_t series, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
