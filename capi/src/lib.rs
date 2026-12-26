@@ -4,12 +4,14 @@
 //! `include/ricemath_circuits.h`, written by `tools/gen_capi.py` from this file. Unsafe code is only at the C
 //! boundary, and each use has a `// SAFETY:` comment.
 #![expect(clippy::missing_safety_doc, reason = "safety rules are in the C header")]
-#![expect(clippy::too_many_arguments, reason = "mirrors the C interface")]
 #![expect(missing_docs, reason = "C interface items are documented in the header")]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block per C interface call")]
 
 use core::slice;
 use ricemath_circuits as rc;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 pub const STATUS_OK: i32 = 0;
 pub const STATUS_INVALID: i32 = 1;
@@ -228,7 +230,7 @@ fn nn<T>(p: *const T, name: &'static str) -> Result<(), Fail> {
 /// Reads a slice of `len` items. A null pointer is an error, also when `len` is 0.
 fn input<'a, T>(p: *const T, len: usize, name: &'static str) -> Result<&'a [T], Fail> {
     nn(p, name)?;
-    if len > (isize::MAX as usize) / core::mem::size_of::<T>().max(1) {
+    if len > (isize::MAX as usize) / size_of::<T>().max(1) {
         return Err(Fail {
             kind: STATUS_LENGTH,
             argument: name,
