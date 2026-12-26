@@ -4,7 +4,7 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -197,7 +197,7 @@ _FIELDS = {
 }
 
 
-_SIMPLE = {
+_SIMPLE: dict[str, Callable[[Any], Any]] = {
     "f64": lambda b: b.value,
     "u32": lambda b: b.value,
     "i32": lambda b: b.value,
