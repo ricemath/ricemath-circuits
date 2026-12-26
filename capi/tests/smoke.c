@@ -65,7 +65,7 @@ static void divider_example(void) {
     rm_circuits_divider_choice_t c;
     rm_circuits_detail_t d;
     double v = 0.0, p = 0.0, par = 0.0, pair[2];
-    CHECK(rm_circuits_divider_from_e_series(12.0, 5.0, 12, 10000.0, 50000.0, &c, &d) == 0);
+    CHECK(rm_circuits_divider_from_e_series(12.0, 5.0, 2, 10000.0, 50000.0, &c, &d) == 0);
     CHECK(c.r_top == 6800.0 && c.r_bottom == 4700.0);
     CHECK(rm_circuits_voltage_divider(12.0, c.r_top, c.r_bottom, &v, NULL) == 0 && c.real_v_out == v);
     CHECK(c.current_a == 12.0 / (c.r_top + c.r_bottom));
@@ -75,7 +75,7 @@ static void divider_example(void) {
     pair[1] = c.r_bottom;
     CHECK(rm_circuits_parallel(pair, 2, &par, NULL) == 0 && c.source_resistance_ohm == par);
     CHECK(fabs(c.error_percent + 1.91304347826) < 1e-9 * 1.92);
-    CHECK(rm_circuits_divider_from_e_series(12.0, 12.0, 12, 10000.0, 50000.0, &c, &d) == RM_CIRCUITS_INVALID);
+    CHECK(rm_circuits_divider_from_e_series(12.0, 12.0, 2, 10000.0, 50000.0, &c, &d) == RM_CIRCUITS_INVALID);
 }
 
 int main(void) {
