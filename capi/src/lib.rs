@@ -275,7 +275,7 @@ fn unc(u: rc::Uncertain<f64>) -> RmCircuitsUncertain {
 }
 
 fn meas(m: RmCircuitsMeasured) -> Result<rc::Measured<f64>, Fail> {
-    Ok(rc::Measured::new(m.value, m.std_dev)?)
+    Ok(rc::Measured::new(m.value, m.std_dev).map_err(rc::UncertainError::from)?)
 }
 
 fn corr_matrix<const N: usize>(p: *const f64) -> Result<Option<[[f64; N]; N]>, Fail> {
