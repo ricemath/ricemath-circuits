@@ -30,7 +30,7 @@ pub use series::{
     nearest_e_series_propagate, nearest_e_series_u, series_tolerance_percent,
 };
 pub use uncertain::{
-    Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    Budget, Field, Fraction, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     WarningKind, tolerance,
 };
 

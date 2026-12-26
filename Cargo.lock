@@ -13,6 +13,7 @@ name = "ricemath-circuits"
 version = "0.1.0"
 dependencies = [
  "libm",
+ "ricemath-core",
 ]
 
 [[package]]
@@ -34,4 +35,11 @@ name = "ricemath-circuits-xll"
 version = "0.1.0"
 dependencies = [
  "ricemath-circuits-capi",
+]
+
+[[package]]
+name = "ricemath-core"
+version = "0.1.3"
+dependencies = [
+ "libm",
 ]
