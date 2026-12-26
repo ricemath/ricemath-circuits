@@ -127,6 +127,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `lcResonanceHzPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `lcResonanceHzU` | `inductanceH, capacitanceF` | `Uncertain` |
 | `ledResistor` | `vSupply, vForward, currentA` | `number` |
+| `ledResistorFromESeries` | `vSupply, vForward, currentA, ledsInSeries, series` | `LedResistorChoice` |
 | `ledResistorPowerW` | `vSupply, vForward, currentA` | `number` |
 | `ledResistorPowerWPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `ledResistorPowerWU` | `vSupply, vForward, currentA` | `Uncertain` |
@@ -249,6 +250,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `wireResistance` | `lengthM, areaM2, resistivityOhmM` | `number` |
 | `wireResistancePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `wireResistanceU` | `lengthM, areaM2, resistivityOhmM` | `Uncertain` |
+| `wireVoltageDrop` | `currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit` | `WireVoltageDrop` |
 | `wyeToDelta` | `rA, rB, rC` | `number[]` |
 | `wyeToDeltaPropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `wyeToDeltaU` | `rA, rB, rC` | `Uncertain[]` |

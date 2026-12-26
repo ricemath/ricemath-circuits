@@ -23,12 +23,14 @@ ARRAY = {"double": "f64s", "uint64_t": "u64s", "int32_t": "colors", "rm_circuits
 OUT = {"double": "f64", "uint32_t": "u32", "uint64_t": "u64", "int32_t": "i32", "uint16_t": "u16s",
        "rm_circuits_measured_t": "measured", "rm_circuits_uncertain_t": "uncertain",
        "rm_circuits_astable555_t": "astable", "rm_circuits_impedance_t": "impedance",
-       "rm_circuits_pair_t": "pair", "rm_circuits_resistor_colors_t": "rcolors"}
+       "rm_circuits_pair_t": "pair", "rm_circuits_resistor_colors_t": "rcolors",
+       "rm_circuits_led_resistor_choice_t": "ledchoice", "rm_circuits_wire_voltage_drop_t": "wiredrop"}
 TS = {"f64": "number", "i32": "number", "u32": "number", "usize": "number", "u64": "bigint",
       "measured": "Measured", "series": "Series", "f64s": "ArrayLike<number>", "u64s": "ArrayLike<bigint>",
       "measureds": "Measured[]", "colors": "Color[]", "text": "string", "group": "PropagateInput",
       "bool": "boolean", "uncertain": "Uncertain", "astable": "Astable555", "impedance": "Impedance",
-      "pair": "ResistorPair", "rcolors": "ResistorColors", "u16s": "number[]",
+      "pair": "ResistorPair", "rcolors": "ResistorColors", "ledchoice": "LedResistorChoice",
+      "wiredrop": "WireVoltageDrop", "u16s": "number[]",
       "f64sOut": "number[]", "uncertains": "Uncertain[]"}
 
 
@@ -160,6 +162,10 @@ export interface PropagateInput {
   correlation?: ArrayLike<number> | null;
 }
 export interface Astable555 { timeHighS: number; timeLowS: number; periodS: number; frequencyHz: number; duty: number }
+/** The answer of `ledResistorFromESeries`. */
+export interface LedResistorChoice { exactOhm: number; resistorOhm: number; realCurrentA: number; resistorPowerW: number; ledPowerW: number; supplyPowerW: number; efficiency: number }
+/** The answer of `wireVoltageDrop`. */
+export interface WireVoltageDrop { resistanceOhm: number; dropV: number; dropPercent: number; loadVoltageV: number; lossW: number }
 export interface Impedance { real: number; imag: number; magnitude: number; phaseRad: number }
 export interface ResistorPair { kind: "single" | "series" | "parallel"; first: number; second: number; value: number }
 export interface ResistorColors { value: number; tolerancePercent: number; tempCoeffPpm: number | null }

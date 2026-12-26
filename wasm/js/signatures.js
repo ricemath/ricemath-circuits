@@ -1273,6 +1273,37 @@ export const signatures = {
    }
   ]
  },
+ "ledResistorFromESeries": {
+  "sym": "rm_circuits_led_resistor_from_e_series",
+  "args": [
+   {
+    "n": "vSupply",
+    "t": "f64"
+   },
+   {
+    "n": "vForward",
+    "t": "f64"
+   },
+   {
+    "n": "currentA",
+    "t": "f64"
+   },
+   {
+    "n": "ledsInSeries",
+    "t": "u32"
+   },
+   {
+    "n": "series",
+    "t": "series"
+   }
+  ],
+  "outs": [
+   {
+    "n": "out",
+    "t": "ledchoice"
+   }
+  ]
+ },
  "ledResistorPowerW": {
   "sym": "rm_circuits_led_resistor_power_w",
   "args": [
@@ -3863,6 +3894,41 @@ export const signatures = {
    {
     "n": "out",
     "t": "uncertain"
+   }
+  ]
+ },
+ "wireVoltageDrop": {
+  "sym": "rm_circuits_wire_voltage_drop",
+  "args": [
+   {
+    "n": "currentA",
+    "t": "f64"
+   },
+   {
+    "n": "lengthM",
+    "t": "f64"
+   },
+   {
+    "n": "areaMm2",
+    "t": "f64"
+   },
+   {
+    "n": "resistivityOhmM",
+    "t": "f64"
+   },
+   {
+    "n": "vSupply",
+    "t": "f64"
+   },
+   {
+    "n": "circuit",
+    "t": "i32"
+   }
+  ],
+  "outs": [
+   {
+    "n": "out",
+    "t": "wiredrop"
    }
   ]
  },
