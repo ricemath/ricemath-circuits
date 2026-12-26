@@ -1,5 +1,5 @@
 //! Tests of colour codes, number marks and wire gauges against `tools/oracle/color_wire.py`.
-#![allow(clippy::float_cmp)] // exact values are compared on purpose
+#![expect(clippy::float_cmp, reason = "exact values are compared on purpose")]
 use ricemath_circuits::*;
 
 const DATA: &str = include_str!("data/color_wire.tsv");

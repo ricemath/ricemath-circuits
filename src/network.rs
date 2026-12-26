@@ -1,4 +1,5 @@
 //! Ohm's law, series and parallel parts, dividers, the Wheatstone bridge and the delta and wye change.
+#![expect(clippy::indexing_slicing, reason = "numeric code with fixed-size and checked-length arrays")]
 
 use crate::propagate;
 use crate::{Error, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};

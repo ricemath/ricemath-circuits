@@ -1,5 +1,6 @@
 //! Tests of the LED, timer, amplifier, decibel, converter and battery functions against `tools/oracle/led_timer.py`.
-#![allow(clippy::type_complexity, clippy::too_many_lines)]
+#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
 
 use ricemath_circuits::*;
 

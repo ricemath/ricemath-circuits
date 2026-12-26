@@ -2,7 +2,7 @@
 //! `target/wasm-bits/native.tsv`. `wasm/js/test/replay.mjs` makes the same calls through the WebAssembly
 //! file and compares the bits as text, with no tolerance. Columns: file, row (line number), function,
 //! status (`ok` or `error`), and the bits of each output (16 hex digits per f64, `NaN` for a NaN).
-#![allow(clippy::too_many_lines)]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
 
 use ricemath_circuits::*;
 use std::fmt::Write as _;

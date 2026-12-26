@@ -293,7 +293,7 @@ type Plain = fn(f64, Series) -> Result<f64, Error>;
 
 /// The result is a step function: its derivative is 0 except at the steps. Near a step the standard deviation
 /// is `Unavailable`, unless the steps in two standard deviations total at most 1 % of the standard deviation.
-#[allow(clippy::trivially_copy_pass_by_ref)] // same slice form as the public `_propagate` functions
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "same slice form as the public propagate functions")]
 fn step_propagate(
     plain: Plain,
     values: &[f64; 1],

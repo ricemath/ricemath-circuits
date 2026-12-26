@@ -1,5 +1,6 @@
 //! Replays the fixtures of `tests/data` through the C exports and compares the bits with the Rust results.
-#![allow(clippy::too_many_lines, clippy::type_complexity)]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
+#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
 
 use capi::{RmCircuitsDetail, RmCircuitsMeasured, RmCircuitsUncertain};
 use core::ptr;

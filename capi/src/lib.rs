@@ -3,8 +3,9 @@
 //! Every export is `rm_circuits_<name>` and returns an `i32` status (see the `STATUS_*` constants). The header is
 //! `include/ricemath_circuits.h`, written by `tools/gen_capi.py` from this file. Unsafe code is only at the C
 //! boundary, and each use has a `// SAFETY:` comment.
-#![allow(clippy::missing_safety_doc, clippy::too_many_arguments)]
-#![allow(missing_docs)]
+#![expect(clippy::missing_safety_doc, reason = "safety rules are in the C header")]
+#![expect(clippy::too_many_arguments, reason = "mirrors the C interface")]
+#![expect(missing_docs, reason = "C interface items are documented in the header")]
 
 use core::slice;
 use ricemath_circuits as rc;

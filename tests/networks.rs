@@ -1,5 +1,5 @@
 //! Tests of the network, divider and best-pair functions against `tools/oracle/networks.py`.
-#![allow(clippy::many_single_char_names, clippy::cast_precision_loss)]
+#![expect(clippy::cast_precision_loss, reason = "small counts convert exactly")]
 
 use ricemath_circuits::*;
 
