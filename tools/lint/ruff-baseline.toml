@@ -22,4 +22,5 @@ extend = "ruff.toml"
 "tools/oracle/led_timer.py" = ["ANN001", "ANN201", "ANN202", "D103", "E501", "S311"]
 "tools/oracle/networks.py" = ["ANN001", "ANN201", "B007", "B010", "D103", "E501", "S307", "S311"]
 "tools/oracle/reactance.py" = ["ANN001", "ANN201", "D103", "E501", "E741", "S311"]
+"tools/oracle/whole_task.py" = ["ANN001", "ANN201", "ANN202", "D103", "E501", "E741", "PERF401", "S311"]
 "tools/validation_report.py" = ["ANN201", "D103", "PTH100", "PTH118", "PTH120", "PTH123", "S607"]
