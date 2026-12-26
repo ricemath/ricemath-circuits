@@ -2,15 +2,74 @@
 --  An input that breaks a rule raises Circuits_Error. The message is
 --  "invalid: `<argument>` <rule>": the kind, then the argument name.
 
+with Interfaces;
+
 package Ricemath_Circuits is
 
    Circuits_Error : exception;
 
    --  Smallest relative step that the library trusts when it compares reals.
-   Tolerance : constant Long_Float := Long_Float'Model_Epsilon;
+   Relative_Step : constant Long_Float := Long_Float'Model_Epsilon;
 
    type Real_Array is array (Positive range <>) of Long_Float;
    type Triple is array (1 .. 3) of Long_Float;
+
+   --  E series, colours, marks, exact fractions and uncertain numbers.
+   type Series_Kind is (E3, E6, E12, E24, E48, E96, E192);
+
+   type Color is
+     (Black, Brown, Red, Orange, Yellow, Green, Blue, Violet, Grey, White, Gold, Silver,
+      No_Band);
+   type Color_Array is array (Positive range <>) of Color;
+
+   type Resistor_Colors is record
+      Value             : Long_Float;
+      Tolerance_Percent : Long_Float;
+      Has_Temp_Coeff    : Boolean;
+      Temp_Coeff_Ppm    : Long_Float;
+   end record;
+
+   type Pair_Kind is (Single_Part, Series_Parts, Parallel_Parts);
+
+   type Resistor_Pair is record
+      Kind   : Pair_Kind;
+      First  : Long_Float;
+      Second : Long_Float;
+      Value  : Long_Float;
+   end record;
+
+   type Real_Pair is array (1 .. 2) of Long_Float;
+
+   type Count_Array is array (Positive range <>) of Interfaces.Unsigned_64;
+
+   type Fraction is record
+      Numerator   : Interfaces.Unsigned_64;
+      Denominator : Interfaces.Unsigned_64;
+   end record;
+
+   --  A value and its standard deviation (spec/uncertainty.md section 1). Std_Dev 0 is exact.
+   type Measured is record
+      Value   : Long_Float;
+      Std_Dev : Long_Float;
+   end record;
+
+   type Warning_Kind is (No_Warning, Near_Limit, Outside_Calibration);
+
+   type Uncertain is record
+      Value   : Long_Float;
+      Std_Dev : Long_Float;
+      Warning : Warning_Kind;
+   end record;
+
+   --  The result of a Propagate form with one output: the gradient has one entry for each input.
+   type Propagated (Count : Natural) is record
+      Output   : Uncertain;
+      Gradient : Real_Array (1 .. Count);
+   end record;
+
+   function Measure (Value, Std_Dev : Long_Float) return Measured;
+   function Exact (Value : Long_Float) return Measured;
+   function Tolerance (Value, Percent : Long_Float) return Measured;
 
    type Impedance is record
       Real      : Long_Float;
@@ -111,5 +170,43 @@ package Ricemath_Circuits is
    function Awg_From_Diameter_Mm (Diameter_Mm : Long_Float) return Long_Float;
    function Wire_Resistance
      (Length_M, Area_M2, Resistivity_Ohm_M : Long_Float) return Long_Float;
+
+   --  E series and standard parts
+   function E_Series_Values (Kind : Series_Kind) return Real_Array;
+   function E_Series_Below (Value : Long_Float; Kind : Series_Kind) return Long_Float;
+   function E_Series_Above (Value : Long_Float; Kind : Series_Kind) return Long_Float;
+   function Nearest_E_Series (Value : Long_Float; Kind : Series_Kind) return Long_Float;
+   function Is_E_Series (Value : Long_Float; Kind : Series_Kind) return Boolean;
+   function Series_Tolerance_Percent (Kind : Series_Kind) return Long_Float;
+   function Divider_Best_Pair
+     (Ratio : Long_Float; Kind : Series_Kind; Total_Min, Total_Max : Long_Float)
+      return Real_Pair;
+   function Resistor_Best_Pair (Value : Long_Float; Kind : Series_Kind) return Resistor_Pair;
+   function Rc_Pair_For_Cutoff
+     (Frequency_Hz : Long_Float; Kind : Series_Kind; C_Min_F, C_Max_F : Long_Float)
+      return Real_Pair;
+   function Timer_555_Parts
+     (Frequency_Hz, Duty : Long_Float; Kind : Series_Kind; C : Long_Float) return Real_Pair;
+
+   --  Colour codes and marks
+   function Resistor_From_Colors (Bands : Color_Array) return Resistor_Colors;
+   function Resistor_Color_Code
+     (Value, Tolerance_Percent : Long_Float; Bands : Positive) return Color_Array;
+   function Resistor_From_Mark (Text : String) return Long_Float;
+   function Capacitor_From_Mark (Text : String) return Long_Float;
+
+   --  Exact parallel value of whole numbers, as numerator over denominator
+   function Parallel_Exact (Values : Count_Array) return Fraction;
+
+   --  Uncertain forms of the E series functions
+   function E_Series_Below_U (Value : Measured; Kind : Series_Kind) return Uncertain;
+   function E_Series_Above_U (Value : Measured; Kind : Series_Kind) return Uncertain;
+   function Nearest_E_Series_U (Value : Measured; Kind : Series_Kind) return Uncertain;
+   function E_Series_Below_Propagate
+     (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated;
+   function E_Series_Above_Propagate
+     (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated;
+   function Nearest_E_Series_Propagate
+     (Values, Std_Devs : Real_Array; Kind : Series_Kind) return Propagated;
 
 end Ricemath_Circuits;
