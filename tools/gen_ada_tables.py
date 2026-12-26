@@ -95,6 +95,15 @@ def render_tables():
                 cells.append(cell)
         type_name = "Color_Ints" if kind == "int" else "Color_Reals"
         out.append(f"   {label} : constant {type_name} := [{', '.join(cells)}];")
+    tol_rows = [line.split("\t") for line in
+                (ROOT / "spec" / "e_series.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    tols = []
+    for r in tol_rows:
+        cell = r[2].strip() if len(r) > 2 else ""
+        tols.append("-1.0" if cell == "" else (cell if "." in cell else cell + ".0"))
+    out += ["", "   --  Tolerance in percent of E3, E6, ... E192 (spec/e_series.tsv); -1.0 when the table has none.",
+            f"   type Series_Reals is array (0 .. {len(tols) - 1}) of Long_Float;",
+            f"   Series_Tol : constant Series_Reals := [{', '.join(tols)}];"]
     out += ["", "end Ricemath_Tables;"]
     return "\n".join(out) + "\n"
 

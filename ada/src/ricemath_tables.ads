@@ -28,4 +28,8 @@ package Ricemath_Tables is
    Color_Tol : constant Color_Reals := [-1.0, 1.0, 2.0, -1.0, -1.0, 0.5, 0.25, 0.1, -1.0, -1.0, 5.0, 10.0, 20.0];
    Color_Temp_Coeff : constant Color_Reals := [-1.0, 100.0, 50.0, 15.0, 25.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0];
 
+   --  Tolerance in percent of E3, E6, ... E192 (spec/e_series.tsv); -1.0 when the table has none.
+   type Series_Reals is array (0 .. 6) of Long_Float;
+   Series_Tol : constant Series_Reals := [-1.0, 20.0, 10.0, 5.0, 2.0, 1.0, 0.5];
+
 end Ricemath_Tables;
