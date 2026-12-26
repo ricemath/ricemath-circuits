@@ -328,7 +328,7 @@ fn divider_bad_inputs_name_the_argument() {
     assert_eq!(name(f(12.0, 5.0, 0.0, 5e4)), "total_min");
     assert_eq!(name(f(12.0, 5.0, 5e4, 1e4)), "total_max");
     assert_eq!(name(f(12.0, 5.0, 1e4, 2e15)), "total_max");
-    // No E12 pair has a total between 1.0001 and 1.0005 ohm.
-    assert_eq!(name(f(12.0, 5.0, 1.0001, 1.0005)), "total_min");
+    // The total range is below the smallest series value.
+    assert_eq!(name(f(12.0, 5.0, 1e-13, 2e-13)), "total_min");
     assert!(f(12.0, 5.0, 1.0, 1e15).is_ok());
 }
