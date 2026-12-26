@@ -106,7 +106,7 @@ def main():
         dcases.append((vin, vin * g.uniform(0.05, 0.95), g.choice(list(SERIES)), tmin, tmin * g.uniform(1.5, 20)))
     for vin, vout, name, tmin, tmax in dcases:
         out = divider(vin, vout, name, tmin, tmax)
-        lines.append("\t".join(["divider", " ".join(fl(x) for x in (vin, vout, tmin, tmax)), str(SERIES[name]),
+        lines.append("\t".join(["divider_e", " ".join(fl(x) for x in (vin, vout, tmin, tmax)), str(SERIES[name]),
                                 " ".join(fl(x) for x in out)]))
     wcases = [((10, 25, 2.5, 1.7e-8, 230), 0), ((32, 60, 6, 1.8e-8, 400), 1)]
     for _ in range(40):

@@ -233,7 +233,7 @@ fn divider_fields(d: DividerChoice) -> [f64; 8] {
 
 #[test]
 fn divider_matches_oracle_and_direct_calls() {
-    let data = rows("divider");
+    let data = rows("divider_e");
     assert!(data.len() > 10);
     for r in data {
         let (i, s) = (&r[0], series(r[1][0]));
