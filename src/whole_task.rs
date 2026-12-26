@@ -120,7 +120,7 @@ pub fn led_resistor_from_e_series(
         });
     }
     let exact_ohm = led_resistor(v_supply, v_total, current_a)?;
-    let resistor_ohm = e_series_above(exact_ohm * (1.0 - 1e-12), series)?;
+    let resistor_ohm = e_series_above(exact_ohm * (1.0 - 1e-12), series)?; // exact-ok: tolerance for a series value, not a source number
     let drop = v_supply - v_total;
     let real_current_a = result_ok(drop / resistor_ohm)?;
     let resistor_power_w = result_ok(drop * real_current_a)?;
@@ -149,7 +149,7 @@ const WIRE_L: [Limit; 5] = [NOT_NEGATIVE, NOT_NEGATIVE, POSITIVE, POSITIVE, POSI
 
 fn wire_out(v: &[f64; 5], circuit: WireCircuit) -> Result<[f64; 5], Error> {
     let [i, l, a, rho, vs] = *v;
-    let r = wire_resistance(l, a * 1e-6, rho)?;
+    let r = wire_resistance(l, a * 1e-6, rho)?; // exact-ok: mm2 to m2 unit factor
     let drop = circuit.k() * i * r;
     if !drop.is_finite() || drop >= vs {
         return Err(Error::invalid(
@@ -174,7 +174,7 @@ fn wire_jac(v: &[f64; 5], circuit: WireCircuit) -> [[f64; 5]; 5] {
     let [i, l, a, rho, vs] = *v;
     let k = circuit.k();
     let m = circuit.loss_factor();
-    let area = a * 1e-6;
+    let area = a * 1e-6; // exact-ok: mm2 to m2 unit factor
     let r = rho * l / area;
     let dr = [0.0, rho / area * 1.0, -r / a, l / area, 0.0];
     let mut dd = [0.0; 5];
