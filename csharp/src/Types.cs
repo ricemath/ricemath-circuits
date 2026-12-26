@@ -127,6 +127,14 @@ public readonly record struct Uncertain(double Value, double StdDev, Uncertainty
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct Astable555(double TimeHighS, double TimeLowS, double PeriodS, double FrequencyHz, double Duty);
 
+/// <summary>The answer of LedResistorFromESeries.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LedResistorChoice(double ExactOhm, double ResistorOhm, double RealCurrentA, double ResistorPowerW, double LedPowerW, double SupplyPowerW, double Efficiency);
+
+/// <summary>The answer of WireVoltageDrop.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct WireVoltageDrop(double ResistanceOhm, double DropV, double DropPercent, double LoadVoltageV, double LossW);
+
 /// <summary>A complex impedance.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct Impedance(double Real, double Imag, double Magnitude, double PhaseRad);

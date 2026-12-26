@@ -131,6 +131,7 @@ Every function of the library is listed, with its `_u` and `_propagate` forms. F
 | `lc_resonance_hz_propagate` | `values, std_devs, correlation` | a named list: result: list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration"; gradient: a numeric vector |
 | `lc_resonance_hz_u` | `inductance_h, capacitance_f` | list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration" |
 | `led_resistor` | `v_supply, v_forward, current_a` | a number |
+| `led_resistor_from_e_series` | `v_supply, v_forward, current_a, leds_in_series, series` | c(exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency) |
 | `led_resistor_power_w` | `v_supply, v_forward, current_a` | a number |
 | `led_resistor_power_w_propagate` | `values, std_devs, correlation` | a named list: result: list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration"; gradient: a numeric vector |
 | `led_resistor_power_w_u` | `v_supply, v_forward, current_a` | list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration" |
@@ -253,6 +254,7 @@ Every function of the library is listed, with its `_u` and `_propagate` forms. F
 | `wire_resistance` | `length_m, area_m2, resistivity_ohm_m` | a number |
 | `wire_resistance_propagate` | `values, std_devs, correlation` | a named list: result: list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration"; gradient: a numeric vector |
 | `wire_resistance_u` | `length_m, area_m2, resistivity_ohm_m` | list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration" |
+| `wire_voltage_drop` | `current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit` | c(resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w) |
 | `wye_to_delta` | `r_a, r_b, r_c` | a numeric vector |
 | `wye_to_delta_propagate` | `values, std_devs, correlation` | a named list: result: a list of list(value, std_dev, warning); jacobian: a numeric vector |
 | `wye_to_delta_u` | `r_a, r_b, r_c` | a list of list(value, std_dev, warning) |

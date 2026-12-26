@@ -1360,6 +1360,22 @@ public static unsafe partial class Circuits
         return oOut;
     }
 
+    /// <summary>Calls rm_circuits_led_resistor_from_e_series. Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio.</summary>
+    public static LedResistorChoice LedResistorFromESeries(double vSupply, double vForward, double currentA, uint ledsInSeries, ESeries series)
+    {
+        LedResistorChoice oOut = default;
+        NativeDetail detail = default;
+        int status;
+        status = Native.LedResistorFromESeries(vSupply, vForward, currentA, ledsInSeries, (int)series, &oOut, &detail);
+
+        if (status != 0)
+        {
+            throw Loader.Error(status, in detail);
+        }
+
+        return oOut;
+    }
+
     /// <summary>Calls rm_circuits_led_resistor_power_w. Units: V, V, A -> W.</summary>
     public static double LedResistorPowerW(double vSupply, double vForward, double currentA)
     {
@@ -3998,6 +4014,22 @@ public static unsafe partial class Circuits
         NativeDetail detail = default;
         int status;
         status = Native.WireResistanceU(lengthM, areaM2, resistivityOhmM, &oOut, &detail);
+
+        if (status != 0)
+        {
+            throw Loader.Error(status, in detail);
+        }
+
+        return oOut;
+    }
+
+    /// <summary>Calls rm_circuits_wire_voltage_drop. Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.</summary>
+    public static WireVoltageDrop WireVoltageDrop(double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit)
+    {
+        WireVoltageDrop oOut = default;
+        NativeDetail detail = default;
+        int status;
+        status = Native.WireVoltageDrop(currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit, &oOut, &detail);
 
         if (status != 0)
         {

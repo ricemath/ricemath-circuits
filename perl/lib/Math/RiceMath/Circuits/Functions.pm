@@ -300,6 +300,10 @@ Like C<lc_resonance_hz>; each input is a pair C<[value, std_dev]>. Units: H, F -
 
 Calls C<led_resistor> of the library. Units: V, V, A -> ohm. Valid input: v_supply above v_forward; v_forward not negative; current_a above 0. Returns a number.
 
+=head2 led_resistor_from_e_series( $v_supply, $v_forward, $current_a, $leds_in_series, $series )
+
+Calls C<led_resistor_from_e_series> of the library. Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio. Valid input: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply. Returns [exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency].
+
 =head2 led_resistor_power_w( $v_supply, $v_forward, $current_a )
 
 Calls C<led_resistor_power_w> of the library. Units: V, V, A -> W. Valid input: as led_resistor. Returns a number.
@@ -787,6 +791,10 @@ Like C<wire_resistance>, with a list of values, a list of standard deviations an
 =head2 wire_resistance_u( $length_m, $area_m2, $resistivity_ohm_m )
 
 Like C<wire_resistance>; each input is a pair C<[value, std_dev]>. Units: m, m^2, ohm m -> ohm. Valid input: length and resistivity finite and not negative; area finite and above 0. Returns [value, std_dev, warning] (warning: none, near_limit or outside_calibration).
+
+=head2 wire_voltage_drop( $current_a, $length_m, $area_mm2, $resistivity_ohm_m, $v_supply, $circuit )
+
+Calls C<wire_voltage_drop> of the library. Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W. Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply. Returns [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w].
 
 =head2 wye_to_delta( $r_a, $r_b, $r_c )
 

@@ -264,6 +264,10 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int LedResistor(double vSupply, double vForward, double currentA, double* @out, NativeDetail* detail);
 
+    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_led_resistor_from_e_series")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int LedResistorFromESeries(double vSupply, double vForward, double currentA, uint ledsInSeries, int series, LedResistorChoice* @out, NativeDetail* detail);
+
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_led_resistor_power_w")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int LedResistorPowerW(double vSupply, double vForward, double currentA, double* @out, NativeDetail* detail);
@@ -751,6 +755,10 @@ internal static unsafe partial class Native
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_wire_resistance_u")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int WireResistanceU(Measured lengthM, Measured areaM2, Measured resistivityOhmM, Uncertain* @out, NativeDetail* detail);
+
+    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_wire_voltage_drop")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int WireVoltageDrop(double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit, WireVoltageDrop* @out, NativeDetail* detail);
 
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_wye_to_delta")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

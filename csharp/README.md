@@ -150,6 +150,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `LcResonanceHzPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `LcResonanceHz` with uncertainty. |
 | `LcResonanceHzU` | `Measured inductanceH, Measured capacitanceF` | `Uncertain` | Form of `LcResonanceHz` with uncertainty. |
 | `LedResistor` | `double vSupply, double vForward, double currentA` | `double` | (v_supply - v_forward) / current_a, in ohm. Example: `led_resistor(5.0, 2.0, 0.02)` is 150. `led_resistor_power_w(...)`: the heat in the resistor, in watt. Errors: `v_supply` not above `v_forward`, `current_a` not above 0. |
+| `LedResistorFromESeries` | `double vSupply, double vForward, double currentA, uint ledsInSeries, ESeries series` | `LedResistorChoice` | Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio. |
 | `LedResistorPowerW` | `double vSupply, double vForward, double currentA` | `double` | Units: V, V, A -> W. |
 | `LedResistorPowerWPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `LedResistorPowerW` with uncertainty. |
 | `LedResistorPowerWU` | `Measured vSupply, Measured vForward, Measured currentA` | `Uncertain` | Form of `LedResistorPowerW` with uncertainty. |
@@ -272,6 +273,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `WireResistance` | `double lengthM, double areaM2, double resistivityOhmM` | `double` | rho L / A, the resistivity is an argument. |
 | `WireResistancePropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `WireResistance` with uncertainty. |
 | `WireResistanceU` | `Measured lengthM, Measured areaM2, Measured resistivityOhmM` | `Uncertain` | Form of `WireResistance` with uncertainty. |
+| `WireVoltageDrop` | `double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit` | `WireVoltageDrop` | Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W. |
 | `WyeToDelta` | `double rA, double rB, double rC` | `double[]` | Units: ohm x3 -> ohm x3. |
 | `WyeToDeltaPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain[] Result, double[] Jacobian)` | Form of `WyeToDelta` with uncertainty. |
 | `WyeToDeltaU` | `Measured rA, Measured rB, Measured rC` | `Uncertain[]` | Form of `WyeToDelta` with uncertainty. |

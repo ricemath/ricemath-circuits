@@ -7,6 +7,7 @@ module ricemath_circuits
 
   public :: CIRCUITS_OK, CIRCUITS_INVALID, CIRCUITS_LENGTH, CIRCUITS_OVERFLOW, CIRCUITS_NULL, CIRCUITS_INTERNAL
   public :: circuits_detail_t, circuits_measured_t, circuits_uncertain_t, circuits_astable555_t
+  public :: circuits_led_resistor_choice_t, circuits_wire_voltage_drop_t
   public :: circuits_impedance_t, circuits_pair_t, circuits_resistor_colors_t
 
   integer(c_int32_t), parameter :: CIRCUITS_OK = 0, CIRCUITS_INVALID = 1, CIRCUITS_LENGTH = 2, &
@@ -26,6 +27,12 @@ module ricemath_circuits
   end type
   type, bind(C) :: circuits_astable555_t
     real(c_double) :: time_high_s, time_low_s, period_s, frequency_hz, duty
+  end type
+  type, bind(C) :: circuits_led_resistor_choice_t
+    real(c_double) :: exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency
+  end type
+  type, bind(C) :: circuits_wire_voltage_drop_t
+    real(c_double) :: resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w
   end type
   type, bind(C) :: circuits_impedance_t
     real(c_double) :: real_part, imag, magnitude, phase_rad
@@ -690,6 +697,19 @@ module ricemath_circuits
       real(c_double), value :: v_forward
       real(c_double), value :: current_a
       real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function rm_circuits_led_resistor_from_e_series(v_supply, v_forward, current_a, leds_in_series, &
+      series, out, detail) &
+      bind(C, name="rm_circuits_led_resistor_from_e_series") result(status)
+      import
+      real(c_double), value :: v_supply
+      real(c_double), value :: v_forward
+      real(c_double), value :: current_a
+      integer(c_int32_t), value :: leds_in_series
+      integer(c_int32_t), value :: series
+      type(circuits_led_resistor_choice_t), intent(out) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
@@ -1999,6 +2019,20 @@ module ricemath_circuits
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
+    function rm_circuits_wire_voltage_drop(current_a, length_m, area_mm2, resistivity_ohm_m, &
+      v_supply, circuit, out, detail) &
+      bind(C, name="rm_circuits_wire_voltage_drop") result(status)
+      import
+      real(c_double), value :: current_a
+      real(c_double), value :: length_m
+      real(c_double), value :: area_mm2
+      real(c_double), value :: resistivity_ohm_m
+      real(c_double), value :: v_supply
+      integer(c_int32_t), value :: circuit
+      type(circuits_wire_voltage_drop_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
     function rm_circuits_wye_to_delta(r_a, r_b, r_c, out, &
       detail) &
       bind(C, name="rm_circuits_wye_to_delta") result(status)
@@ -2066,67 +2100,68 @@ module ricemath_circuits
   public :: rm_circuits_inductor_energy_j_u, rm_circuits_is_e_series
   public :: rm_circuits_lc_resonance_hz, rm_circuits_lc_resonance_hz_propagate
   public :: rm_circuits_lc_resonance_hz_u, rm_circuits_led_resistor
-  public :: rm_circuits_led_resistor_power_w, rm_circuits_led_resistor_power_w_propagate
-  public :: rm_circuits_led_resistor_power_w_u, rm_circuits_led_resistor_propagate
-  public :: rm_circuits_led_resistor_u, rm_circuits_nearest_e_series
-  public :: rm_circuits_nearest_e_series_propagate, rm_circuits_nearest_e_series_u
-  public :: rm_circuits_ohms_law_current, rm_circuits_ohms_law_current_propagate
-  public :: rm_circuits_ohms_law_current_u, rm_circuits_ohms_law_resistance
-  public :: rm_circuits_ohms_law_resistance_propagate, rm_circuits_ohms_law_resistance_u
-  public :: rm_circuits_ohms_law_voltage, rm_circuits_ohms_law_voltage_propagate
-  public :: rm_circuits_ohms_law_voltage_u, rm_circuits_opamp_bandwidth_hz
-  public :: rm_circuits_opamp_bandwidth_hz_propagate, rm_circuits_opamp_bandwidth_hz_u
-  public :: rm_circuits_opamp_gain_inverting, rm_circuits_opamp_gain_inverting_propagate
-  public :: rm_circuits_opamp_gain_inverting_u, rm_circuits_opamp_gain_noninverting
-  public :: rm_circuits_opamp_gain_noninverting_propagate, rm_circuits_opamp_gain_noninverting_u
-  public :: rm_circuits_opamp_output_difference, rm_circuits_opamp_output_difference_propagate
-  public :: rm_circuits_opamp_output_difference_u, rm_circuits_parallel
-  public :: rm_circuits_parallel_exact, rm_circuits_parallel_u
-  public :: rm_circuits_power_from_current, rm_circuits_power_from_current_propagate
-  public :: rm_circuits_power_from_current_u, rm_circuits_power_from_voltage
-  public :: rm_circuits_power_from_voltage_propagate, rm_circuits_power_from_voltage_u
-  public :: rm_circuits_power_ratio_from_db, rm_circuits_power_ratio_from_db_propagate
-  public :: rm_circuits_power_ratio_from_db_u, rm_circuits_quality_factor_parallel
-  public :: rm_circuits_quality_factor_parallel_propagate, rm_circuits_quality_factor_parallel_u
-  public :: rm_circuits_quality_factor_series, rm_circuits_quality_factor_series_propagate
-  public :: rm_circuits_quality_factor_series_u, rm_circuits_rc_charge_voltage
-  public :: rm_circuits_rc_charge_voltage_propagate, rm_circuits_rc_charge_voltage_u
-  public :: rm_circuits_rc_cutoff_hz, rm_circuits_rc_cutoff_hz_propagate
-  public :: rm_circuits_rc_cutoff_hz_u, rm_circuits_rc_discharge_voltage
-  public :: rm_circuits_rc_discharge_voltage_propagate, rm_circuits_rc_discharge_voltage_u
-  public :: rm_circuits_rc_highpass_gain, rm_circuits_rc_highpass_gain_propagate
-  public :: rm_circuits_rc_highpass_gain_u, rm_circuits_rc_highpass_phase_rad
-  public :: rm_circuits_rc_highpass_phase_rad_propagate, rm_circuits_rc_highpass_phase_rad_u
-  public :: rm_circuits_rc_lowpass_gain, rm_circuits_rc_lowpass_gain_propagate
-  public :: rm_circuits_rc_lowpass_gain_u, rm_circuits_rc_lowpass_phase_rad
-  public :: rm_circuits_rc_lowpass_phase_rad_propagate, rm_circuits_rc_lowpass_phase_rad_u
-  public :: rm_circuits_rc_pair_for_cutoff, rm_circuits_rc_time_constant
-  public :: rm_circuits_rc_time_constant_propagate, rm_circuits_rc_time_constant_u
-  public :: rm_circuits_rc_time_to_voltage, rm_circuits_rc_time_to_voltage_propagate
-  public :: rm_circuits_rc_time_to_voltage_u, rm_circuits_reactance_capacitor
-  public :: rm_circuits_reactance_capacitor_propagate, rm_circuits_reactance_capacitor_u
-  public :: rm_circuits_reactance_inductor, rm_circuits_reactance_inductor_propagate
-  public :: rm_circuits_reactance_inductor_u, rm_circuits_resistor_best_pair
-  public :: rm_circuits_resistor_color_code, rm_circuits_resistor_color_code_propagate
-  public :: rm_circuits_resistor_color_code_u, rm_circuits_resistor_from_colors
-  public :: rm_circuits_resistor_from_mark, rm_circuits_rl_cutoff_hz
-  public :: rm_circuits_rl_cutoff_hz_propagate, rm_circuits_rl_cutoff_hz_u
-  public :: rm_circuits_rl_time_constant, rm_circuits_rl_time_constant_propagate
-  public :: rm_circuits_rl_time_constant_u, rm_circuits_series
-  public :: rm_circuits_series_tolerance_percent, rm_circuits_series_u
-  public :: rm_circuits_timer_555_astable, rm_circuits_timer_555_astable_propagate
-  public :: rm_circuits_timer_555_astable_u, rm_circuits_timer_555_monostable
-  public :: rm_circuits_timer_555_monostable_propagate, rm_circuits_timer_555_monostable_u
-  public :: rm_circuits_timer_555_parts, rm_circuits_tolerance
-  public :: rm_circuits_voltage_divider, rm_circuits_voltage_divider_loaded
-  public :: rm_circuits_voltage_divider_loaded_propagate, rm_circuits_voltage_divider_loaded_u
-  public :: rm_circuits_voltage_divider_propagate, rm_circuits_voltage_divider_u
-  public :: rm_circuits_watt_from_dbm, rm_circuits_watt_from_dbm_propagate
-  public :: rm_circuits_watt_from_dbm_u, rm_circuits_wheatstone_unknown
-  public :: rm_circuits_wheatstone_unknown_propagate, rm_circuits_wheatstone_unknown_u
-  public :: rm_circuits_wheatstone_voltage, rm_circuits_wheatstone_voltage_propagate
-  public :: rm_circuits_wheatstone_voltage_u, rm_circuits_wire_resistance
-  public :: rm_circuits_wire_resistance_propagate, rm_circuits_wire_resistance_u
+  public :: rm_circuits_led_resistor_from_e_series, rm_circuits_led_resistor_power_w
+  public :: rm_circuits_led_resistor_power_w_propagate, rm_circuits_led_resistor_power_w_u
+  public :: rm_circuits_led_resistor_propagate, rm_circuits_led_resistor_u
+  public :: rm_circuits_nearest_e_series, rm_circuits_nearest_e_series_propagate
+  public :: rm_circuits_nearest_e_series_u, rm_circuits_ohms_law_current
+  public :: rm_circuits_ohms_law_current_propagate, rm_circuits_ohms_law_current_u
+  public :: rm_circuits_ohms_law_resistance, rm_circuits_ohms_law_resistance_propagate
+  public :: rm_circuits_ohms_law_resistance_u, rm_circuits_ohms_law_voltage
+  public :: rm_circuits_ohms_law_voltage_propagate, rm_circuits_ohms_law_voltage_u
+  public :: rm_circuits_opamp_bandwidth_hz, rm_circuits_opamp_bandwidth_hz_propagate
+  public :: rm_circuits_opamp_bandwidth_hz_u, rm_circuits_opamp_gain_inverting
+  public :: rm_circuits_opamp_gain_inverting_propagate, rm_circuits_opamp_gain_inverting_u
+  public :: rm_circuits_opamp_gain_noninverting, rm_circuits_opamp_gain_noninverting_propagate
+  public :: rm_circuits_opamp_gain_noninverting_u, rm_circuits_opamp_output_difference
+  public :: rm_circuits_opamp_output_difference_propagate, rm_circuits_opamp_output_difference_u
+  public :: rm_circuits_parallel, rm_circuits_parallel_exact
+  public :: rm_circuits_parallel_u, rm_circuits_power_from_current
+  public :: rm_circuits_power_from_current_propagate, rm_circuits_power_from_current_u
+  public :: rm_circuits_power_from_voltage, rm_circuits_power_from_voltage_propagate
+  public :: rm_circuits_power_from_voltage_u, rm_circuits_power_ratio_from_db
+  public :: rm_circuits_power_ratio_from_db_propagate, rm_circuits_power_ratio_from_db_u
+  public :: rm_circuits_quality_factor_parallel, rm_circuits_quality_factor_parallel_propagate
+  public :: rm_circuits_quality_factor_parallel_u, rm_circuits_quality_factor_series
+  public :: rm_circuits_quality_factor_series_propagate, rm_circuits_quality_factor_series_u
+  public :: rm_circuits_rc_charge_voltage, rm_circuits_rc_charge_voltage_propagate
+  public :: rm_circuits_rc_charge_voltage_u, rm_circuits_rc_cutoff_hz
+  public :: rm_circuits_rc_cutoff_hz_propagate, rm_circuits_rc_cutoff_hz_u
+  public :: rm_circuits_rc_discharge_voltage, rm_circuits_rc_discharge_voltage_propagate
+  public :: rm_circuits_rc_discharge_voltage_u, rm_circuits_rc_highpass_gain
+  public :: rm_circuits_rc_highpass_gain_propagate, rm_circuits_rc_highpass_gain_u
+  public :: rm_circuits_rc_highpass_phase_rad, rm_circuits_rc_highpass_phase_rad_propagate
+  public :: rm_circuits_rc_highpass_phase_rad_u, rm_circuits_rc_lowpass_gain
+  public :: rm_circuits_rc_lowpass_gain_propagate, rm_circuits_rc_lowpass_gain_u
+  public :: rm_circuits_rc_lowpass_phase_rad, rm_circuits_rc_lowpass_phase_rad_propagate
+  public :: rm_circuits_rc_lowpass_phase_rad_u, rm_circuits_rc_pair_for_cutoff
+  public :: rm_circuits_rc_time_constant, rm_circuits_rc_time_constant_propagate
+  public :: rm_circuits_rc_time_constant_u, rm_circuits_rc_time_to_voltage
+  public :: rm_circuits_rc_time_to_voltage_propagate, rm_circuits_rc_time_to_voltage_u
+  public :: rm_circuits_reactance_capacitor, rm_circuits_reactance_capacitor_propagate
+  public :: rm_circuits_reactance_capacitor_u, rm_circuits_reactance_inductor
+  public :: rm_circuits_reactance_inductor_propagate, rm_circuits_reactance_inductor_u
+  public :: rm_circuits_resistor_best_pair, rm_circuits_resistor_color_code
+  public :: rm_circuits_resistor_color_code_propagate, rm_circuits_resistor_color_code_u
+  public :: rm_circuits_resistor_from_colors, rm_circuits_resistor_from_mark
+  public :: rm_circuits_rl_cutoff_hz, rm_circuits_rl_cutoff_hz_propagate
+  public :: rm_circuits_rl_cutoff_hz_u, rm_circuits_rl_time_constant
+  public :: rm_circuits_rl_time_constant_propagate, rm_circuits_rl_time_constant_u
+  public :: rm_circuits_series, rm_circuits_series_tolerance_percent
+  public :: rm_circuits_series_u, rm_circuits_timer_555_astable
+  public :: rm_circuits_timer_555_astable_propagate, rm_circuits_timer_555_astable_u
+  public :: rm_circuits_timer_555_monostable, rm_circuits_timer_555_monostable_propagate
+  public :: rm_circuits_timer_555_monostable_u, rm_circuits_timer_555_parts
+  public :: rm_circuits_tolerance, rm_circuits_voltage_divider
+  public :: rm_circuits_voltage_divider_loaded, rm_circuits_voltage_divider_loaded_propagate
+  public :: rm_circuits_voltage_divider_loaded_u, rm_circuits_voltage_divider_propagate
+  public :: rm_circuits_voltage_divider_u, rm_circuits_watt_from_dbm
+  public :: rm_circuits_watt_from_dbm_propagate, rm_circuits_watt_from_dbm_u
+  public :: rm_circuits_wheatstone_unknown, rm_circuits_wheatstone_unknown_propagate
+  public :: rm_circuits_wheatstone_unknown_u, rm_circuits_wheatstone_voltage
+  public :: rm_circuits_wheatstone_voltage_propagate, rm_circuits_wheatstone_voltage_u
+  public :: rm_circuits_wire_resistance, rm_circuits_wire_resistance_propagate
+  public :: rm_circuits_wire_resistance_u, rm_circuits_wire_voltage_drop
   public :: rm_circuits_wye_to_delta, rm_circuits_wye_to_delta_propagate
   public :: rm_circuits_wye_to_delta_u, circuits_amplitude_ratio_from_db
   public :: circuits_awg_from_diameter_mm, circuits_bandwidth_hz
