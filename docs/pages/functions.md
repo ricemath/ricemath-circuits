@@ -62,10 +62,6 @@ comment has a tested example.
 
 - `Color::digit` (definition): no work; [method](../methods/color.md#colordigit).
 - `Color::from_digit` (definition): no work; [method](../methods/color.md#colorfrom_digit).
-- `Measured::exact` (definition): no work; [method](../methods/uncertain.md#measuredexact).
-- `Measured::new` (definition): no work; [method](../methods/uncertain.md#measurednew).
-- `Measured::std_dev` (definition): no work; [method](../methods/uncertain.md#measuredstd_dev).
-- `Measured::value` (definition): no work; [method](../methods/uncertain.md#measuredvalue).
 - `adc_code` (definition): no work; [method](../methods/led_timer.md#adc_code).
 - `adc_voltage` (definition): no work; [method](../methods/led_timer.md#adc_voltage).
 - `adc_voltage_propagate`: same as `adc_voltage`.
