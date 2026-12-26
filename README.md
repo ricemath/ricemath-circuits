@@ -47,7 +47,7 @@ Most functions come in three forms: `name` gives a number, `name_u` takes number
 - Sources and methods: see [docs/pages/bibliography.md](docs/pages/bibliography.md).
 
 <!-- bibliography:start -->
-Sources: 144 of 163 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+Sources: 147 of 166 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Licence

@@ -1,0 +1,7 @@
+name: led_resistor_from_e_series
+signature: pub fn led_resistor_from_e_series(v_supply: f64, v_forward: f64, current_a: f64, leds_in_series: u32, series: Series) -> Result<LedResistorChoice, Error>
+forms: [led_resistor_from_e_series]
+units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio
+valid_range: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply
+errors: Error::Invalid naming the argument (v_forward or leds_in_series when the supply voltage is too low)
+example: docs/pages/functions.md

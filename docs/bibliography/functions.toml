@@ -734,3 +734,17 @@ of = "wire_resistance"
 ["wire_resistance_propagate"]
 kind = "same-as"
 of = "wire_resistance"
+
+["led_resistor_from_e_series"]
+kind = "derived"
+method = "docs/methods/whole_task.md#led_resistor_from_e_series"
+refs = []
+
+["wire_voltage_drop"]
+kind = "derived"
+method = "docs/methods/whole_task.md#wire_voltage_drop"
+refs = []
+
+["wire_voltage_drop_u"]
+kind = "same-as"
+of = "wire_voltage_drop"

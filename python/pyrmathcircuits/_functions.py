@@ -1044,6 +1044,9 @@ def led_resistor(v_supply: float, v_forward: float, current_a: float) -> float:
 def led_resistor_from_e_series(v_supply: float, v_forward: float, current_a: float, leds_in_series: int, series: str) -> list[float]:
     """Calls `led_resistor_from_e_series` of the Rust crate.
 
+    Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio.
+    Valid input: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply.
+
     Returns: [exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency].
     Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
     CircuitsOverflowError (also an OverflowError) when a number does not fit.
@@ -3077,6 +3080,9 @@ def wire_resistance_u(length_m: tuple[float, float], area_m2: tuple[float, float
 
 def wire_voltage_drop(current_a: float, length_m: float, area_mm2: float, resistivity_ohm_m: float, v_supply: float, circuit: int) -> list[float]:
     """Calls `wire_voltage_drop` of the Rust crate.
+
+    Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+    Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
 
     Returns: [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w].
     Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
