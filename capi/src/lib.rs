@@ -81,7 +81,7 @@ pub struct RmCircuitsLedResistorChoice {
 
 /// The answer of `divider_from_e_series`.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsDividerChoice {
     pub r_top: f64,
     pub r_bottom: f64,
