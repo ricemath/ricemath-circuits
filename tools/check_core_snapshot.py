@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the copy of the shared number crate against its SNAPSHOT file.
 
 Each `file <sha256> <path>` line must match a regular file. A missing, extra, changed or linked
@@ -75,7 +74,7 @@ def self_test(folder):
     folder = Path(folder)
     base = Path("target") / "core_snapshot_selftest"
     shutil.rmtree(base, ignore_errors=True)
-    first = sorted(p.name for p in (folder / "src").iterdir())[0]
+    first = min(p.name for p in (folder / "src").iterdir())
     ok = not check(folder)
     for name in ("changed", "extra", "missing", "linked"):
         copy = base / name
