@@ -175,7 +175,8 @@ echo "== Python package: generated files, ruff, mypy, tests"
 python3 -I tools/gen_python.py --check
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
-if command -v mypy >/dev/null 2>&1; then mypy --strict python/pyrmathcircuits; fi
+command -v mypy >/dev/null 2>&1 || { echo "gate: mypy is not installed; install it and run again" >&2; exit 1; }
+mypy --strict python/pyrmathcircuits
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
 echo "== Java binding: generated files, javac, tests, javadoc"
 python3 -I java/gen/gen_java.py --check
