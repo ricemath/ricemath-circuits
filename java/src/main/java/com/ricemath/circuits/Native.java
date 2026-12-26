@@ -313,6 +313,7 @@ final class Native {
                     case 'U' -> size = 24;
                     case 'A', 'W' -> size = 40;
                     case 'L' -> size = 56;
+                    case 'Q' -> size = 64;
                     case 'I' -> size = 32;
                     case 'P', 'R' -> size = 32;
                     case 'V' -> {
@@ -366,6 +367,9 @@ final class Native {
                     case 'L' -> result[i] = new LedResistorChoice(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
                             s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32),
                             s.get(ValueLayout.JAVA_DOUBLE, 40), s.get(ValueLayout.JAVA_DOUBLE, 48));
+                    case 'Q' -> result[i] = new DividerChoice(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
+                            s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32),
+                            s.get(ValueLayout.JAVA_DOUBLE, 40), s.get(ValueLayout.JAVA_DOUBLE, 48), s.get(ValueLayout.JAVA_DOUBLE, 56));
                     case 'W' -> result[i] = new WireVoltageDrop(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
                             s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32));
                     case 'I' -> result[i] = new Impedance(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),

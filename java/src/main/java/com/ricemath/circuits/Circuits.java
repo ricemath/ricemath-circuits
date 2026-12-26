@@ -658,7 +658,7 @@ public final class Circuits {
      * @throws CircuitsException when the library rejects an input
      */
     public static DividerChoice dividerFromESeries(double vIn, double vOut, ESeries series, double totalMin, double totalMax) {
-        Object[] outs = Native.call("divider_from_e_series", "d:vIn d:vOut s:series d:totalMin d:totalMax", "D", new Object[] {vIn, vOut, series, totalMin, totalMax});
+        Object[] outs = Native.call("divider_from_e_series", "d:vIn d:vOut s:series d:totalMin d:totalMax", "Q", new Object[] {vIn, vOut, series, totalMin, totalMax});
         return (DividerChoice) outs[0];
     }
 

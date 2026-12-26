@@ -26,9 +26,9 @@ IN_JAVA = {"d": "double", "i": "int", "u": "long", "z": "int", "s": "ESeries", "
 ARRAY = {"double": "D", "uint64_t": "U", "int32_t": "C", "rm_circuits_measured_t": "M", "uint8_t": "T"}
 SCALAR = {"double": "d", "int32_t": "i", "uint32_t": "u", "size_t": "z", "rm_circuits_measured_t": "m"}
 OUT_CODE = {"f64": "d", "u32": "u", "i32": "i", "u64": "l", "bool": "b", "measured": "m", "uncertain": "U",
-            "astable": "A", "ledchoice": "L", "wiredrop": "W", "dividerchoice": "D", "impedance": "I", "pair": "P", "rcolors": "R", "u16s": "H"}
+            "astable": "A", "ledchoice": "L", "wiredrop": "W", "dividerchoice": "Q", "impedance": "I", "pair": "P", "rcolors": "R", "u16s": "H"}
 OUT_JAVA = {"d": "double", "u": "long", "i": "int", "l": "long", "b": "boolean", "m": "Measured", "U": "Uncertain",
-            "A": "Astable555", "L": "LedResistorChoice", "W": "WireVoltageDrop", "D": "DividerChoice", "I": "Impedance", "P": "ResistorPair", "R": "ResistorColors", "V": "Uncertain[]",
+            "A": "Astable555", "L": "LedResistorChoice", "W": "WireVoltageDrop", "Q": "DividerChoice", "I": "Impedance", "P": "ResistorPair", "R": "ResistorColors", "V": "Uncertain[]",
             "F": "double[]", "C": "Color[]", "H": "int[]"}
 OUT_DOC = {"double": "the result", "long": "the result (an unsigned number for the exact forms)", "int": "the result",
            "boolean": "true or false", "Measured": "the value and its standard deviation",

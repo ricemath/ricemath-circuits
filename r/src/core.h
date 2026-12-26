@@ -32,6 +32,7 @@ SEXP rm_out_uncertain(const rm_circuits_uncertain_t *v);
 SEXP rm_out_uncertains(const rm_circuits_uncertain_t *v, size_t n);
 SEXP rm_out_astable(const rm_circuits_astable555_t *v);
 SEXP rm_out_ledchoice(const rm_circuits_led_resistor_choice_t *v);
+SEXP rm_out_dividerchoice(const rm_circuits_divider_choice_t *v);
 SEXP rm_out_wiredrop(const rm_circuits_wire_voltage_drop_t *v);
 SEXP rm_out_impedance(const rm_circuits_impedance_t *v);
 SEXP rm_out_pair(const rm_circuits_pair_t *v);
