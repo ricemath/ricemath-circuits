@@ -160,10 +160,28 @@ sqrt(sum g_i g_j u_i u_j r_ij). Units are as the plain function. A function with
 - `RcPairForCutoff(frequencyHz, series, cMinF, cMaxF)`: gives an `RcPair{R, C}` in ohm and farad: the resistor and the capacitor of the E series (a name from "E3" to "E192") with the smallest relative error of the cutoff 1 / (2 pi R C) and C from cMinF to cMaxF; an equal error takes the smaller C, then the smaller R. Errors: `frequency_hz` or `c_min_f` not above 0, `c_max_f` below `c_min_f` or above 1e15, an unknown `series`, and `c_min_f` (kind empty) when no series value is in range. No `U` or `Propagate` form (a step function).
 - `Tolerance(value, percent)`: gives a part with a tolerance as a Measured: std_dev = percent / 100 |value| / sqrt(3) (uniform distribution, JCGM 100:2008 clause 4.3.7).
 
+### E series, best pairs, colour codes and marks
+
+A series name is "E3", "E6", "E12", "E24", "E48", "E96" or "E192". The error of a bad name has kind empty and `series` as the argument. The tables come from spec/e_series.tsv and spec/color_codes.tsv. A `U` or `Propagate` form of a step function gives the standard deviation 0 and the gradient 0; it fails with kind `ErrUnavailable` when the value is within 2 standard deviations of a step.
+
+- `ESeriesValues(series)`: gives the digits of the series, from 100 up (the mantissa times 100; 470 is 4.7).
+- `ESeriesBelow(value, series)`: gives the largest series value at most `value` (any unit, from 1e-12 to 1e15). Errors: `value` (kind `ErrNotFinite` or `ErrOutOfRange`). Forms: `ESeriesBelowU(value Measured, series)`, `ESeriesBelowPropagate(values, stdDevs, correlation, series)`.
+- `ESeriesAbove(value, series)`: gives the smallest series value at least `value`. Same range and errors. Forms: `ESeriesAboveU(value Measured, series)`, `ESeriesAbovePropagate(values, stdDevs, correlation, series)`.
+- `NearestESeries(value, series)`: gives the series value nearest to `value` by ratio; a tie gives the lower value. Same range and errors. Forms: `NearestESeriesU(value Measured, series)`, `NearestESeriesPropagate(values, stdDevs, correlation, series)`.
+- `IsESeries(value, series)`: gives true when `value` is a series value in some decade from 1e-12 to 1e15; false for any other input, with no error.
+- `SeriesTolerancePercent(series)`: gives the usual tolerance in percent (E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5). Errors: `series`; E3 has kind `ErrNoValue`, because no free source gives its tolerance.
+- `DividerBestPair(ratio, series, totalMin, totalMax)`: gives `top` and `bottom` in ohm: the pair of series values with bottom / (top + bottom) nearest to `ratio` (above 0, below 1) and the total from `totalMin` to `totalMax`. An equal error takes the smaller total, then the smaller top. Errors: `ratio`, `total_min`, `total_max`, `series`, and `total_min` (kind empty) when no pair has a total in range.
+- `ResistorBestPair(value, series)`: gives a `ResistorPair{Kind, First, Second, Value}` in ohm: one part (`PairSingle`), two in series or two in parallel with the value nearest to `value` (from 1e-12 to 1e15) by ratio. An equal error takes the kind in that order, then the smaller parts. Errors: `value`, `series`.
+- `ResistorFromColors(bands)`: gives a `ResistorColors{Value, TolerancePercent, HasTempCoeff, TempCoeffPpm}` for 3, 4, 5 or 6 `Color` bands: value in ohm, tolerance in percent (20 when there is no tolerance band) and the temperature coefficient in ppm per kelvin (6 bands). Errors: `bands`; kind `ErrNoValue` for a temperature colour with no value in the table.
+- `ResistorColorCode(value, tolerancePercent, bands)`: gives the `[]Color` of 3, 4 or 5 bands of a resistor of exactly `value` ohm (from 0.1 to 1e12) with a tolerance of 0.1, 0.25, 0.5, 1, 2, 5, 10 or 20 percent (20 for 3 bands). Errors: `bands`, `value`, `tolerance_percent`. Forms: `ResistorColorCodeU(value Measured, tolerancePercent, bands)` and `ResistorColorCodePropagate(values, stdDevs, correlation, tolerancePercent, bands)`; each gives the colours as a last result.
+- `ResistorFromMark(text)`: gives ohm from a mark of 3 or 4 characters: `472`, `4702`, `4R7`, `4K7`, `4M7`. Errors: `text`.
+- `CapacitorFromMark(text)`: gives picofarad from a mark of 1 to 4 characters: `47`, `104`, `4n7`, `4p7`, `4u7`. Errors: `text`.
+
 ## Release notes
 
 - First release: the functions above, the error type and its kinds.
 - Added: network, reactance and uncertain-number functions with their `U` and `Propagate` forms.
+- Added: E series, best pairs, colour codes and marks.
 
 ## Functions that this package does not have yet
 
@@ -190,7 +208,6 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `battery_life_h_u`: not ported yet; planned for a later release
 - `capacitor_energy_j_propagate`: not ported yet; planned for a later release
 - `capacitor_energy_j_u`: not ported yet; planned for a later release
-- `capacitor_from_mark`: not ported yet; planned for a later release
 - `capacitors_parallel_u`: not ported yet; planned for a later release
 - `capacitors_series_u`: not ported yet; planned for a later release
 - `current_divider_propagate`: not ported yet; planned for a later release
@@ -204,18 +221,9 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `dbm_from_watt`: not ported yet; planned for a later release
 - `dbm_from_watt_propagate`: not ported yet; planned for a later release
 - `dbm_from_watt_u`: not ported yet; planned for a later release
-- `divider_best_pair`: not ported yet; planned for a later release
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `e_series_above`: not ported yet; planned for a later release
-- `e_series_above_propagate`: not ported yet; planned for a later release
-- `e_series_above_u`: not ported yet; planned for a later release
-- `e_series_below`: not ported yet; planned for a later release
-- `e_series_below_propagate`: not ported yet; planned for a later release
-- `e_series_below_u`: not ported yet; planned for a later release
-- `e_series_values`: not ported yet; planned for a later release
 - `inductor_energy_j_propagate`: not ported yet; planned for a later release
 - `inductor_energy_j_u`: not ported yet; planned for a later release
-- `is_e_series`: not ported yet; planned for a later release
 - `lc_resonance_hz_propagate`: not ported yet; planned for a later release
 - `lc_resonance_hz_u`: not ported yet; planned for a later release
 - `led_resistor`: not ported yet; planned for a later release
@@ -225,9 +233,6 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `led_resistor_power_w_u`: not ported yet; planned for a later release
 - `led_resistor_propagate`: not ported yet; planned for a later release
 - `led_resistor_u`: not ported yet; planned for a later release
-- `nearest_e_series`: not ported yet; planned for a later release
-- `nearest_e_series_propagate`: not ported yet; planned for a later release
-- `nearest_e_series_u`: not ported yet; planned for a later release
 - `opamp_bandwidth_hz`: not ported yet; planned for a later release
 - `opamp_bandwidth_hz_propagate`: not ported yet; planned for a later release
 - `opamp_bandwidth_hz_u`: not ported yet; planned for a later release
@@ -258,15 +263,8 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `rc_lowpass_gain_u`: not ported yet; planned for a later release
 - `rc_lowpass_phase_rad_propagate`: not ported yet; planned for a later release
 - `rc_lowpass_phase_rad_u`: not ported yet; planned for a later release
-- `resistor_best_pair`: not ported yet; planned for a later release
-- `resistor_color_code`: not ported yet; planned for a later release
-- `resistor_color_code_propagate`: not ported yet; planned for a later release
-- `resistor_color_code_u`: not ported yet; planned for a later release
-- `resistor_from_colors`: not ported yet; planned for a later release
-- `resistor_from_mark`: not ported yet; planned for a later release
 - `rl_cutoff_hz_propagate`: not ported yet; planned for a later release
 - `rl_cutoff_hz_u`: not ported yet; planned for a later release
-- `series_tolerance_percent`: not ported yet; planned for a later release
 - `series_u`: not ported yet; planned for a later release
 - `timer_555_astable`: not ported yet; planned for a later release
 - `timer_555_astable_propagate`: not ported yet; planned for a later release

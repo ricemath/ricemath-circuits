@@ -93,7 +93,7 @@ func TestESeriesStepForms(t *testing.T) {
 	if _, err = ESeriesBelowU(Measured{5120, 400}, "E12"); !errors.Is(err, ErrUnavailable) {
 		t.Errorf("step: %v", err)
 	}
-	if _, err = ESeriesAboveU(Measured{4700, 1}, "E12"); err != nil {
+	if _, err = ESeriesAboveU(Measured{4750, 1}, "E12"); err != nil {
 		t.Error(err)
 	}
 	for _, f := range []func(v, s []float64, c [][]float64, x string) (Propagated, error){
@@ -173,7 +173,7 @@ func TestResistorColorCodeForms(t *testing.T) {
 	if err != nil || !sameColors(got, want) {
 		t.Fatalf("%v, %v", got, err)
 	}
-	u, c, err := ResistorColorCodeU(Measured{4700, 1}, 5, 4)
+	u, c, err := ResistorColorCodeU(Measured{4700, 0}, 5, 4)
 	if err != nil || u.Value != 4700 || !sameColors(c, want) {
 		t.Fatalf("%v %v %v", u, c, err)
 	}
