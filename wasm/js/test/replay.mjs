@@ -1,7 +1,7 @@
 // Node tests of @ricemath/circuits: coverage of the Rust functions, replay of the fixtures of tests/data,
 // the error of a rejected input, and the memory after each call. Run: node wasm/js/test/replay.mjs
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as circuits from "../index.js";
 import { signatures } from "../signatures.js";
@@ -111,6 +111,52 @@ test("memory is given back after each call, also after an error", () => {
     assert.throws(bad);
     assert.equal(circuits.liveBytes(), 0);
   }
+});
+
+// Bit-exact check: the WebAssembly calls give the same bits as the native calls of tests/wasm_bits.rs.
+// No tolerance here. A NaN is compared as "NaN". A missing row, or no row compared, fails.
+const BIT_FILES = ["reactance", "led_timer", "networks"];
+const hexBits = (x) => {
+  if (Number.isNaN(x)) return "NaN";
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, x);
+  return view.getBigUint64(0).toString(16).padStart(16, "0");
+};
+
+test("the WebAssembly calls give the native bits of every fn row, with no tolerance", () => {
+  const nativePath = `${root}target/wasm-bits/native.tsv`;
+  assert.ok(existsSync(nativePath), `missing ${nativePath}: run cargo test --test wasm_bits first`);
+  const native = new Map();
+  for (const line of readFileSync(nativePath, "utf8").split("\n")) {
+    if (!line || line.startsWith("#")) continue;
+    const [file, row, fn, status, bits = ""] = line.split("\t");
+    native.set(`${file}:${row}`, { fn, status, bits });
+  }
+  let compared = 0;
+  for (const file of BIT_FILES) {
+    const lines = readFileSync(`${root}tests/data/${file}.tsv`, "utf8").split("\n");
+    lines.forEach((line, index) => {
+      if (!line || line.startsWith("#")) return;
+      const f = line.split("\t");
+      if (f[0] !== "fn") return;
+      const key = `${file}:${index + 1}`;
+      const want = native.get(key);
+      assert.ok(want, `row ${key} (${f[1]}) is missing from the native bits`);
+      assert.equal(want.fn, f[1], `row ${key}: function`);
+      let status = "ok";
+      let got = "";
+      try {
+        got = flat(circuits[camel(f[1])](...nums(f[2]))).map(hexBits).join(" ");
+      } catch {
+        status = "error";
+      }
+      assert.equal(status, want.status, `row ${key} (${f[1]}): status`);
+      assert.equal(got, want.bits, `row ${key} (${f[1]}): bits`);
+      compared += 1;
+    });
+  }
+  assert.ok(compared > 0, "no row was compared");
+  console.log(`  ${compared} rows compared bit for bit`);
 });
 
 console.log(`${checks} checks passed`);
