@@ -34,6 +34,16 @@ class _Astable(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in ("time_high_s", "time_low_s", "period_s", "frequency_hz", "duty")]
 
 
+class _LedChoice(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_double) for n in ("exact_ohm", "resistor_ohm", "real_current_a", "resistor_power_w",
+                                               "led_power_w", "supply_power_w", "efficiency")]
+
+
+class _WireDrop(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_double) for n in ("resistance_ohm", "drop_v", "drop_percent", "load_voltage_v",
+                                               "loss_w")]
+
+
 class _Impedance(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in ("real", "imag", "magnitude", "phase_rad")]
 
@@ -50,6 +60,7 @@ class _RColors(ctypes.Structure):
 
 _SCALAR_OUT = {"f64": ctypes.c_double, "u32": ctypes.c_uint32, "i32": ctypes.c_int32, "bool": ctypes.c_int32,
                "u64": ctypes.c_uint64, "measured": _Measured, "uncertain": _Uncertain, "astable": _Astable,
+               "ledchoice": _LedChoice, "wiredrop": _WireDrop,
                "impedance": _Impedance, "pair": _Pair, "rcolors": _RColors}
 _RANGE = {"u32": (0, 2**32 - 1), "i32": (-(2**31), 2**31 - 1), "usize": (0, 2**64 - 1), "u64": (0, 2**64 - 1)}
 
@@ -184,6 +195,11 @@ def _read(spec: dict[str, Any], buffer: Any, count: int) -> Any:
         return [_uncertain(c) for c in buffer]
     if kind == "astable":
         return [buffer.time_high_s, buffer.time_low_s, buffer.period_s, buffer.frequency_hz, buffer.duty]
+    if kind == "ledchoice":
+        return [buffer.exact_ohm, buffer.resistor_ohm, buffer.real_current_a, buffer.resistor_power_w,
+                buffer.led_power_w, buffer.supply_power_w, buffer.efficiency]
+    if kind == "wiredrop":
+        return [buffer.resistance_ohm, buffer.drop_v, buffer.drop_percent, buffer.load_voltage_v, buffer.loss_w]
     if kind == "impedance":
         return complex(buffer.real, buffer.imag)
     if kind == "pair":

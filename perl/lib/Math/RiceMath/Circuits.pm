@@ -44,7 +44,7 @@ my %CTYPE = (
 );
 my %OUT_SIZE = (
     f64 => 8, u32 => 4, i32 => 4, bool => 4, u64 => 8, measured => 16, uncertain => 24,
-    astable => 40, impedance => 32, pair => 32, rcolors => 32,
+    astable => 40, ledchoice => 56, wiredrop => 40, impedance => 32, pair => 32, rcolors => 32,
 );
 
 my ( $ffi, %function );
@@ -199,6 +199,8 @@ sub _get {
     return [ map { my ( $v, $s, $w ) = unpack 'ddl', substr $buffer, $_ * 24, 24; [ $v, $s, _warning($w) ] } 0 .. $count - 1 ]
         if $kind eq 'uncertains';
     return [ unpack 'd5', $buffer ] if $kind eq 'astable';
+    return [ unpack 'd7', $buffer ] if $kind eq 'ledchoice';
+    return [ unpack 'd5', $buffer ] if $kind eq 'wiredrop';
     return [ unpack 'd4', $buffer ] if $kind eq 'impedance';
     if ( $kind eq 'pair' ) {
         my ( $k, undef, $first, $second, $value ) = unpack 'l l d d d', $buffer;

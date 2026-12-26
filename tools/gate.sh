@@ -151,10 +151,10 @@ if command -v eslint >/dev/null 2>&1; then
   ESLINT="eslint"
 elif [ -x excel/node_modules/.bin/eslint ]; then
   ESLINT="$PWD/excel/node_modules/.bin/eslint"
-elif [ -f /usr/share/nodejs/eslint/bin/eslint.js ]; then
-  ESLINT="node /usr/share/nodejs/eslint/bin/eslint.js"
 elif [ -f "${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/eslint/bin/eslint.js" ]; then
   ESLINT="node ${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/eslint/bin/eslint.js"
+elif [ -f /usr/share/nodejs/eslint/bin/eslint.js ]; then
+  ESLINT="node /usr/share/nodejs/eslint/bin/eslint.js"
 fi
 if [ -z "$ESLINT" ]; then
   echo "gate: eslint is not installed; the Excel add-in step needs it" >&2

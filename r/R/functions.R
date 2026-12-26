@@ -638,6 +638,16 @@ led_resistor <- function(v_supply, v_forward, current_a) {
   .Call(C_rm_led_resistor, v_supply, v_forward, current_a)
 }
 
+#' Calls `rm_circuits_led_resistor_from_e_series` of the C library.
+#'
+#' Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio.
+#' Valid input: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply.
+#' @return c(exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency).
+#' @export
+led_resistor_from_e_series <- function(v_supply, v_forward, current_a, leds_in_series, series) {
+  .Call(C_rm_led_resistor_from_e_series, v_supply, v_forward, current_a, leds_in_series, series)
+}
+
 #' Calls `rm_circuits_led_resistor_power_w` of the C library.
 #'
 #' Units: V, V, A -> W.
@@ -1856,6 +1866,26 @@ wire_resistance_propagate <- function(values, std_devs, correlation = NULL) {
 #' @export
 wire_resistance_u <- function(length_m, area_m2, resistivity_ohm_m) {
   .Call(C_rm_wire_resistance_u, length_m, area_m2, resistivity_ohm_m)
+}
+
+#' Calls `rm_circuits_wire_voltage_drop` of the C library.
+#'
+#' Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+#' Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+#' @return c(resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w).
+#' @export
+wire_voltage_drop <- function(current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit) {
+  .Call(C_rm_wire_voltage_drop, current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)
+}
+
+#' Calls `rm_circuits_wire_voltage_drop_u` of the C library.
+#'
+#' Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+#' Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+#' @return list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration".
+#' @export
+wire_voltage_drop_u <- function(current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit) {
+  .Call(C_rm_wire_voltage_drop_u, current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)
 }
 
 #' Calls `rm_circuits_wye_to_delta` of the C library.

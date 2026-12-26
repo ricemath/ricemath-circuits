@@ -15,6 +15,8 @@ OUT_CALLS = ROOT / "fortran" / "test" / "fixture_calls.f90"
 
 STRUCTS = {"rm_circuits_detail_t": "circuits_detail_t", "rm_circuits_measured_t": "circuits_measured_t",
            "rm_circuits_uncertain_t": "circuits_uncertain_t", "rm_circuits_astable555_t": "circuits_astable555_t",
+           "rm_circuits_led_resistor_choice_t": "circuits_led_resistor_choice_t",
+           "rm_circuits_wire_voltage_drop_t": "circuits_wire_voltage_drop_t",
            "rm_circuits_impedance_t": "circuits_impedance_t", "rm_circuits_pair_t": "circuits_pair_t",
            "rm_circuits_resistor_colors_t": "circuits_resistor_colors_t"}
 SCALAR = {"double": "real(c_double)", "int32_t": "integer(c_int32_t)", "uint32_t": "integer(c_int32_t)",
@@ -38,6 +40,12 @@ TYPES = """  integer(c_int32_t), parameter :: CIRCUITS_OK = 0, CIRCUITS_INVALID 
   end type
   type, bind(C) :: circuits_astable555_t
     real(c_double) :: time_high_s, time_low_s, period_s, frequency_hz, duty
+  end type
+  type, bind(C) :: circuits_led_resistor_choice_t
+    real(c_double) :: exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency
+  end type
+  type, bind(C) :: circuits_wire_voltage_drop_t
+    real(c_double) :: resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w
   end type
   type, bind(C) :: circuits_impedance_t
     real(c_double) :: real_part, imag, magnitude, phase_rad
@@ -114,6 +122,7 @@ def generate(text):
              "module ricemath_circuits", "  use, intrinsic :: iso_c_binding", "  implicit none", "  private", "",
              "  public :: CIRCUITS_OK, CIRCUITS_INVALID, CIRCUITS_LENGTH, CIRCUITS_OVERFLOW, CIRCUITS_NULL, CIRCUITS_INTERNAL",
              "  public :: circuits_detail_t, circuits_measured_t, circuits_uncertain_t, circuits_astable555_t", 
+             "  public :: circuits_led_resistor_choice_t, circuits_wire_voltage_drop_t",
              "  public :: circuits_impedance_t, circuits_pair_t, circuits_resistor_colors_t", ""]
     lines.append(TYPES)
     lines.append("  interface")

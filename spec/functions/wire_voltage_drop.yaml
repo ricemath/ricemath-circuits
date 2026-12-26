@@ -1,0 +1,7 @@
+name: wire_voltage_drop
+signature: pub fn wire_voltage_drop(current_a: f64, length_m: f64, area_mm2: f64, resistivity_ohm_m: f64, v_supply: f64, circuit: WireCircuit) -> Result<WireVoltageDrop, Error>
+forms: [wire_voltage_drop, wire_voltage_drop_u]
+units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W
+valid_range: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply
+errors: Error::Invalid naming the argument, or length_m when the drop is not less than v_supply
+example: docs/pages/functions.md

@@ -17,6 +17,7 @@ mod reactance;
 mod series;
 mod series_table;
 mod uncertain;
+mod whole_task;
 mod wire;
 
 pub use color::{
@@ -51,6 +52,11 @@ pub use uncertain::{
 pub const fn identity(value: f64) -> f64 {
     value
 }
+
+pub use whole_task::{
+    LedResistorChoice, WireCircuit, WireVoltageDrop, led_resistor_from_e_series, wire_voltage_drop,
+    wire_voltage_drop_u,
+};
 
 pub use wire::{
     awg_area_mm2, awg_diameter_mm, awg_from_diameter_mm, awg_from_diameter_mm_propagate,

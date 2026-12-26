@@ -66,6 +66,7 @@ export const lcResonanceHz = (...given) => call(signatures.lcResonanceHz, given)
 export const lcResonanceHzPropagate = (...given) => call(signatures.lcResonanceHzPropagate, given);
 export const lcResonanceHzU = (...given) => call(signatures.lcResonanceHzU, given);
 export const ledResistor = (...given) => call(signatures.ledResistor, given);
+export const ledResistorFromESeries = (...given) => call(signatures.ledResistorFromESeries, given);
 export const ledResistorPowerW = (...given) => call(signatures.ledResistorPowerW, given);
 export const ledResistorPowerWPropagate = (...given) => call(signatures.ledResistorPowerWPropagate, given);
 export const ledResistorPowerWU = (...given) => call(signatures.ledResistorPowerWU, given);
@@ -188,6 +189,8 @@ export const wheatstoneVoltageU = (...given) => call(signatures.wheatstoneVoltag
 export const wireResistance = (...given) => call(signatures.wireResistance, given);
 export const wireResistancePropagate = (...given) => call(signatures.wireResistancePropagate, given);
 export const wireResistanceU = (...given) => call(signatures.wireResistanceU, given);
+export const wireVoltageDrop = (...given) => call(signatures.wireVoltageDrop, given);
+export const wireVoltageDropU = (...given) => call(signatures.wireVoltageDropU, given);
 export const wyeToDelta = (...given) => call(signatures.wyeToDelta, given);
 export const wyeToDeltaPropagate = (...given) => call(signatures.wyeToDeltaPropagate, given);
 export const wyeToDeltaU = (...given) => call(signatures.wyeToDeltaU, given);

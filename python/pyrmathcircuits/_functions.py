@@ -1041,6 +1041,22 @@ def led_resistor(v_supply: float, v_forward: float, current_a: float) -> float:
     return cast('float', call(_SIGNATURES['led_resistor'], (v_supply, v_forward, current_a)))
 
 
+def led_resistor_from_e_series(v_supply: float, v_forward: float, current_a: float, leds_in_series: int, series: str) -> list[float]:
+    """Calls `led_resistor_from_e_series` of the Rust crate.
+
+    Units: V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio.
+    Valid input: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply.
+
+    Returns: [exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency].
+    Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
+    CircuitsOverflowError (also an OverflowError) when a number does not fit.
+
+    Example:
+        >>> led_resistor_from_e_series(v_supply=..., v_forward=..., current_a=..., leds_in_series=..., series=...)
+    """
+    return cast('list[float]', call(_SIGNATURES['led_resistor_from_e_series'], (v_supply, v_forward, current_a, leds_in_series, series)))
+
+
 def led_resistor_power_w(v_supply: float, v_forward: float, current_a: float) -> float:
     """Calls `led_resistor_power_w` of the Rust crate.
 
@@ -3062,6 +3078,38 @@ def wire_resistance_u(length_m: tuple[float, float], area_m2: tuple[float, float
     return cast('list[Any]', call(_SIGNATURES['wire_resistance_u'], (length_m, area_m2, resistivity_ohm_m)))
 
 
+def wire_voltage_drop(current_a: float, length_m: float, area_mm2: float, resistivity_ohm_m: float, v_supply: float, circuit: int) -> list[float]:
+    """Calls `wire_voltage_drop` of the Rust crate.
+
+    Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+    Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+
+    Returns: [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w].
+    Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
+    CircuitsOverflowError (also an OverflowError) when a number does not fit.
+
+    Example:
+        >>> wire_voltage_drop(current_a=..., length_m=..., area_mm2=..., resistivity_ohm_m=..., v_supply=..., circuit=...)
+    """
+    return cast('list[float]', call(_SIGNATURES['wire_voltage_drop'], (current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)))
+
+
+def wire_voltage_drop_u(current_a: tuple[float, float], length_m: tuple[float, float], area_mm2: tuple[float, float], resistivity_ohm_m: tuple[float, float], v_supply: tuple[float, float], circuit: int) -> list[Any]:
+    """Like `wire_voltage_drop`, but each input is a pair (value, std_dev) and the result has a spread.
+
+    Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+    Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+
+    Returns: [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration').
+    Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
+    CircuitsOverflowError (also an OverflowError) when a number does not fit.
+
+    Example:
+        >>> wire_voltage_drop_u(current_a=..., length_m=..., area_mm2=..., resistivity_ohm_m=..., v_supply=..., circuit=...)
+    """
+    return cast('list[Any]', call(_SIGNATURES['wire_voltage_drop_u'], (current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)))
+
+
 def wye_to_delta(r_a: float, r_b: float, r_c: float) -> list[float]:
     """Calls `wye_to_delta` of the Rust crate.
 
@@ -3190,6 +3238,7 @@ __all__ = [
     'lc_resonance_hz_propagate',
     'lc_resonance_hz_u',
     'led_resistor',
+    'led_resistor_from_e_series',
     'led_resistor_power_w',
     'led_resistor_power_w_propagate',
     'led_resistor_power_w_u',
@@ -3312,6 +3361,8 @@ __all__ = [
     'wire_resistance',
     'wire_resistance_propagate',
     'wire_resistance_u',
+    'wire_voltage_drop',
+    'wire_voltage_drop_u',
     'wye_to_delta',
     'wye_to_delta_propagate',
     'wye_to_delta_u',

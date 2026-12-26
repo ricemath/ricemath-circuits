@@ -127,6 +127,7 @@ also not in the package.
 - `impedance_rlc_parallel`: not ported yet; planned for a later release
 - `impedance_rlc_series`: not ported yet; planned for a later release
 - `is_e_series`: not ported yet; planned for a later release
+- `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor`: not ported yet; planned for a later release
 - `led_resistor_power_w`: not ported yet; planned for a later release
 - `nearest_e_series`: not ported yet; planned for a later release
@@ -149,6 +150,7 @@ also not in the package.
 - `timer_555_parts`: not ported yet; planned for a later release
 - `tolerance`: not ported yet; planned for a later release
 - `voltage_divider_loaded`: not ported yet; planned for a later release
+- `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
 - `watt_from_dbm`: not ported yet; planned for a later release
 - `wheatstone_unknown`: not ported yet; planned for a later release
 - `wheatstone_voltage`: not ported yet; planned for a later release

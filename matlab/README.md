@@ -285,6 +285,17 @@ Gives the series resistor of an LED.
 - `current_a`: ampere
 - result: array of the size of the inputs
 
+### led_resistor_from_e_series
+
+Gives the LED resistor from an E series with the real current and the powers.
+
+- `v_supply`: volt
+- `v_forward`: volt
+- `current_a`: ampere
+- `leds_in_series`: none
+- `series`: E series: 3, 6, 12, 24, 48, 96 or 192
+- result: struct with `exact_ohm`, `resistor_ohm`, `real_current_a`, `resistor_power_w`, `led_power_w`, `supply_power_w` and `efficiency`
+
 ### led_resistor_power_w
 
 Gives the heat in the series resistor of an LED.
@@ -672,6 +683,18 @@ Gives the resistance of a wire.
 - `area_m2`: square metre
 - `resistivity_ohm_m`: ohm metre
 - result: array of the size of the inputs
+
+### wire_voltage_drop
+
+Gives the voltage drop, the load voltage and the loss of a wire.
+
+- `current_a`: ampere
+- `length_m`: metre
+- `area_mm2`: none
+- `resistivity_ohm_m`: ohm metre
+- `v_supply`: volt
+- `circuit`: none
+- result: struct with `resistance_ohm`, `drop_v`, `drop_percent`, `load_voltage_v` and `loss_w`
 
 ### wye_to_delta
 

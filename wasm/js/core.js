@@ -8,7 +8,7 @@ const COLORS = ["black", "brown", "red", "orange", "yellow", "green", "blue", "v
 const WARNINGS = ["none", "nearLimit", "outsideCalibration"];
 const PAIR_KINDS = ["single", "series", "parallel"];
 const DETAIL_SIZE = 132;
-const SIZE = { measured: 16, uncertain: 24, astable: 40, impedance: 32, pair: 32, rcolors: 32 };
+const SIZE = { measured: 16, uncertain: 24, astable: 40, impedance: 32, pair: 32, rcolors: 32, ledchoice: 56, wiredrop: 40 };
 
 /** The error of every function: the kind, the name of the argument and the reason. */
 export class CircuitsError extends Error {
@@ -187,6 +187,10 @@ function getOut(view, spec, p, count) {
     case "uncertains": return Array.from({ length: spec.count }, (_, i) => readUncertain(view, p + i * 24));
     case "astable": return { timeHighS: f64(0), timeLowS: f64(8), periodS: f64(16), frequencyHz: f64(24),
       duty: f64(32) };
+    case "ledchoice": return { exactOhm: f64(0), resistorOhm: f64(8), realCurrentA: f64(16),
+      resistorPowerW: f64(24), ledPowerW: f64(32), supplyPowerW: f64(40), efficiency: f64(48) };
+    case "wiredrop": return { resistanceOhm: f64(0), dropV: f64(8), dropPercent: f64(16),
+      loadVoltageV: f64(24), lossW: f64(32) };
     case "impedance": return { real: f64(0), imag: f64(8), magnitude: f64(16), phaseRad: f64(24) };
     case "pair": return { kind: PAIR_KINDS[view.getInt32(p, true)] ?? "single", first: f64(8), second: f64(16),
       value: f64(24) };
