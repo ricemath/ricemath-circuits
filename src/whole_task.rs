@@ -182,7 +182,13 @@ fn wire_jac(v: &[f64; 5], circuit: WireCircuit) -> [[f64; 5]; 5] {
     let dr = [0.0, rho / area * 1.0, -res / area_mm2, len / area, 0.0];
     let mut dd = [0.0; 5];
     let mut dl = [0.0; 5];
-    for ((d, l), r) in dd.iter_mut().zip(dl.iter_mut()).zip(dr.iter()).skip(1).take(3) {
+    for ((d, l), r) in dd
+        .iter_mut()
+        .zip(dl.iter_mut())
+        .zip(dr.iter())
+        .skip(1)
+        .take(3)
+    {
         *d = kk * cur * r;
         *l = mm * cur * cur * r;
     }
