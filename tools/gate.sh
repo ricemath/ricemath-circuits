@@ -10,6 +10,8 @@ export RUSTUP_AUTO_INSTALL=0
 export RICEMATH_REPO_TESTS=1
 PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/perl5/bin:$PATH"
 export PATH
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_release_files.py
