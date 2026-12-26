@@ -194,10 +194,6 @@ comment has a tested example.
 
 - `Color::digit` (definition): no work; [method](../methods/color.md#colordigit).
 - `Color::from_digit` (definition): no work; [method](../methods/color.md#colorfrom_digit).
-- `Measured::exact` (definition): no work; [method](../methods/uncertain.md#measuredexact).
-- `Measured::new` (definition): no work; [method](../methods/uncertain.md#measurednew).
-- `Measured::std_dev` (definition): no work; [method](../methods/uncertain.md#measuredstd_dev).
-- `Measured::value` (definition): no work; [method](../methods/uncertain.md#measuredvalue).
 - `adc_code` (definition): no work; [method](../methods/led_timer.md#adc_code).
 - `adc_voltage` (definition): no work; [method](../methods/led_timer.md#adc_voltage).
 - `adc_voltage_propagate`: same as `adc_voltage`.
@@ -360,6 +356,10 @@ comment has a tested example.
 - `wye_to_delta_propagate`: same as `wye_to_delta`.
 - `wye_to_delta_u`: same as `wye_to_delta`.
 <!-- sources:end -->
+
+## Shared measured-value types
+
+`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the types of the shared number crate (`ricemath_core::measured`), the same in every ricemath library. `Fraction` is exported, so `Measured::from_fraction` gives an exact input. `Measured::new` gives the shared error; `UncertainError` of this library has `From` for it.
 
 All calls with their COBOL argument kinds (generated from the C header):
 
