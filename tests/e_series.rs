@@ -254,15 +254,15 @@ fn step_is_unavailable_and_small_step_warns() {
 #[test]
 fn u_and_propagate_errors() {
     assert!(matches!(
-        Measured::new(1.0, f64::NAN),
+        Measured::new(1.0, f64::NAN).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     assert!(matches!(
-        Measured::new(1.0, f64::INFINITY),
+        Measured::new(1.0, f64::INFINITY).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     assert!(matches!(
-        Measured::new(1.0, -0.1),
+        Measured::new(1.0, -0.1).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     let e = nearest_e_series_u(Measured::exact(0.0), Series::E12).unwrap_err();
