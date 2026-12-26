@@ -144,6 +144,7 @@ Each method has the Java name (lowerCamelCase) of the C function. The forms `...
 | `lcResonanceHzPropagate(double[] values, double[] stdDevs, double[][] correlation)` | `Propagated` | H, F -> Hz |
 | `lcResonanceHzU(Measured inductanceH, Measured capacitanceF)` | `Uncertain` | H, F -> Hz |
 | `ledResistor(double vSupply, double vForward, double currentA)` | `double` | V, V, A -> ohm |
+| `ledResistorFromESeries(double vSupply, double vForward, double currentA, long ledsInSeries, ESeries series)` | `LedResistorChoice` | V, V, A, count, series -> ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio |
 | `ledResistorPowerW(double vSupply, double vForward, double currentA)` | `double` | V, V, A -> W |
 | `ledResistorPowerWPropagate(double[] values, double[] stdDevs, double[][] correlation)` | `Propagated` | V, V, A -> W |
 | `ledResistorPowerWU(Measured vSupply, Measured vForward, Measured currentA)` | `Uncertain` | V, V, A -> W |
@@ -266,6 +267,7 @@ Each method has the Java name (lowerCamelCase) of the C function. The forms `...
 | `wireResistance(double lengthM, double areaM2, double resistivityOhmM)` | `double` | m, m^2, ohm m -> ohm |
 | `wireResistancePropagate(double[] values, double[] stdDevs, double[][] correlation)` | `Propagated` | m, m^2, ohm m -> ohm |
 | `wireResistanceU(Measured lengthM, Measured areaM2, Measured resistivityOhmM)` | `Uncertain` | m, m^2, ohm m -> ohm |
+| `wireVoltageDrop(double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit)` | `WireVoltageDrop` | A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W |
 | `wyeToDelta(double rA, double rB, double rC)` | `double[]` | ohm x3 -> ohm x3 |
 | `wyeToDeltaPropagate(double[] values, double[] stdDevs, double[][] correlation)` | `PropagatedSet` | ohm x3 -> ohm x3 |
 | `wyeToDeltaU(Measured rA, Measured rB, Measured rC)` | `Uncertain[]` | ohm x3 -> ohm x3 |

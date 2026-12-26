@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Input kinds: d double, i int, u unsigned 32-bit (as long), z size (as int), s series, m measured,
  * D double array, M measured array, U unsigned 64-bit array, C colour array, T text, G three arrays
- * (values, standard deviations, correlation). Output kinds: d, u, i, l, b, m, U uncertain, A astable,
+ * (values, standard deviations, correlation). Output kinds: d, u, i, l, b, m, U uncertain, A astable, L LED resistor choice, W wire voltage drop,
  * I impedance, P pair, R resistor colours, V(n) uncertain array, F(n) double array, C(name) colours,
  * H series values.
  */
@@ -311,7 +311,8 @@ final class Native {
                     case 'u', 'i', 'b' -> size = 4;
                     case 'm' -> size = 16;
                     case 'U' -> size = 24;
-                    case 'A' -> size = 40;
+                    case 'A', 'W' -> size = 40;
+                    case 'L' -> size = 56;
                     case 'I' -> size = 32;
                     case 'P', 'R' -> size = 32;
                     case 'V' -> {
@@ -361,6 +362,11 @@ final class Native {
                     case 'm' -> result[i] = new Measured(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8));
                     case 'U' -> result[i] = uncertain(s, 0);
                     case 'A' -> result[i] = new Astable555(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
+                            s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32));
+                    case 'L' -> result[i] = new LedResistorChoice(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
+                            s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32),
+                            s.get(ValueLayout.JAVA_DOUBLE, 40), s.get(ValueLayout.JAVA_DOUBLE, 48));
+                    case 'W' -> result[i] = new WireVoltageDrop(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
                             s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24), s.get(ValueLayout.JAVA_DOUBLE, 32));
                     case 'I' -> result[i] = new Impedance(s.get(ValueLayout.JAVA_DOUBLE, 0), s.get(ValueLayout.JAVA_DOUBLE, 8),
                             s.get(ValueLayout.JAVA_DOUBLE, 16), s.get(ValueLayout.JAVA_DOUBLE, 24));

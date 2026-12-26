@@ -988,6 +988,24 @@ public final class Circuits {
     }
 
     /**
+     * Calls {@code led_resistor_from_e_series} of the C library.
+     * Units: V, V, A, count, series to ohm (exact, selected), A, W (resistor), W (LEDs), W (supply), ratio.
+     * Valid input: all finite; v_forward not negative; current_a above 0; leds_in_series 1 to 1000; leds_in_series times v_forward below v_supply.
+     *
+     * @param vSupply the input vSupply
+     * @param vForward the input vForward
+     * @param currentA the input currentA
+     * @param ledsInSeries the input ledsInSeries
+     * @param series the input series
+     * @return the exact and the selected resistor, the real current and the powers
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static LedResistorChoice ledResistorFromESeries(double vSupply, double vForward, double currentA, long ledsInSeries, ESeries series) {
+        Object[] outs = Native.call("led_resistor_from_e_series", "d:vSupply d:vForward d:currentA u:ledsInSeries s:series", "L", new Object[] {vSupply, vForward, currentA, ledsInSeries, series});
+        return (LedResistorChoice) outs[0];
+    }
+
+    /**
      * Calls {@code led_resistor_power_w} of the C library.
      * Units: V, V, A to W.
      * Valid input: as led_resistor.
@@ -2896,6 +2914,25 @@ public final class Circuits {
     public static Uncertain wireResistanceU(Measured lengthM, Measured areaM2, Measured resistivityOhmM) {
         Object[] outs = Native.call("wire_resistance_u", "m:lengthM m:areaM2 m:resistivityOhmM", "U", new Object[] {lengthM, areaM2, resistivityOhmM});
         return (Uncertain) outs[0];
+    }
+
+    /**
+     * Calls {@code wire_voltage_drop} of the C library.
+     * Units: A, m (one way), mm^2, ohm m, V to ohm, V, percent, V, W.
+     * Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+     *
+     * @param currentA the input currentA
+     * @param lengthM the input lengthM
+     * @param areaMm2 the input areaMm2
+     * @param resistivityOhmM the input resistivityOhmM
+     * @param vSupply the input vSupply
+     * @param circuit the input circuit
+     * @return the resistance, the drop, the load voltage and the loss
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static WireVoltageDrop wireVoltageDrop(double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit) {
+        Object[] outs = Native.call("wire_voltage_drop", "d:currentA d:lengthM d:areaMm2 d:resistivityOhmM d:vSupply i:circuit", "W", new Object[] {currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit});
+        return (WireVoltageDrop) outs[0];
     }
 
     /**
