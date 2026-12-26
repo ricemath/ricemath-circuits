@@ -1,9 +1,15 @@
 //! Replays the fixtures of `tests/data` through the registered worksheet functions, checks the error values and the
 //! coverage of the C header, and checks the user page.
 #![expect(clippy::expect_used, reason = "a failure stops the program on purpose")]
-#![expect(clippy::multiple_unsafe_ops_per_block, reason = "one block per C interface call")]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one block per C interface call"
+)]
 #![expect(clippy::panic, reason = "a failure stops the program on purpose")]
-#![expect(clippy::std_instead_of_core, reason = "the crate uses the standard library here")]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "the crate uses the standard library here"
+)]
 #![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 
 use ricemath_circuits_xll::{
@@ -29,7 +35,7 @@ fn find(name: &str) -> &'static Func {
 
 /// Calls a function and frees the result. Returns the number or the error code.
 fn call(f: &Func, args: &[Xloper12]) -> Result<f64, i32> {
-    let pointers: Vec<*const Xloper12> = args.iter().map(|a| a as *const Xloper12).collect();
+    let pointers: Vec<*const Xloper12> = args.iter().map(core::ptr::from_ref).collect();
     // SAFETY: the pointers are valid for the call.
     let p = unsafe { (f.call)(&pointers) };
     // SAFETY: `p` is a value that the add-in gave out.
@@ -96,7 +102,7 @@ fn rejected_input_gives_num_and_the_kind_and_argument_name() {
             f,
             &[Xloper12::num(5.0), Xloper12::num(2.0), Xloper12::num(0.02)]
         )
-        .map(|x| x.round()),
+        .map(f64::round),
         Ok(150.0)
     );
     assert_eq!(text_of(find("last_error")), "");

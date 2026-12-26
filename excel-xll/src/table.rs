@@ -1,7 +1,10 @@
 //! The table of worksheet functions that take and give numbers. Each row: the export name, the worksheet name, the
 //! C function, the help text and the arguments (name, type, help). The C function has the same argument names.
 #![expect(unreachable_pub, reason = "items of the C interface are public")]
-#![expect(clippy::doc_markdown, reason = "help text keeps the names of the arguments")]
+#![expect(
+    clippy::doc_markdown,
+    reason = "help text keeps the names of the arguments"
+)]
 
 use crate::{ArgInfo, Failure, Func, Xloper12, finish, guard, number, whole};
 use core::ptr;
