@@ -9,7 +9,11 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 /// The reference files whose `fn` rows are dumped. replay.mjs requires the same list.
-const FILES: [(&str, &str); 1] = [("reactance", include_str!("data/reactance.tsv"))];
+const FILES: [(&str, &str); 3] = [
+    ("reactance", include_str!("data/reactance.tsv")),
+    ("led_timer", include_str!("data/led_timer.tsv")),
+    ("networks", include_str!("data/networks.tsv")),
+];
 
 /// The native call of one function of the reference files, with its outputs in the order of replay.mjs.
 /// An unknown name panics, so that no row is dropped without a message.
@@ -37,6 +41,42 @@ fn native(name: &str, v: &[f64]) -> Result<Vec<f64>, Error> {
         "bandwidth_hz" => Ok(vec![bandwidth_hz(v[0], v[1])?]),
         "capacitor_energy_j" => Ok(vec![capacitor_energy_j(v[0], v[1])?]),
         "inductor_energy_j" => Ok(vec![inductor_energy_j(v[0], v[1])?]),
+        "led_resistor" => Ok(vec![led_resistor(v[0], v[1], v[2])?]),
+        "led_resistor_power_w" => Ok(vec![led_resistor_power_w(v[0], v[1], v[2])?]),
+        "timer_555_astable" => {
+            let a = timer_555_astable(v[0], v[1], v[2])?;
+            Ok(vec![
+                a.time_high_s,
+                a.time_low_s,
+                a.period_s,
+                a.frequency_hz,
+                a.duty,
+            ])
+        }
+        "timer_555_monostable" => Ok(vec![timer_555_monostable(v[0], v[1])?]),
+        "opamp_gain_inverting" => Ok(vec![opamp_gain_inverting(v[0], v[1])?]),
+        "opamp_gain_noninverting" => Ok(vec![opamp_gain_noninverting(v[0], v[1])?]),
+        "opamp_output_difference" => Ok(vec![opamp_output_difference(v[0], v[1], v[2])?]),
+        "opamp_bandwidth_hz" => Ok(vec![opamp_bandwidth_hz(v[0], v[1])?]),
+        "db_from_power_ratio" => Ok(vec![db_from_power_ratio(v[0])?]),
+        "db_from_amplitude_ratio" => Ok(vec![db_from_amplitude_ratio(v[0])?]),
+        "power_ratio_from_db" => Ok(vec![power_ratio_from_db(v[0])?]),
+        "amplitude_ratio_from_db" => Ok(vec![amplitude_ratio_from_db(v[0])?]),
+        "dbm_from_watt" => Ok(vec![dbm_from_watt(v[0])?]),
+        "watt_from_dbm" => Ok(vec![watt_from_dbm(v[0])?]),
+        "battery_life_h" => Ok(vec![battery_life_h(v[0], v[1])?]),
+        "ohms_law_voltage" => Ok(vec![ohms_law_voltage(v[0], v[1])?]),
+        "ohms_law_current" => Ok(vec![ohms_law_current(v[0], v[1])?]),
+        "ohms_law_resistance" => Ok(vec![ohms_law_resistance(v[0], v[1])?]),
+        "power_from_voltage" => Ok(vec![power_from_voltage(v[0], v[1])?]),
+        "power_from_current" => Ok(vec![power_from_current(v[0], v[1])?]),
+        "voltage_divider" => Ok(vec![voltage_divider(v[0], v[1], v[2])?]),
+        "voltage_divider_loaded" => Ok(vec![voltage_divider_loaded(v[0], v[1], v[2], v[3])?]),
+        "current_divider" => Ok(vec![current_divider(v[0], v[1], v[2])?]),
+        "wheatstone_voltage" => Ok(vec![wheatstone_voltage(v[0], v[1], v[2], v[3], v[4])?]),
+        "wheatstone_unknown" => Ok(vec![wheatstone_unknown(v[0], v[1], v[2])?]),
+        "delta_to_wye" => Ok(delta_to_wye(v[0], v[1], v[2])?.to_vec()),
+        "wye_to_delta" => Ok(wye_to_delta(v[0], v[1], v[2])?.to_vec()),
         _ => panic!("no native call for {name}: add it to native() in tests/wasm_bits.rs"),
     }
 }
@@ -52,9 +92,8 @@ fn bits_text(v: f64) -> String {
 
 #[test]
 fn native_bits_of_the_fn_rows_are_written() {
-    let mut out = String::from(
-        "# file\trow\tfunction\tstatus\tbits; written by tests/wasm_bits.rs\n",
-    );
+    let mut out =
+        String::from("# file\trow\tfunction\tstatus\tbits; written by tests/wasm_bits.rs\n");
     let mut count = 0_usize;
     for (file, data) in FILES {
         for (index, line) in data.lines().enumerate() {

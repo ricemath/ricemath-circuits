@@ -115,7 +115,7 @@ test("memory is given back after each call, also after an error", () => {
 
 // Bit-exact check: the WebAssembly calls give the same bits as the native calls of tests/wasm_bits.rs.
 // No tolerance here. A NaN is compared as "NaN". A missing row, or no row compared, fails.
-const BIT_FILES = ["reactance"];
+const BIT_FILES = ["reactance", "led_timer", "networks"];
 const hexBits = (x) => {
   if (Number.isNaN(x)) return "NaN";
   const view = new DataView(new ArrayBuffer(8));
