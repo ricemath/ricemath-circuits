@@ -177,11 +177,79 @@ A series name is "E3", "E6", "E12", "E24", "E48", "E96" or "E192". The error of 
 - `ResistorFromMark(text)`: gives ohm from a mark of 3 or 4 characters: `472`, `4702`, `4R7`, `4K7`, `4M7`. Errors: `text`.
 - `CapacitorFromMark(text)`: gives picofarad from a mark of 1 to 4 characters: `47`, `104`, `4n7`, `4p7`, `4u7`. Errors: `text`.
 
+### LED, timer, amplifier, decibel, converter, battery and wire
+
+Each function below has a `U` form (measured inputs) and a `Propagate` form (values, standard deviations,
+an optional correlation matrix and the exact gradient), except `Timer555Parts`, `AdcCode`, `AwgDiameterMm`
+and `AwgAreaMm2`, which are step or table functions. `AdcVoltageU` and `AdcVoltagePropagate` also take the
+integer `code` and `bits`. Units are volt, ampere, ohm, farad, second, hertz, watt and hour.
+
+- `LedResistor(vSupply, vForward, currentA)`: returns (v_supply - v_forward) / current_a in ohm. `v_forward` not negative, `current_a` above 0, `v_supply` above `v_forward`.
+- `LedResistorPowerW(vSupply, vForward, currentA)`: returns (v_supply - v_forward) current_a in watt, the heat in the resistor. Same limits.
+- `Timer555Astable(ra, rb, c)`: returns an `Astable555` with `TimeHighS` ln 2 (ra + rb) c, `TimeLowS` ln 2 rb c (second), `PeriodS`, `FrequencyHz` and `Duty`. `ra`, `rb` in ohm and `c` in farad, all above 0. `Timer555AstableU` returns five `Uncertain` values in that order; `Timer555AstablePropagate` gives the outputs and the Jacobian.
+- `Timer555Monostable(r, c)`: returns the pulse time ln 3 R C in second. Both above 0.
+- `Timer555Parts(frequencyHz, duty, series, c)`: returns the resistors `ra` and `rb` in ohm, taken from the E series `series` ("E3" to "E192"), that give the frequency in hertz and the duty (above 1/2 and below 1) with the capacitor `c` in farad.
+- `OpampGainInverting(rF, rIn)`: returns the gain -r_f / r_in. `r_f` not negative, `r_in` above 0, in ohm.
+- `OpampGainNoninverting(rF, rG)`: returns the gain 1 + r_f / r_g. `r_f` not negative, `r_g` above 0, in ohm.
+- `OpampOutputDifference(gain, vPlus, vMinus)`: returns gain (v_plus - v_minus) in volt. All inputs finite.
+- `OpampBandwidthHz(gainBandwidthHz, noiseGain)`: returns gain_bandwidth_hz / noise_gain in hertz. Both above 0.
+- `DbFromPowerRatio(ratio)`: returns 10 log10(ratio) in decibel. `ratio` above 0.
+- `DbFromAmplitudeRatio(ratio)`: returns 20 log10(ratio) in decibel. `ratio` above 0.
+- `PowerRatioFromDb(db)`: returns 10^(db / 10), the power ratio of a level in decibel.
+- `AmplitudeRatioFromDb(db)`: returns 10^(db / 20), the amplitude ratio of a level in decibel.
+- `DbmFromWatt(watt)`: returns 10 log10(watt / 1 mW) in dBm. `watt` above 0.
+- `WattFromDbm(dbm)`: returns 10^(dbm / 10) / 1000 in watt.
+- `AdcCode(vIn, vRef, bits)`: returns the code floor(v_in / v_ref 2^bits) of an ideal converter, at most 2^bits - 1, as `uint32`. `v_in` from 0 to `v_ref` volt, `v_ref` above 0, `bits` from 1 to 24.
+- `AdcVoltage(code, vRef, bits)`: returns code / 2^bits v_ref in volt. `code` below 2^bits.
+- `AdcVoltageU(code, vRef, bits)`: is AdcVoltage for a measured `vRef`.
+- `AdcVoltagePropagate(code, bits, values, stdDevs, correlation)`: gives the result and the gradient for `v_ref`.
+- `BatteryLifeH(capacityAh, currentA)`: returns capacity_ah / current_a in hour. Both above 0.
+- `AwgDiameterMm(gauge)`: returns the diameter in millimetre of an AWG gauge from -3 (4/0) to 60.
+- `AwgAreaMm2(gauge)`: returns the area pi / 4 d^2 in square millimetre of an AWG gauge from -3 to 60.
+- `AwgFromDiameterMm(diameterMm)`: returns the fractional AWG gauge of a diameter in millimetre, from that of gauge 60 to that of gauge -3.
+- `WireResistance(lengthM, areaM2, resistivityOhmM)`: returns rho L / A in ohm. `length_m` and `resistivity_ohm_m` not negative, `area_m2` above 0.
+
+- `LedResistorU(m1, m2, m3)`: is LedResistor for measured inputs (`Measured`).
+- `LedResistorPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `LedResistorPowerWU(m1, m2, m3)`: is LedResistorPowerW for measured inputs (`Measured`).
+- `LedResistorPowerWPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `Timer555AstableU(m1, m2, m3)`: is Timer555Astable for measured inputs (`Measured`).
+- `Timer555AstablePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `Timer555MonostableU(m1, m2)`: is Timer555Monostable for measured inputs (`Measured`).
+- `Timer555MonostablePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OpampGainInvertingU(m1, m2)`: is OpampGainInverting for measured inputs (`Measured`).
+- `OpampGainInvertingPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OpampGainNoninvertingU(m1, m2)`: is OpampGainNoninverting for measured inputs (`Measured`).
+- `OpampGainNoninvertingPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OpampOutputDifferenceU(m1, m2, m3)`: is OpampOutputDifference for measured inputs (`Measured`).
+- `OpampOutputDifferencePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `OpampBandwidthHzU(m1, m2)`: is OpampBandwidthHz for measured inputs (`Measured`).
+- `OpampBandwidthHzPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `DbFromPowerRatioU(m1)`: is DbFromPowerRatio for measured inputs (`Measured`).
+- `DbFromPowerRatioPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `DbFromAmplitudeRatioU(m1)`: is DbFromAmplitudeRatio for measured inputs (`Measured`).
+- `DbFromAmplitudeRatioPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `PowerRatioFromDbU(m1)`: is PowerRatioFromDb for measured inputs (`Measured`).
+- `PowerRatioFromDbPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `AmplitudeRatioFromDbU(m1)`: is AmplitudeRatioFromDb for measured inputs (`Measured`).
+- `AmplitudeRatioFromDbPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `DbmFromWattU(m1)`: is DbmFromWatt for measured inputs (`Measured`).
+- `DbmFromWattPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `WattFromDbmU(m1)`: is WattFromDbm for measured inputs (`Measured`).
+- `WattFromDbmPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `BatteryLifeHU(m1, m2)`: is BatteryLifeH for measured inputs (`Measured`).
+- `BatteryLifeHPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `AwgFromDiameterMmU(m1)`: is AwgFromDiameterMm for measured inputs (`Measured`).
+- `AwgFromDiameterMmPropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+- `WireResistanceU(m1, m2, m3)`: is WireResistance for measured inputs (`Measured`).
+- `WireResistancePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
+
 ## Release notes
 
 - First release: the functions above, the error type and its kinds.
 - Added: network, reactance and uncertain-number functions with their `U` and `Propagate` forms.
 - Added: E series, best pairs, colour codes and marks.
+- Added: LED, 555 timer, amplifier, decibel, converter, battery and wire functions with their `U` and `Propagate` forms.
 
 ## Functions that this package does not have yet
 
@@ -189,66 +257,21 @@ Each name below is in the Rust crate and the C header. It has no Go version in t
 The Go package covers the network and reactance functions first, and the other groups follow
 in later releases. A name with the ending `_u` or `_propagate` is the form with uncertainty.
 
-- `adc_code`: not ported yet; planned for a later release
-- `adc_voltage`: not ported yet; planned for a later release
-- `adc_voltage_propagate`: not ported yet; planned for a later release
-- `adc_voltage_u`: not ported yet; planned for a later release
-- `amplitude_ratio_from_db`: not ported yet; planned for a later release
-- `amplitude_ratio_from_db_propagate`: not ported yet; planned for a later release
-- `amplitude_ratio_from_db_u`: not ported yet; planned for a later release
-- `awg_area_mm2`: not ported yet; planned for a later release
-- `awg_diameter_mm`: not ported yet; planned for a later release
-- `awg_from_diameter_mm`: not ported yet; planned for a later release
-- `awg_from_diameter_mm_propagate`: not ported yet; planned for a later release
-- `awg_from_diameter_mm_u`: not ported yet; planned for a later release
 - `bandwidth_hz_propagate`: not ported yet; planned for a later release
 - `bandwidth_hz_u`: not ported yet; planned for a later release
-- `battery_life_h`: not ported yet; planned for a later release
-- `battery_life_h_propagate`: not ported yet; planned for a later release
-- `battery_life_h_u`: not ported yet; planned for a later release
 - `capacitor_energy_j_propagate`: not ported yet; planned for a later release
 - `capacitor_energy_j_u`: not ported yet; planned for a later release
 - `capacitors_parallel_u`: not ported yet; planned for a later release
 - `capacitors_series_u`: not ported yet; planned for a later release
 - `current_divider_propagate`: not ported yet; planned for a later release
 - `current_divider_u`: not ported yet; planned for a later release
-- `db_from_amplitude_ratio`: not ported yet; planned for a later release
-- `db_from_amplitude_ratio_propagate`: not ported yet; planned for a later release
-- `db_from_amplitude_ratio_u`: not ported yet; planned for a later release
-- `db_from_power_ratio`: not ported yet; planned for a later release
-- `db_from_power_ratio_propagate`: not ported yet; planned for a later release
-- `db_from_power_ratio_u`: not ported yet; planned for a later release
-- `dbm_from_watt`: not ported yet; planned for a later release
-- `dbm_from_watt_propagate`: not ported yet; planned for a later release
-- `dbm_from_watt_u`: not ported yet; planned for a later release
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `inductor_energy_j_propagate`: not ported yet; planned for a later release
 - `inductor_energy_j_u`: not ported yet; planned for a later release
 - `lc_resonance_hz_propagate`: not ported yet; planned for a later release
 - `lc_resonance_hz_u`: not ported yet; planned for a later release
-- `led_resistor`: not ported yet; planned for a later release
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `led_resistor_power_w`: not ported yet; planned for a later release
-- `led_resistor_power_w_propagate`: not ported yet; planned for a later release
-- `led_resistor_power_w_u`: not ported yet; planned for a later release
-- `led_resistor_propagate`: not ported yet; planned for a later release
-- `led_resistor_u`: not ported yet; planned for a later release
-- `opamp_bandwidth_hz`: not ported yet; planned for a later release
-- `opamp_bandwidth_hz_propagate`: not ported yet; planned for a later release
-- `opamp_bandwidth_hz_u`: not ported yet; planned for a later release
-- `opamp_gain_inverting`: not ported yet; planned for a later release
-- `opamp_gain_inverting_propagate`: not ported yet; planned for a later release
-- `opamp_gain_inverting_u`: not ported yet; planned for a later release
-- `opamp_gain_noninverting`: not ported yet; planned for a later release
-- `opamp_gain_noninverting_propagate`: not ported yet; planned for a later release
-- `opamp_gain_noninverting_u`: not ported yet; planned for a later release
-- `opamp_output_difference`: not ported yet; planned for a later release
-- `opamp_output_difference_propagate`: not ported yet; planned for a later release
-- `opamp_output_difference_u`: not ported yet; planned for a later release
 - `parallel_u`: not ported yet; planned for a later release
-- `power_ratio_from_db`: not ported yet; planned for a later release
-- `power_ratio_from_db_propagate`: not ported yet; planned for a later release
-- `power_ratio_from_db_u`: not ported yet; planned for a later release
 - `rc_charge_voltage_propagate`: not ported yet; planned for a later release
 - `rc_charge_voltage_u`: not ported yet; planned for a later release
 - `rc_cutoff_hz_propagate`: not ported yet; planned for a later release
@@ -266,21 +289,8 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `rl_cutoff_hz_propagate`: not ported yet; planned for a later release
 - `rl_cutoff_hz_u`: not ported yet; planned for a later release
 - `series_u`: not ported yet; planned for a later release
-- `timer_555_astable`: not ported yet; planned for a later release
-- `timer_555_astable_propagate`: not ported yet; planned for a later release
-- `timer_555_astable_u`: not ported yet; planned for a later release
-- `timer_555_monostable`: not ported yet; planned for a later release
-- `timer_555_monostable_propagate`: not ported yet; planned for a later release
-- `timer_555_monostable_u`: not ported yet; planned for a later release
-- `timer_555_parts`: not ported yet; planned for a later release
 - `voltage_divider_propagate`: not ported yet; planned for a later release
 - `voltage_divider_u`: not ported yet; planned for a later release
-- `watt_from_dbm`: not ported yet; planned for a later release
-- `watt_from_dbm_propagate`: not ported yet; planned for a later release
-- `watt_from_dbm_u`: not ported yet; planned for a later release
-- `wire_resistance`: not ported yet; planned for a later release
-- `wire_resistance_propagate`: not ported yet; planned for a later release
-- `wire_resistance_u`: not ported yet; planned for a later release
 - `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
 - `wire_voltage_drop_u`: not ported yet; planned for a later release
 
