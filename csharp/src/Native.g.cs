@@ -176,6 +176,10 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int DividerBestPair(double ratio, int series, double totalMin, double totalMax, double* top, double* bottom, NativeDetail* detail);
 
+    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_divider_from_e_series")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int DividerFromESeries(double vIn, double vOut, int series, double totalMin, double totalMax, DividerChoice* @out, NativeDetail* detail);
+
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_e_series_above")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int ESeriesAbove(double value, int series, double* @out, NativeDetail* detail);

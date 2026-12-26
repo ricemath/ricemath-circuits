@@ -212,6 +212,10 @@ Like C<delta_to_wye>; each input is a pair C<[value, std_dev]>. Units: ohm x3 ->
 
 Calls C<divider_best_pair> of the library. Units: ohm. Valid input: ratio above 0 and below 1; 0 < total_min <= total_max <= 1e15. Returns an array reference of: top: a number; bottom: a number.
 
+=head2 divider_from_e_series( $v_in, $v_out, $series, $total_min, $total_max )
+
+Calls C<divider_from_e_series> of the library. Returns [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm].
+
 =head2 e_series_above( $value, $series )
 
 Calls C<e_series_above> of the library. Units: any unit of the part (ohm, farad, ...). Valid input: value finite, from 1e-12 to 1e15. Returns a number.

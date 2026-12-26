@@ -699,6 +699,19 @@ def divider_best_pair(ratio: float, series: str, total_min: float, total_max: fl
     return cast('list[Any]', call(_SIGNATURES['divider_best_pair'], (ratio, series, total_min, total_max)))
 
 
+def divider_from_e_series(v_in: float, v_out: float, series: str, total_min: float, total_max: float) -> list[float]:
+    """Calls `divider_from_e_series` of the Rust crate.
+
+    Returns: [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm].
+    Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
+    CircuitsOverflowError (also an OverflowError) when a number does not fit.
+
+    Example:
+        >>> divider_from_e_series(v_in=..., v_out=..., series=..., total_min=..., total_max=...)
+    """
+    return cast('list[float]', call(_SIGNATURES['divider_from_e_series'], (v_in, v_out, series, total_min, total_max)))
+
+
 def e_series_above(value: float, series: str) -> float:
     """Calls `e_series_above` of the Rust crate.
 
@@ -3216,6 +3229,7 @@ __all__ = [
     'delta_to_wye_propagate',
     'delta_to_wye_u',
     'divider_best_pair',
+    'divider_from_e_series',
     'e_series_above',
     'e_series_above_propagate',
     'e_series_above_u',

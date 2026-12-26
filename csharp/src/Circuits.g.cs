@@ -890,6 +890,22 @@ public static unsafe partial class Circuits
         return (oTop, oBottom);
     }
 
+    /// <summary>Calls rm_circuits_divider_from_e_series.</summary>
+    public static DividerChoice DividerFromESeries(double vIn, double vOut, ESeries series, double totalMin, double totalMax)
+    {
+        DividerChoice oOut = default;
+        NativeDetail detail = default;
+        int status;
+        status = Native.DividerFromESeries(vIn, vOut, (int)series, totalMin, totalMax, &oOut, &detail);
+
+        if (status != 0)
+        {
+            throw Loader.Error(status, in detail);
+        }
+
+        return oOut;
+    }
+
     /// <summary>Calls rm_circuits_e_series_above. Units: any unit of the part (ohm, farad, ...).</summary>
     public static double ESeriesAbove(double value, ESeries series)
     {

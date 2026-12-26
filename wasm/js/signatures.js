@@ -803,6 +803,37 @@ export const signatures = {
    }
   ]
  },
+ "dividerFromESeries": {
+  "sym": "rm_circuits_divider_from_e_series",
+  "args": [
+   {
+    "n": "vIn",
+    "t": "f64"
+   },
+   {
+    "n": "vOut",
+    "t": "f64"
+   },
+   {
+    "n": "series",
+    "t": "series"
+   },
+   {
+    "n": "totalMin",
+    "t": "f64"
+   },
+   {
+    "n": "totalMax",
+    "t": "f64"
+   }
+  ],
+  "outs": [
+   {
+    "n": "out",
+    "t": "dividerchoice"
+   }
+  ]
+ },
  "eSeriesAbove": {
   "sym": "rm_circuits_e_series_above",
   "args": [

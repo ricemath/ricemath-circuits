@@ -506,6 +506,19 @@ static SEXP rm_r_divider_best_pair(SEXP s_ratio, SEXP s_series, SEXP s_total_min
   return result;
 }
 
+static SEXP rm_r_divider_from_e_series(SEXP s_v_in, SEXP s_v_out, SEXP s_series, SEXP s_total_min, SEXP s_total_max) {
+  double v_in = rm_num(s_v_in, "v_in");
+  double v_out = rm_num(s_v_out, "v_out");
+  int32_t series = rm_series(s_series, "series");
+  double total_min = rm_num(s_total_min, "total_min");
+  double total_max = rm_num(s_total_max, "total_max");
+  rm_circuits_divider_choice_t o0 = {0};
+  rm_circuits_detail_t detail = {0};
+  int32_t status = rm_circuits_divider_from_e_series(v_in, v_out, series, total_min, total_max, &o0, &detail);
+  if (status != 0) rm_fail(status, &detail);
+  return rm_out_dividerchoice(&o0);
+}
+
 static SEXP rm_r_e_series_above(SEXP s_value, SEXP s_series) {
   double value = rm_num(s_value, "value");
   int32_t series = rm_series(s_series, "series");
@@ -2473,6 +2486,7 @@ static const R_CallMethodDef rm_call_table[] = {
   {"rm_delta_to_wye_propagate", (DL_FUNC)&rm_r_delta_to_wye_propagate, 1},
   {"rm_delta_to_wye_u", (DL_FUNC)&rm_r_delta_to_wye_u, 3},
   {"rm_divider_best_pair", (DL_FUNC)&rm_r_divider_best_pair, 4},
+  {"rm_divider_from_e_series", (DL_FUNC)&rm_r_divider_from_e_series, 5},
   {"rm_e_series_above", (DL_FUNC)&rm_r_e_series_above, 2},
   {"rm_e_series_above_propagate", (DL_FUNC)&rm_r_e_series_above_propagate, 2},
   {"rm_e_series_above_u", (DL_FUNC)&rm_r_e_series_above_u, 2},

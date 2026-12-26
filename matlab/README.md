@@ -200,6 +200,17 @@ Finds the pair of standard values that gives a voltage divider ratio.
 - `total_max`: ohm
 - result: struct with `top` and `bottom` (ohm)
 
+### divider_from_e_series
+
+Gives the two resistors of a voltage divider from an E series with the real output, the current and the powers.
+
+- `v_in`: volt
+- `v_out`: volt
+- `series`: E series: 3, 6, 12, 24, 48, 96 or 192
+- `total_min`: ohm
+- `total_max`: ohm
+- result: struct with `r_top`, `r_bottom`, `real_v_out`, `error_percent`, `current_a`, `power_top_w`, `power_bottom_w` and `source_resistance_ohm`
+
 ### e_series_above
 
 Gives the smallest standard value at least the given value.

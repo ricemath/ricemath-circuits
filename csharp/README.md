@@ -128,6 +128,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `DeltaToWyePropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain[] Result, double[] Jacobian)` | Form of `DeltaToWye` with uncertainty. |
 | `DeltaToWyeU` | `Measured rAb, Measured rBc, Measured rCa` | `Uncertain[]` | Form of `DeltaToWye` with uncertainty. |
 | `DividerBestPair` | `double ratio, ESeries series, double totalMin, double totalMax` | `(double Top, double Bottom)` | `(r_top, r_bottom)` of the series with the smallest relative error of `r_bottom / (r_top + r_bottom)` and a total in range; an equal error takes the smaller total. No `_u` or `_propagate` form (a step function; see `docs/expansion/networks.md`). |
+| `DividerFromESeries` | `double vIn, double vOut, ESeries series, double totalMin, double totalMax` | `DividerChoice` | Calls `rm_circuits_divider_from_e_series` of the C library. |
 | `ESeriesAbove` | `double value, ESeries series` | `double` | the smallest series value at least `value`. |
 | `ESeriesAbovePropagate` | `ESeries series, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `ESeriesAbove` with uncertainty. |
 | `ESeriesAboveU` | `Measured value, ESeries series` | `Uncertain` | Form of `ESeriesAbove` with uncertainty. |

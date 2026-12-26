@@ -26,13 +26,14 @@ HINT = {"f64": "float", "i32": "int", "u32": "int", "usize": "int", "u64": "int"
         "measureds": "Sequence[tuple[float, float]]", "colors": "Sequence[str]", "text": "str"}
 UNIT = {"f64": "float", "u32": "int", "i32": "int", "u64": "int", "bool": "bool", "measured": "list[float]",
         "uncertain": "list[Any]", "uncertains": "list[list[Any]]", "astable": "list[float]",
-        "ledchoice": "list[float]", "wiredrop": "list[float]", "impedance": "complex", "pair": "list[Any]", "rcolors": "list[Any]", "f64sOut": "list[float]",
+        "ledchoice": "list[float]", "wiredrop": "list[float]", "dividerchoice": "list[float]", "impedance": "complex", "pair": "list[Any]", "rcolors": "list[Any]", "f64sOut": "list[float]",
         "colors": "list[str]"}
 OUTDOC = {"f64": "float", "u32": "int", "i32": "int", "u64": "int", "bool": "bool",
           "measured": "[value, std_dev]", "uncertain": "[value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration')",
           "uncertains": "list of [value, std_dev, warning]",
           "astable": "[time_high_s, time_low_s, period_s, frequency_hz, duty]",
           "ledchoice": "[exact_ohm, resistor_ohm, real_current_a, resistor_power_w, led_power_w, supply_power_w, efficiency]",
+          "dividerchoice": "[r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm]",
           "wiredrop": "[resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w]",
           "impedance": "complex (real, imag)",
           "pair": "[kind ('single', 'series' or 'parallel'), first, second, value]",
