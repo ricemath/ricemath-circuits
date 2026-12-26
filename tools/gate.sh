@@ -129,7 +129,10 @@ XLL_DLL=target/x86_64-pc-windows-gnu/debug/ricemath_circuits_xll.dll
 for symbol in xlAutoOpen xlAutoClose xlAutoFree12 xll_led_resistor xll_last_error; do
     grep -aq "$symbol" "$XLL_DLL" || { echo "Excel add-in: export $symbol missing"; exit 1; }
 done
-echo "== WebAssembly package: build, JavaScript types, fixtures under Node"
+echo "== WebAssembly package: node and the wasm target must be installed; bits of the native calls"
+command -v node >/dev/null 2>&1 || { echo "gate: missing tool: node" >&2; exit 1; }
+rustup target list --installed | grep -qx wasm32-unknown-unknown || { echo "gate: missing Rust target: wasm32-unknown-unknown" >&2; exit 1; }
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --test wasm_bits
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --target wasm32-unknown-unknown --release
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
