@@ -14,5 +14,5 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 ricemath-circuits-capi = { path = "../capi" }
 
-[lints.clippy]
-all = { level = "deny", priority = -1 }
+[lints]
+workspace = true

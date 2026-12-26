@@ -4,6 +4,7 @@
 //! deviation) and give an [`Uncertain`] result. The `_propagate` forms take slices of values and standard
 //! deviations and give the gradient too.
 #![no_std]
+#![forbid(unsafe_code)]
 
 mod color;
 mod error;

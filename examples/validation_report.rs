@@ -1,6 +1,15 @@
 //! Prints one line per function: name, number of cases, largest relative error against the fixtures.
 //! Run by `tools/validation_report.py`, which writes `docs/validation-report.json`.
-#![allow(clippy::wildcard_imports, clippy::float_cmp, clippy::too_many_lines)]
+#![expect(clippy::wildcard_imports, reason = "example uses the whole public API")]
+#![expect(clippy::float_cmp, reason = "exact values are compared on purpose")]
+#![expect(clippy::expect_used, reason = "a failure stops the program on purpose")]
+#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
+#![expect(clippy::panic, reason = "a failure stops the program on purpose")]
+#![expect(
+    clippy::print_stdout,
+    reason = "the program writes its report to the output"
+)]
+#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 use ricemath_circuits::*;
 use std::collections::BTreeMap;
 

@@ -1,5 +1,8 @@
 //! Tests of the network, divider and best-pair functions against `tools/oracle/networks.py`.
-#![allow(clippy::many_single_char_names, clippy::cast_precision_loss)]
+#![expect(clippy::cast_precision_loss, reason = "small counts convert exactly")]
+#![expect(clippy::cognitive_complexity, reason = "long table-driven function")]
+#![expect(clippy::too_many_lines, reason = "long table-driven function")]
+#![expect(clippy::unreachable, reason = "the branch cannot happen")]
 
 use ricemath_circuits::*;
 
