@@ -1,15 +1,11 @@
 package circuits
 
-import "math"
+import (
+	"math"
+	"math/big"
+)
 
 // Ported from src/network.rs and src/reactance.rs.
-
-func gcd(a, b uint64) uint64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
 
 // ParallelExact returns the exact parallel value 1 / sum(1 / x) of integer resistances as a
 // fraction in lowest terms (numerator, denominator). Values above 0, at least one; the fraction
@@ -18,38 +14,22 @@ func ParallelExact(values []uint64) (uint64, uint64, error) {
 	if len(values) == 0 {
 		return 0, 0, &Error{ErrEmpty, "values", "must not be empty"}
 	}
-	overflow := &Error{ErrResult, "values", "give a fraction that does not fit in u64"}
-	// The sum of the reciprocals is n / d, kept in lowest terms with 128-bit steps by big-free math.
-	n, d := uint64(0), uint64(1)
-	for _, x := range values {
-		if x == 0 {
+	// The sum of the reciprocals is n / d, kept in lowest terms.
+	n, d := big.NewInt(0), big.NewInt(1)
+	for _, v := range values {
+		if v == 0 {
 			return 0, 0, &Error{ErrNotPositive, "values", "must be above 0"}
 		}
-		// num = n x + d, den = d x, checked against uint64 overflow.
-		hi, lo := mul64(n, x)
-		num, carry := lo+d, uint64(0)
-		if num < lo {
-			carry = 1
-		}
-		hd, den := mul64(d, x)
-		if hi != 0 || carry != 0 || hd != 0 {
-			return 0, 0, overflow
-		}
-		g := gcd(num, den)
-		n, d = num/g, den/g
+		x := new(big.Int).SetUint64(v)
+		num := new(big.Int).Add(new(big.Int).Mul(n, x), d)
+		den := new(big.Int).Mul(d, x)
+		g := new(big.Int).GCD(nil, nil, num, den)
+		n, d = num.Div(num, g), den.Div(den, g)
 	}
-	return d, n, nil
-}
-
-// mul64 returns the 128-bit product of a and b as high and low words.
-func mul64(a, b uint64) (hi, lo uint64) {
-	const m = 1<<32 - 1
-	a0, a1, b0, b1 := a&m, a>>32, b&m, b>>32
-	w0 := a0 * b0
-	t := a1*b0 + w0>>32
-	w1, w2 := t&m, t>>32
-	w1 += a0 * b1
-	return a1*b1 + w2 + w1>>32, a * b
+	if !d.IsUint64() || !n.IsUint64() {
+		return 0, 0, &Error{ErrResult, "values", "give a fraction that does not fit in u64"}
+	}
+	return d.Uint64(), n.Uint64(), nil
 }
 
 var (
