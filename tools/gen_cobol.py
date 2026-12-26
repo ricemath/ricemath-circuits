@@ -148,12 +148,11 @@ def cobol_arg(param):
     return "BY VALUE " + CTYPE.get(param, param)
 
 
-README_HEAD = """<!-- user-page -->
-# ricemath-circuits for COBOL
+README_HEAD = """# ricemath-circuits for COBOL
 
 Everyday electronics formulas for COBOL: standard resistor values (E3 to E192), colour codes, dividers, filters, resonance, 555 timers, wire gauges and decibels. Each function also has a form that takes a tolerance (a standard deviation) and gives the spread of the result. The code is the Rust library `ricemath-circuits`, called through its C interface with `CALL`. You need GnuCOBOL 3 or later (`cobc`).
 
-Languages: COBOL (this page), Python, JavaScript, C, Rust.
+@@LANG@@
 
 ## Install
 
@@ -238,12 +237,19 @@ All calls with their COBOL argument kinds (generated from the C header):
 - First version: copybooks, fixture replay tests and this page.
 
 Source: https://github.com/ricemath/ricemath-circuits/tree/main/cobol
-"""
+
+@@FOOT@@"""
+
+
+LANGUAGES = '**Languages:** [Rust](https://github.com/ricemath/ricemath-circuits/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-circuits/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-circuits/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-circuits/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-circuits/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-circuits/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-circuits/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-circuits/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-circuits/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-circuits/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-circuits/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-circuits/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-circuits/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-circuits/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#vb)'
+FOOTER = '---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.\n\n<!-- user-page -->\n'
 
 
 def readme(funcs):
     blocked = by_value_structs(funcs)
     plain = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8").split("\n", 1)[1].strip()
+    plain = plain.split("\n---\n**[justanyone.com]", 1)[0].strip()
+    plain = re.sub(r"(?m)^\*\*Languages:\*\*.*\n\n", "", plain)
     plain = plain.replace("](../guide/", "](../docs/guide/")  # the page sits in docs/pages; this README sits in cobol/
     rows = ["| Function | Arguments |", "| --- | --- |"]
     for name, params in funcs.items():
@@ -251,7 +257,7 @@ def readme(funcs):
             continue
         rows.append(f"| `{name}` | " + ", ".join(cobol_arg(p) for p in params) + " |")
     lst = "\n".join(f"  - `{n}`" for n in blocked)
-    return README_HEAD.format(blocked=lst, functions=plain, table="\n".join(rows))
+    return README_HEAD.replace("@@LANG@@", LANGUAGES).replace("@@FOOT@@", FOOTER).format(blocked=lst, functions=plain, table="\n".join(rows))
 
 
 def main():
