@@ -17,24 +17,23 @@ Source: MIL-R-10509J and MIL-PRF-39017G (not read in this work; locator missing)
 Calculates the largest value of the series that is at most `value`.
 Steps: check `value` finite from 1e-12 to 1e15 (error names `value`); find the decade, the largest exponent whose first value is at most `value`;
 scan the digits of that decade and keep the last one that is at most `value`.
-Source: MIL-R-10509J and MIL-PRF-39017G (not read in this work; locator missing).
+Definition: the values of a series are `d x 10^k` for the digit list `d` of `e_series_values` (sorted, from 100 to the last digit, scaled by 1/100) and whole `k`. `e_series_below(v)` is the largest of these values with `d x 10^k <= v`. In the decade `k` of `v` the first digit is at most `v`, so the scan always finds one value and a value equal to a member returns that member. Edge cases: `v` NaN, infinite, below 1e-12 or above 1e15 gives `Error::Invalid` naming `value`.
 
 ## e_series_above
 
 Calculates the smallest value of the series that is at least `value`.
 Steps: the same check and decade; return the first digit of the decade that is at least `value`; if none, the first value of the next decade (`scale(100, exp + 1)`).
-Source: MIL-R-10509J and MIL-PRF-39017G (not read in this work; locator missing).
+Definition: the values of a series are `d x 10^k` for the sorted digit list `d` and whole `k`. `e_series_above(v)` is the smallest of these values with `d x 10^k >= v`. The scan takes the first digit of the decade of `v` that is at least `v`; when `v` is above the last digit of its decade, the next decade starts with the first digit, so the result is `scale(100, k + 1)`. A value equal to a member returns that member. Edge cases: `v` NaN, infinite, below 1e-12 or above 1e15 gives `Error::Invalid` naming `value`.
 
 ## nearest_e_series
 
 Calculates the series value nearest to `value` by ratio. With `b` the value below and `a` the value above, the result is `b` when `value / b <= a / value`, else `a`; a tie gives the lower value.
 Steps: check `value` as above; find `b` and `a` as in the two functions above; compare the ratios.
-Source: MIL-R-10509J and MIL-PRF-39017G (not read in this work; locator missing).
+Definition: with `b = e_series_below(v)` and `a = e_series_above(v)`, the result is `b` when `v / b <= a / v`, else `a`. The test `v / b <= a / v` is the same as `v^2 <= a b`, and so the same as `ln v - ln b <= ln a - ln v`: the nearest value by the distance of the logarithms. The limit between the two is `sqrt(a b)` (the geometric mean). A tie (`v / b == a / v`) gives the lower value `b`. When `v` is a member, `b == a == v` and the result is `v`. Range errors are as for `e_series_below`.
 
 ## is_e_series
 
-Tells whether `value` is a value of the series: true when `value` passes the range check and `e_series_below(value)` has the same bits as `value`. No error: a value that is not finite or is out of range gives false.
-Source: MIL-R-10509J and MIL-PRF-39017G (not read in this work; locator missing).
+Definition: `value` is a member when it passes the range check (finite, from 1e-12 to 1e15) and `e_series_below(value)` has the same bits as `value`; the largest member at most `value` is `value` itself only for a member. No error: a value that is not finite or is out of range gives false.
 
 ## series_tolerance_percent
 

@@ -216,7 +216,7 @@ refs = [{ work = "mil1285d", locator = "missing", read = "none", role = "constan
 ["rc_pair_for_cutoff"]
 kind = "algorithm"
 method = "docs/methods/reactance.md#rc_pair_for_cutoff"
-note = "A plain scan of the series with no published source; no source was read."
+note = "differs from the source: the task text ranks pairs by |ln(f/f0)| and scans R; the code ranks by the linear error |f/f0 - 1| and scans C. No change of code."
 refs = []
 
 ["bandwidth_hz_propagate"]
@@ -646,24 +646,24 @@ method = "docs/methods/series.md#e_series_values"
 refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "constants" }, { work = "milprf39017g", locator = "missing", read = "none", role = "constants" }]
 
 ["e_series_below"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/series.md#e_series_below"
-refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
+refs = []
 
 ["e_series_above"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/series.md#e_series_above"
-refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
+refs = []
 
 ["nearest_e_series"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/series.md#nearest_e_series"
-refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
+refs = []
 
 ["is_e_series"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/series.md#is_e_series"
-refs = [{ work = "mil10509j", locator = "missing", read = "none", role = "algorithm" }, { work = "milprf39017g", locator = "missing", read = "none", role = "algorithm" }]
+refs = []
 
 ["series_tolerance_percent"]
 kind = "constants"

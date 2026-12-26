@@ -1,16 +1,6 @@
 capacitor_from_mark	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_above	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_above_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_above_u	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_below	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_below_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
-e_series_below_u	only a paid standard; closed by the owner's decision of 2026-12-25
 e_series_values	only a paid standard; closed by the owner's decision of 2026-12-25
-is_e_series	only a paid standard; closed by the owner's decision of 2026-12-25
-nearest_e_series	only a paid standard; closed by the owner's decision of 2026-12-25
-nearest_e_series_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
-nearest_e_series_u	only a paid standard; closed by the owner's decision of 2026-12-25
-rc_pair_for_cutoff	A plain scan of the series with no published source; no source was read.
+rc_pair_for_cutoff	differs from the source: the task ranks pairs by |ln(f/f0)| and scans R; the code ranks by the linear error |f/f0 - 1| and scans C
 resistor_color_code	only a paid standard; closed by the owner's decision of 2026-12-25
 resistor_color_code_propagate	only a paid standard; closed by the owner's decision of 2026-12-25
 resistor_color_code_u	only a paid standard; closed by the owner's decision of 2026-12-25
