@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The GitHub gate (`.github/workflows/ci.yml`) runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests, not for each `task/...` branch push; a newer push to the same branch cancels the older run except for tags and release branches.
 - Free sources replace IEC 60062 and IEC 60063 in the data and docs. `Error::NoValue` is new: `resistor_from_colors` gives it for the sixth band black, green, blue, violet or grey, and `series_tolerance_percent` now returns a `Result` and gives it for E3 (no free source gives these values). Every language form reports an error for these calls.
 - Source rule of 2026-12-25 in `AGENTS.md` (Sources): only free papers, government publications and open source works with a compatible licence. The 18 functions whose only named source is a paid standard (IEC 60062, IEC 60063) stay in `docs/missing-citations.txt` with that reason; their code has a comment. No result changes.
 - Perl package `Math::RiceMath::Circuits` in `perl/` (not published): FFI::Platypus calls to the C library, one function for each C function, `Math::RiceMath::Circuits::Error` with kind, name and reason, POD, Test::More tests that replay `tests/data`, a user page, and a gate step (`perl -c`, perlcritic, podchecker, `prove`).
