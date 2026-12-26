@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go port: `ParallelExact`, `VoltageDividerLoaded`, `WheatstoneVoltage`, `WheatstoneUnknown`, `DeltaToWye`, `WyeToDelta`, `ImpedanceRlcSeries`, `ImpedanceRlcParallel`, `RcTimeToVoltage`, `QualityFactorParallel` and `Tolerance`, the uncertain-number types, and the `U` and `Propagate` forms of these and of ten older functions; the coverage test now counts `_u` and `_propagate` names. Not yet in Go: `rc_pair_for_cutoff` and the other forms named on go/README.md.
 - User pages: each page has the language line and the footer with the user-page mark; `docs/pages/under-construction.md` is new; README.md has Install, Quick start, Functions and Release notes; `tools/check_pages.py` checks the pages in `tools/gate.sh`. No result changes.
 - New function `divider_from_e_series` (the two resistors of a voltage divider from an E series with the real output, the error, the current, the powers and the source resistance, as `DividerChoice`). It is in the C interface, WebAssembly and the other languages.
 - New functions `led_resistor_from_e_series` (the LED resistor from an E series with the real current and the powers, as `LedResistorChoice`) and `wire_voltage_drop` and `wire_voltage_drop_u` (the voltage drop, load voltage and loss of a cable, as `WireVoltageDrop`, with `WireCircuit`). They are in the C interface (without `_u`), WebAssembly and the other languages.
