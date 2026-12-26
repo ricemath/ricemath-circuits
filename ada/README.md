@@ -129,36 +129,54 @@ Decibel, converter, battery, wire:
 - `Awg_From_Diameter_Mm (Diameter_Mm)`: millimetre; the gauge as a fraction.
 - `Wire_Resistance (Length_M, Area_M2, Resistivity_Ohm_M)`: metre, square metre, ohm metre; the resistance in ohm.
 
+E series and standard parts (`Series_Kind` is `E3`, `E6`, `E12`, `E24`, `E48`, `E96` or `E192`; values are from 1e-12 to 1e15 in any unit):
+- `E_Series_Values (Kind)`: a series; a `Real_Array` of its digits, the mantissa times 100 (470 is 4.7).
+- `E_Series_Below (Value, Kind)`: a value; the largest standard value at or below it.
+- `E_Series_Above (Value, Kind)`: a value; the smallest standard value at or above it.
+- `Nearest_E_Series (Value, Kind)`: a value; the closest standard value by ratio.
+- `Is_E_Series (Value, Kind)`: a value; `True` when it is a standard value of the series.
+- `Series_Tolerance_Percent (Kind)`: a series; its tolerance in percent. `E3` has no value and raises `Circuits_Error` with the kind "no value".
+- `Divider_Best_Pair (Ratio, Kind, Total_Min, Total_Max)`: the ratio of `R_Bottom` to the total (above 0, below 1), a series and a range for the total in ohm; a `Real_Pair` with the top and bottom resistance in ohm.
+- `Resistor_Best_Pair (Value, Kind)`: a resistance in ohm and a series; a `Resistor_Pair` with `Kind` (`Single_Part`, `Series_Parts` or `Parallel_Parts`), `First`, `Second` and `Value` in ohm.
+- `Rc_Pair_For_Cutoff (Frequency_Hz, Kind, C_Min_F, C_Max_F)`: hertz, a series and a range of capacitance in farad; a `Real_Pair` with the resistor in ohm and the capacitor in farad.
+- `Timer_555_Parts (Frequency_Hz, Duty, Kind, C)`: hertz, duty (above 1/2, below 1), a series and a capacitor in farad; a `Real_Pair` with `Ra` and `Rb` in ohm.
+
+Colour codes and marks (`Color` is `Black`, `Brown`, `Red`, `Orange`, `Yellow`, `Green`, `Blue`, `Violet`, `Grey`, `White`, `Gold`, `Silver` or `No_Band`):
+- `Resistor_From_Colors (Bands)`: a `Color_Array` of 3 to 6 colours; a `Resistor_Colors` record with `Value` (ohm), `Tolerance_Percent`, `Has_Temp_Coeff` and `Temp_Coeff_Ppm`.
+- `Resistor_Color_Code (Value, Tolerance_Percent, Bands)`: ohm from 0.1 to 1e12, a tolerance in percent and 3, 4 or 5 bands; the `Color_Array` of that length.
+- `Resistor_From_Mark (Text)`: a mark such as `4K7` or `472`; the resistance in ohm.
+- `Capacitor_From_Mark (Text)`: a mark such as `4n7` or `473`; the capacitance in farad (pico code: 473 is 47000 pF).
+
+Exact numbers:
+- `Parallel_Exact (Values)`: a `Count_Array` of whole numbers above 0; a `Fraction` with `Numerator` and `Denominator` of the parallel value in lowest terms, in the unit of the numbers.
+
+Measured and uncertain numbers (`Measured` has `Value` and `Std_Dev`, `Std_Dev` 0 is exact; `Uncertain` adds `Warning`, one of `No_Warning`, `Near_Limit`, `Outside_Calibration`):
+- `Measure (Value, Std_Dev)`: a value and a standard deviation (not below 0); a `Measured`.
+- `Exact (Value)`: a value; a `Measured` with `Std_Dev` 0.
+- `Tolerance (Value, Percent)`: a part value and its tolerance in percent; a `Measured` whose `Std_Dev` is the half-width over the square root of 3 (rectangular distribution).
+- `E_Series_Below_U (Value, Kind)`: a `Measured` value and a series; an `Uncertain` result with `Std_Dev` 0, a `Near_Limit` warning near a limit, and `Circuits_Error` ("unavailable") when the result steps within 2 standard deviations.
+- `E_Series_Above_U (Value, Kind)`: a `Measured` value and a series; the same rules, for the next standard value above.
+- `Nearest_E_Series_U (Value, Kind)`: a `Measured` value and a series; the same rules, for the nearest standard value.
+- `E_Series_Below_Propagate (Values, Std_Devs, Kind)`: one value and one standard deviation in `Real_Array`s and a series; a `Propagated` record with `Output` and `Gradient` (0).
+- `E_Series_Above_Propagate (Values, Std_Devs, Kind)`: the same inputs; the same record, with the next standard value.
+- `Nearest_E_Series_Propagate (Values, Std_Devs, Kind)`: the same inputs; the same record, with the nearest standard value.
+- `Resistor_Color_Code_U (Value, Tolerance_Percent, Bands)`: a `Measured` resistance, a tolerance and bands; an `Uncertain` result, and `Circuits_Error` ("unavailable") when the colours change within 2 standard deviations.
+- `Resistor_Color_Code_Propagate (Values, Std_Devs, Tolerance_Percent, Bands)`: one value and one standard deviation, a tolerance and bands; a `Propagated` record.
+
 ## Release notes
 
-Version 0.1.0: the first release. It has the functions above on `Long_Float`. The functions
-below are not in this release.
+Version 0.1.0: the first release. It has the functions above on `Long_Float`.
 
 ## Functions that this library does not have
 
 Each public function of the Rust crate is in this library, except the functions below.
-Each of them takes a series, a text, a colour list or an uncertainty type, and the Ada
-library has no such type yet.
 
-- `capacitor_from_mark`: takes a text mark.
-- `divider_best_pair`: takes a series type.
-- `e_series_above`: takes a series type.
-- `e_series_below`: takes a series type.
-- `e_series_values`: takes a series type and returns a list of the series.
-- `is_e_series`: takes a series type.
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `nearest_e_series`: takes a series type.
-- `parallel_exact`: takes exact integer fractions.
-- `rc_pair_for_cutoff`: takes a series type.
-- `resistor_best_pair`: takes a series type.
-- `resistor_color_code`: takes a colour list.
-- `resistor_from_colors`: takes a colour list.
-- `resistor_from_mark`: takes a text mark.
-- `series_tolerance_percent`: takes a series type.
-- `timer_555_parts`: takes a series type.
-- `tolerance`: takes an uncertainty type.
 - `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+
+The `_u` and `_propagate` forms exist for the E series functions and `Resistor_Color_Code` only.
+The other functions have no `_u` or `_propagate` form in Ada yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
