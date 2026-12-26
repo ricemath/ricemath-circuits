@@ -152,6 +152,26 @@ func TestRowFunctionsArePresent(t *testing.T) {
 	}
 }
 
+// The series, pair, colour and mark functions, with their _u and _propagate forms that the header has, are in the package.
+func TestSeriesColorMarkFunctionsArePresent(t *testing.T) {
+	have, header := goFunctions(t, "."), map[string]bool{}
+	for _, n := range rustFunctions(t) {
+		header[n] = true
+	}
+	for _, n := range []string{"e_series_values", "e_series_below", "e_series_above", "nearest_e_series",
+		"is_e_series", "series_tolerance_percent", "divider_best_pair", "resistor_best_pair",
+		"resistor_from_colors", "resistor_color_code", "resistor_from_mark", "capacitor_from_mark"} {
+		for _, e := range []string{"", "_u", "_propagate"} {
+			if header[n+e] && !have[camel(n+e)] {
+				t.Errorf("missing %s", n+e)
+			}
+		}
+		if !header[n] || !have[camel(n)] {
+			t.Errorf("%s is not in the header or the package", n)
+		}
+	}
+}
+
 // The functions of this row (LED, timer, amplifier, decibel, converter, battery and wire), with their
 // _u and _propagate forms, are in the package; a missing one fails here.
 func TestLedTimerWireRowFunctionsArePresent(t *testing.T) {
