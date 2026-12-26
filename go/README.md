@@ -257,7 +257,6 @@ in later releases. A name with the ending `_u` or `_propagate` is the form with 
 - `rc_lowpass_gain_u`: not ported yet; planned for a later release
 - `rc_lowpass_phase_rad_propagate`: not ported yet; planned for a later release
 - `rc_lowpass_phase_rad_u`: not ported yet; planned for a later release
-- `rc_pair_for_cutoff`: not ported yet; planned for a later release
 - `resistor_best_pair`: not ported yet; planned for a later release
 - `resistor_color_code`: not ported yet; planned for a later release
 - `resistor_color_code_propagate`: not ported yet; planned for a later release
