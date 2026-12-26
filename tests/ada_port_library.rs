@@ -8,31 +8,17 @@ use std::sync::OnceLock;
 mod tool_present;
 use tool_present::tool_present;
 
-/// Rust functions that take a series, a text, a colour list or an uncertainty type.
-/// The Ada port has no function for these yet.
-/// `divider_from_e_series`, `led_resistor_from_e_series` and `wire_voltage_drop`: It gives a record of several results; the single
-/// functions that it joins are in this language.
-const NOT_YET_IN_ADA: [&str; 19] = [
-    "capacitor_from_mark",
-    "divider_best_pair",
+/// Rust functions that give a record of several results; the Ada port has the single functions that
+/// they join. No other Rust function may be missing.
+const NOT_YET_IN_ADA: [&str; 3] = [
     "divider_from_e_series",
-    "e_series_above",
-    "e_series_below",
-    "e_series_values",
-    "is_e_series",
     "led_resistor_from_e_series",
-    "nearest_e_series",
-    "parallel_exact",
-    "rc_pair_for_cutoff",
-    "resistor_best_pair",
-    "resistor_color_code",
-    "resistor_from_colors",
-    "resistor_from_mark",
-    "series_tolerance_percent",
-    "timer_555_parts",
-    "tolerance",
     "wire_voltage_drop",
 ];
+
+/// Ada types that carry the reals or the whole numbers of the functions that have no `Long_Float` in
+/// their declaration (a list of digits, a record of reals, a fraction, a measured number).
+const CARRIER_TYPES: [&str; 4] = ["Real_Array", "Resistor_Colors", "Fraction", "Measured"];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
@@ -164,7 +150,7 @@ fn each_rust_function_has_an_ada_function_on_long_float() {
             .find(|d| d.contains(&head))
             .unwrap_or_else(|| panic!("no Ada function for {name}"));
         assert!(
-            decl.contains("Long_Float"),
+            decl.contains("Long_Float") || CARRIER_TYPES.iter().any(|t| decl.contains(t)),
             "{name} has no Long_Float: {decl}"
         );
         checked += 1;

@@ -47,7 +47,76 @@ procedure Circuits_Checks is
       when E : Circuits_Error => return Ada.Exceptions.Exception_Message (E);
    end Message_Of;
 
+   --  Invalid inputs of the series, pairs, colour, mark, fraction and uncertain functions.
+   function Message_Of_Series (Kind : Natural) return String is
+      X : Long_Float := 0.0;
+   begin
+      case Kind is
+         when 1 => X := E_Series_Below (0.0, E6);
+         when 2 => X := E_Series_Above (2.0e15, E6);
+         when 3 => X := Nearest_E_Series (Long_Float'Last, E12);
+         when 4 => X := Series_Tolerance_Percent (E3);
+         when 5 => X := Divider_Best_Pair (1.5, E6, 100.0, 1000.0) (1);
+         when 6 => X := Resistor_Best_Pair (-1.0, E24).Value;
+         when 7 => X := Resistor_From_Colors ([Brown, Black]).Value;
+         when 8 => X := Long_Float (Resistor_Color_Code (4700.0, 3.0, 4)'Length);
+         when 9 => X := Resistor_From_Mark ("4K7K");
+         when 10 => X := Capacitor_From_Mark ("4x7");
+         when 11 => X := Long_Float (Parallel_Exact ([1, 0]).Numerator);
+         when 12 => X := Rc_Pair_For_Cutoff (0.0, E12, 1.0e-9, 1.0e-6) (1);
+         when 13 => X := Timer_555_Parts (1000.0, 0.4, E12, 1.0e-6) (1);
+         when 14 => X := Tolerance (1.0, -1.0).Value;
+         when 15 => X := Measure (1.0, -1.0).Value;
+         when 16 => X := Nearest_E_Series_U (Measured'(0.0, 0.0), E6).Value;
+         when others => null;
+      end case;
+      return "no error" & Long_Float'Image (X);
+   exception
+      when E : Circuits_Error => return Ada.Exceptions.Exception_Message (E);
+   end Message_Of_Series;
+
 begin
+   Want_Message ("e_series_below", Message_Of_Series (1), "invalid: `value` must be from 1e-12 to 1e15");
+   Want_Message ("e_series_above", Message_Of_Series (2), "invalid: `value` must be from 1e-12 to 1e15");
+   Want_Message ("nearest_e_series", Message_Of_Series (3), "invalid: `value` must be from 1e-12 to 1e15");
+   Want_Message ("series_tolerance_percent", Message_Of_Series (4),
+                 "no value: `series` has no value: no free source gives it");
+   Want_Message ("divider_best_pair", Message_Of_Series (5),
+                 "invalid: `ratio` must be finite, above 0 and below 1");
+   Want_Message ("resistor_best_pair", Message_Of_Series (6), "invalid: `value` must be from 1e-12 to 1e15");
+   Want_Message ("resistor_from_colors", Message_Of_Series (7),
+                 "invalid: `bands` must have 3, 4, 5 or 6 colours");
+   Want_Message ("resistor_color_code", Message_Of_Series (8),
+                 "invalid: `tolerance_percent` must be 0.1, 0.25, 0.5, 1, 2, 5, 10 or 20");
+   Want_Message ("resistor_from_mark", Message_Of_Series (9), "invalid: `text` has more than one mark letter");
+   Want_Message ("capacitor_from_mark", Message_Of_Series (10),
+                 "invalid: `text` has a character that is not a digit or a mark letter");
+   Want_Message ("parallel_exact", Message_Of_Series (11), "invalid: `values` must be above 0");
+   Want_Message ("rc_pair_for_cutoff", Message_Of_Series (12),
+                 "invalid: `frequency_hz` must be finite and above 0");
+   Want_Message ("timer_555_parts", Message_Of_Series (13), "invalid: `duty` must be above 1/2 and below 1");
+   Want_Message ("tolerance", Message_Of_Series (14), "invalid: `percent` must be finite and not negative");
+   Want_Message ("measure", Message_Of_Series (15),
+                 "invalid: `std_dev` standard deviation must not be negative, infinite or NaN");
+   Want_Message ("nearest_e_series_u", Message_Of_Series (16), "invalid: `value` must be from 1e-12 to 1e15");
+
+   --  Values of the new functions.
+   Near ("nearest 4.8k E12", Nearest_E_Series (4800.0, E12), 4700.0);
+   Near ("below 4.8k E12", E_Series_Below (4800.0, E12), 4700.0);
+   Near ("above 4.8k E12", E_Series_Above (4800.0, E12), 5600.0);
+   Near ("e_series_values E6 count", Long_Float (E_Series_Values (E6)'Length), 6.0);
+   Near ("tolerance E24", Series_Tolerance_Percent (E24), 5.0);
+   Near ("tolerance 1000 5 percent", Tolerance (1000.0, 5.0).Std_Dev, 28.867513459481287);
+   Near ("mark 4K7", Resistor_From_Mark ("4K7"), 4700.0);
+   Near ("mark 473 capacitor", Capacitor_From_Mark ("473"), 47000.0);
+   Near ("colour 4k7", Resistor_From_Colors ([Yellow, Violet, Red, Gold]).Value, 4700.0);
+   Near ("colour code round trip",
+         Resistor_From_Colors (Resistor_Color_Code (4700.0, 5.0, 4)).Value, 4700.0);
+   Near ("parallel_exact 6 and 3", Long_Float (Parallel_Exact ([6, 3]).Numerator), 2.0);
+   if Nearest_E_Series_U (Exact (4800.0), E12).Std_Dev /= 0.0 then
+      Fail ("exact input has no standard deviation");
+   end if;
+
    --  Invalid input: one exception, kind and argument name in the message.
    Want_Message ("ohms_law_current", Message_Of (1), "invalid: `resistance` must be above 0");
    Want_Message ("rc_cutoff_hz", Message_Of (2), "invalid: `r` must be above 0");

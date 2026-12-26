@@ -5,6 +5,7 @@
 --  that has the kind "invalid:" and the argument name. With --perturb the first
 --  expected value is changed on purpose, so the run must fail and name the fixture.
 --  Exit 0: all agree. Exit 1: a line "MISMATCH <file>:<line> <name> ..." is printed.
+with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -204,6 +205,168 @@ procedure Circuits_Replay is
       Checked := Checked + 1;
    end Compare;
 
+   function To_Series (Text : String) return Series_Kind is (Series_Kind'Value (Text));
+
+   function To_Color (Text : String) return Color is
+   begin
+      if Text = "none" then
+         return No_Band;
+      end if;
+      for C in Color loop
+         if Ada.Characters.Handling.To_Lower (C'Image) = Text then
+            return C;
+         end if;
+      end loop;
+      raise Program_Error with "unknown colour " & Text;
+   end To_Color;
+
+   --  The colours of a comma separated field.
+   function Colors_Of (Text : String) return Color_Array is
+      Result : Color_Array (1 .. 8);
+      Count  : Natural := 0;
+      First  : Positive := Text'First;
+   begin
+      for I in Text'First .. Text'Last + 1 loop
+         if I > Text'Last or else Text (I) = ',' then
+            Count := Count + 1;
+            Result (Count) := To_Color (Text (First .. I - 1));
+            First := I + 1;
+         end if;
+      end loop;
+      return Result (1 .. Count);
+   end Colors_Of;
+
+   procedure Expect_Equal (Label : String; Got, Want : Long_Float) is
+      G : constant Values := [1 => Got, others => 0.0];
+      W : constant Values := [1 => Want, others => 0.0];
+   begin
+      Compare (Label, G, W, 1);
+   end Expect_Equal;
+
+   --  Replays the rows of the series, pair, colour, mark and fraction kinds. Returns False for another kind.
+   function Replay_Series (Line : String; Kind : String) return Boolean is
+      Want : Values;
+      M    : Natural;
+   begin
+      if Kind = "table" then
+         declare
+            Digits_Of_Series : constant Real_Array := E_Series_Values (To_Series (Field (Line, 2)));
+            Index            : constant Positive := Positive'Value (Field (Line, 3)) + 1;
+         begin
+            Expect_Equal ("e_series_values", Digits_Of_Series (Index), Number (Field (Line, 4)));
+         end;
+      elsif Kind = "case" then
+         declare
+            S     : constant Series_Kind := To_Series (Field (Line, 2));
+            Value : constant Long_Float := Number (Field (Line, 3));
+         begin
+            Expect_Equal ("e_series_below", E_Series_Below (Value, S), Number (Field (Line, 4)));
+            Expect_Equal ("e_series_above", E_Series_Above (Value, S), Number (Field (Line, 5)));
+            Expect_Equal ("nearest_e_series", Nearest_E_Series (Value, S), Number (Field (Line, 6)));
+            Expect_Equal ("is_e_series", (if Is_E_Series (Value, S) then 1.0 else 0.0),
+                          Number (Field (Line, 7)));
+            Expect_Equal ("is_e_series below",
+                          (if Is_E_Series (E_Series_Below (Value, S), S) then 1.0 else 0.0), 1.0);
+            Expect_Equal ("nearest_e_series_u", Nearest_E_Series_U (Exact (Value), S).Value,
+                          Number (Field (Line, 6)));
+         end;
+      elsif Kind = "tol" then
+         Expect_Equal ("tolerance", Tolerance (Number (Field (Line, 2)), Number (Field (Line, 3))).Std_Dev,
+                       Number (Field (Line, 4)));
+      elsif Kind = "rmark" then
+         Expect_Equal ("resistor_from_mark", Resistor_From_Mark (Field (Line, 2)), Number (Field (Line, 3)));
+      elsif Kind = "cmark" then
+         Expect_Equal ("capacitor_from_mark", Capacitor_From_Mark (Field (Line, 2)),
+                       Number (Field (Line, 3)));
+      elsif Kind = "color" then
+         declare
+            Bands : constant Color_Array := Colors_Of (Field (Line, 2));
+            R     : constant Resistor_Colors := Resistor_From_Colors (Bands);
+         begin
+            Expect_Equal ("resistor_from_colors", R.Value, Number (Field (Line, 3)));
+            Expect_Equal ("resistor_from_colors tolerance", R.Tolerance_Percent, Number (Field (Line, 4)));
+            if Field (Line, 5) /= "-" then
+               Expect_Equal ("resistor_from_colors tempco", R.Temp_Coeff_Ppm, Number (Field (Line, 5)));
+            end if;
+            if Bands'Length <= 5 and then Bands (Bands'First) /= Black and then (Bands'Length > 3 or else R.Tolerance_Percent = 20.0) then
+               Expect_Equal ("resistor_color_code round trip",
+                             Resistor_From_Colors
+                               (Resistor_Color_Code (R.Value, R.Tolerance_Percent, Bands'Length)).Value,
+                             R.Value);
+            end if;
+         end;
+      elsif Kind = "divider" then
+         declare
+            P : constant Real_Pair :=
+              Divider_Best_Pair (Number (Field (Line, 3)), To_Series (Field (Line, 2)),
+                                 Number (Field (Line, 4)), Number (Field (Line, 5)));
+         begin
+            Expect_Equal ("divider_best_pair top", P (1), Number (Field (Line, 6)));
+            Expect_Equal ("divider_best_pair bottom", P (2), Number (Field (Line, 7)));
+         end;
+      elsif Kind = "pair" and then Field (Line, 4) in "single" | "series" | "parallel" then
+         declare
+            P : constant Resistor_Pair :=
+              Resistor_Best_Pair (Number (Field (Line, 3)), To_Series (Field (Line, 2)));
+            Name : constant String := Field (Line, 4);
+         begin
+            Expect_Equal ("resistor_best_pair kind",
+                          Long_Float (Pair_Kind'Pos (P.Kind)),
+                          (if Name = "single" then 0.0 elsif Name = "series" then 1.0 else 2.0));
+            Expect_Equal ("resistor_best_pair first", P.First, Number (Field (Line, 5)));
+            Expect_Equal ("resistor_best_pair second", P.Second, Number (Field (Line, 6)));
+            Expect_Equal ("resistor_best_pair value", P.Value, Number (Field (Line, 7)));
+         end;
+      elsif Kind = "pair" then
+         declare
+            P : constant Real_Pair :=
+              Rc_Pair_For_Cutoff (Number (Field (Line, 3)), To_Series (Field (Line, 2)),
+                                  Number (Field (Line, 4)), Number (Field (Line, 5)));
+         begin
+            Expect_Equal ("rc_pair_for_cutoff r", P (1), Number (Field (Line, 6)));
+            Expect_Equal ("rc_pair_for_cutoff c", P (2), Number (Field (Line, 7)));
+         end;
+      elsif Kind = "parts" then
+         declare
+            P : constant Real_Pair :=
+              Timer_555_Parts (Number (Field (Line, 3)), Number (Field (Line, 4)),
+                               To_Series (Field (Line, 2)), Number (Field (Line, 5)));
+         begin
+            Expect_Equal ("timer_555_parts ra", P (1), Number (Field (Line, 6)));
+            Expect_Equal ("timer_555_parts rb", P (2), Number (Field (Line, 7)));
+         end;
+      elsif Kind = "exact" then
+         Split (Field (Line, 2), Want, M);
+         declare
+            Parts : Count_Array (1 .. M);
+         begin
+            for I in Parts'Range loop
+               Parts (I) := Interfaces.Unsigned_64 (Want (I));
+            end loop;
+            declare
+               F : constant Fraction := Parallel_Exact (Parts);
+            begin
+               Expect_Equal ("parallel_exact numerator", Long_Float (F.Numerator), Number (Field (Line, 3)));
+               Expect_Equal ("parallel_exact denominator", Long_Float (F.Denominator), Number (Field (Line, 4)));
+            end;
+         end;
+      elsif Kind = "exact_overflow" then
+         declare
+            A : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Value (Field (Line, 2) (Field (Line, 2)'First .. Ada.Strings.Fixed.Index (Field (Line, 2), " ") - 1));
+            B : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Value (Field (Line, 2) (Ada.Strings.Fixed.Index (Field (Line, 2), " ") + 1 .. Field (Line, 2)'Last));
+            F : Fraction;
+         begin
+            F := Parallel_Exact ([A, B]);
+            Mismatch ("parallel_exact accepted an overflow" & F.Numerator'Image);
+         exception
+            when Circuits_Error => Checked := Checked + 1;
+         end;
+      else
+         return False;
+      end if;
+      return True;
+   end Replay_Series;
+
    --  A fixture function must refuse a non-finite first input and name the argument.
    procedure Check_Error (Name : String; V : Values) is
       Arg  : constant String := Replay_Table.First_Arg (Name);
@@ -259,6 +422,8 @@ procedure Circuits_Replay is
                Got (1) := Call_Slice (Name, Inp, N);
                Split (Field (Line, 4), Want, M);
                Compare (Name, Got, Want, 1);
+            elsif Replay_Series (Line, Kind) then
+               null;
             elsif Kind = "adc" then
                Split (Field (Line, 2) & " " & Field (Line, 3) & " " & Field (Line, 4)
                       & " " & Field (Line, 5) & " " & Field (Line, 6), Want, M);
