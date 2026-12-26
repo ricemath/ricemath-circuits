@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go port: `ESeriesValues`, `ESeriesBelow`, `ESeriesAbove`, `NearestESeries`, `IsESeries`, `SeriesTolerancePercent`, `DividerBestPair`, `ResistorBestPair`, `ResistorFromColors`, `ResistorColorCode`, `ResistorFromMark` and `CapacitorFromMark`, with their `U` and `Propagate` forms; they are off the list of missing functions on go/README.md.
 - Go port: `ParallelExact`, `VoltageDividerLoaded`, `WheatstoneVoltage`, `WheatstoneUnknown`, `DeltaToWye`, `WyeToDelta`, `ImpedanceRlcSeries`, `ImpedanceRlcParallel`, `RcTimeToVoltage`, `QualityFactorParallel`, `Tolerance` and `RcPairForCutoff`, the uncertain-number types, and the `U` and `Propagate` forms of these and of ten older functions; the coverage test now counts `_u` and `_propagate` names. Other functions not yet in Go are named on go/README.md.
 - Ada port: new functions for the E series, best pairs, colour codes, marks, `parallel_exact`, `rc_pair_for_cutoff`, `timer_555_parts` and `tolerance`, with the types `Measured` and `Uncertain` and the `_u` and `_propagate` forms of the E series functions and `resistor_color_code`; the tables come from `tools/gen_ada_tables.py`; the coverage test now compares full names. The `_u` and `_propagate` forms of the older functions are not in Ada yet.
 
