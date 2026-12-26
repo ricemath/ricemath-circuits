@@ -228,3 +228,7 @@ comment has a tested example.
 - `wye_to_delta_propagate`: same as `wye_to_delta`.
 - `wye_to_delta_u`: same as `wye_to_delta`.
 <!-- sources:end -->
+
+## Shared measured-value types
+
+`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the types of the shared number crate (`ricemath_core::measured`), the same in every ricemath library. `Fraction` is exported, so `Measured::from_fraction` gives an exact input. `Measured::new` gives the shared error; `UncertainError` of this library has `From` for it.

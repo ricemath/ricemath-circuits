@@ -58,3 +58,5 @@ Copyright (c) 2026 Kevin J. Rice.
 ## Ada
 
 An Ada 2022 port is in `ada/`. Its page is `ada/README.md`.
+
+The `Measured` type (a number with a standard deviation) is shared by the ricemath libraries, so a value from one library goes into a `_u` function of another with no conversion.

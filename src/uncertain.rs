@@ -1,4 +1,7 @@
 //! Measured and uncertain numbers (the rules are in `spec/uncertainty.md`).
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared by the
+//! ricemath libraries: they are re-exported from `ricemath_core::measured`.
 
 use crate::Error;
 use core::fmt;
