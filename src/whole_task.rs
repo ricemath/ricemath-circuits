@@ -2,8 +2,8 @@
 
 use crate::network::{Limit, NOT_NEGATIVE, POSITIVE, all_finite, check_all, result_ok, warning};
 use crate::{
-    Error, Measured, Series, Uncertain, UncertainError, e_series_above, led_resistor,
-    propagate, wire_resistance,
+    Error, Measured, Series, Uncertain, UncertainError, e_series_above, led_resistor, propagate,
+    wire_resistance,
 };
 
 /// The answer of [`led_resistor_from_e_series`].
@@ -109,9 +109,12 @@ pub fn led_resistor_from_e_series(
         &[(f64::NEG_INFINITY, false), NOT_NEGATIVE, POSITIVE],
     )?;
     let v_total = f64::from(leds_in_series) * v_forward;
-    if !(v_total < v_supply) {
+    if v_total.partial_cmp(&v_supply) != Some(core::cmp::Ordering::Less) {
         return Err(if leds_in_series == 1 {
-            Error::invalid("v_forward", "is not below v_supply: the supply voltage is too low")
+            Error::invalid(
+                "v_forward",
+                "is not below v_supply: the supply voltage is too low",
+            )
         } else {
             Error::invalid(
                 "leds_in_series",
@@ -148,21 +151,21 @@ const WIRE: [&str; 5] = [
 const WIRE_L: [Limit; 5] = [NOT_NEGATIVE, NOT_NEGATIVE, POSITIVE, POSITIVE, POSITIVE];
 
 fn wire_out(v: &[f64; 5], circuit: WireCircuit) -> Result<[f64; 5], Error> {
-    let [i, l, a, rho, vs] = *v;
-    let r = wire_resistance(l, a * 1e-6, rho)?; // exact-ok: mm2 to m2 unit factor
-    let drop = circuit.k() * i * r;
-    if !drop.is_finite() || drop >= vs {
+    let [cur, len, area_mm2, rho, vsup] = *v;
+    let res = wire_resistance(len, area_mm2 * 1e-6, rho)?; // exact-ok: mm2 to m2 unit factor
+    let drop = circuit.k() * cur * res;
+    if !drop.is_finite() || drop >= vsup {
         return Err(Error::invalid(
             "length_m",
-            "gives a voltage drop that is not less than v_supply",
+            "gives area_mm2 voltage drop that is not less than v_supply",
         ));
     }
     let out = [
-        r,
+        res,
         drop,
-        100.0 * drop / vs,
-        vs - drop,
-        circuit.loss_factor() * i * i * r,
+        100.0 * drop / vsup,
+        vsup - drop,
+        circuit.loss_factor() * cur * cur * res,
     ];
     for x in out {
         result_ok(x)?;
@@ -171,29 +174,29 @@ fn wire_out(v: &[f64; 5], circuit: WireCircuit) -> Result<[f64; 5], Error> {
 }
 
 fn wire_jac(v: &[f64; 5], circuit: WireCircuit) -> [[f64; 5]; 5] {
-    let [i, l, a, rho, vs] = *v;
-    let k = circuit.k();
-    let m = circuit.loss_factor();
-    let area = a * 1e-6; // exact-ok: mm2 to m2 unit factor
-    let r = rho * l / area;
-    let dr = [0.0, rho / area * 1.0, -r / a, l / area, 0.0];
+    let [cur, len, area_mm2, rho, vsup] = *v;
+    let kk = circuit.k();
+    let mm = circuit.loss_factor();
+    let area = area_mm2 * 1e-6; // exact-ok: mm2 to m2 unit factor
+    let res = rho * len / area;
+    let dr = [0.0, rho / area * 1.0, -res / area_mm2, len / area, 0.0];
     let mut dd = [0.0; 5];
     let mut dl = [0.0; 5];
-    for j in 1..4 {
-        dd[j] = k * i * dr[j];
-        dl[j] = m * i * i * dr[j];
+    for jj in 1..4 {
+        dd[jj] = kk * cur * dr[jj];
+        dl[jj] = mm * cur * cur * dr[jj];
     }
-    dd[0] = k * r;
-    dl[0] = 2.0 * m * i * r;
-    let drop = k * i * r;
+    dd[0] = kk * res;
+    dl[0] = 2.0 * mm * cur * res;
+    let drop = kk * cur * res;
     let mut dp = [0.0; 5];
-    for j in 0..4 {
-        dp[j] = 100.0 * dd[j] / vs;
+    for jj in 0..4 {
+        dp[jj] = 100.0 * dd[jj] / vsup;
     }
-    dp[4] = -100.0 * drop / (vs * vs);
+    dp[4] = -100.0 * drop / (vsup * vsup);
     let mut dv = [0.0; 5];
-    for j in 0..4 {
-        dv[j] = -dd[j];
+    for jj in 0..4 {
+        dv[jj] = -dd[jj];
     }
     dv[4] = 1.0;
     [dr, dd, dp, dv, dl]

@@ -72,7 +72,10 @@ fn led_matches_oracle_and_direct_calls() {
         }
         let total = f64::from(n) * i[1];
         assert_eq!(c.exact_ohm, led_resistor(i[0], total, i[2]).unwrap());
-        assert_eq!(c.resistor_ohm, e_series_above(c.exact_ohm * (1.0 - 1e-12), s).unwrap());
+        assert_eq!(
+            c.resistor_ohm,
+            e_series_above(c.exact_ohm * (1.0 - 1e-12), s).unwrap()
+        );
         assert!(c.real_current_a <= i[2] * (1.0 + 1e-12));
         assert_eq!(
             c.resistor_power_w,
@@ -134,7 +137,10 @@ fn wire_matches_oracle_and_direct_calls() {
         for (k, (a, b)) in wire_fields(w).iter().zip(&r[2]).enumerate() {
             close(*a, *b, 1e-9, &format!("wire field {k}"));
         }
-        assert_eq!(w.resistance_ohm, wire_resistance(v[1], v[2] * 1e-6, v[3]).unwrap());
+        assert_eq!(
+            w.resistance_ohm,
+            wire_resistance(v[1], v[2] * 1e-6, v[3]).unwrap()
+        );
     }
 }
 
