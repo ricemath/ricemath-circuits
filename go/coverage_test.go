@@ -151,3 +151,25 @@ func TestRowFunctionsArePresent(t *testing.T) {
 		}
 	}
 }
+
+// The functions of this row (LED, timer, amplifier, decibel, converter, battery and wire), with their
+// _u and _propagate forms, are in the package; a missing one fails here.
+func TestLedTimerWireRowFunctionsArePresent(t *testing.T) {
+	have := goFunctions(t, ".")
+	plain := []string{"led_resistor", "led_resistor_power_w", "timer_555_astable", "timer_555_monostable",
+		"opamp_gain_inverting", "opamp_gain_noninverting", "opamp_output_difference", "opamp_bandwidth_hz",
+		"db_from_power_ratio", "db_from_amplitude_ratio", "power_ratio_from_db", "amplitude_ratio_from_db",
+		"dbm_from_watt", "watt_from_dbm", "adc_voltage", "battery_life_h", "awg_from_diameter_mm", "wire_resistance"}
+	for _, n := range plain {
+		for _, e := range []string{"", "_u", "_propagate"} {
+			if !have[camel(n+e)] {
+				t.Errorf("missing %s", n+e)
+			}
+		}
+	}
+	for _, n := range []string{"timer_555_parts", "adc_code", "awg_diameter_mm", "awg_area_mm2"} {
+		if !have[camel(n)] {
+			t.Errorf("missing %s", n)
+		}
+	}
+}
