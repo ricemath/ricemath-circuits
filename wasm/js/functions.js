@@ -190,6 +190,7 @@ export const wireResistance = (...given) => call(signatures.wireResistance, give
 export const wireResistancePropagate = (...given) => call(signatures.wireResistancePropagate, given);
 export const wireResistanceU = (...given) => call(signatures.wireResistanceU, given);
 export const wireVoltageDrop = (...given) => call(signatures.wireVoltageDrop, given);
+export const wireVoltageDropU = (...given) => call(signatures.wireVoltageDropU, given);
 export const wyeToDelta = (...given) => call(signatures.wyeToDelta, given);
 export const wyeToDeltaPropagate = (...given) => call(signatures.wyeToDeltaPropagate, given);
 export const wyeToDeltaU = (...given) => call(signatures.wyeToDeltaU, given);

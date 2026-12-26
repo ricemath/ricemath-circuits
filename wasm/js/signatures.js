@@ -3932,6 +3932,41 @@ export const signatures = {
    }
   ]
  },
+ "wireVoltageDropU": {
+  "sym": "rm_circuits_wire_voltage_drop_u",
+  "args": [
+   {
+    "n": "currentA",
+    "t": "measured"
+   },
+   {
+    "n": "lengthM",
+    "t": "measured"
+   },
+   {
+    "n": "areaMm2",
+    "t": "measured"
+   },
+   {
+    "n": "resistivityOhmM",
+    "t": "measured"
+   },
+   {
+    "n": "vSupply",
+    "t": "measured"
+   },
+   {
+    "n": "circuit",
+    "t": "i32"
+   }
+  ],
+  "outs": [
+   {
+    "n": "out",
+    "t": "uncertain"
+   }
+  ]
+ },
  "wyeToDelta": {
   "sym": "rm_circuits_wye_to_delta",
   "args": [

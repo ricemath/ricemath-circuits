@@ -2033,6 +2033,20 @@ module ricemath_circuits
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
+    function rm_circuits_wire_voltage_drop_u(current_a, length_m, area_mm2, resistivity_ohm_m, &
+      v_supply, circuit, out, detail) &
+      bind(C, name="rm_circuits_wire_voltage_drop_u") result(status)
+      import
+      type(circuits_measured_t), value :: current_a
+      type(circuits_measured_t), value :: length_m
+      type(circuits_measured_t), value :: area_mm2
+      type(circuits_measured_t), value :: resistivity_ohm_m
+      type(circuits_measured_t), value :: v_supply
+      integer(c_int32_t), value :: circuit
+      type(circuits_uncertain_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
     function rm_circuits_wye_to_delta(r_a, r_b, r_c, out, &
       detail) &
       bind(C, name="rm_circuits_wye_to_delta") result(status)
@@ -2162,32 +2176,32 @@ module ricemath_circuits
   public :: rm_circuits_wheatstone_voltage_propagate, rm_circuits_wheatstone_voltage_u
   public :: rm_circuits_wire_resistance, rm_circuits_wire_resistance_propagate
   public :: rm_circuits_wire_resistance_u, rm_circuits_wire_voltage_drop
-  public :: rm_circuits_wye_to_delta, rm_circuits_wye_to_delta_propagate
-  public :: rm_circuits_wye_to_delta_u, circuits_amplitude_ratio_from_db
-  public :: circuits_awg_from_diameter_mm, circuits_bandwidth_hz
-  public :: circuits_battery_life_h, circuits_capacitor_energy_j
-  public :: circuits_current_divider, circuits_db_from_amplitude_ratio
-  public :: circuits_db_from_power_ratio, circuits_dbm_from_watt
-  public :: circuits_delta_to_wye, circuits_identity
-  public :: circuits_inductor_energy_j, circuits_lc_resonance_hz
-  public :: circuits_led_resistor, circuits_led_resistor_power_w
-  public :: circuits_ohms_law_current, circuits_ohms_law_resistance
-  public :: circuits_ohms_law_voltage, circuits_opamp_bandwidth_hz
-  public :: circuits_opamp_gain_inverting, circuits_opamp_gain_noninverting
-  public :: circuits_opamp_output_difference, circuits_power_from_current
-  public :: circuits_power_from_voltage, circuits_power_ratio_from_db
-  public :: circuits_quality_factor_parallel, circuits_quality_factor_series
-  public :: circuits_rc_charge_voltage, circuits_rc_cutoff_hz
-  public :: circuits_rc_discharge_voltage, circuits_rc_highpass_gain
-  public :: circuits_rc_highpass_phase_rad, circuits_rc_lowpass_gain
-  public :: circuits_rc_lowpass_phase_rad, circuits_rc_time_constant
-  public :: circuits_rc_time_to_voltage, circuits_reactance_capacitor
-  public :: circuits_reactance_inductor, circuits_rl_cutoff_hz
-  public :: circuits_rl_time_constant, circuits_timer_555_monostable
-  public :: circuits_voltage_divider, circuits_voltage_divider_loaded
-  public :: circuits_watt_from_dbm, circuits_wheatstone_unknown
-  public :: circuits_wheatstone_voltage, circuits_wire_resistance
-  public :: circuits_wye_to_delta
+  public :: rm_circuits_wire_voltage_drop_u, rm_circuits_wye_to_delta
+  public :: rm_circuits_wye_to_delta_propagate, rm_circuits_wye_to_delta_u
+  public :: circuits_amplitude_ratio_from_db, circuits_awg_from_diameter_mm
+  public :: circuits_bandwidth_hz, circuits_battery_life_h
+  public :: circuits_capacitor_energy_j, circuits_current_divider
+  public :: circuits_db_from_amplitude_ratio, circuits_db_from_power_ratio
+  public :: circuits_dbm_from_watt, circuits_delta_to_wye
+  public :: circuits_identity, circuits_inductor_energy_j
+  public :: circuits_lc_resonance_hz, circuits_led_resistor
+  public :: circuits_led_resistor_power_w, circuits_ohms_law_current
+  public :: circuits_ohms_law_resistance, circuits_ohms_law_voltage
+  public :: circuits_opamp_bandwidth_hz, circuits_opamp_gain_inverting
+  public :: circuits_opamp_gain_noninverting, circuits_opamp_output_difference
+  public :: circuits_power_from_current, circuits_power_from_voltage
+  public :: circuits_power_ratio_from_db, circuits_quality_factor_parallel
+  public :: circuits_quality_factor_series, circuits_rc_charge_voltage
+  public :: circuits_rc_cutoff_hz, circuits_rc_discharge_voltage
+  public :: circuits_rc_highpass_gain, circuits_rc_highpass_phase_rad
+  public :: circuits_rc_lowpass_gain, circuits_rc_lowpass_phase_rad
+  public :: circuits_rc_time_constant, circuits_rc_time_to_voltage
+  public :: circuits_reactance_capacitor, circuits_reactance_inductor
+  public :: circuits_rl_cutoff_hz, circuits_rl_time_constant
+  public :: circuits_timer_555_monostable, circuits_voltage_divider
+  public :: circuits_voltage_divider_loaded, circuits_watt_from_dbm
+  public :: circuits_wheatstone_unknown, circuits_wheatstone_voltage
+  public :: circuits_wire_resistance, circuits_wye_to_delta
 
 contains
 

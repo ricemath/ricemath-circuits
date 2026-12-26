@@ -796,6 +796,10 @@ Like C<wire_resistance>; each input is a pair C<[value, std_dev]>. Units: m, m^2
 
 Calls C<wire_voltage_drop> of the library. Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W. Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply. Returns [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w].
 
+=head2 wire_voltage_drop_u( $current_a, $length_m, $area_mm2, $resistivity_ohm_m, $v_supply, $circuit )
+
+Like C<wire_voltage_drop>; each input is a pair C<[value, std_dev]>. Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W. Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply. Returns [value, std_dev, warning] (warning: none, near_limit or outside_calibration).
+
 =head2 wye_to_delta( $r_a, $r_b, $r_c )
 
 Calls C<wye_to_delta> of the library. Units: ohm x3 -> ohm x3. Valid input: each resistance finite and above 0. Returns a list of numbers.

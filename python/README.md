@@ -247,6 +247,7 @@ Every function of the Rust library is listed, with its `_u` and `_propagate` for
 | `wire_resistance_propagate` | `values, std_devs, correlation` | list of: result: [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration'); gradient: list of float |
 | `wire_resistance_u` | `length_m, area_m2, resistivity_ohm_m` | [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration') |
 | `wire_voltage_drop` | `current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit` | [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w] |
+| `wire_voltage_drop_u` | `current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit` | [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration') |
 | `wye_to_delta` | `r_a, r_b, r_c` | list of float |
 | `wye_to_delta_propagate` | `values, std_devs, correlation` | list of: result: list of [value, std_dev, warning]; jacobian: list of float |
 | `wye_to_delta_u` | `r_a, r_b, r_c` | list of [value, std_dev, warning] |

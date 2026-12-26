@@ -229,6 +229,7 @@ export function wireResistance(lengthM: number, areaM2: number, resistivityOhmM:
 export function wireResistancePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function wireResistanceU(lengthM: Measured, areaM2: Measured, resistivityOhmM: Measured): Uncertain;
 export function wireVoltageDrop(currentA: number, lengthM: number, areaMm2: number, resistivityOhmM: number, vSupply: number, circuit: number): WireVoltageDrop;
+export function wireVoltageDropU(currentA: Measured, lengthM: Measured, areaMm2: Measured, resistivityOhmM: Measured, vSupply: Measured, circuit: number): Uncertain;
 export function wyeToDelta(rA: number, rB: number, rC: number): number[];
 export function wyeToDeltaPropagate(input: PropagateInput): { result: Uncertain[]; jacobian: number[] };
 export function wyeToDeltaU(rA: Measured, rB: Measured, rC: Measured): Uncertain[];

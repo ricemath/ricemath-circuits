@@ -2374,6 +2374,20 @@ static SEXP rm_r_wire_voltage_drop(SEXP s_current_a, SEXP s_length_m, SEXP s_are
   return rm_out_wiredrop(&o0);
 }
 
+static SEXP rm_r_wire_voltage_drop_u(SEXP s_current_a, SEXP s_length_m, SEXP s_area_mm2, SEXP s_resistivity_ohm_m, SEXP s_v_supply, SEXP s_circuit) {
+  rm_circuits_measured_t current_a = rm_measured(s_current_a, "current_a");
+  rm_circuits_measured_t length_m = rm_measured(s_length_m, "length_m");
+  rm_circuits_measured_t area_mm2 = rm_measured(s_area_mm2, "area_mm2");
+  rm_circuits_measured_t resistivity_ohm_m = rm_measured(s_resistivity_ohm_m, "resistivity_ohm_m");
+  rm_circuits_measured_t v_supply = rm_measured(s_v_supply, "v_supply");
+  int32_t circuit = (int32_t)rm_int(s_circuit, "circuit");
+  rm_circuits_uncertain_t o0 = {0};
+  rm_circuits_detail_t detail = {0};
+  int32_t status = rm_circuits_wire_voltage_drop_u(current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit, &o0, &detail);
+  if (status != 0) rm_fail(status, &detail);
+  return rm_out_uncertain(&o0);
+}
+
 static SEXP rm_r_wye_to_delta(SEXP s_r_a, SEXP s_r_b, SEXP s_r_c) {
   double r_a = rm_num(s_r_a, "r_a");
   double r_b = rm_num(s_r_b, "r_b");
@@ -2605,6 +2619,7 @@ static const R_CallMethodDef rm_call_table[] = {
   {"rm_wire_resistance_propagate", (DL_FUNC)&rm_r_wire_resistance_propagate, 1},
   {"rm_wire_resistance_u", (DL_FUNC)&rm_r_wire_resistance_u, 3},
   {"rm_wire_voltage_drop", (DL_FUNC)&rm_r_wire_voltage_drop, 6},
+  {"rm_wire_voltage_drop_u", (DL_FUNC)&rm_r_wire_voltage_drop_u, 6},
   {"rm_wye_to_delta", (DL_FUNC)&rm_r_wye_to_delta, 3},
   {"rm_wye_to_delta_propagate", (DL_FUNC)&rm_r_wye_to_delta_propagate, 1},
   {"rm_wye_to_delta_u", (DL_FUNC)&rm_r_wye_to_delta_u, 3},

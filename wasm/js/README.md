@@ -251,6 +251,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `wireResistancePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `wireResistanceU` | `lengthM, areaM2, resistivityOhmM` | `Uncertain` |
 | `wireVoltageDrop` | `currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit` | `WireVoltageDrop` |
+| `wireVoltageDropU` | `currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit` | `Uncertain` |
 | `wyeToDelta` | `rA, rB, rC` | `number[]` |
 | `wyeToDeltaPropagate` | `input` | `{ result: Uncertain[]; jacobian: number[] }` |
 | `wyeToDeltaU` | `rA, rB, rC` | `Uncertain[]` |

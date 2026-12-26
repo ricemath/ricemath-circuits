@@ -2936,6 +2936,25 @@ public final class Circuits {
     }
 
     /**
+     * Like {@link #wireVoltageDrop}, but each input is a {@link Measured} number and the result has a spread.
+     * Units: A, m (one way), mm^2, ohm m, V to ohm, V, percent, V, W.
+     * Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+     *
+     * @param currentA the input currentA
+     * @param lengthM the input lengthM
+     * @param areaMm2 the input areaMm2
+     * @param resistivityOhmM the input resistivityOhmM
+     * @param vSupply the input vSupply
+     * @param circuit the input circuit
+     * @return the result with its spread
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static Uncertain wireVoltageDropU(Measured currentA, Measured lengthM, Measured areaMm2, Measured resistivityOhmM, Measured vSupply, int circuit) {
+        Object[] outs = Native.call("wire_voltage_drop_u", "m:currentA m:lengthM m:areaMm2 m:resistivityOhmM m:vSupply i:circuit", "U", new Object[] {currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit});
+        return (Uncertain) outs[0];
+    }
+
+    /**
      * Calls {@code wye_to_delta} of the C library.
      * Units: ohm x3 to ohm x3.
      * Valid input: each resistance finite and above 0.

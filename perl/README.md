@@ -256,6 +256,7 @@ Every function of the library is listed, with its `_u` and `_propagate` forms. A
 | `wire_resistance_propagate` | `values`, `std_devs`, `correlation` | m, m^2, ohm m -> ohm | an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers |
 | `wire_resistance_u` | `length_m`, `area_m2`, `resistivity_ohm_m` | m, m^2, ohm m -> ohm | [value, std_dev, warning] (warning: none, near_limit or outside_calibration) |
 | `wire_voltage_drop` | `current_a`, `length_m`, `area_mm2`, `resistivity_ohm_m`, `v_supply`, `circuit` | A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W | [resistance_ohm, drop_v, drop_percent, load_voltage_v, loss_w] |
+| `wire_voltage_drop_u` | `current_a`, `length_m`, `area_mm2`, `resistivity_ohm_m`, `v_supply`, `circuit` | A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W | [value, std_dev, warning] (warning: none, near_limit or outside_calibration) |
 | `wye_to_delta` | `r_a`, `r_b`, `r_c` | ohm x3 -> ohm x3 | a list of numbers |
 | `wye_to_delta_propagate` | `values`, `std_devs`, `correlation` | ohm x3 -> ohm x3 | an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers |
 | `wye_to_delta_u` | `r_a`, `r_b`, `r_c` | ohm x3 -> ohm x3 | a list of [value, std_dev, warning] |

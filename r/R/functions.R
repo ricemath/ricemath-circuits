@@ -1878,6 +1878,16 @@ wire_voltage_drop <- function(current_a, length_m, area_mm2, resistivity_ohm_m, 
   .Call(C_rm_wire_voltage_drop, current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)
 }
 
+#' Calls `rm_circuits_wire_voltage_drop_u` of the C library.
+#'
+#' Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.
+#' Valid input: current_a and length_m finite and not negative; area_mm2, resistivity_ohm_m and v_supply finite and above 0; the drop is less than v_supply.
+#' @return list(value, std_dev, warning); warning is "none", "near_limit" or "outside_calibration".
+#' @export
+wire_voltage_drop_u <- function(current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit) {
+  .Call(C_rm_wire_voltage_drop_u, current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)
+}
+
 #' Calls `rm_circuits_wye_to_delta` of the C library.
 #'
 #' Units: ohm x3 -> ohm x3.
