@@ -217,8 +217,11 @@ fn header_functions() -> Vec<String> {
         .filter_map(|rest| {
             let end = rest.find('(')?;
             let name = &rest[..end];
-            let simple = name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
-            (simple && !name.ends_with("_batch") && header_is_function(rest, end)).then(|| name.to_string())
+            let simple = name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+            (simple && !name.ends_with("_batch") && header_is_function(rest, end))
+                .then(|| name.to_string())
         })
         .collect();
     v.sort();
@@ -255,7 +258,10 @@ fn every_form_of_the_row_is_in_ada() {
         .collect();
     assert!(row.len() >= 20, "{row:?}");
     let missing = unexplained(&row, &spec, &page);
-    assert!(missing.is_empty(), "missing Ada forms of the row: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "missing Ada forms of the row: {missing:?}"
+    );
 }
 
 #[test]
