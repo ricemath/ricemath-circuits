@@ -143,7 +143,36 @@ fn camel(name: &str) -> String {
         .join("_")
 }
 
+/// The functions of the row that adds the E series, pairs, colours, marks and uncertain numbers.
+/// The page may never excuse one of these, or one of their `_u` and `_propagate` forms.
+const ROW_FUNCTIONS: [&str; 16] = [
+    "e_series_values",
+    "e_series_below",
+    "e_series_above",
+    "nearest_e_series",
+    "is_e_series",
+    "series_tolerance_percent",
+    "divider_best_pair",
+    "resistor_best_pair",
+    "resistor_from_colors",
+    "resistor_color_code",
+    "resistor_from_mark",
+    "capacitor_from_mark",
+    "parallel_exact",
+    "rc_pair_for_cutoff",
+    "timer_555_parts",
+    "tolerance",
+];
+
+fn base_name(name: &str) -> &str {
+    name.strip_suffix("_propagate")
+        .or_else(|| name.strip_suffix("_u"))
+        .unwrap_or(name)
+}
+
 /// Names from `names` that the Ada spec lacks and that the page does not name with a reason.
+/// The full name is compared: a `_u` or `_propagate` form is not cut to its plain name.
+/// A function of the row has no excuse: it must be in the Ada spec.
 fn unexplained(names: &[String], ada_spec: &str, page: &str) -> Vec<String> {
     let code = ada_spec
         .to_lowercase()
@@ -154,9 +183,10 @@ fn unexplained(names: &[String], ada_spec: &str, page: &str) -> Vec<String> {
         .iter()
         .filter(|n| !code.contains(&format!("function {} ", camel(n).to_lowercase())))
         .filter(|n| {
-            !page
-                .lines()
-                .any(|l| l.trim_start().starts_with(&format!("- `{n}`: ")) && l.len() > n.len() + 8)
+            ROW_FUNCTIONS.contains(&base_name(n))
+                || !page.lines().any(|l| {
+                    l.trim_start().starts_with(&format!("- `{n}`: ")) && l.len() > n.len() + 8
+                })
         })
         .cloned()
         .collect()
@@ -178,6 +208,28 @@ fn rust_functions() -> Vec<String> {
     v
 }
 
+/// Each function of the C header by its full name, without the `_batch` forms.
+fn header_functions() -> Vec<String> {
+    let header = fs::read_to_string(root().join("capi/include/ricemath_circuits.h")).unwrap();
+    let mut v: Vec<String> = header
+        .split("rm_circuits_")
+        .skip(1)
+        .filter_map(|rest| {
+            let end = rest.find('(')?;
+            let name = &rest[..end];
+            let simple = name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+            (simple && !name.ends_with("_batch") && header_is_function(rest, end)).then(|| name.to_string())
+        })
+        .collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+fn header_is_function(rest: &str, end: usize) -> bool {
+    !rest[..end].is_empty() && rest[end..].starts_with('(')
+}
+
 #[test]
 fn coverage_complete() {
     let spec = fs::read_to_string(root().join("ada/src/ricemath_circuits.ads")).unwrap();
@@ -188,6 +240,33 @@ fn coverage_complete() {
     assert!(
         missing.is_empty(),
         "no Ada function and no reason: {missing:?}"
+    );
+}
+
+#[test]
+fn every_form_of_the_row_is_in_ada() {
+    let spec = fs::read_to_string(root().join("ada/src/ricemath_circuits.ads")).unwrap();
+    let page = fs::read_to_string(root().join("ada/README.md")).unwrap();
+    let all = header_functions();
+    assert!(all.len() > 150, "header parsed wrongly: {}", all.len());
+    let row: Vec<String> = all
+        .into_iter()
+        .filter(|n| ROW_FUNCTIONS.contains(&base_name(n)))
+        .collect();
+    assert!(row.len() >= 20, "{row:?}");
+    let missing = unexplained(&row, &spec, &page);
+    assert!(missing.is_empty(), "missing Ada forms of the row: {missing:?}");
+}
+
+#[test]
+fn page_does_not_excuse_a_function_of_the_row() {
+    let spec = fs::read_to_string(root().join("ada/src/ricemath_circuits.ads")).unwrap();
+    let names = vec!["nearest_e_series_u".to_string(), "tolerance".to_string()];
+    let without = spec.replace("Nearest_E_Series_U", "Nearest_E_Series_Gone");
+    let page = "- `nearest_e_series_u`: not here yet because of a reason.\n";
+    assert_eq!(
+        unexplained(&names, &without, page),
+        vec!["nearest_e_series_u".to_string()]
     );
 }
 
