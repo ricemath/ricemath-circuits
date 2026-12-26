@@ -79,6 +79,20 @@ pub struct RmCircuitsLedResistorChoice {
     pub efficiency: f64,
 }
 
+/// The answer of `divider_from_e_series`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmCircuitsDividerChoice {
+    pub r_top: f64,
+    pub r_bottom: f64,
+    pub real_v_out: f64,
+    pub error_percent: f64,
+    pub current_a: f64,
+    pub power_top_w: f64,
+    pub power_bottom_w: f64,
+    pub source_resistance_ohm: f64,
+}
+
 /// The answer of `wire_voltage_drop`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -1279,6 +1293,36 @@ pub unsafe extern "C" fn rm_circuits_led_resistor_from_e_series(
                 led_power_w: c.led_power_w,
                 supply_power_w: c.supply_power_w,
                 efficiency: c.efficiency,
+            },
+            "out",
+        )
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_divider_from_e_series(
+    v_in: f64,
+    v_out: f64,
+    series: i32,
+    total_min: f64,
+    total_max: f64,
+    out: *mut RmCircuitsDividerChoice,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let c = rc::divider_from_e_series(v_in, v_out, series_of(series)?, total_min, total_max)?;
+        put(
+            out,
+            RmCircuitsDividerChoice {
+                r_top: c.r_top,
+                r_bottom: c.r_bottom,
+                real_v_out: c.real_v_out,
+                error_percent: c.error_percent,
+                current_a: c.current_a,
+                power_top_w: c.power_top_w,
+                power_bottom_w: c.power_bottom_w,
+                source_resistance_ohm: c.source_resistance_ohm,
             },
             "out",
         )

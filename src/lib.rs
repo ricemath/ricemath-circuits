@@ -54,8 +54,8 @@ pub const fn identity(value: f64) -> f64 {
 }
 
 pub use whole_task::{
-    LedResistorChoice, WireCircuit, WireVoltageDrop, led_resistor_from_e_series, wire_voltage_drop,
-    wire_voltage_drop_u,
+    DividerChoice, LedResistorChoice, WireCircuit, WireVoltageDrop, divider_from_e_series,
+    led_resistor_from_e_series, wire_voltage_drop, wire_voltage_drop_u,
 };
 
 pub use wire::{

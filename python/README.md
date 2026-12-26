@@ -101,6 +101,7 @@ Every function of the Rust library is listed, with its `_u` and `_propagate` for
 | `delta_to_wye_propagate` | `values, std_devs, correlation` | list of: result: list of [value, std_dev, warning]; jacobian: list of float |
 | `delta_to_wye_u` | `r_ab, r_bc, r_ca` | list of [value, std_dev, warning] |
 | `divider_best_pair` | `ratio, series, total_min, total_max` | list of: top: float; bottom: float |
+| `divider_from_e_series` | `v_in, v_out, series, total_min, total_max` | [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm] |
 | `e_series_above` | `value, series` | float |
 | `e_series_above_propagate` | `series, values, std_devs, correlation` | list of: result: [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration'); gradient: list of float |
 | `e_series_above_u` | `value, series` | [value, std_dev, warning] (warning: 'none', 'near_limit' or 'outside_calibration') |

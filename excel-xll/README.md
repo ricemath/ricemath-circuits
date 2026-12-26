@@ -120,6 +120,7 @@ value. Use the library from another language for them.
 - `e_series_values`: not in Excel, it gives a list of numbers.
 - `is_e_series`: not in Excel, it gives a yes or no answer, not a number.
 - `tolerance`: not in Excel, it gives a value with a standard deviation.
+- `divider_from_e_series`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
 - `wire_voltage_drop`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
 - `identity`: not in Excel, it is a test function.

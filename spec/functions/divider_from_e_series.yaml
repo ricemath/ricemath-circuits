@@ -1,0 +1,7 @@
+name: divider_from_e_series
+signature: pub fn divider_from_e_series(v_in: f64, v_out: f64, series: Series, total_min: f64, total_max: f64) -> Result<DividerChoice, Error>
+forms: [divider_from_e_series]
+units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source)
+valid_range: all finite; v_in above 0; v_out above 0 and below v_in; 0 < total_min <= total_max <= 1e15
+errors: Error::Invalid naming the argument (total_min when no pair has a total in the range)
+example: docs/pages/functions.md

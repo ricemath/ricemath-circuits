@@ -125,6 +125,7 @@ also not in the package.
 - `impedance_rlc_parallel`: not ported yet; planned for a later release
 - `impedance_rlc_series`: not ported yet; planned for a later release
 - `is_e_series`: not ported yet; planned for a later release
+- `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor`: not ported yet; planned for a later release
 - `led_resistor_power_w`: not ported yet; planned for a later release

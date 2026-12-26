@@ -2,8 +2,8 @@
 
 use crate::network::{Limit, NOT_NEGATIVE, POSITIVE, all_finite, check_all, result_ok, warning};
 use crate::{
-    Error, Measured, Series, Uncertain, UncertainError, e_series_above, led_resistor, propagate,
-    wire_resistance,
+    Error, Measured, Series, Uncertain, UncertainError, divider_best_pair, e_series_above,
+    led_resistor, parallel, power_from_current, propagate, voltage_divider, wire_resistance,
 };
 
 /// The answer of [`led_resistor_from_e_series`].
@@ -23,6 +23,27 @@ pub struct LedResistorChoice {
     pub supply_power_w: f64,
     /// The LED power over the supply power.
     pub efficiency: f64,
+}
+
+/// The answer of [`divider_from_e_series`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DividerChoice {
+    /// The resistor (ohm) from the input to the output.
+    pub r_top: f64,
+    /// The resistor (ohm) from the output to ground.
+    pub r_bottom: f64,
+    /// The output voltage (volt) of the selected pair, without a load.
+    pub real_v_out: f64,
+    /// The error of `real_v_out` in percent of the wanted output: `100 (real_v_out / v_out - 1)`.
+    pub error_percent: f64,
+    /// The current (ampere) through both resistors: `v_in / (r_top + r_bottom)`.
+    pub current_a: f64,
+    /// The heat (watt) in `r_top`.
+    pub power_top_w: f64,
+    /// The heat (watt) in `r_bottom`.
+    pub power_bottom_w: f64,
+    /// The resistance (ohm) that a load sees: `r_top` in parallel with `r_bottom`.
+    pub source_resistance_ohm: f64,
 }
 
 /// The circuit of [`wire_voltage_drop`].
@@ -138,6 +159,69 @@ pub fn led_resistor_from_e_series(
         led_power_w,
         supply_power_w,
         efficiency,
+    })
+}
+
+/// The two resistors of a voltage divider, taken from an E series, and the real result.
+///
+/// Units: volt, volt, series, ohm, ohm. Valid range: `v_in` above 0; `v_out` above 0 and below `v_in`;
+/// `0 < total_min <= total_max <= 1e15`, all finite. [`divider_best_pair`] with the ratio `v_out / v_in`
+/// selects `r_top` (input to output) and `r_bottom` (output to ground) so that the sum is in the range.
+/// The fields are: `real_v_out` ([`voltage_divider`]), `error_percent = 100 (real_v_out / v_out - 1)`,
+/// `current_a = v_in / (r_top + r_bottom)`, `power_top_w` and `power_bottom_w` ([`power_from_current`]) and
+/// `source_resistance_ohm = r_top r_bottom / (r_top + r_bottom)` ([`parallel`]): the resistance that a load sees.
+///
+/// The result is without a load. A load of ten times `source_resistance_ohm` lowers the output by about 9 %;
+/// use `voltage_divider_loaded` for the exact value. A divider is not a power supply.
+///
+/// There is no `_u` form, because the selected pair is a step function of the ratio. For a measured input use
+/// `voltage_divider_u` with the selected resistors and the standard deviation of their tolerance (`tolerance`).
+///
+/// # Errors
+/// `Error::Invalid` naming the argument. `total_min` when no pair has a total in the range, as in
+/// [`divider_best_pair`].
+///
+/// # Examples
+/// ```
+/// use ricemath_circuits::{Series, divider_from_e_series};
+/// let d = divider_from_e_series(12.0, 5.0, Series::E12, 10_000.0, 50_000.0).unwrap();
+/// assert_eq!((d.r_top, d.r_bottom), (6800.0, 4700.0));
+/// assert!((d.real_v_out - 4.904_347_826_09).abs() < 1e-9);
+/// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Method: `docs/methods/whole_task.md#divider_from_e_series`.
+/// <!-- bib:end -->
+pub fn divider_from_e_series(
+    v_in: f64,
+    v_out: f64,
+    series: Series,
+    total_min: f64,
+    total_max: f64,
+) -> Result<DividerChoice, Error> {
+    if !(v_in.is_finite() && v_in > 0.0) {
+        return Err(Error::invalid("v_in", "must be finite and above 0"));
+    }
+    if !(v_out.is_finite() && v_out > 0.0 && v_out < v_in) {
+        return Err(Error::invalid(
+            "v_out",
+            "must be finite, above 0 and below v_in",
+        ));
+    }
+    let (r_top, r_bottom) = divider_best_pair(v_out / v_in, series, total_min, total_max)?;
+    let real_v_out = voltage_divider(v_in, r_top, r_bottom)?;
+    let current_a = result_ok(v_in / (r_top + r_bottom))?;
+    Ok(DividerChoice {
+        r_top,
+        r_bottom,
+        real_v_out,
+        error_percent: result_ok(100.0 * (real_v_out / v_out - 1.0))?,
+        current_a,
+        power_top_w: power_from_current(current_a, r_top)?,
+        power_bottom_w: power_from_current(current_a, r_bottom)?,
+        source_resistance_ohm: parallel(&[r_top, r_bottom])?,
     })
 }
 

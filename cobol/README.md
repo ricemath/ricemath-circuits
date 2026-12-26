@@ -227,6 +227,7 @@ comment has a tested example.
 - `delta_to_wye_propagate`: same as `delta_to_wye`.
 - `delta_to_wye_u`: same as `delta_to_wye`.
 - `divider_best_pair` (definition): no work; [method](../methods/pairs.md#divider_best_pair).
+- `divider_from_e_series` (derived): no work; [method](../methods/whole_task.md#divider_from_e_series).
 - `e_series_above` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_above); not complete.
 - `e_series_above_propagate`: same as `e_series_above`.
 - `e_series_above_u`: same as `e_series_above`.
@@ -400,6 +401,7 @@ All calls with their COBOL argument kinds (generated from the C header):
 | `rm_circuits_delta_to_wye` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_delta_to_wye_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_divider_best_pair` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
+| `rm_circuits_divider_from_e_series` | BY VALUE COMP-2, BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY VALUE COMP-2, BY VALUE COMP-2, BY REFERENCE record RM-DIVIDER_CHOICE, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_e_series_above` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_e_series_above_propagate` | BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY REFERENCE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE record RM-UNCERTAIN, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |
 | `rm_circuits_e_series_below` | BY VALUE COMP-2, BY VALUE S9(9) COMP-5, BY REFERENCE COMP-2, BY REFERENCE record RM-DETAIL |

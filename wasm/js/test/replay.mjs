@@ -159,4 +159,17 @@ test("the WebAssembly calls give the native bits of every fn row, with no tolera
   console.log(`  ${compared} rows compared bit for bit`);
 });
 
+test("divider_from_e_series gives the bits of the single functions and the worked example", () => {
+  const d = circuits.dividerFromESeries(12, 5, "E12", 10000, 50000);
+  assert.equal(d.rTop, 6800);
+  assert.equal(d.rBottom, 4700);
+  assert.equal(d.realVOut, circuits.voltageDivider(12, d.rTop, d.rBottom));
+  assert.equal(d.currentA, 12 / (d.rTop + d.rBottom));
+  assert.equal(d.powerTopW, circuits.powerFromCurrent(d.currentA, d.rTop));
+  assert.equal(d.powerBottomW, circuits.powerFromCurrent(d.currentA, d.rBottom));
+  assert.equal(d.sourceResistanceOhm, circuits.parallel([d.rTop, d.rBottom]));
+  assert.ok(Math.abs(d.errorPercent + 1.91304347826) < 1e-9 * 1.92);
+  assert.throws(() => circuits.dividerFromESeries(12, 12, "E12", 10000, 50000));
+});
+
 console.log(`${checks} checks passed`);

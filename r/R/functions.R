@@ -420,6 +420,16 @@ divider_best_pair <- function(ratio, series, total_min, total_max) {
   .Call(C_rm_divider_best_pair, ratio, series, total_min, total_max)
 }
 
+#' Calls `rm_circuits_divider_from_e_series` of the C library.
+#'
+#' Units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).
+#' Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 < total_min <= total_max <= 1e15.
+#' @return c(r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm).
+#' @export
+divider_from_e_series <- function(v_in, v_out, series, total_min, total_max) {
+  .Call(C_rm_divider_from_e_series, v_in, v_out, series, total_min, total_max)
+}
+
 #' Calls `rm_circuits_e_series_above` of the C library.
 #'
 #' Units: any unit of the part (ohm, farad, ...).

@@ -122,6 +122,7 @@ Each method has the Java name (lowerCamelCase) of the C function. The forms `...
 | `deltaToWyePropagate(double[] values, double[] stdDevs, double[][] correlation)` | `PropagatedSet` | ohm x3 -> ohm x3 |
 | `deltaToWyeU(Measured rAb, Measured rBc, Measured rCa)` | `Uncertain[]` | ohm x3 -> ohm x3 |
 | `dividerBestPair(double ratio, ESeries series, double totalMin, double totalMax)` | `PartPair` | ohm |
+| `dividerFromESeries(double vIn, double vOut, ESeries series, double totalMin, double totalMax)` | `DividerChoice` | V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source) |
 | `eSeriesAbove(double value, ESeries series)` | `double` | any unit of the part (ohm, farad, ...) |
 | `eSeriesAbovePropagate(double[] values, double[] stdDevs, double[][] correlation, ESeries series)` | `Propagated` | any unit of the part (ohm, farad, ...) |
 | `eSeriesAboveU(Measured value, ESeries series)` | `Uncertain` | any unit of the part (ohm, farad, ...) |

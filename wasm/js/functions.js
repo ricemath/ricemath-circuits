@@ -45,6 +45,7 @@ export const deltaToWye = (...given) => call(signatures.deltaToWye, given);
 export const deltaToWyePropagate = (...given) => call(signatures.deltaToWyePropagate, given);
 export const deltaToWyeU = (...given) => call(signatures.deltaToWyeU, given);
 export const dividerBestPair = (...given) => call(signatures.dividerBestPair, given);
+export const dividerFromESeries = (...given) => call(signatures.dividerFromESeries, given);
 export const eSeriesAbove = (...given) => call(signatures.eSeriesAbove, given);
 export const eSeriesAbovePropagate = (...given) => call(signatures.eSeriesAbovePropagate, given);
 export const eSeriesAboveU = (...given) => call(signatures.eSeriesAboveU, given);

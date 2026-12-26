@@ -486,6 +486,61 @@ static void f_divider_best_pair(int nrhs, const mxArray **in, mxArray **res) {
       res[0] = s; }
 }
 
+static void f_divider_from_e_series(int nrhs, const mxArray **in, mxArray **res) {
+    static const char *const names[] = {"v_in", "v_out", "series", "total_min", "total_max"};
+    size_t n, k;
+    const mxArray *src;
+    rm_circuits_detail_t d;
+    int32_t st;
+    rm_circuits_divider_choice_t o0;
+    mxArray *a0; double *p0;
+    mxArray *a1; double *p1;
+    mxArray *a2; double *p2;
+    mxArray *a3; double *p3;
+    mxArray *a4; double *p4;
+    mxArray *a5; double *p5;
+    mxArray *a6; double *p6;
+    mxArray *a7; double *p7;
+    double x0, x1, x2, x3, x4;
+    src = shape("divider_from_e_series", names, 5, nrhs, in, &n);
+    a0 = make(src, n); p0 = mxGetPr(a0);
+    a1 = make(src, n); p1 = mxGetPr(a1);
+    a2 = make(src, n); p2 = mxGetPr(a2);
+    a3 = make(src, n); p3 = mxGetPr(a3);
+    a4 = make(src, n); p4 = mxGetPr(a4);
+    a5 = make(src, n); p5 = mxGetPr(a5);
+    a6 = make(src, n); p6 = mxGetPr(a6);
+    a7 = make(src, n); p7 = mxGetPr(a7);
+    for (k = 0; k < n; k++) {
+        x0 = mxGetPr(in[0])[mxGetNumberOfElements(in[0]) == 1 ? 0 : k];
+        x1 = mxGetPr(in[1])[mxGetNumberOfElements(in[1]) == 1 ? 0 : k];
+        x2 = mxGetPr(in[2])[mxGetNumberOfElements(in[2]) == 1 ? 0 : k];
+        x3 = mxGetPr(in[3])[mxGetNumberOfElements(in[3]) == 1 ? 0 : k];
+        x4 = mxGetPr(in[4])[mxGetNumberOfElements(in[4]) == 1 ? 0 : k];
+        memset(&d, 0, sizeof d);
+        st = rm_circuits_divider_from_e_series(x0, x1, series_index("divider_from_e_series", x2), x3, x4, &o0, &d);
+        if (st) { fail(st, &d); }
+        p0[k] = (double)o0.r_top;
+        p1[k] = (double)o0.r_bottom;
+        p2[k] = (double)o0.real_v_out;
+        p3[k] = (double)o0.error_percent;
+        p4[k] = (double)o0.current_a;
+        p5[k] = (double)o0.power_top_w;
+        p6[k] = (double)o0.power_bottom_w;
+        p7[k] = (double)o0.source_resistance_ohm;
+    }
+    { static const char *f[] = {"r_top", "r_bottom", "real_v_out", "error_percent", "current_a", "power_top_w", "power_bottom_w", "source_resistance_ohm"}; mxArray *s = mxCreateStructMatrix(1, 1, 8, f);
+      mxSetField(s, 0, f[0], a0);
+      mxSetField(s, 0, f[1], a1);
+      mxSetField(s, 0, f[2], a2);
+      mxSetField(s, 0, f[3], a3);
+      mxSetField(s, 0, f[4], a4);
+      mxSetField(s, 0, f[5], a5);
+      mxSetField(s, 0, f[6], a6);
+      mxSetField(s, 0, f[7], a7);
+      res[0] = s; }
+}
+
 static void f_e_series_above(int nrhs, const mxArray **in, mxArray **res) {
     static const char *const names[] = {"value", "series"};
     size_t n, k;
@@ -1991,6 +2046,7 @@ static const struct { const char *name; handler fn; } TABLE[] = {
     {"dbm_from_watt", f_dbm_from_watt},
     {"delta_to_wye", f_delta_to_wye},
     {"divider_best_pair", f_divider_best_pair},
+    {"divider_from_e_series", f_divider_from_e_series},
     {"e_series_above", f_e_series_above},
     {"e_series_below", f_e_series_below},
     {"e_series_values", f_e_series_values},

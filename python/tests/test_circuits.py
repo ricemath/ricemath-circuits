@@ -157,6 +157,21 @@ class Values(unittest.TestCase):
         self.assertEqual(pm.e_series_values(series="E3"), [100, 220, 470])
         self.assertIs(pm.is_e_series(value=100.0, series="E12"), True)
 
+    def test_divider_from_e_series_has_the_bits_of_the_single_functions(self):
+        d = pm.divider_from_e_series(12.0, 5.0, "E12", 10000.0, 50000.0)
+        self.assertEqual(len(d), 8)
+        self.assertEqual((d[0], d[1]), (6800.0, 4700.0))
+        self.assertEqual(d[2], pm.voltage_divider(12.0, d[0], d[1]))
+        self.assertEqual(d[4], 12.0 / (d[0] + d[1]))
+        self.assertEqual(d[5], pm.power_from_current(d[4], d[0]))
+        self.assertEqual(d[6], pm.power_from_current(d[4], d[1]))
+        self.assertEqual(d[7], pm.parallel([d[0], d[1]]))
+        for got, want in zip(d, [6800.0, 4700.0, 4.90434782609, -1.91304347826, 0.00104347826087,
+                                 0.00740415879017, 0.00511758034026, 2779.13043478]):
+            close(got, want, 1e-9, "divider_from_e_series")
+        with self.assertRaises(pm.CircuitsError):
+            pm.divider_from_e_series(12.0, 12.0, "E12", 10000.0, 50000.0)
+
     def test_iterators(self):
         up = list(itertools.islice(pm.e_series_above_iter(value=100.0, series="E3"), 3))
         self.assertEqual(up, [100.0, 220.0, 470.0])

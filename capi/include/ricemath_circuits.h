@@ -27,6 +27,7 @@ typedef struct { double value; double std_dev; } rm_circuits_measured_t;
 typedef struct { double value; double std_dev; int32_t warning; } rm_circuits_uncertain_t;
 typedef struct { double time_high_s; double time_low_s; double period_s; double frequency_hz; double duty; } rm_circuits_astable555_t;
 typedef struct { double exact_ohm; double resistor_ohm; double real_current_a; double resistor_power_w; double led_power_w; double supply_power_w; double efficiency; } rm_circuits_led_resistor_choice_t;
+typedef struct { double r_top; double r_bottom; double real_v_out; double error_percent; double current_a; double power_top_w; double power_bottom_w; double source_resistance_ohm; } rm_circuits_divider_choice_t;
 typedef struct { double resistance_ohm; double drop_v; double drop_percent; double load_voltage_v; double loss_w; } rm_circuits_wire_voltage_drop_t;
 typedef struct { double real; double imag; double magnitude; double phase_rad; } rm_circuits_impedance_t;
 /* kind: 0 single, 1 series, 2 parallel */
@@ -75,6 +76,7 @@ int32_t rm_circuits_delta_to_wye(double r_ab, double r_bc, double r_ca, double *
 int32_t rm_circuits_delta_to_wye_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
 int32_t rm_circuits_delta_to_wye_u(rm_circuits_measured_t r_ab, rm_circuits_measured_t r_bc, rm_circuits_measured_t r_ca, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_divider_best_pair(double ratio, int32_t series, double total_min, double total_max, double *top, double *bottom, rm_circuits_detail_t *detail);
+int32_t rm_circuits_divider_from_e_series(double v_in, double v_out, int32_t series, double total_min, double total_max, rm_circuits_divider_choice_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above(double value, int32_t series, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above_propagate(const double *values, const double *std_devs, const double *correlation, int32_t series, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_above_u(rm_circuits_measured_t value, int32_t series, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
