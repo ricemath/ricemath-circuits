@@ -646,6 +646,8 @@ public final class Circuits {
 
     /**
      * Calls {@code divider_from_e_series} of the C library.
+     * Units: V, V, series, ohm, ohm to ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).
+     * Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 &lt; total_min &lt;= total_max &lt;= 1e15.
      *
      * @param vIn the input vIn
      * @param vOut the input vOut

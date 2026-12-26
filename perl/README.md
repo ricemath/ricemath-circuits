@@ -110,7 +110,7 @@ Every function of the library is listed, with its `_u` and `_propagate` forms. A
 | `delta_to_wye_propagate` | `values`, `std_devs`, `correlation` | ohm x3 -> ohm x3 | an array reference of: result: a list of [value, std_dev, warning]; jacobian: a list of numbers |
 | `delta_to_wye_u` | `r_ab`, `r_bc`, `r_ca` | ohm x3 -> ohm x3 | a list of [value, std_dev, warning] |
 | `divider_best_pair` | `ratio`, `series`, `total_min`, `total_max` | ohm | an array reference of: top: a number; bottom: a number |
-| `divider_from_e_series` | `v_in`, `v_out`, `series`, `total_min`, `total_max` | SI units or none | [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm] |
+| `divider_from_e_series` | `v_in`, `v_out`, `series`, `total_min`, `total_max` | V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source) | [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm] |
 | `e_series_above` | `value`, `series` | any unit of the part (ohm, farad, ...) | a number |
 | `e_series_above_propagate` | `series`, `values`, `std_devs`, `correlation` | any unit of the part (ohm, farad, ...) | an array reference of: result: [value, std_dev, warning] (warning: none, near_limit or outside_calibration); gradient: a list of numbers |
 | `e_series_above_u` | `value`, `series` | any unit of the part (ohm, farad, ...) | [value, std_dev, warning] (warning: none, near_limit or outside_calibration) |

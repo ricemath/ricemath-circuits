@@ -129,6 +129,7 @@ public readonly record struct Astable555(double TimeHighS, double TimeLowS, doub
 
 /// <summary>The answer of LedResistorFromESeries.</summary>
 [StructLayout(LayoutKind.Sequential)]
+public readonly record struct DividerChoice(double RTop, double RBottom, double RealVOut, double ErrorPercent, double CurrentA, double PowerTopW, double PowerBottomW, double SourceResistanceOhm);
 public readonly record struct LedResistorChoice(double ExactOhm, double ResistorOhm, double RealCurrentA, double ResistorPowerW, double LedPowerW, double SupplyPowerW, double Efficiency);
 
 /// <summary>The answer of WireVoltageDrop.</summary>

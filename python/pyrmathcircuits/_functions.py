@@ -702,6 +702,9 @@ def divider_best_pair(ratio: float, series: str, total_min: float, total_max: fl
 def divider_from_e_series(v_in: float, v_out: float, series: str, total_min: float, total_max: float) -> list[float]:
     """Calls `divider_from_e_series` of the Rust crate.
 
+    Units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).
+    Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 < total_min <= total_max <= 1e15.
+
     Returns: [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm].
     Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
     CircuitsOverflowError (also an OverflowError) when a number does not fit.

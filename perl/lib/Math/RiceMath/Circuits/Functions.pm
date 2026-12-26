@@ -214,7 +214,7 @@ Calls C<divider_best_pair> of the library. Units: ohm. Valid input: ratio above 
 
 =head2 divider_from_e_series( $v_in, $v_out, $series, $total_min, $total_max )
 
-Calls C<divider_from_e_series> of the library. Returns [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm].
+Calls C<divider_from_e_series> of the library. Units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source). Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 < total_min <= total_max <= 1e15. Returns [r_top, r_bottom, real_v_out, error_percent, current_a, power_top_w, power_bottom_w, source_resistance_ohm].
 
 =head2 e_series_above( $value, $series )
 

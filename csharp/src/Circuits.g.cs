@@ -890,7 +890,7 @@ public static unsafe partial class Circuits
         return (oTop, oBottom);
     }
 
-    /// <summary>Calls rm_circuits_divider_from_e_series.</summary>
+    /// <summary>Calls rm_circuits_divider_from_e_series. Units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).</summary>
     public static DividerChoice DividerFromESeries(double vIn, double vOut, ESeries series, double totalMin, double totalMax)
     {
         DividerChoice oOut = default;

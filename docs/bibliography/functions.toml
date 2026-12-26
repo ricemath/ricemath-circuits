@@ -735,6 +735,11 @@ of = "wire_resistance"
 kind = "same-as"
 of = "wire_resistance"
 
+["divider_from_e_series"]
+kind = "derived"
+method = "docs/methods/whole_task.md#divider_from_e_series"
+refs = []
+
 ["led_resistor_from_e_series"]
 kind = "derived"
 method = "docs/methods/whole_task.md#led_resistor_from_e_series"

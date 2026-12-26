@@ -2,6 +2,8 @@
 \alias{divider_from_e_series}
 \title{divider_from_e_series}
 \description{Calls the C function rm_circuits_divider_from_e_series of ricemath-circuits.
+Units: V, V, series, ohm, ohm -> ohm (top), ohm (bottom), V, percent, A, W (top), W (bottom), ohm (source).
+Valid input: all finite; v_in above 0; v_out above 0 and below v_in; 0 < total_min <= total_max <= 1e15.
 }
 \usage{divider_from_e_series(v_in, v_out, series, total_min, total_max)}
 \arguments{

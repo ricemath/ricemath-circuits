@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New function `divider_from_e_series` (the two resistors of a voltage divider from an E series with the real output, the error, the current, the powers and the source resistance, as `DividerChoice`). It is in the C interface, WebAssembly and the other languages.
 - New functions `led_resistor_from_e_series` (the LED resistor from an E series with the real current and the powers, as `LedResistorChoice`) and `wire_voltage_drop` and `wire_voltage_drop_u` (the voltage drop, load voltage and loss of a cable, as `WireVoltageDrop`, with `WireCircuit`). They are in the C interface (without `_u`), WebAssembly and the other languages.
 
 - Rust API change, for release 0.2.0 (the package version does not change): `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), so a measured value goes between the ricemath libraries with no conversion. `Fraction` is exported too, for `Measured::from_fraction`. `Measured::new` now gives the shared error `num_core::measured::UncertainError`; the error of this library has `From` for it, with the same texts. `Measured::exact` is still `const`. No value, warning or error text changes.
