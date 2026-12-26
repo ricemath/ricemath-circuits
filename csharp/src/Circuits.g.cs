@@ -4039,6 +4039,22 @@ public static unsafe partial class Circuits
         return oOut;
     }
 
+    /// <summary>Calls rm_circuits_wire_voltage_drop_u. Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W.</summary>
+    public static Uncertain WireVoltageDropU(Measured currentA, Measured lengthM, Measured areaMm2, Measured resistivityOhmM, Measured vSupply, int circuit)
+    {
+        Uncertain oOut = default;
+        NativeDetail detail = default;
+        int status;
+        status = Native.WireVoltageDropU(currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit, &oOut, &detail);
+
+        if (status != 0)
+        {
+            throw Loader.Error(status, in detail);
+        }
+
+        return oOut;
+    }
+
     /// <summary>Calls rm_circuits_wye_to_delta. Units: ohm x3 -> ohm x3.</summary>
     public static double[] WyeToDelta(double rA, double rB, double rC)
     {

@@ -760,6 +760,10 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int WireVoltageDrop(double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit, WireVoltageDrop* @out, NativeDetail* detail);
 
+    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_wire_voltage_drop_u")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int WireVoltageDropU(Measured currentA, Measured lengthM, Measured areaMm2, Measured resistivityOhmM, Measured vSupply, int circuit, Uncertain* @out, NativeDetail* detail);
+
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_circuits_wye_to_delta")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int WyeToDelta(double rA, double rB, double rC, double* @out, NativeDetail* detail);

@@ -274,6 +274,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `WireResistancePropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `WireResistance` with uncertainty. |
 | `WireResistanceU` | `Measured lengthM, Measured areaM2, Measured resistivityOhmM` | `Uncertain` | Form of `WireResistance` with uncertainty. |
 | `WireVoltageDrop` | `double currentA, double lengthM, double areaMm2, double resistivityOhmM, double vSupply, int circuit` | `WireVoltageDrop` | Units: A, m (one way), mm^2, ohm m, V -> ohm, V, percent, V, W. |
+| `WireVoltageDropU` | `Measured currentA, Measured lengthM, Measured areaMm2, Measured resistivityOhmM, Measured vSupply, int circuit` | `Uncertain` | Form of `WireVoltageDrop` with uncertainty. |
 | `WyeToDelta` | `double rA, double rB, double rC` | `double[]` | Units: ohm x3 -> ohm x3. |
 | `WyeToDeltaPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain[] Result, double[] Jacobian)` | Form of `WyeToDelta` with uncertainty. |
 | `WyeToDeltaU` | `Measured rA, Measured rB, Measured rC` | `Uncertain[]` | Form of `WyeToDelta` with uncertainty. |

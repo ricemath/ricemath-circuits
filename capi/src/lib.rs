@@ -1513,6 +1513,41 @@ macro_rules! multi {
         }
     };
 }
+/// The `_u` export of `wire_voltage_drop`: five measured inputs, a circuit code, five uncertain outputs.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_wire_voltage_drop_u(
+    current_a: RmCircuitsMeasured,
+    length_m: RmCircuitsMeasured,
+    area_mm2: RmCircuitsMeasured,
+    resistivity_ohm_m: RmCircuitsMeasured,
+    v_supply: RmCircuitsMeasured,
+    circuit: i32,
+    out: *mut RmCircuitsUncertain,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let circuit = match circuit {
+            0 => rc::WireCircuit::TwoWire,
+            1 => rc::WireCircuit::ThreePhase,
+            _ => {
+                return Err(Fail::invalid(
+                    "circuit",
+                    "must be 0 (two wire) or 1 (three phase)",
+                ));
+            }
+        };
+        let r = rc::wire_voltage_drop_u(
+            meas(current_a)?,
+            meas(length_m)?,
+            meas(area_mm2)?,
+            meas(resistivity_ohm_m)?,
+            meas(v_supply)?,
+            circuit,
+        )?;
+        put_set::<5>(out, &r)
+    })
+}
 multi!(
     rm_circuits_timer_555_astable_u,
     timer_555_astable_u,

@@ -187,6 +187,7 @@ CALL_NULL(rm_circuits_wire_resistance(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wire_resistance_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_wire_resistance_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));
 CALL_NULL(rm_circuits_wire_voltage_drop(1, 1, 1, 1, 1, 1, NULL, NULL));
+CALL_NULL(rm_circuits_wire_voltage_drop_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta(1, 1, 1, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta_propagate(NULL, NULL, NULL, NULL, NULL, NULL));
 CALL_NULL(rm_circuits_wye_to_delta_u((rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, (rm_circuits_measured_t){1.0, 0.0}, NULL, NULL));

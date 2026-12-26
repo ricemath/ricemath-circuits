@@ -221,6 +221,7 @@ int32_t rm_circuits_wire_resistance(double length_m, double area_m2, double resi
 int32_t rm_circuits_wire_resistance_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *gradient, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wire_resistance_u(rm_circuits_measured_t length_m, rm_circuits_measured_t area_m2, rm_circuits_measured_t resistivity_ohm_m, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wire_voltage_drop(double current_a, double length_m, double area_mm2, double resistivity_ohm_m, double v_supply, int32_t circuit, rm_circuits_wire_voltage_drop_t *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_wire_voltage_drop_u(rm_circuits_measured_t current_a, rm_circuits_measured_t length_m, rm_circuits_measured_t area_mm2, rm_circuits_measured_t resistivity_ohm_m, rm_circuits_measured_t v_supply, int32_t circuit, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta(double r_a, double r_b, double r_c, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta_propagate(const double *values, const double *std_devs, const double *correlation, rm_circuits_uncertain_t *out, double *jacobian, rm_circuits_detail_t *detail);
 int32_t rm_circuits_wye_to_delta_u(rm_circuits_measured_t r_a, rm_circuits_measured_t r_b, rm_circuits_measured_t r_c, rm_circuits_uncertain_t *out, rm_circuits_detail_t *detail);
