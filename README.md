@@ -47,7 +47,7 @@ Most functions come in three forms: `name` gives a number, `name_u` takes number
 - Sources and methods: see [docs/pages/bibliography.md](docs/pages/bibliography.md).
 
 <!-- bibliography:start -->
-Sources: 148 of 167 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
+Sources: 144 of 163 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Licence
@@ -58,3 +58,5 @@ Copyright (c) 2026 Kevin J. Rice.
 ## Ada
 
 An Ada 2022 port is in `ada/`. Its page is `ada/README.md`.
+
+The `Measured` type (a number with a standard deviation) is shared by the ricemath libraries, so a value from one library goes into a `_u` function of another with no conversion.

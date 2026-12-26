@@ -122,3 +122,7 @@ number that a standard defines, or a mathematical constant. So the only measured
 A fraction stays two integers until the one rounding to a 64-bit number. `parallel_exact(&[2, 3])` gives `(6, 5)`:
 the fraction 6/5, in lowest terms, with no rounding. The result itself is a number rounded to 64 bits with a standard
 deviation of 0. The rules are in `spec/exact.md`.
+
+## One type for all ricemath libraries
+
+The `Measured` type is shared by the ricemath libraries (it comes from the shared number crate). A `Measured` value made by another ricemath library goes into a `_u` function of this library with no conversion. `Measured::new` gives the error of the shared crate; use `?` in a function that returns `UncertainError` of this library and the text stays the same.

@@ -694,26 +694,6 @@ of = "nearest_e_series"
 kind = "same-as"
 of = "nearest_e_series"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-refs = []
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-refs = []
-
 ["tolerance"]
 kind = "published"
 method = "docs/methods/uncertain.md#tolerance"
