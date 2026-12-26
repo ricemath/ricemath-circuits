@@ -165,7 +165,7 @@ EXAMPLE_FN = {
     "led_resistor": {"v_supply": "5", "v_forward": "2", "current_a": "0.02"},
     "rc_time_to_voltage": {"v_in": "5", "v_target": "3"}, "tolerance": {"value": "4700", "percent": "5"},
     "wire_resistance": {},
-    "divider_from_e_series": {"v_in": "12", "v_out": "5", "series": "2", "total_min": "10000", "total_max": "50000"},
+    "divider_from_e_series": {"v_in": "12", "v_out": "5", "series": "12", "total_min": "10000", "total_max": "50000"},
     "led_resistor_from_e_series": {"v_supply": "12", "v_forward": "3.2", "current_a": "0.02",
                                    "leds_in_series": "1"},
     "wire_voltage_drop": {"current_a": "10", "length_m": "25", "area_mm2": "2.5", "resistivity_ohm_m": "1.7e-8",
