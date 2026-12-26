@@ -1,5 +1,7 @@
 # C interface
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-circuits/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-circuits/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-circuits/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-circuits/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-circuits/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-circuits/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-circuits/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-circuits/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-circuits/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-circuits/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-circuits/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-circuits/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-circuits/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-circuits/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/under-construction.md#vb)
+
 The folder `capi/` is a Rust crate (`ricemath-circuits-capi`, not published) that makes the library usable from C.
 It builds a static library, a shared library and a Rust library. The header is `capi/include/ricemath_circuits.h`.
 `tools/gen_capi.py` writes the header from `capi/src/lib.rs`; the gate fails when the committed header differs.
@@ -143,3 +145,14 @@ A version tag (`v*` or `c-v*`) makes the `c-release` workflow build one archive 
 1. Download the archive for your target and `SHA256SUMS.txt`. Run `sha256sum -c SHA256SUMS.txt`.
 2. Unpack it. It holds `include/ricemath_circuits.h`, `lib/` (shared and static libraries; on Windows also `ricemath_circuits_capi.dll.lib`), and the licence files.
 3. Compile with `cc -std=c99 -I <dir>/include prog.c <dir>/lib/libricemath_circuits_capi.a -lm` (add `-ldl -lpthread` on Linux), or link the shared library with `-L <dir>/lib -lricemath_circuits_capi` and put `<dir>/lib` on `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows).
+
+## Release notes
+
+- 0.1.0: not released yet. First version.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

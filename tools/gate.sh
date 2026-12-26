@@ -19,6 +19,7 @@ python3 -I tools/bibliography.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check
+python3 -I tools/check_pages.py
 echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
 for tool in go gofmt golangci-lint; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate stopped: the tool $tool is not installed" >&2; exit 1; }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- User pages: each page has the language line and the footer with the user-page mark; `docs/pages/under-construction.md` is new; README.md has Install, Quick start, Functions and Release notes; `tools/check_pages.py` checks the pages in `tools/gate.sh`. No result changes.
 - New function `divider_from_e_series` (the two resistors of a voltage divider from an E series with the real output, the error, the current, the powers and the source resistance, as `DividerChoice`). It is in the C interface, WebAssembly and the other languages.
 - New functions `led_resistor_from_e_series` (the LED resistor from an E series with the real current and the powers, as `LedResistorChoice`) and `wire_voltage_drop` and `wire_voltage_drop_u` (the voltage drop, load voltage and loss of a cable, as `WireVoltageDrop`, with `WireCircuit`). They are in the C interface (without `_u`), WebAssembly and the other languages.
 
