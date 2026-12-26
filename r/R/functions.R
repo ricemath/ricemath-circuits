@@ -1491,7 +1491,7 @@ resistor_color_code_u <- function(value, tolerance_percent, bands) {
 #' Calls `rm_circuits_resistor_from_colors` of the C library.
 #'
 #' Units: ohm, percent, ppm per kelvin.
-#' Valid input: 3 to 6 bands; each colour fits its place.
+#' Valid input: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow.
 #' @return list(value, tolerance_percent, temp_coeff_ppm); temp_coeff_ppm is NA when there is none.
 #' @export
 resistor_from_colors <- function(bands) {
@@ -1581,7 +1581,7 @@ series <- function(values) {
 #' Calls `rm_circuits_series_tolerance_percent` of the C library.
 #'
 #' Units: percent.
-#' Valid input: every Series.
+#' Valid input: every Series but E3.
 #' @return a number.
 #' @export
 series_tolerance_percent <- function(series) {

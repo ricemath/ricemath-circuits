@@ -1682,7 +1682,7 @@
     {
       "id": "SERIES_TOLERANCE_PERCENT",
       "name": "SERIES_TOLERANCE_PERCENT",
-      "description": "usual tolerance in percent (E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; data in spec/e_series.tsv)",
+      "description": "usual tolerance in percent (E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; E3 gives an error because no free source gives its value; data in spec/e_series.tsv)",
       "parameters": [
         {
           "name": "series",

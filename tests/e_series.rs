@@ -199,10 +199,18 @@ fn nearest_is_by_ratio() {
 
 #[test]
 fn tolerances_per_series() {
-    let want = [40.0, 20.0, 10.0, 5.0, 2.0, 1.0, 0.5];
-    for ((_, s), w) in ALL.iter().zip(want) {
-        assert_eq!(series_tolerance_percent(*s), w);
+    let want = [20.0, 10.0, 5.0, 2.0, 1.0, 0.5];
+    for ((_, s), w) in ALL.iter().skip(1).zip(want) {
+        assert_eq!(series_tolerance_percent(*s), Ok(w));
     }
+}
+
+#[test]
+fn e3_tolerance_has_no_value() {
+    assert_eq!(
+        series_tolerance_percent(Series::E3),
+        Err(Error::NoValue { input: "series" })
+    );
 }
 
 #[test]

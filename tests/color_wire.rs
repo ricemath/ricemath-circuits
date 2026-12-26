@@ -385,3 +385,38 @@ fn wire_resistance_errors_and_correlation() {
     .unwrap();
     assert_eq!(u.warning.unwrap().input, "length_m");
 }
+
+#[test]
+fn sixth_band_without_a_free_source_has_no_value() {
+    for col in [
+        Color::Black,
+        Color::Green,
+        Color::Blue,
+        Color::Violet,
+        Color::Grey,
+    ] {
+        let bands = [
+            Color::Brown,
+            Color::Black,
+            Color::Black,
+            Color::Black,
+            Color::Brown,
+            col,
+        ];
+        assert_eq!(
+            resistor_from_colors(&bands),
+            Err(Error::NoValue { input: "bands" }),
+            "{col:?}"
+        );
+    }
+    // A colour that is no temperature colour at all stays an ordinary error.
+    let bands = [
+        Color::Brown,
+        Color::Black,
+        Color::Black,
+        Color::Black,
+        Color::Brown,
+        Color::White,
+    ];
+    assert!(bad(resistor_from_colors(&bands).unwrap_err(), "bands"));
+}

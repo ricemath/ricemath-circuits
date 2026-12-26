@@ -85,7 +85,9 @@ fn parse(
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: formula.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: formula.
+/// - US Department of Defense (unknown), MIL-PRF-22684F: Resistors, fixed, film, general specification (Table B-II; 6.2.2.3), locator missing. Read: none. Role: formula.
+/// - US Department of Defense (unknown), MIL-PRF-49462C: Resistors, chip, fixed, film, general specification (letters K and M), locator missing. Read: none. Role: formula.
 ///
 /// Method: `docs/methods/marks.md#resistor_from_mark`.
 ///
@@ -117,7 +119,9 @@ pub fn resistor_from_mark(text: &str) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60062: Marking codes for resistors and capacitors, locator missing. Read: none. Role: formula.
+/// - US Department of Defense (unknown), MIL-PRF-20M: Capacitors, fixed, ceramic dielectric, general specification (1.2.1.3), locator missing. Read: none. Role: formula.
+/// - IIT Kharagpur Virtual Labs (unknown), Familiarisation with capacitors, theory (letter as decimal point), locator missing. Read: none. Role: formula.
+/// - NIST (unknown), SI prefixes, locator missing. Read: none. Role: formula.
 ///
 /// Method: `docs/methods/marks.md#capacitor_from_mark`.
 ///

@@ -13,7 +13,7 @@ type SeriesInfo struct {
 
 // ESeriesTable lists the E series of spec/e_series.tsv.
 var ESeriesTable = []SeriesInfo{
-	{"E3", 3, 40},
+	{"E3", 3, math.NaN()},
 	{"E6", 6, 20},
 	{"E12", 12, 10},
 	{"E24", 24, 5},
@@ -33,15 +33,15 @@ type ColorInfo struct {
 
 // ColorTable lists the colours of spec/color_codes.tsv.
 var ColorTable = []ColorInfo{
-	{"black", 0, 0, math.NaN(), 250},
+	{"black", 0, 0, math.NaN(), math.NaN()},
 	{"brown", 1, 1, 1, 100},
 	{"red", 2, 2, 2, 50},
 	{"orange", 3, 3, math.NaN(), 15},
 	{"yellow", 4, 4, math.NaN(), 25},
-	{"green", 5, 5, 0.5, 20},
-	{"blue", 6, 6, 0.25, 10},
-	{"violet", 7, 7, 0.1, 5},
-	{"grey", 8, 8, math.NaN(), 1},
+	{"green", 5, 5, 0.5, math.NaN()},
+	{"blue", 6, 6, 0.25, math.NaN()},
+	{"violet", 7, 7, 0.1, math.NaN()},
+	{"grey", 8, 8, math.NaN(), math.NaN()},
 	{"white", 9, 9, math.NaN(), math.NaN()},
 	{"gold", -1, -1, 5, math.NaN()},
 	{"silver", -1, -2, 10, math.NaN()},

@@ -2456,7 +2456,7 @@ def resistor_from_colors(bands: Sequence[str]) -> list[Any]:
     """Calls `resistor_from_colors` of the Rust crate.
 
     Units: ohm, percent, ppm per kelvin.
-    Valid input: 3 to 6 bands; each colour fits its place.
+    Valid input: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow.
 
     Returns: [value, tolerance_percent, temp_coeff_ppm or None].
     Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;
@@ -2604,7 +2604,7 @@ def series_tolerance_percent(series: str) -> float:
     """Calls `series_tolerance_percent` of the Rust crate.
 
     Units: percent.
-    Valid input: every Series.
+    Valid input: every Series but E3.
 
     Returns: float.
     Raises: CircuitsError (also a ValueError) with the fields kind, name and reason;

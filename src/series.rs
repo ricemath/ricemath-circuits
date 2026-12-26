@@ -1,4 +1,4 @@
-//! The E series of standard values (IEC 60063) and the nearest standard part.
+//! The E series of standard values (free sources, see PROVENANCE.md) and the nearest standard part.
 //!
 //! The digits of each series are integers: the mantissa times 100 (`470` is 4.7). Values are valid from
 //! 1e-12 to 1e15 (any unit); the decades outside that range are not offered.
@@ -107,7 +107,8 @@ fn above_checked(value: f64, series: Series) -> f64 {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: constants.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/series.md#e_series_values`.
 ///
@@ -144,7 +145,8 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#e_series_below`.
 ///
@@ -172,7 +174,8 @@ pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#e_series_above`.
 ///
@@ -200,7 +203,8 @@ pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#nearest_e_series`.
 ///
@@ -232,7 +236,8 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
+/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
 ///
 /// Method: `docs/methods/series.md#is_e_series`.
 ///
@@ -244,35 +249,43 @@ pub fn is_e_series(value: f64, series: Series) -> bool {
 }
 
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
-/// The usual tolerance of a part of the series, in percent: E3 40, E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5.
+/// The usual tolerance of a part of the series, in percent: E6 20, E12 10, E24 5, E48 2, E96 1, E192 0.5; E3 gives an error because no free source gives its value.
 ///
-/// Units: percent. Valid range: every [`Series`]. Errors: none. The data is in `spec/e_series.tsv`.
+/// Units: percent. Valid range: every [`Series`] but E3. Errors: `Error::NoValue` for E3. The data is in `spec/e_series.tsv`.
+///
+/// # Errors
+///
+/// `Error::NoValue` for `Series::E3`: no free source gives its tolerance.
 ///
 /// # Examples
 /// ```
 /// use ricemath_circuits::{Series, series_tolerance_percent};
-/// assert_eq!(series_tolerance_percent(Series::E24), 5.0);
+/// assert_eq!(series_tolerance_percent(Series::E24), Ok(5.0));
+/// assert!(series_tolerance_percent(Series::E3).is_err());
 /// ```
 ///
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - IEC (unknown), IEC 60063: Preferred number series for resistors and capacitors, locator missing. Read: none. Role: constants.
+/// - University of Notre Dame (unknown), EIA Standard Resistor Values, locator missing. Read: none. Role: constants.
+/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: constants.
 ///
 /// Method: `docs/methods/series.md#series_tolerance_percent`.
 ///
 /// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
-#[must_use]
-pub const fn series_tolerance_percent(series: Series) -> f64 {
+pub const fn series_tolerance_percent(series: Series) -> Result<f64, Error> {
     match series {
-        Series::E3 => 40.0,
-        Series::E6 => 20.0,
-        Series::E12 => 10.0,
-        Series::E24 => 5.0,
-        Series::E48 => 2.0,
-        Series::E96 => 1.0,
-        Series::E192 => 0.5,
+        // Owner decision of 2026-12-25: no free source gives this value, so the library does not give it.
+        // Do not add it from memory or from a paid standard. It can come back only with a free source that
+        // was read.
+        Series::E3 => Err(Error::NoValue { input: "series" }),
+        Series::E6 => Ok(20.0),
+        Series::E12 => Ok(10.0),
+        Series::E24 => Ok(5.0),
+        Series::E48 => Ok(2.0),
+        Series::E96 => Ok(1.0),
+        Series::E192 => Ok(0.5),
     }
 }
 

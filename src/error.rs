@@ -13,6 +13,11 @@ pub enum Error {
         /// The rule that the argument breaks.
         rule: &'static str,
     },
+    /// No free source gives the value, so the library does not give it.
+    NoValue {
+        /// Name of the argument or the item that has no value.
+        input: &'static str,
+    },
 }
 
 impl Error {
@@ -25,6 +30,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Invalid { input, rule } => write!(f, "`{input}` {rule}"),
+            Self::NoValue { input } => write!(f, "`{input}` has no value: no free source gives it"),
         }
     }
 }

@@ -1,8 +1,8 @@
 series	count	tolerance_percent	source	locator	read
-E3	3	40	IEC 60063	missing	none
-E6	6	20	IEC 60063	missing	none
-E12	12	10	IEC 60063	missing	none
-E24	24	5	IEC 60063	missing	none
-E48	48	2	IEC 60063	missing	none
-E96	96	1	IEC 60063	missing	none
-E192	192	0.5	IEC 60063	missing	none
+E3	3		University of Notre Dame, EIA Standard Resistor Values	missing	none
+E6	6	20	University of Notre Dame, EIA Standard Resistor Values	missing	none
+E12	12	10	University of Notre Dame, EIA Standard Resistor Values	missing	none
+E24	24	5	University of Notre Dame, EIA Standard Resistor Values	missing	none
+E48	48	2	University of Notre Dame, EIA Standard Resistor Values	missing	none
+E96	96	1	University of Notre Dame, EIA Standard Resistor Values	missing	none
+E192	192	0.5	MIL-R-10509J (2007)	Table III	none

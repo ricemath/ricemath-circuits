@@ -2323,7 +2323,7 @@ public final class Circuits {
     /**
      * Calls {@code resistor_from_colors} of the C library.
      * Units: ohm, percent, ppm per kelvin.
-     * Valid input: 3 to 6 bands; each colour fits its place.
+     * Valid input: 3 to 6 bands; each colour fits its place; sixth band brown, red, orange or yellow.
      *
      * @param bands the input bands
      * @return the value, the tolerance and the temperature coefficient
@@ -2457,7 +2457,7 @@ public final class Circuits {
     /**
      * Calls {@code series_tolerance_percent} of the C library.
      * Units: percent.
-     * Valid input: every Series.
+     * Valid input: every Series but E3.
      *
      * @param series the input series
      * @return the result

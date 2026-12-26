@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mpmath
 
-# IEC 60063 E24 table as two digits, written as digits times 10 (hundredths of the mantissa).
+# E24 table (MIL-PRF-39017G, Table VI) as two digits, written as digits times 10 (hundredths of the mantissa).
 E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]
 E24 = [d * 10 for d in E24]
 with mpmath.workdps(50):

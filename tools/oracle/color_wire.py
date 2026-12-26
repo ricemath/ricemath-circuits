@@ -10,7 +10,7 @@ import mpmath
 
 NAMES = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"]
 TOL = {"brown": "1", "red": "2", "green": "1/2", "blue": "1/4", "violet": "1/10", "gold": "5", "silver": "10", "none": "20"}
-TC = {"black": 250, "brown": 100, "red": 50, "orange": 15, "yellow": 25, "green": 20, "blue": 10, "violet": 5, "grey": 1}
+TC = {"brown": 100, "red": 50, "orange": 15, "yellow": 25}
 MULT = {n: Fraction(10) ** i for i, n in enumerate(NAMES)}
 MULT["gold"] = Fraction(1, 10)
 MULT["silver"] = Fraction(1, 100)
