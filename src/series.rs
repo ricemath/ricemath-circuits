@@ -127,7 +127,6 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
     }
 }
 
-// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The largest value of the series that is at most `value`.
 ///
 /// Units: any (ohm, farad, ...). Valid range: `value` finite, from 1e-12 to 1e15.
@@ -145,19 +144,13 @@ pub const fn e_series_values(series: Series) -> &'static [u16] {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
-/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
-///
 /// Method: `docs/methods/series.md#e_series_below`.
-///
-/// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
 pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     Ok(below_checked(value, series))
 }
 
-// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The smallest value of the series that is at least `value`.
 ///
 /// Units: any. Valid range: `value` finite, from 1e-12 to 1e15. Errors: `Error::Invalid` naming `value`.
@@ -174,19 +167,13 @@ pub fn e_series_below(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
-/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
-///
 /// Method: `docs/methods/series.md#e_series_above`.
-///
-/// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
 pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
     Ok(above_checked(value, series))
 }
 
-// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// The value of the series nearest to `value` by ratio (a tie gives the lower value).
 ///
 /// Units: any. Valid range: `value` finite, from 1e-12 to 1e15. Errors: `Error::Invalid` naming `value`.
@@ -203,12 +190,7 @@ pub fn e_series_above(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
-/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
-///
 /// Method: `docs/methods/series.md#nearest_e_series`.
-///
-/// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
 pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
     check_value(value)?;
@@ -221,7 +203,6 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
     })
 }
 
-// Only a paid standard; closed by the owner's decision of 2026-12-25.
 /// Tells whether `value` is a value of the series, in any decade from 1e-12 to 1e15.
 ///
 /// Units: any. Valid range: any `f64`. Errors: none; a value that is not finite or out of range gives `false`.
@@ -236,12 +217,7 @@ pub fn nearest_e_series(value: f64, series: Series) -> Result<f64, Error> {
 /// <!-- bib:begin -->
 /// # References
 ///
-/// - US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stability), general specification (Table III, page 3), locator missing. Read: none. Role: algorithm.
-/// - US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, general specification (Table VI; 1.2.1.5.1), locator missing. Read: none. Role: algorithm.
-///
 /// Method: `docs/methods/series.md#is_e_series`.
-///
-/// The sources are not complete yet; see docs/missing-citations.txt.
 /// <!-- bib:end -->
 #[must_use]
 pub fn is_e_series(value: f64, series: Series) -> bool {

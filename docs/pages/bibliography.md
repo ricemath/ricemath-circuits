@@ -48,7 +48,7 @@ US Department of Defense (2007), MIL-R-10509J: Resistors, fixed, film (high stab
 
 - Read state: not read.
 - Checked: no.
-- Used by: `e_series_above`, `e_series_below`, `e_series_values`, `is_e_series`, `nearest_e_series`, `series_tolerance_percent`.
+- Used by: `e_series_values`, `series_tolerance_percent`.
 
 ## mil1285d
 
@@ -80,7 +80,7 @@ US Department of Defense (unknown), MIL-PRF-39017G: Resistors, fixed, film, gene
 
 - Read state: not read.
 - Checked: no.
-- Used by: `e_series_above`, `e_series_below`, `e_series_values`, `is_e_series`, `nearest_e_series`, `resistor_from_mark`.
+- Used by: `e_series_values`, `resistor_from_mark`.
 
 ## milprf49462c
 

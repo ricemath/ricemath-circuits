@@ -97,10 +97,10 @@ comment has a tested example.
 - `delta_to_wye_u`: same as `delta_to_wye`.
 - `divider_best_pair` (definition): no work; [method](../methods/pairs.md#divider_best_pair).
 - `divider_from_e_series` (derived): no work; [method](../methods/whole_task.md#divider_from_e_series).
-- `e_series_above` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_above); not complete.
+- `e_series_above` (definition): no work; [method](../methods/series.md#e_series_above).
 - `e_series_above_propagate`: same as `e_series_above`.
 - `e_series_above_u`: same as `e_series_above`.
-- `e_series_below` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_below); not complete.
+- `e_series_below` (definition): no work; [method](../methods/series.md#e_series_below).
 - `e_series_below_propagate`: same as `e_series_below`.
 - `e_series_below_u`: same as `e_series_below`.
 - `e_series_values` (constants): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#e_series_values); not complete.
@@ -114,14 +114,14 @@ comment has a tested example.
 - `inductor_energy_j` (textbook): Ling et al. 2016, eq. (14.20), section 14.3; [method](../methods/reactance.md#inductor_energy_j).
 - `inductor_energy_j_propagate`: same as `inductor_energy_j`.
 - `inductor_energy_j_u`: same as `inductor_energy_j`.
-- `is_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#is_e_series); not complete.
+- `is_e_series` (definition): no work; [method](../methods/series.md#is_e_series).
 - `lc_resonance_hz` (textbook): Ling et al. 2016, eq. (15.17), section 15.5; [method](../methods/reactance.md#lc_resonance_hz).
 - `lc_resonance_hz_propagate`: same as `lc_resonance_hz`.
 - `lc_resonance_hz_u`: same as `lc_resonance_hz`.
 - `led_resistor` (derived): no work; [method](../methods/led_timer.md#led_resistor).
 - `led_resistor_from_e_series` (derived): no work; [method](../methods/whole_task.md#led_resistor_from_e_series).
 - `led_resistor_power_w` (derived): no work; [method](../methods/led_timer.md#led_resistor_power_w).
-- `nearest_e_series` (algorithm): US Department of Defense 2007, missing; US Department of Defense unknown, missing; [method](../methods/series.md#nearest_e_series); not complete.
+- `nearest_e_series` (definition): no work; [method](../methods/series.md#nearest_e_series).
 - `nearest_e_series_propagate`: same as `nearest_e_series`.
 - `nearest_e_series_u`: same as `nearest_e_series`.
 - `ohms_law_current` (textbook): Ling et al. 2016, eq. (9.11), section 9.4; [method](../methods/network.md#ohms_law_current).
