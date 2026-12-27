@@ -41,6 +41,7 @@ env:
   C_LIBRARY_PACKAGE: ${{ inputs.c-library-package }}
   WASM_PACKAGE: ${{ inputs.wasm-package }}
   EXTRA_ARGS: ${{ inputs.extra-args }}
+  PATCH_CONFIG: patch.crates-io.ricemath-core.path="vendor/generated/num-core"
 
 jobs:
   native:
@@ -58,10 +59,23 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: cargo fetch --locked
-      - name: Test host workspace
+      - name: Test the other crates of the workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
-          cargo test --release --locked -j 2 --workspace --exclude "$WASM_PACKAGE" "${extra[@]}"
+          cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" "${extra[@]}"
+      - name: Test the core crate from the unpacked package
+        run: |
+          read -r -a extra <<< "$EXTRA_ARGS"
+          cargo package --no-verify --allow-dirty --config "$PATCH_CONFIG"
+          crates=(target/package/"$CRATE_NAME"-*.crate)
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          pkg_dir="$RUNNER_TEMP/unpacked"
+          if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
+          mkdir -p "$pkg_dir"
+          tar -xzf "${crates[0]}" -C "$pkg_dir"
+          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
+          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
+          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release -j 2 --config "$PATCH_CONFIG" "${extra[@]}")
       - name: Build C library
         run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
@@ -107,7 +121,7 @@ jobs:
         shell: bash
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
-            -e CRATE_NAME -e C_LIBRARY_PACKAGE -e WASM_PACKAGE -e EXTRA_ARGS \
+            -e CRATE_NAME -e C_LIBRARY_PACKAGE -e WASM_PACKAGE -e EXTRA_ARGS -e PATCH_CONFIG \
             -e CARGO_BUILD_JOBS=2 -e CARGO_TERM_COLOR=never \
             rust:1.100.1-alpine sh -eu -c '
               apk add --no-cache build-base
@@ -115,7 +129,18 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
-              cargo test --release --locked -j 2 --workspace --exclude "$WASM_PACKAGE" "$@"
+              cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" "$@"
+              # Test the core crate from the unpacked package.
+              cargo package --no-verify --allow-dirty --config "$PATCH_CONFIG"
+              package_dir="${CARGO_TARGET_DIR:-target}/package"
+              set -- "$package_dir"/"$CRATE_NAME"-*.crate
+              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              mkdir -p /tmp/unpacked
+              tar -xzf "$1" -C /tmp/unpacked
+              set -- /tmp/unpacked/"$CRATE_NAME"-*
+              mkdir -p "$1/vendor/generated"
+              cp -R vendor/generated/num-core "$1/vendor/generated/"
+              (cd "$1" && CARGO_TARGET_DIR=/tmp/package-test cargo test --release -j 2 --config "$PATCH_CONFIG")
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
@@ -144,4 +169,13 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
-          cross test --release --locked -j 2 -p "$CRATE_NAME" --target "$TARGET" "${extra[@]}"
+          cargo package --no-verify --allow-dirty --config "$PATCH_CONFIG"
+          crates=(target/package/"$CRATE_NAME"-*.crate)
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          pkg_dir="$RUNNER_TEMP/unpacked"
+          mkdir -p "$pkg_dir"
+          tar -xzf "${crates[0]}" -C "$pkg_dir"
+          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
+          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
+          # Cross shows only the unpacked folder to the container, so its target folder stays inside it.
+          (cd "$pkg_dir"/"$CRATE_NAME"-* && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release -j 2 --config "$PATCH_CONFIG" --target "$TARGET" "${extra[@]}")

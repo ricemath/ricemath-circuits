@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The tests of the crate package run on every system from the unpacked package; tests of the repository itself (documents, lint, generators) are no longer in the package.
+
 - Pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them.
 
 - The C library (shared file) no longer names the build folder of the machine that built it on macOS, so a program that uses it starts on another Mac; the Linux and macOS release files are checked for this name and run from a new folder.
