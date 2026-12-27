@@ -10,3 +10,4 @@ __pycache__/
 .ruff_cache/
 wasm/js/ricemath_circuits.wasm
 fortran/build/
+python/pyrmathcircuits/_lib/
