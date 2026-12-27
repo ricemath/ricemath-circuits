@@ -568,21 +568,23 @@ def function_text(sym: str, params: list[tuple[str, str, bool, bool]], table: di
 def replay_entry(sym: str, params: list[tuple[str, str, bool, bool]], table: dict[str, Any]) -> str:
     """Return one line of the replay table, or an empty string when the inputs are not numbers."""
     entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
-    if sym.endswith(("_u", "_propagate")) or any(p[2] for p in params):
+    if sym.endswith(("_u", "_propagate")):
         return ""
-    swift_params, _pre, _call, _used = build_inputs(params, 0)
+    swift_params, _pre, _call, used = build_inputs(params, 0)
     types = [p.partition(": ")[2] for p in swift_params]
     if any(t not in ("Double", "Int32", "UInt32", "Int") for t in types):
         return ""
     name = swift_name(sym)
     labels = [p.partition(": ")[0].strip("`") for p in swift_params]
-    args = [f"{lab}: a[{i}]" for i, lab in enumerate(labels)]
-    fargs = [f"{lab}: Float(a[{i}])" if t == "Double" else f"{lab}: a[{i}]"
+    ints = [f"{lab}: int(a[{i}])" for i, lab in enumerate(labels)]
+    args = [f"{lab}: a[{i}]" if t == "Double" else ints[i]
+            for i, (lab, t) in enumerate(zip(labels, types, strict=True))]
+    fargs = [f"{lab}: Float(a[{i}])" if t == "Double" else ints[i]
              for i, (lab, t) in enumerate(zip(labels, types, strict=True))]
     has_float = bool(float_form(name, swift_params, entry["outs"]))
     float_text = f"{{ a in flat(try {name}({', '.join(fargs)})) }}" if has_float else "nil"
     short = sym.removeprefix("rm_circuits_")
-    return (f'    "{short}": Replay(arity: {len(params)}, double: '
+    return (f'    "{short}": Replay(arity: {used}, double: '
             f"{{ a in flat(try {name}({', '.join(args)})) }}, float: {float_text}),")
 
 
