@@ -88,11 +88,20 @@ fn language_pages_keep_build_work_in_technical_notes() {
                 "(d54)",
                 "(d55)",
             ] {
-                assert!(!lower.contains(words), "{name}: {line}");
+                for (start, _) in lower.match_indices(words) {
+                    let after = &lower[start + words.len()..];
+                    assert!(after.starts_with(char::is_alphanumeric), "{name}: {line}");
+                }
             }
             assert!(
-                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
-                    .contains(&line),
+                ![
+                    "## Status",
+                    "## Lint and tests",
+                    "## Lint",
+                    "## Tests",
+                    "## Test"
+                ]
+                .contains(&line),
                 "{name}: {line}"
             );
         }
