@@ -11,3 +11,7 @@ __pycache__/
 wasm/js/ricemath_circuits.wasm
 fortran/build/
 python/pyrmathcircuits/_lib/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
