@@ -2,8 +2,23 @@
 //! with its full path needs only the short name at run time.
 #![cfg(target_os = "linux")]
 
+use std::env;
 use std::path::PathBuf;
 use std::process::Command;
+
+/// Builds the cdylib (cargo test does not build it) and returns its path.
+fn built_library() -> PathBuf {
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let mut build = Command::new(cargo);
+    build.args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-circuits-capi"]);
+    if !cfg!(debug_assertions) {
+        build.arg("--release");
+    }
+    let status = build.status().expect("cargo build must run");
+    assert!(status.success(), "cargo build of the C library failed");
+    let lib = built_library();
+    lib
+}
 
 fn readelf_dynamic(path: &PathBuf) -> String {
     let out = Command::new("readelf")
@@ -27,11 +42,7 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() {
-    // Cargo puts the cdylib in target/<profile>; CARGO_TARGET_TMPDIR is target/tmp.
-    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
-    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
-    let lib = tmp.parent().unwrap().join(profile).join("libricemath_circuits_capi.so");
-    assert!(lib.exists(), "missing {}", lib.display());
+    let lib = built_library();
     let dynamic = readelf_dynamic(&lib);
     let soname = dynamic
         .lines()
@@ -44,11 +55,9 @@ fn shared_library_has_short_soname() {
 
 #[test]
 fn program_linked_by_full_path_needs_short_name() {
-    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
-    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
-    let lib = tmp.parent().unwrap().join(profile).join("libricemath_circuits_capi.so");
-    assert!(lib.exists(), "missing {}", lib.display());
+    let lib = built_library();
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let program = tmp.join("soname_smoke");
     let status = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
