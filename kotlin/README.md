@@ -40,7 +40,10 @@ fun main() {
 Output:
 
 ```text
-OUTPUT
+1591.5494309189535
+[YELLOW, VIOLET, RED, GOLD]
+Uncertain[value=200.0, stdDev=4.47213595499958, warning=NONE]
+INVALID r must be above 0
 ```
 
 ## How to read an error
