@@ -5,21 +5,24 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-/// The cdylib that `cargo build -p ricemath-circuits-capi` writes (tools/gate.sh builds it first).
+/// Builds the cdylib with `cargo build --offline -p ricemath-circuits-capi`, so that an
+/// old file in the target folder cannot be read, and returns its path.
 fn built_library() -> PathBuf {
-    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
-    let profile = if cfg!(debug_assertions) {
-        "debug"
-    } else {
-        "release"
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", "ricemath-circuits-capi"])
+        .current_dir(&manifest)
+        .status()
+        .expect("cargo build could not start");
+    assert!(status.success(), "cargo build -p ricemath-circuits-capi failed");
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => manifest.join("..").join("target"),
     };
-    let lib = tmp
-        .parent()
-        .map(|target| target.join(profile).join("libricemath_circuits_capi.so"))
-        .unwrap_or_default();
+    let lib = target.join("debug").join("libricemath_circuits_capi.so");
     assert!(
         lib.exists(),
-        "build the library first: missing {}",
+        "the build did not write {}",
         lib.display()
     );
     lib
