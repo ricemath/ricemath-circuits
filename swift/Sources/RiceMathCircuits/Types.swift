@@ -300,7 +300,8 @@ func flatCorrelation(_ rows: [[Double]]?, _ count: Int) throws -> [Double]? {
     guard let rows else { return nil }
     if rows.count != count || rows.contains(where: { $0.count != count }) {
         throw CircuitsError(
-            kind: .length, argument: "correlation", reason: "needs \(count) rows of \(count) numbers")
+            kind: .length, argument: "correlation",
+            reason: "needs \(count) rows of \(count) numbers")
     }
     return rows.flatMap { $0 }
 }

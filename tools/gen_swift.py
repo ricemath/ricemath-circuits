@@ -60,10 +60,18 @@ OUT_KIND = {
     "u64": ("UInt64", None, "var {v}: UInt64 = 0", "{v}"),
     "bool": ("Bool", None, "var {v}: Int32 = 0", "{v} != 0"),
     "f64sOut": ("[Double]", None, "var {v} = [Double](repeating: 0, count: {count})", "{v}"),
-    "colors": ("[Color]", None, "var {v} = [Int32](repeating: 0, count: max({count}, 0))",
-               "{v}.map(Color.init(code:))"),
-    "uncertains": ("[Uncertain]", "rm_circuits_uncertain_t",
-                   "var {v} = [{c}](repeating: {c}(), count: {count})", "{v}.map(Uncertain.init)"),
+    "colors": (
+        "[Color]",
+        None,
+        "var {v} = [Int32](repeating: 0, count: max({count}, 0))",
+        "{v}.map(Color.init(code:))",
+    ),
+    "uncertains": (
+        "[Uncertain]",
+        "rm_circuits_uncertain_t",
+        "var {v} = [{c}](repeating: {c}(), count: {count})",
+        "{v}.map(Uncertain.init)",
+    ),
 }
 STRUCT_OUT = {
     "measured": ("Measured", "rm_circuits_measured_t"),
@@ -396,7 +404,8 @@ func flatCorrelation(_ rows: [[Double]]?, _ count: Int) throws -> [Double]? {
     guard let rows else { return nil }
     if rows.count != count || rows.contains(where: { $0.count != count }) {
         throw CircuitsError(
-            kind: .length, argument: "correlation", reason: "needs \\(count) rows of \\(count) numbers")
+            kind: .length, argument: "correlation",
+            reason: "needs \\(count) rows of \\(count) numbers")
     }
     return rows.flatMap { $0 }
 }
@@ -484,7 +493,12 @@ def output_parts(kind: str, index: int, count: object) -> tuple[str, str, str, s
     var = f"out{index}"
     if kind == "u16s":
         decl = f"var {var} = [UInt16](repeating: 0, count: 1024)\n    var {var}Needed = 0"
-        return "[UInt16]", decl, f"&{var}, {var}.count, &{var}Needed", f"Array({var}.prefix({var}Needed))"
+        return (
+            "[UInt16]",
+            decl,
+            f"&{var}, {var}.count, &{var}Needed",
+            f"Array({var}.prefix({var}Needed))",
+        )
     if kind in STRUCT_OUT:
         swift_type, c_type = STRUCT_OUT[kind]
         return swift_type, f"var {var} = {c_type}()", f"&{var}", f"{swift_type}({var})"
@@ -524,14 +538,18 @@ def doc_lines(sym: str, units: str, result_type: str) -> list[str]:
 
 def float_form(name: str, swift_params: list[str], outs: list[dict[str, Any]]) -> list[str]:
     """Return the Float overload of a function with numbers only, or an empty list."""
-    simple = all(p.split(": ")[1] in ("Double", "Int32", "UInt32", "Int", "ESeries") for p in swift_params)
+    simple = all(
+        p.split(": ")[1] in ("Double", "Int32", "UInt32", "Int", "ESeries") for p in swift_params
+    )
     if not simple or [o["t"] for o in outs] != ["f64"] or "Double" not in "".join(swift_params):
         return []
     params = ", ".join(p.replace("Double", "Float") for p in swift_params)
     calls = []
     for p in swift_params:
         arg, _, kind = p.partition(": ")
-        calls.append(f"{arg.strip('`')}: Double({arg})" if kind == "Double" else f"{arg.strip('`')}: {arg}")
+        calls.append(
+            f"{arg.strip('`')}: Double({arg})" if kind == "Double" else f"{arg.strip('`')}: {arg}"
+        )
     return [
         "",
         f"/// The `Float` form of `{name}`: the library works in `Double`.",
@@ -546,18 +564,22 @@ def group_count(entry: dict[str, Any]) -> int:
     return next((a["count"] for a in entry["args"] if a["t"] == "group"), 0)
 
 
-def function_text(sym: str, params: list[tuple[str, str, bool, bool]], table: dict[str, Any]) -> str:
+def function_text(
+    sym: str, params: list[tuple[str, str, bool, bool]], table: dict[str, Any]
+) -> str:
     """Return the Swift text of one function."""
     name = swift_name(sym)
     entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
     swift_params, pre, call, used = build_inputs(params, group_count(entry))
     result, decls, out_args, expr = build_outputs(entry["outs"])
-    body = [f"    {line}" for line in pre + ["var detail = rm_circuits_detail_t()"] + decls]
+    body = [f"    {line}" for line in [*pre, "var detail = rm_circuits_detail_t()", *decls]]
     call_args = ", ".join([*call, *out_args, "&detail"])
     body.append(f"    let status = {sym}({call_args})")
     body.append("    try checkStatus(status, detail)")
     body.append(f"    return {expr}")
-    units = gen_python.spec_fields(sym.removeprefix("rm_circuits_").removesuffix("_u")).get("units", "")
+    units = gen_python.spec_fields(sym.removeprefix("rm_circuits_").removesuffix("_u")).get(
+        "units", ""
+    )
     head = f"public func {name}({', '.join(swift_params)}) throws -> {result} {{"
     lines = [*doc_lines(sym, units, result), head, *body, "}"]
     lines += float_form(name, swift_params, entry["outs"])
@@ -577,15 +599,21 @@ def replay_entry(sym: str, params: list[tuple[str, str, bool, bool]], table: dic
     name = swift_name(sym)
     labels = [p.partition(": ")[0].strip("`") for p in swift_params]
     ints = [f"{lab}: int(a[{i}])" for i, lab in enumerate(labels)]
-    args = [f"{lab}: a[{i}]" if t == "Double" else ints[i]
-            for i, (lab, t) in enumerate(zip(labels, types, strict=True))]
-    fargs = [f"{lab}: Float(a[{i}])" if t == "Double" else ints[i]
-             for i, (lab, t) in enumerate(zip(labels, types, strict=True))]
+    args = [
+        f"{lab}: a[{i}]" if t == "Double" else ints[i]
+        for i, (lab, t) in enumerate(zip(labels, types, strict=True))
+    ]
+    fargs = [
+        f"{lab}: Float(a[{i}])" if t == "Double" else ints[i]
+        for i, (lab, t) in enumerate(zip(labels, types, strict=True))
+    ]
     has_float = bool(float_form(name, swift_params, entry["outs"]))
     float_text = f"{{ a in flat(try {name}({', '.join(fargs)})) }}" if has_float else "nil"
     short = sym.removeprefix("rm_circuits_")
-    return (f'    "{short}": Replay(arity: {used}, double: '
-            f"{{ a in flat(try {name}({', '.join(args)})) }}, float: {float_text}),")
+    return (
+        f'    "{short}": Replay(arity: {used}, double: '
+        f"{{ a in flat(try {name}({', '.join(args)})) }}, float: {float_text}),"
+    )
 
 
 def build_replay() -> str:
@@ -624,7 +652,10 @@ def table_rows() -> list[str]:
     """Return the lines of the function table of the page."""
     funcs = parse()
     table = gen_wasm.build_signatures(funcs, gen_wasm.multi_sizes())
-    rows = ["| Function | Inputs | Units (inputs -> result) | Result |", "| --- | --- | --- | --- |"]
+    rows = [
+        "| Function | Inputs | Units (inputs -> result) | Result |",
+        "| --- | --- | --- | --- |",
+    ]
     for sym, params in funcs.items():
         entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
         names, _pre, _call, _used = build_inputs(params, group_count(entry))
