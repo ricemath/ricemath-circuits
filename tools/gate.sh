@@ -79,6 +79,65 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== crates.io package: unpack it in a new folder and run its tests with no python3, node or git"
+python3 -I - <<'EOF'
+"""Tests the package as a user gets it: cargo test in the unpacked .crate with a thin PATH."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+PATCH = ["--config", 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"']
+repo = os.getcwd()
+for old in glob.glob(os.path.join("target", "package", "ricemath-circuits-*.crate")):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"] + PATCH,
+                     capture_output=True, text=True)
+if run.returncode != 0:
+    sys.exit("package test: cargo package failed:\n" + run.stderr)
+crates = glob.glob(os.path.join("target", "package", "ricemath-circuits-*.crate"))
+if len(crates) != 1:
+    sys.exit("package test: expected exactly one .crate file, found %d" % len(crates))
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    unpacked = glob.glob(os.path.join(work, "ricemath-circuits-*"))
+    if len(unpacked) != 1:
+        sys.exit("package test: the .crate file has no single package folder")
+    unpacked = unpacked[0]
+    os.makedirs(os.path.join(unpacked, "vendor", "generated"))
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(unpacked, "vendor", "generated", "num-core"))
+    thin = os.path.join(work, "thin-path")
+    os.mkdir(thin)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(thin, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(thin, tool)
+        with open(path, "w", encoding="utf-8") as script:
+            script.write("#!/bin/sh\necho 'package test: %s is not available here' >&2\nexit 127\n" % tool)
+        os.chmod(path, 0o755)
+    env = dict(os.environ, PATH=thin, CARGO_TARGET_DIR=os.path.join(repo, "target", "package-test"))
+    test = subprocess.run(["cargo", "test", "--offline", "-j", "2"] + PATCH, cwd=unpacked, env=env,
+                          capture_output=True, text=True)
+    if test.returncode != 0:
+        sys.stdout.write(test.stdout)
+        sys.stderr.write(test.stderr)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print("package test: %d tests passed in the unpacked package" % total)
+    if total == 0:
+        sys.exit("package test: no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+EOF
 echo "== lint standard v1: tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 command -v ruff >/dev/null 2>&1 || { echo "gate: ruff is not installed; the lint step needs it" >&2; exit 1; }
