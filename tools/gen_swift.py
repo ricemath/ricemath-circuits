@@ -93,16 +93,6 @@ SHAPES = {
     ("f64", "f64"): ("PartPair", ("first", "second")),
     ("u64", "u64"): ("Fraction", ("numerator", "denominator")),
 }
-OUT_DOC = {
-    "f64": "a number",
-    "u32": "an integer",
-    "u64": "an integer",
-    "bool": "true or false",
-    "f64sOut": "a list of numbers",
-    "colors": "a list of colours",
-    "uncertains": "a list of `Uncertain`",
-    "u16s": "a list of integers",
-}
 
 TYPES_SWIFT = """\
 import CRiceMathCircuits
@@ -531,8 +521,12 @@ def doc_lines(sym: str, units: str, result_type: str) -> list[str]:
     lines = [f"/// Call `{sym}` of the C library."]
     if units:
         lines.append(f"/// Units: {units}.")
-    lines.append(f"/// - Returns: {result_type}.")
-    lines.append("/// - Throws: `CircuitsError` when the library rejects an input.")
+    lines.extend(
+        (
+            f"/// - Returns: {result_type}.",
+            "/// - Throws: `CircuitsError` when the library rejects an input.",
+        )
+    )
     return lines
 
 
@@ -572,11 +566,15 @@ def function_text(
     entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
     swift_params, pre, call, used = build_inputs(params, group_count(entry))
     result, decls, out_args, expr = build_outputs(entry["outs"])
-    body = [f"    {line}" for line in [*pre, "var detail = rm_circuits_detail_t()", *decls]]
+    body = [f"    {line}" for line in (*pre, "var detail = rm_circuits_detail_t()", *decls)]
     call_args = ", ".join([*call, *out_args, "&detail"])
-    body.append(f"    let status = {sym}({call_args})")
-    body.append("    try checkStatus(status, detail)")
-    body.append(f"    return {expr}")
+    body.extend(
+        (
+            f"    let status = {sym}({call_args})",
+            "    try checkStatus(status, detail)",
+            f"    return {expr}",
+        )
+    )
     units = gen_python.spec_fields(sym.removeprefix("rm_circuits_").removesuffix("_u")).get(
         "units", ""
     )
