@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class Wheel(unittest.TestCase):
+class WheelTests(unittest.TestCase):
     def test_wheel_contains_and_loads_the_bundled_library(self):
         try:
             import setuptools  # noqa: F401
@@ -20,7 +20,8 @@ class Wheel(unittest.TestCase):
             return
 
         library = os.environ.get("RICEMATH_CIRCUITS_LIB")
-        self.assertTrue(library, "RICEMATH_CIRCUITS_LIB must name the built C library")
+        if library is None:
+            self.fail("RICEMATH_CIRCUITS_LIB must name the built C library")
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "python"
