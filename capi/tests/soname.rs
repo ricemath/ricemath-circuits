@@ -8,9 +8,21 @@ use std::process::Command;
 /// The cdylib that `cargo build -p ricemath-circuits-capi` writes (tools/gate.sh builds it first).
 fn built_library() -> PathBuf {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
-    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
-    let lib = tmp.parent().unwrap().join(profile).join("libricemath_circuits_capi.so");
-    assert!(lib.exists(), "build the library first: missing {}", lib.display());
+    let profile = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
+    let lib = tmp
+        .parent()
+        .unwrap()
+        .join(profile)
+        .join("libricemath_circuits_capi.so");
+    assert!(
+        lib.exists(),
+        "build the library first: missing {}",
+        lib.display()
+    );
     lib
 }
 
@@ -20,7 +32,11 @@ fn readelf_dynamic(path: &PathBuf) -> String {
         .arg(path)
         .output()
         .expect("readelf must run");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
