@@ -12,7 +12,7 @@ cargo build --release --offline --locked -p ricemath-circuits-capi
 cc -std=c99 -o program program.c -Icapi/include target/release/libricemath_circuits_capi.a -lm -lpthread -ldl
 ```
 
-The shared library is `target/release/libricemath_circuits_capi.so` (`.dylib` or `.dll` on other systems).
+The shared library is `target/release/libricemath_circuits_capi.so` (`.dylib` or `.dll` on other systems). A program finds the shared library through the name it carries: on Linux the name is `libricemath_circuits_capi.so` and on macOS it is `@rpath/libricemath_circuits_capi.dylib`, so the library is found from the folder where it is installed, not from the build folder.
 
 ## Rules for all functions
 
