@@ -78,7 +78,9 @@ def _library_path() -> Path:
         return Path(env)
     here = Path(__file__).resolve().parent
     names = {"win32": "ricemath_circuits_capi.dll", "darwin": "libricemath_circuits_capi.dylib"}
-    return here / names.get(sys.platform, "libricemath_circuits_capi.so")
+    name = names.get(sys.platform, "libricemath_circuits_capi.so")
+    bundled = here / "_lib" / name
+    return bundled if bundled.is_file() else here / name
 
 
 def library() -> ctypes.CDLL:
