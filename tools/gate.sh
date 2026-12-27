@@ -21,6 +21,7 @@ python3 -I tools/bibliography.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check
+python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
 for tool in go gofmt golangci-lint; do
@@ -254,4 +255,12 @@ perlcritic --profile perl/.perlcriticrc --exclude RequireExplicitPackage --exclu
 podchecker $(find perl/lib -name '*.pm') 2>&1 | grep -v "does not contain any pod commands" | grep -v "pod syntax OK" && { echo "podchecker found a problem" >&2; exit 1; }
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -I perl/lib perl/t
 nice -n 10 python3 -I tools/validation_report.py --check
+echo "== Kotlin package tests =="
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+echo "== PHP package tests =="
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+echo "== Swift package tests =="
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+echo "== Visual Basic package tests =="
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 printf '\nGATE GREEN\n'

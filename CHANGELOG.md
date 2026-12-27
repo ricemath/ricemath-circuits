@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them.
+
 - The C library (shared file) no longer names the build folder of the machine that built it on macOS, so a program that uses it starts on another Mac; the Linux and macOS release files are checked for this name and run from a new folder.
 
 - Python wheels include the staged C library and load it from the package's `_lib/` directory.
