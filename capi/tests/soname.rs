@@ -14,17 +14,16 @@ fn built_library() -> PathBuf {
         .current_dir(&manifest)
         .status()
         .expect("cargo build could not start");
-    assert!(status.success(), "cargo build -p ricemath-circuits-capi failed");
+    assert!(
+        status.success(),
+        "cargo build -p ricemath-circuits-capi failed"
+    );
     let target = match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
         None => manifest.join("..").join("target"),
     };
     let lib = target.join("debug").join("libricemath_circuits_capi.so");
-    assert!(
-        lib.exists(),
-        "the build did not write {}",
-        lib.display()
-    );
+    assert!(lib.exists(), "the build did not write {}", lib.display());
     lib
 }
 
