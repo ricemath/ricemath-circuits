@@ -4,7 +4,6 @@
 
 The folder `capi/` is a Rust crate (`ricemath-circuits-capi`, not published) that makes the library usable from C.
 It builds a static library, a shared library and a Rust library. The header is `capi/include/ricemath_circuits.h`.
-`tools/gen_capi.py` writes the header from `capi/src/lib.rs`; the gate fails when the committed header differs.
 
 ## Build and link
 
@@ -97,8 +96,6 @@ The header has the exact signature of each export.
 
 ## Example
 
-The gate builds and runs this program and compares its output with the block after it.
-
 ```c
 #include <stdio.h>
 
@@ -149,6 +146,12 @@ A version tag (`v*` or `c-v*`) makes the `c-release` workflow build one archive 
 ## Release notes
 
 - 0.1.0: not released yet. First version.
+
+## Technical notes
+
+`tools/gen_capi.py` writes the header from `capi/src/lib.rs`; the gate fails when the committed header differs.
+
+The gate builds and runs this program and compares its output with the block after it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

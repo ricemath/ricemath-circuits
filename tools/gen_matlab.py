@@ -538,7 +538,6 @@ def page(funcs, structs):
              ("2. In Octave, build the gateway: `mkoctfile --mex -Icapi/include -o matlab/ricemath_circuits_mex.mex "
               "matlab/src/ricemath_circuits_mex.c target/release/libricemath_circuits_capi.a -lm -lpthread -ldl`."),
              "3. Add the folder `matlab` to the path: `addpath('matlab')`.", "",
-             "Run `tools/gate.sh` to build and test everything.", "",
              "## Example", "",
              "```matlab", "r = ricemath.circuits.led_resistor(5, 2, 0.02)", "```", "",
              "Output:", "", "```text", "r = 150", "```", "",
@@ -572,6 +571,7 @@ def page(funcs, structs):
         lines.append(f"- result: {RESULT_TEXT.get(name, 'array of the size of the inputs')}")
         lines.append("")
     lines += ["## Release notes", "", "- 0.1.0: first release. One function for each plain function of the C interface.", ""]
+    lines += ["## Technical notes", "", "Run `tools/gate.sh` to build and test everything.", ""]
     lines += FOOTER.split("\n")
     return "\n".join(lines)
 
