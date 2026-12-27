@@ -9,15 +9,12 @@ use std::process::Command;
 /// old file in the target folder cannot be read, and returns its path.
 fn built_library() -> PathBuf {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let status = Command::new(env!("CARGO"))
+    let built = Command::new(env!("CARGO"))
         .args(["build", "--offline", "-p", "ricemath-circuits-capi"])
         .current_dir(&manifest)
         .status()
-        .expect("cargo build could not start");
-    assert!(
-        status.success(),
-        "cargo build -p ricemath-circuits-capi failed"
-    );
+        .is_ok_and(|status| status.success());
+    assert!(built, "cargo build -p ricemath-circuits-capi failed");
     let target = match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
         None => manifest.join("..").join("target"),
