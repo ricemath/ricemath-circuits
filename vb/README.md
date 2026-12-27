@@ -47,7 +47,12 @@ End Module
 Output:
 
 ```text
-OUTPUT```
+1591.5494309189535
+Yellow, Violet, Red, Gold
+Uncertain { Value = 200, StdDev = 4.47213595499958, Warning = None }
+4700
+Invalid r must be above 0
+```
 
 ## Errors
 
