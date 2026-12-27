@@ -332,6 +332,8 @@ jobs:
           export PATH="$BIN:$PATH"
           python -m pip install --no-deps --no-index wheelhouse/*.whl
           (mkdir -p wheel-run && cd wheel-run && python -c "import $PYTHON_PACKAGE; print($PYTHON_PACKAGE.__file__); assert 'wheel-venv' in $PYTHON_PACKAGE.__file__")
+          library=$(find "python/$PYTHON_PACKAGE/_lib" -maxdepth 1 -type f -print -quit)
+          export RICEMATH_CIRCUITS_LIB="$PWD/$library"
           eval "$TEST_COMMAND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
