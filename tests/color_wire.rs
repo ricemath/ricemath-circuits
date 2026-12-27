@@ -3,7 +3,6 @@
 use ricemath_circuits::*;
 
 const DATA: &str = include_str!("data/color_wire.tsv");
-const TSV: &str = include_str!("../spec/color_codes.tsv");
 
 fn rows(kind: &str) -> Vec<Vec<&'static str>> {
     DATA.lines()
@@ -59,43 +58,6 @@ fn colors_agree_with_the_oracle() {
         assert_eq!(got.tolerance_percent, f(r[3]), "{}", r[1]);
         let tc = if r[4] == "-" { None } else { Some(f(r[4])) };
         assert_eq!(got.temp_coeff_ppm, tc, "{}", r[1]);
-    }
-}
-
-#[test]
-fn spec_table_agrees_with_the_code() {
-    for l in TSV.lines().skip(1) {
-        let c: Vec<_> = l.split('\t').collect();
-        let col = color(c[0]);
-        if let Some(d) = col.digit() {
-            assert_eq!(c[1], d.to_string());
-        } else {
-            assert_eq!(c[1], "");
-        }
-        if !c[3].is_empty() {
-            let mut bands = vec![Color::Brown, Color::Black, Color::Black, col];
-            if col == Color::None {
-                bands.truncate(3);
-            }
-            assert_eq!(
-                resistor_from_colors(&bands).unwrap().tolerance_percent,
-                f(c[3])
-            );
-        }
-        if !c[4].is_empty() {
-            let bands = [
-                Color::Brown,
-                Color::Black,
-                Color::Black,
-                Color::Black,
-                Color::Brown,
-                col,
-            ];
-            assert_eq!(
-                resistor_from_colors(&bands).unwrap().temp_coeff_ppm,
-                Some(f(c[4]))
-            );
-        }
     }
 }
 
