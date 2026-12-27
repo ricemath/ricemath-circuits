@@ -5,7 +5,9 @@ use std::fs;
 use std::path::Path;
 
 fn text(name: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows").join(name);
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../.github/workflows")
+        .join(name);
     fs::read_to_string(&path).expect("workflow file is readable")
 }
 
@@ -39,10 +41,16 @@ fn each_job_tests_the_unpacked_package() {
     let file = text("platform-tests.yml");
     for name in ["native", "musl", "emulated"] {
         let body = job(&file, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty"), "{name}: no package");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty"),
+            "{name}: no package"
+        );
         assert!(body.contains("tar -xzf"), "{name}: no unpack");
         assert!(body.contains("unpacked"), "{name}: no unpacked folder");
-        assert!(body.contains("PATCH_CONFIG"), "{name}: no patch of the number crate");
+        assert!(
+            body.contains("PATCH_CONFIG"),
+            "{name}: no patch of the number crate"
+        );
     }
     assert!(job(&file, "native").contains("cargo test --release"));
     assert!(job(&file, "musl").contains("cargo test --release"));
@@ -71,8 +79,9 @@ fn windows_path_goes_through_cygpath() {
 fn emulated_job_uses_the_cross_config_file() {
     let body = job(&text("platform-tests.yml"), "emulated");
     assert!(body.contains("CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\""));
-    let config = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/cross.toml"))
-        .expect("cross.toml exists");
+    let config =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/cross.toml"))
+            .expect("cross.toml exists");
     for target in [
         "i686-unknown-linux-gnu",
         "armv7-unknown-linux-gnueabihf",
@@ -84,7 +93,10 @@ fn emulated_job_uses_the_cross_config_file() {
         assert!(body.contains(target) || text("platform-tests.yml").contains(target));
     }
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = config.split("[target.").find(|t| t.starts_with(target)).expect("table");
+        let table = config
+            .split("[target.")
+            .find(|t| t.starts_with(target))
+            .expect("table");
         assert!(table.contains("runner = \"native\""), "{target}");
     }
 }

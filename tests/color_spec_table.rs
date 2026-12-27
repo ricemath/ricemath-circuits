@@ -1,6 +1,5 @@
 //! Colour table of `spec/color_codes.tsv` against the code. This test reads a repository file, so it is not in the package.
 #![cfg(test)]
-#![expect(clippy::float_cmp, reason = "exact values are compared on purpose")]
 use ricemath_circuits::*;
 
 const TSV: &str = include_str!("../spec/color_codes.tsv");
