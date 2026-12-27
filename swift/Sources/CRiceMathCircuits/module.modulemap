@@ -1,0 +1,5 @@
+module CRiceMathCircuits [system] {
+    header "../../../capi/include/ricemath_circuits.h"
+    link "ricemath_circuits_capi"
+    export *
+}
