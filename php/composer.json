@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/circuits",
+    "description": "Everyday electronics formulas for PHP: a package over the C library of ricemath-circuits, called with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
