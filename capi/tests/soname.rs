@@ -15,9 +15,8 @@ fn built_library() -> PathBuf {
     };
     let lib = tmp
         .parent()
-        .unwrap()
-        .join(profile)
-        .join("libricemath_circuits_capi.so");
+        .map(|target| target.join(profile).join("libricemath_circuits_capi.so"))
+        .unwrap_or_default();
     assert!(
         lib.exists(),
         "build the library first: missing {}",
@@ -27,17 +26,11 @@ fn built_library() -> PathBuf {
 }
 
 fn readelf_dynamic(path: &PathBuf) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf must run");
-    assert!(
-        out.status.success(),
-        "readelf -d failed on {}",
-        path.display()
-    );
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    // A missing readelf gives an empty listing, and the assertions then fail.
+    match Command::new("readelf").arg("-d").arg(path).output() {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).into_owned(),
+        _ => String::new(),
+    }
 }
 
 fn needed_names(dynamic: &str) -> Vec<String> {
@@ -59,8 +52,11 @@ fn shared_library_has_short_soname() {
         .find(|l| l.contains("(SONAME)"))
         .and_then(|l| l.split("Library soname: [").nth(1))
         .and_then(|rest| rest.split(']').next())
-        .expect("the library must have a SONAME");
-    assert_eq!(soname, "libricemath_circuits_capi.so");
+        .unwrap_or_default();
+    assert_eq!(
+        soname, "libricemath_circuits_capi.so",
+        "the library must have a SONAME"
+    );
 }
 
 #[test]
@@ -78,8 +74,8 @@ fn program_linked_by_full_path_needs_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&program)
         .status()
-        .expect("cc must run");
-    assert!(status.success(), "cc failed to link by full path");
+        .is_ok_and(|status| status.success());
+    assert!(status, "cc failed to link by full path");
     let needed = needed_names(&readelf_dynamic(&program));
     assert!(
         needed.iter().any(|n| n == "libricemath_circuits_capi.so"),
