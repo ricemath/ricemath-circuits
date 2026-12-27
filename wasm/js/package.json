@@ -20,6 +20,7 @@
     "signatures.js",
     "ricemath_circuits.wasm",
     "README.md",
+    "NOTICE",
     "LICENSE-MIT",
     "LICENSE-APACHE"
   ],

@@ -26,6 +26,8 @@ class WheelTests(unittest.TestCase):
             root = Path(temporary)
             source = root / "python"
             shutil.copytree(ROOT / "python", source, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                shutil.copy2(ROOT / name, source / name)
             packaged_library = source / "pyrmathcircuits" / "_lib" / Path(library).name
             packaged_library.parent.mkdir(parents=True)
             shutil.copy2(library, packaged_library)
@@ -45,6 +47,10 @@ class WheelTests(unittest.TestCase):
             with zipfile.ZipFile(wheels[0]) as archive:
                 names = archive.namelist()
                 self.assertIn(f"pyrmathcircuits/_lib/{packaged_library.name}", names)
+                for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"):
+                    matches = [path for path in names if path.endswith(f".dist-info/licenses/{name}")]
+                    self.assertEqual(len(matches), 1, name)
+                    self.assertEqual(archive.read(matches[0]), (ROOT / name).read_bytes(), name)
                 unpacked = root / "unpacked"
                 archive.extractall(unpacked)
 

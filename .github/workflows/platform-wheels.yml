@@ -99,7 +99,10 @@ jobs:
       - name: Licence files for the wheel and replay results
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cmp NOTICE python/NOTICE
+          cmp LICENSE-MIT python/LICENSE-MIT
+          cmp LICENSE-APACHE python/LICENSE-APACHE
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -148,7 +151,10 @@ jobs:
       - name: Licence files and replay results
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cmp NOTICE python/NOTICE
+          cmp LICENSE-MIT python/LICENSE-MIT
+          cmp LICENSE-APACHE python/LICENSE-APACHE
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -199,7 +205,10 @@ jobs:
       - name: Licence files and replay results (native machine)
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cmp NOTICE python/NOTICE
+          cmp LICENSE-MIT python/LICENSE-MIT
+          cmp LICENSE-APACHE python/LICENSE-APACHE
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Cross build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -292,9 +301,25 @@ jobs:
       - name: Build the wheel and set the platform tag
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/ 2>/dev/null || true
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cmp NOTICE python/NOTICE
+          cmp LICENSE-MIT python/LICENSE-MIT
+          cmp LICENSE-APACHE python/LICENSE-APACHE
           python -m pip install build wheel
           python -m build --wheel --outdir raw-wheels python
+          python - <<'PY'
+          import pathlib
+          import zipfile
+          import glob
+
+          expected = {name: pathlib.Path(name).read_bytes() for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE")}
+          wheel, = glob.glob("raw-wheels/*.whl")
+          with zipfile.ZipFile(wheel) as archive:
+              files = {pathlib.PurePosixPath(name).name: archive.read(name) for name in archive.namelist()
+                       if pathlib.PurePosixPath(name).name in expected}
+          if files != expected:
+              raise SystemExit("wheel licence files differ from repository files")
+          PY
           mkdir -p wheelhouse
           python -m wheel tags --platform-tag "$PLATFORM_TAG" --remove --python-tag py3 --abi-tag none raw-wheels/*.whl
           cp raw-wheels/*.whl wheelhouse/
@@ -307,6 +332,8 @@ jobs:
           export PATH="$BIN:$PATH"
           python -m pip install --no-deps --no-index wheelhouse/*.whl
           (mkdir -p wheel-run && cd wheel-run && python -c "import $PYTHON_PACKAGE; print($PYTHON_PACKAGE.__file__); assert 'wheel-venv' in $PYTHON_PACKAGE.__file__")
+          library=$(find "python/$PYTHON_PACKAGE/_lib" -maxdepth 1 -type f -print -quit)
+          export RICEMATH_CIRCUITS_LIB="$PWD/$library"
           eval "$TEST_COMMAND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
