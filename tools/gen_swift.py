@@ -16,6 +16,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "swift" / "Sources" / "RiceMathCircuits"
+TESTS = ROOT / "swift" / "tests" / "RiceMathCircuitsTests"
 README = ROOT / "swift" / "README.md"
 BEGIN = "<!-- functions:begin (written by tools/gen_swift.py) -->"
 END = "<!-- functions:end -->"
@@ -564,6 +565,38 @@ def function_text(sym: str, params: list[tuple[str, str, bool, bool]], table: di
     return "\n".join(lines) + "\n"
 
 
+def replay_entry(sym: str, params: list[tuple[str, str, bool, bool]], table: dict[str, Any]) -> str:
+    """Return one line of the replay table, or an empty string when the inputs are not numbers."""
+    entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
+    if sym.endswith(("_u", "_propagate")) or any(p[2] for p in params):
+        return ""
+    swift_params, _pre, _call, _used = build_inputs(params, 0)
+    types = [p.partition(": ")[2] for p in swift_params]
+    if any(t not in ("Double", "Int32", "UInt32", "Int") for t in types):
+        return ""
+    name = swift_name(sym)
+    labels = [p.partition(": ")[0].strip("`") for p in swift_params]
+    args = [f"{lab}: a[{i}]" for i, lab in enumerate(labels)]
+    fargs = [f"{lab}: Float(a[{i}])" if t == "Double" else f"{lab}: a[{i}]"
+             for i, (lab, t) in enumerate(zip(labels, types, strict=True))]
+    has_float = bool(float_form(name, swift_params, entry["outs"]))
+    float_text = f"{{ a in flat(try {name}({', '.join(fargs)})) }}" if has_float else "nil"
+    short = sym.removeprefix("rm_circuits_")
+    return (f'    "{short}": Replay(arity: {len(params)}, double: '
+            f"{{ a in flat(try {name}({', '.join(args)})) }}, float: {float_text}),")
+
+
+def build_replay() -> str:
+    """Return the text of ReplayTable.swift."""
+    funcs = parse()
+    table = gen_wasm.build_signatures(funcs, gen_wasm.multi_sizes())
+    lines = [replay_entry(sym, params, table) for sym, params in funcs.items()]
+    head = HEAD + "\n@testable import RiceMathCircuits\n\n"
+    head += "/// The functions with numbers only, by C name, for the replay of the fixtures.\n"
+    head += "let replayTable: [String: Replay] = [\n"
+    return head + "\n".join(line for line in lines if line) + "\n]\n"
+
+
 def build_functions() -> str:
     """Return the text of Functions.swift."""
     funcs = parse()
@@ -617,6 +650,7 @@ def files() -> dict[Path, str]:
     out = {
         SOURCES / "Types.swift": HEAD + "\n" + TYPES_SWIFT,
         SOURCES / "Functions.swift": build_functions(),
+        TESTS / "ReplayTable.swift": build_replay(),
     }
     if README.exists() and BEGIN in README.read_text(encoding="utf-8"):
         out[README] = page_text()
