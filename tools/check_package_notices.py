@@ -32,7 +32,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temporary:
         environment = os.environ.copy()
         environment["npm_config_cache"] = str(Path(temporary) / "npm-cache")
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             [npm, "pack", "--dry-run", "--json", "--ignore-scripts"],
             cwd=PACKAGE, capture_output=True, text=True, check=True, env=environment,
         )
