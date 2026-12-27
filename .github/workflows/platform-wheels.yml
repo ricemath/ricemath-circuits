@@ -306,13 +306,7 @@ jobs:
           cmp LICENSE-MIT python/LICENSE-MIT
           cmp LICENSE-APACHE python/LICENSE-APACHE
           python -m pip install build wheel
-          mv python/LICENSE-MIT python/LICENSE-MIT.wheel
-          mv python/LICENSE-APACHE python/LICENSE-APACHE.wheel
-          mv python/NOTICE python/NOTICE.wheel
-          python -m build --sdist --wheel --outdir raw-wheels python
-          mv python/LICENSE-MIT.wheel python/LICENSE-MIT
-          mv python/LICENSE-APACHE.wheel python/LICENSE-APACHE
-          mv python/NOTICE.wheel python/NOTICE
+          python -m build --wheel --outdir raw-wheels python
           python - <<'PY'
           import pathlib
           import zipfile
