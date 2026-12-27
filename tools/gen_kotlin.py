@@ -20,8 +20,36 @@ METHOD = re.compile(
     re.DOTALL,
 )
 KEYWORDS = frozenset(
-    "as break class continue do else false for fun if in interface is null object package "
-    "return super this throw true try typealias typeof val var when while".split(),
+    {
+        "as",
+        "break",
+        "class",
+        "continue",
+        "do",
+        "else",
+        "false",
+        "for",
+        "fun",
+        "if",
+        "in",
+        "interface",
+        "is",
+        "null",
+        "object",
+        "package",
+        "return",
+        "super",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typealias",
+        "typeof",
+        "val",
+        "var",
+        "when",
+        "while",
+    },
 )
 SIMPLE = {
     "double": "Double",
@@ -184,7 +212,10 @@ def table(funcs: list[Func]) -> str:
     forms: dict[str, list[str]] = {}
     for func in funcs:
         forms.setdefault(base_name(func.name, names), []).append(func.name)
-    rows = ["| Function | Inputs, with units | Result, with unit | Other forms |", "| --- | --- | --- | --- |"]
+    rows = [
+        "| Function | Inputs, with units | Result, with unit | Other forms |",
+        "| --- | --- | --- | --- |",
+    ]
     for func in funcs:
         if base_name(func.name, names) != func.name:
             continue
@@ -213,8 +244,11 @@ def main() -> None:
     funcs = parse_java(JAVA.read_text(encoding="utf-8"))
     wanted = {OUT: render_source(funcs), PAGE: page_text(funcs)}
     if "--check" in sys.argv[1:]:
-        bad = [str(p.relative_to(ROOT)) for p, t in wanted.items() if not p.is_file()
-               or p.read_text(encoding="utf-8") != t]
+        bad = [
+            str(p.relative_to(ROOT))
+            for p, t in wanted.items()
+            if not p.is_file() or p.read_text(encoding="utf-8") != t
+        ]
         if bad:
             msg = "gen_kotlin: out of date: " + ", ".join(bad) + "; run tools/gen_kotlin.py"
             sys.exit(msg)
