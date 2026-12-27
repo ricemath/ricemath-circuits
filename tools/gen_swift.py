@@ -540,12 +540,16 @@ def float_form(name: str, swift_params: list[str], outs: list[dict[str, Any]]) -
     ]
 
 
+def group_count(entry: dict[str, Any]) -> int:
+    """Return the number of inputs of a propagate group, or 0 when there is none."""
+    return next((a["count"] for a in entry["args"] if a["t"] == "group"), 0)
+
+
 def function_text(sym: str, params: list[tuple[str, str, bool, bool]], table: dict[str, Any]) -> str:
     """Return the Swift text of one function."""
     name = swift_name(sym)
     entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
-    groups = [a["count"] for a in entry["args"] if a["t"] == "group"]
-    swift_params, pre, call, used = build_inputs(params, groups[0] if groups else 0)
+    swift_params, pre, call, used = build_inputs(params, group_count(entry))
     result, decls, out_args, expr = build_outputs(entry["outs"])
     body = [f"    {line}" for line in pre + ["var detail = rm_circuits_detail_t()"] + decls]
     call_args = ", ".join([*call, *out_args, "&detail"])
@@ -588,7 +592,7 @@ def table_rows() -> list[str]:
     rows = ["| Function | Inputs | Units (inputs -> result) | Result |", "| --- | --- | --- | --- |"]
     for sym, params in funcs.items():
         entry = table[gen_wasm.camel(sym.removeprefix("rm_circuits_"))]
-        names, _pre, _call, _used = build_inputs(params, 3)
+        names, _pre, _call, _used = build_inputs(params, group_count(entry))
         labels = ", ".join(f"`{p.split(': ')[0].strip('`')}`" for p in names) or "none"
         units = gen_python.spec_fields(sym.removeprefix("rm_circuits_").removesuffix("_u"))
         unit = units.get("units", "SI units or none").replace("|", "/")

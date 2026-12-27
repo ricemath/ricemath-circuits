@@ -1,3 +1,4 @@
 Plan: write tools/gen_swift.py (modelled on gen_csharp.py), swift package, gate.sh, tests, page. Swift is installed.
 - 2026-12-27T23:04:05Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-f7a0ed421ae54ee6bf7d4ae2af6e73d3.md.
 Design done; writing tools/gen_swift.py reusing gen_python/gen_wasm tables
+gen_swift.py works, Package/modulemap/example written, C lib built; now swift build + tests, then ruff, gate.sh, page
