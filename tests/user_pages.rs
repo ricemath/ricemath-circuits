@@ -56,3 +56,46 @@ fn check_fails_for_a_page_without_the_footer() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("README.md: missing: justanyone.com"), "{err}");
 }
+
+#[test]
+fn language_pages_keep_build_work_in_technical_notes() {
+    // Given the C and MATLAB user pages, when read, then build-work words stay in Technical notes.
+    for name in ["docs/c-api.md", "matlab/README.md"] {
+        let text = std::fs::read_to_string(root().join(name)).unwrap();
+        let (user, notes) = text.split_once("\n## Technical notes\n").unwrap();
+        let (notes, footer) = notes.split_once("\n---\n").unwrap();
+        assert!(!notes.contains("\n## "), "{name}: notes must be last");
+        assert!(footer.trim_end().ends_with("<!-- user-page -->"));
+        let mut code = false;
+        for line in user.lines() {
+            if line.starts_with("```") {
+                code = !code;
+            }
+            if code {
+                continue;
+            }
+            let lower = line.to_lowercase();
+            for words in [
+                "the gate",
+                "gate.sh",
+                "gate green",
+                "owner step",
+                "owner check",
+                "the owner",
+                "owner decision",
+                "later task",
+                "later row",
+                "(d54)",
+                "(d55)",
+            ] {
+                assert!(!lower.contains(words), "{name}: {line}");
+            }
+            assert!(
+                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
+                    .contains(&line),
+                "{name}: {line}"
+            );
+        }
+        assert!(!text.to_lowercase().contains("(owner steps)"));
+    }
+}

@@ -11,8 +11,6 @@ and timers. Every function is in the package `ricemath.circuits`.
 2. In Octave, build the gateway: `mkoctfile --mex -Icapi/include -o matlab/ricemath_circuits_mex.mex matlab/src/ricemath_circuits_mex.c target/release/libricemath_circuits_capi.a -lm -lpthread -ldl`.
 3. Add the folder `matlab` to the path: `addpath('matlab')`.
 
-Run `tools/gate.sh` to build and test everything.
-
 ## Example
 
 ```matlab
@@ -719,6 +717,10 @@ Converts a wye network to the equivalent delta network.
 ## Release notes
 
 - 0.1.0: first release. One function for each plain function of the C interface.
+
+## Technical notes
+
+Run `tools/gate.sh` to build and test everything.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
