@@ -42,7 +42,7 @@ private fun camel(snake: String): String {
 private fun nums(text: String): DoubleArray = text.trim().split(Regex("\\s+")).map { it.toDouble() }.toDoubleArray()
 
 private fun wrapperMethods(): List<Method> =
-    WRAPPER.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) }
+    WRAPPER.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) && !it.name.contains('$') }
 
 private fun headerNames(): List<String> {
     val header = Files.readString(root().resolve("capi/include/ricemath_circuits.h"))
