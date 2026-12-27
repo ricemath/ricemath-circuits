@@ -1,6 +1,9 @@
 """Check that the npm source package carries the current root notice and licence files."""
 
 import json
+import os
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +22,18 @@ def main() -> int:
         packaged = PACKAGE / name
         if not packaged.is_file() or packaged.read_bytes() != source.read_bytes():
             raise SystemExit(f"wasm/js/{name} differs from root {name}")
-    print("npm package: NOTICE and both licence files match the repository")
+    with tempfile.TemporaryDirectory() as temporary:
+        environment = os.environ.copy()
+        environment["npm_config_cache"] = str(Path(temporary) / "npm-cache")
+        result = subprocess.run(
+            ["npm", "pack", "--dry-run", "--json", "--ignore-scripts"],
+            cwd=PACKAGE, capture_output=True, text=True, check=True, env=environment,
+        )
+    packed = {entry["path"] for item in json.loads(result.stdout) for entry in item["files"]}
+    absent = [name for name in NAMES if name not in packed]
+    if absent:
+        raise SystemExit("npm package does not contain " + ", ".join(absent))
+    print("npm package: NOTICE and both licence files match the repository and are packed")
     return 0
 
 
