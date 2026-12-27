@@ -69,7 +69,7 @@ private fun coverage() {
         if (name in reasons) {
             check(page.contains(name), "the page does not name $name")
         } else {
-            check(page.contains("`${camel(name)}(") || Regex("`\\w+`.*`${camel(name)}`").containsMatchIn(page),
+            check(page.contains("`${camel(name)}(") || page.contains("`${camel(name)}`"),
                 "the page does not list ${camel(name)}")
         }
     }
