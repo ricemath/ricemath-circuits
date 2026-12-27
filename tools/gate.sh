@@ -110,6 +110,7 @@ ada/tests/obj/circuits_checks
 nice -n 10 cargo test --offline --locked -j 2 --test ada_port_replay --test ada_port_page
 echo "== C interface: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits-capi --test soname
 CAPI_TMP=$(mktemp -d)
 trap 'rm -rf "$CAPI_TMP"' EXIT
 CAPI_LIB=target/debug/libricemath_circuits_capi.a

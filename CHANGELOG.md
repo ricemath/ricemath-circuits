@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The C library (shared file) no longer names the build folder of the machine that built it on macOS, so a program that uses it starts on another Mac; the Linux and macOS release files are checked for this name and run from a new folder.
+
 - Python wheels include the staged C library and load it from the package's `_lib/` directory.
 
 - Go port: `ESeriesValues`, `ESeriesBelow`, `ESeriesAbove`, `NearestESeries`, `IsESeries`, `SeriesTolerancePercent`, `DividerBestPair`, `ResistorBestPair`, `ResistorFromColors`, `ResistorColorCode`, `ResistorFromMark` and `CapacitorFromMark`, with their `U` and `Propagate` forms; they are off the list of missing functions on go/README.md.
