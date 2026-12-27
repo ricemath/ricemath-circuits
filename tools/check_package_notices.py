@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ NAMES = ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE")
 
 
 def main() -> int:
+    """Check the npm package file set and licence contents."""
     manifest = json.loads((PACKAGE / "package.json").read_text(encoding="utf-8"))
     listed = set(manifest.get("files", []))
     missing = [name for name in NAMES if name not in listed]
@@ -21,12 +23,17 @@ def main() -> int:
         source = ROOT / name
         packaged = PACKAGE / name
         if not packaged.is_file() or packaged.read_bytes() != source.read_bytes():
-            raise SystemExit(f"wasm/js/{name} differs from root {name}")
+            print(f"wasm/js/{name} differs from root {name}")
+            return 1
+    npm = shutil.which("npm")
+    if npm is None:
+        print("npm package check: npm is not installed")
+        return 1
     with tempfile.TemporaryDirectory() as temporary:
         environment = os.environ.copy()
         environment["npm_config_cache"] = str(Path(temporary) / "npm-cache")
         result = subprocess.run(
-            ["npm", "pack", "--dry-run", "--json", "--ignore-scripts"],
+            [npm, "pack", "--dry-run", "--json", "--ignore-scripts"],
             cwd=PACKAGE, capture_output=True, text=True, check=True, env=environment,
         )
     packed = {entry["path"] for item in json.loads(result.stdout) for entry in item["files"]}
