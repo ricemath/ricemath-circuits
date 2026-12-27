@@ -40,9 +40,14 @@ final class ReplayTests: XCTestCase {
                 }
                 names.insert(f[1])
                 replayed += 1
-                if let float = entry.float, input.allSatisfy({ Double(Float($0)) == $0 }) {
-                    let small = try float(input)
-                    for (i, w) in want.enumerated() where i < small.count {
+                if let float = entry.float {
+                    // The Float form rounds the inputs to Float, so compare it with the Double form
+                    // at the same rounded inputs.
+                    let rounded = input.map { Double(Float($0)) }
+                    let reference = try entry.double(rounded)
+                    let small = try float(rounded)
+                    XCTAssertEqual(small.count, reference.count, "\(f[1]): float output count")
+                    for (i, w) in reference.enumerated() where i < small.count {
                         XCTAssertTrue(relativeClose(small[i], w, Self.floatTolerance), "\(f[1]) float output \(i): got \(small[i]), want \(w)")
                     }
                     floats += 1
