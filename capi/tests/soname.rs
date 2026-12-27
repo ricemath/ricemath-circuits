@@ -2,21 +2,15 @@
 //! with its full path needs only the short name at run time.
 #![cfg(target_os = "linux")]
 
-use std::env;
 use std::path::PathBuf;
 use std::process::Command;
 
-/// Builds the cdylib (cargo test does not build it) and returns its path.
+/// The cdylib that `cargo build -p ricemath-circuits-capi` writes (tools/gate.sh builds it first).
 fn built_library() -> PathBuf {
-    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
-    let mut build = Command::new(cargo);
-    build.args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-circuits-capi"]);
-    if !cfg!(debug_assertions) {
-        build.arg("--release");
-    }
-    let status = build.status().expect("cargo build must run");
-    assert!(status.success(), "cargo build of the C library failed");
-    let lib = built_library();
+    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
+    let lib = tmp.parent().unwrap().join(profile).join("libricemath_circuits_capi.so");
+    assert!(lib.exists(), "build the library first: missing {}", lib.display());
     lib
 }
 
