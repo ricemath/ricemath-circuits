@@ -1,136 +1,198 @@
 package circuits
 
 import (
-    "errors"
-    "math"
-    "testing"
+	"errors"
+	"math"
+	"testing"
 )
 
 type completedForm struct {
-    plain func([]float64) (float64, error)
-    u func(...Measured) (Uncertain, error)
-    prop func([]float64, []float64, [][]float64) (Propagated, error)
+	plain func([]float64) (float64, error)
+	u     func(...Measured) (Uncertain, error)
+	prop  func([]float64, []float64, [][]float64) (Propagated, error)
 }
 
 var completedForms = map[string]completedForm{
-"bandwidth_hz": {func(v []float64) (float64,error) { return BandwidthHz(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return BandwidthHzU(m[0], m[1]) }, BandwidthHzPropagate},
-"capacitor_energy_j": {func(v []float64) (float64,error) { return CapacitorEnergyJ(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return CapacitorEnergyJU(m[0], m[1]) }, CapacitorEnergyJPropagate},
-"current_divider": {func(v []float64) (float64,error) { return CurrentDivider(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return CurrentDividerU(m[0], m[1], m[2]) }, CurrentDividerPropagate},
-"inductor_energy_j": {func(v []float64) (float64,error) { return InductorEnergyJ(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return InductorEnergyJU(m[0], m[1]) }, InductorEnergyJPropagate},
-"lc_resonance_hz": {func(v []float64) (float64,error) { return LcResonanceHz(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return LcResonanceHzU(m[0], m[1]) }, LcResonanceHzPropagate},
-"rc_charge_voltage": {func(v []float64) (float64,error) { return RcChargeVoltage(v[0], v[1], v[2], v[3]) }, func(m ...Measured) (Uncertain,error) { return RcChargeVoltageU(m[0], m[1], m[2], m[3]) }, RcChargeVoltagePropagate},
-"rc_cutoff_hz": {func(v []float64) (float64,error) { return RcCutoffHz(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return RcCutoffHzU(m[0], m[1]) }, RcCutoffHzPropagate},
-"rc_discharge_voltage": {func(v []float64) (float64,error) { return RcDischargeVoltage(v[0], v[1], v[2], v[3]) }, func(m ...Measured) (Uncertain,error) { return RcDischargeVoltageU(m[0], m[1], m[2], m[3]) }, RcDischargeVoltagePropagate},
-"rc_highpass_gain": {func(v []float64) (float64,error) { return RcHighpassGain(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return RcHighpassGainU(m[0], m[1], m[2]) }, RcHighpassGainPropagate},
-"rc_highpass_phase_rad": {func(v []float64) (float64,error) { return RcHighpassPhaseRad(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return RcHighpassPhaseRadU(m[0], m[1], m[2]) }, RcHighpassPhaseRadPropagate},
-"rc_lowpass_gain": {func(v []float64) (float64,error) { return RcLowpassGain(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return RcLowpassGainU(m[0], m[1], m[2]) }, RcLowpassGainPropagate},
-"rc_lowpass_phase_rad": {func(v []float64) (float64,error) { return RcLowpassPhaseRad(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return RcLowpassPhaseRadU(m[0], m[1], m[2]) }, RcLowpassPhaseRadPropagate},
-"rl_cutoff_hz": {func(v []float64) (float64,error) { return RlCutoffHz(v[0], v[1]) }, func(m ...Measured) (Uncertain,error) { return RlCutoffHzU(m[0], m[1]) }, RlCutoffHzPropagate},
-"voltage_divider": {func(v []float64) (float64,error) { return VoltageDivider(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain,error) { return VoltageDividerU(m[0], m[1], m[2]) }, VoltageDividerPropagate},
+	"bandwidth_hz":          {func(v []float64) (float64, error) { return BandwidthHz(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return BandwidthHzU(m[0], m[1]) }, BandwidthHzPropagate},
+	"capacitor_energy_j":    {func(v []float64) (float64, error) { return CapacitorEnergyJ(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return CapacitorEnergyJU(m[0], m[1]) }, CapacitorEnergyJPropagate},
+	"current_divider":       {func(v []float64) (float64, error) { return CurrentDivider(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return CurrentDividerU(m[0], m[1], m[2]) }, CurrentDividerPropagate},
+	"inductor_energy_j":     {func(v []float64) (float64, error) { return InductorEnergyJ(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return InductorEnergyJU(m[0], m[1]) }, InductorEnergyJPropagate},
+	"lc_resonance_hz":       {func(v []float64) (float64, error) { return LcResonanceHz(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return LcResonanceHzU(m[0], m[1]) }, LcResonanceHzPropagate},
+	"rc_charge_voltage":     {func(v []float64) (float64, error) { return RcChargeVoltage(v[0], v[1], v[2], v[3]) }, func(m ...Measured) (Uncertain, error) { return RcChargeVoltageU(m[0], m[1], m[2], m[3]) }, RcChargeVoltagePropagate},
+	"rc_cutoff_hz":          {func(v []float64) (float64, error) { return RcCutoffHz(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return RcCutoffHzU(m[0], m[1]) }, RcCutoffHzPropagate},
+	"rc_discharge_voltage":  {func(v []float64) (float64, error) { return RcDischargeVoltage(v[0], v[1], v[2], v[3]) }, func(m ...Measured) (Uncertain, error) { return RcDischargeVoltageU(m[0], m[1], m[2], m[3]) }, RcDischargeVoltagePropagate},
+	"rc_highpass_gain":      {func(v []float64) (float64, error) { return RcHighpassGain(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return RcHighpassGainU(m[0], m[1], m[2]) }, RcHighpassGainPropagate},
+	"rc_highpass_phase_rad": {func(v []float64) (float64, error) { return RcHighpassPhaseRad(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return RcHighpassPhaseRadU(m[0], m[1], m[2]) }, RcHighpassPhaseRadPropagate},
+	"rc_lowpass_gain":       {func(v []float64) (float64, error) { return RcLowpassGain(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return RcLowpassGainU(m[0], m[1], m[2]) }, RcLowpassGainPropagate},
+	"rc_lowpass_phase_rad":  {func(v []float64) (float64, error) { return RcLowpassPhaseRad(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return RcLowpassPhaseRadU(m[0], m[1], m[2]) }, RcLowpassPhaseRadPropagate},
+	"rl_cutoff_hz":          {func(v []float64) (float64, error) { return RlCutoffHz(v[0], v[1]) }, func(m ...Measured) (Uncertain, error) { return RlCutoffHzU(m[0], m[1]) }, RlCutoffHzPropagate},
+	"voltage_divider":       {func(v []float64) (float64, error) { return VoltageDivider(v[0], v[1], v[2]) }, func(m ...Measured) (Uncertain, error) { return VoltageDividerU(m[0], m[1], m[2]) }, VoltageDividerPropagate},
 }
 
 // Match the relative tolerances in tests/networks.rs and tests/reactance.rs,
 // including their minimum-normal scale for zero. Inputs and expectations are
 // generated by tools/oracle/networks.py and tools/oracle/reactance.py.
 func requireRelative(t *testing.T, got, want, tol float64) {
-    t.Helper()
-    if math.IsNaN(got) || math.Abs(got-want) > tol*math.Max(math.Float64frombits(1<<52), math.Abs(want)) {
-        t.Fatalf("got %.17g want %.17g (relative tolerance %g)", got, want, tol)
-    }
+	t.Helper()
+	if math.IsNaN(got) || math.Abs(got-want) > tol*math.Max(math.Float64frombits(1<<52), math.Abs(want)) {
+		t.Fatalf("got %.17g want %.17g (relative tolerance %g)", got, want, tol)
+	}
 }
 
 func measuredInputs(v []float64) ([]Measured, []float64) {
-    m, s := make([]Measured,len(v)), make([]float64,len(v))
-    for i,x := range v { s[i]=math.Abs(x)/100; m[i]=Measured{x,s[i]} }
-    return m,s
+	m, s := make([]Measured, len(v)), make([]float64, len(v))
+	for i, x := range v {
+		s[i] = math.Abs(x) / 100
+		m[i] = Measured{x, s[i]}
+	}
+	return m, s
 }
 
 // Given generated reference rows, all new fixed-input forms replay the value,
 // full gradient, independent uncertainty, and covariance without larger tolerances.
 func TestCompletedFormsReplay(t *testing.T) {
-    seen := map[string]int{}
-    for _,file := range []string{"networks.tsv","reactance.tsv"} {
-        tol:=1e-12
-        if file=="networks.tsv" { tol=1e-13 }
-        for _,r:=range rows(t,file,"fn") {
-            f,ok:=completedForms[r[0]]; if !ok { continue }
-            seen[r[0]]++
-            t.Run(r[0],func(t *testing.T) {
-                v,w,g:=floats(t,r[1]),floats(t,r[2]),floats(t,r[3])
-                plain,err:=f.plain(v); if err!=nil {t.Fatal(err)}
-                requireRelative(t,plain,w[0],tol)
-                m,s:=measuredInputs(v)
-                u,err:=f.u(m...); if err!=nil {t.Fatal(err)}
-                requireRelative(t,u.Value,w[0],tol)
-                if math.Float64bits(u.Value)!=math.Float64bits(plain) {t.Fatal("plain and U value bits differ")}
-                p,err:=f.prop(v,s,nil); if err!=nil {t.Fatal(err)}
-                if math.Float64bits(p.Output.Value)!=math.Float64bits(plain) {t.Fatal("plain and propagated value bits differ")}
-                variance:=0.0
-                for i,x:=range g { requireRelative(t,p.Gradient[i],x,1e-9); variance+=(x*s[i])*(x*s[i]) }
-                requireRelative(t,u.StdDev,math.Sqrt(variance),1e-9)
-                requireRelative(t,p.Output.StdDev,math.Sqrt(variance),1e-9)
-                corr:=make([][]float64,len(v))
-                cov:=0.0
-                for i:=range v {
-                    corr[i]=make([]float64,len(v))
-                    for j:=range v {
-                        corr[i][j]=0.25
-                        if i==j {corr[i][j]=1}
-                        cov+=g[i]*g[j]*s[i]*s[j]*corr[i][j]
-                    }
-                }
-                p,err=f.prop(v,s,corr); if err!=nil {t.Fatal(err)}
-                requireRelative(t,p.Output.StdDev,math.Sqrt(cov),1e-9)
-                zero:=make([]float64,len(v))
-                p,err=f.prop(v,zero,nil); if err!=nil || p.Output.StdDev!=0 {t.Fatalf("exact: %v %v",p,err)}
-            })
-        }
-    }
-    for name:=range completedForms {if seen[name]==0 {t.Errorf("no generated reference row for %s",name)}}
+	seen := map[string]int{}
+	for _, file := range []string{"networks.tsv", "reactance.tsv"} {
+		tol := 1e-12
+		if file == "networks.tsv" {
+			tol = 1e-13
+		}
+		for _, r := range rows(t, file, "fn") {
+			f, ok := completedForms[r[0]]
+			if !ok {
+				continue
+			}
+			seen[r[0]]++
+			t.Run(r[0], func(t *testing.T) {
+				v, w, g := floats(t, r[1]), floats(t, r[2]), floats(t, r[3])
+				plain, err := f.plain(v)
+				if err != nil {
+					t.Fatal(err)
+				}
+				requireRelative(t, plain, w[0], tol)
+				m, s := measuredInputs(v)
+				u, err := f.u(m...)
+				if err != nil {
+					t.Fatal(err)
+				}
+				requireRelative(t, u.Value, w[0], tol)
+				if math.Float64bits(u.Value) != math.Float64bits(plain) {
+					t.Fatal("plain and U value bits differ")
+				}
+				p, err := f.prop(v, s, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
+					t.Fatal("plain and propagated value bits differ")
+				}
+				variance := 0.0
+				for i, x := range g {
+					requireRelative(t, p.Gradient[i], x, 1e-9)
+					variance += (x * s[i]) * (x * s[i])
+				}
+				requireRelative(t, u.StdDev, math.Sqrt(variance), 1e-9)
+				requireRelative(t, p.Output.StdDev, math.Sqrt(variance), 1e-9)
+				corr := make([][]float64, len(v))
+				cov := 0.0
+				for i := range v {
+					corr[i] = make([]float64, len(v))
+					for j := range v {
+						corr[i][j] = 0.25
+						if i == j {
+							corr[i][j] = 1
+						}
+						cov += g[i] * g[j] * s[i] * s[j] * corr[i][j]
+					}
+				}
+				p, err = f.prop(v, s, corr)
+				if err != nil {
+					t.Fatal(err)
+				}
+				requireRelative(t, p.Output.StdDev, math.Sqrt(cov), 1e-9)
+				zero := make([]float64, len(v))
+				p, err = f.prop(v, zero, nil)
+				if err != nil || p.Output.StdDev != 0 {
+					t.Fatalf("exact: %v %v", p, err)
+				}
+			})
+		}
+	}
+	for name := range completedForms {
+		if seen[name] == 0 {
+			t.Errorf("no generated reference row for %s", name)
+		}
+	}
 }
 
-var completedSlices=map[string]struct {
-    plain func([]float64)(float64,error)
-    u func([]Measured)(Uncertain,error)
+var completedSlices = map[string]struct {
+	plain func([]float64) (float64, error)
+	u     func([]Measured) (Uncertain, error)
 }{
-    "series": {Series,SeriesU},
-    "parallel": {Parallel,ParallelU},
-    "capacitors_series": {CapacitorsSeries,CapacitorsSeriesU},
-    "capacitors_parallel": {CapacitorsParallel,CapacitorsParallelU},
+	"series":              {Series, SeriesU},
+	"parallel":            {Parallel, ParallelU},
+	"capacitors_series":   {CapacitorsSeries, CapacitorsSeriesU},
+	"capacitors_parallel": {CapacitorsParallel, CapacitorsParallelU},
 }
 
 func TestCompletedSliceFormsReplay(t *testing.T) {
-    seen:=map[string]int{}
-    for _,r:=range rows(t,"networks.tsv","slice") {
-        f,ok:=completedSlices[r[0]]; if !ok {continue}; seen[r[0]]++
-        t.Run(r[0],func(t *testing.T) {
-            v,w,g:=floats(t,r[1]),floats(t,r[2]),floats(t,r[3])
-            plain,err:=f.plain(v); if err!=nil {t.Fatal(err)}
-            m,s:=measuredInputs(v)
-            u,err:=f.u(m); if err!=nil {t.Fatal(err)}
-            requireRelative(t,u.Value,w[0],1e-13)
-            if math.Float64bits(u.Value)!=math.Float64bits(plain) {t.Fatal("plain and U value bits differ")}
-            variance:=0.0
-            for i,x:=range g {variance+=(x*s[i])*(x*s[i])}
-            requireRelative(t,u.StdDev,math.Sqrt(variance),1e-9)
-        })
-    }
-    for name:=range completedSlices {if seen[name]==0 {t.Errorf("no generated reference row for %s",name)}}
+	seen := map[string]int{}
+	for _, r := range rows(t, "networks.tsv", "slice") {
+		f, ok := completedSlices[r[0]]
+		if !ok {
+			continue
+		}
+		seen[r[0]]++
+		t.Run(r[0], func(t *testing.T) {
+			v, w, g := floats(t, r[1]), floats(t, r[2]), floats(t, r[3])
+			plain, err := f.plain(v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			m, s := measuredInputs(v)
+			u, err := f.u(m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			requireRelative(t, u.Value, w[0], 1e-13)
+			if math.Float64bits(u.Value) != math.Float64bits(plain) {
+				t.Fatal("plain and U value bits differ")
+			}
+			variance := 0.0
+			for i, x := range g {
+				variance += (x * s[i]) * (x * s[i])
+			}
+			requireRelative(t, u.StdDev, math.Sqrt(variance), 1e-9)
+		})
+	}
+	for name := range completedSlices {
+		if seen[name] == 0 {
+			t.Errorf("no generated reference row for %s", name)
+		}
+	}
 }
 
 func TestCompletedFormsRejectInvalidInputs(t *testing.T) {
-    for name,f:=range completedForms {
-        t.Run(name,func(t *testing.T) {
-            if _,err:=f.prop(nil,nil,nil);err==nil {t.Fatal("empty inputs accepted")}
-        })
-    }
-    for name,f:=range completedSlices {
-        t.Run(name,func(t *testing.T) {
-            for _,v:=range [][]Measured{nil,{{math.NaN(),0}},{{1,-1}},{{1,math.Inf(1)}}} {
-                if _,err:=f.u(v);err==nil {t.Fatalf("accepted %v",v)}
-            }
-            if _,err:=f.u([]Measured{{-1,0}});err==nil {t.Fatal("negative value accepted")}
-            if _,err:=f.u([]Measured{{1,math.NaN()}});!errors.Is(err,ErrBadStdDev) {t.Fatalf("bad std dev: %v",err)}
-        })
-    }
+	for name, f := range completedForms {
+		t.Run(name, func(t *testing.T) {
+			if _, err := f.prop(nil, nil, nil); err == nil {
+				t.Fatal("empty inputs accepted")
+			}
+		})
+	}
+	for name, f := range completedSlices {
+		t.Run(name, func(t *testing.T) {
+			for _, v := range [][]Measured{nil, {{math.NaN(), 0}}, {{1, -1}}, {{1, math.Inf(1)}}} {
+				if _, err := f.u(v); err == nil {
+					t.Fatalf("accepted %v", v)
+				}
+			}
+			if _, err := f.u([]Measured{{-1, 0}}); err == nil {
+				t.Fatal("negative value accepted")
+			}
+			if _, err := f.u([]Measured{{1, math.NaN()}}); !errors.Is(err, ErrBadStdDev) {
+				t.Fatalf("bad std dev: %v", err)
+			}
+		})
+	}
 }

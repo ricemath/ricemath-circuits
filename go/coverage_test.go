@@ -198,7 +198,11 @@ func TestLedTimerWireRowFunctionsArePresent(t *testing.T) {
 
 // Given the completed port, the page has no deferred uncertainty forms.
 func TestPageHasNoDeferredForms(t *testing.T) {
-    page, err := os.ReadFile("README.md")
-    if err != nil { t.Fatal(err) }
-    if strings.Contains(string(page), "not ported yet") { t.Fatal("page still defers uncertainty forms") }
+	page, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "not ported yet") {
+		t.Fatal("page still defers uncertainty forms")
+	}
 }
