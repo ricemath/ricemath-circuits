@@ -14,3 +14,5 @@ The full rerun passed Go lint/race tests, Rust/package checks, Ada, C, MATLAB, W
 - 2026-12-29T17:38:07Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-c14faa8cfda344b68468ec1edcbf31b9.md, go/coverage_test.go.
 Java and R passed in the full rerun. C# and the final package gates are still running; the Go code and acceptance tests remain unchanged and green.
 C#, Fortran, and Perl passed in the complete rerun. Kotlin compilation and the final PHP, Swift, and Visual Basic gates remain; no new failures or source changes.
+Kotlin, PHP, and Swift passed in the full rerun. The writable Swift paths removed only sandbox cache warnings. The final Visual Basic restore/build stage is running.
+Finished: the complete project gate exited 0 with final line GATE GREEN using writable Swift and golangci-lint cache paths. All four acceptance criteria have passing test evidence; retained all 33 Go forms and the authorized changelog entry, added the README regression, and left work for the launcher.
