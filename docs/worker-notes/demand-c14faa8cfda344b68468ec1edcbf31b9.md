@@ -6,3 +6,4 @@ Focused Go tests passed; retained forms replay generated references at Rust tole
 One Go test invocation used the repository root rather than the Go module and failed setup; reran from go/. Rust replay tolerance checks agree with the retained Go assertions; the full gate has passed Rust and Ada stages so far.
 The updated Go module tests, go vet, and golangci-lint pass with zero findings. The full gate has also passed MATLAB, WebAssembly, Excel, COBOL, Python, and Java checks; waiting for the remaining checks.
 Targeted race tests passed for all acceptance checks, including the new README test. The diff has seven files and fewer than 1000 changed lines; no out-of-scope generated changes remain. The gate passed R and is running C# before Fortran and Perl.
+C# passed 1807 checks, Fortran replayed 516 fixture rows, and Perl passed 978 tests. The gate has advanced to Kotlin and the remaining package gates; no additional implementation fix was needed.
