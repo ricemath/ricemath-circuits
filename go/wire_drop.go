@@ -34,8 +34,10 @@ func wireDropForm(circuit WireCircuit) (formSet, error) {
 				return nil, &Error{ErrResult, "length_m", "gives area_mm2 voltage drop that is not less than v_supply"}
 			}
 			out := []float64{r, drop, 100 * drop / v[4], v[4] - drop, loss * v[0] * v[0] * r}
-			if err := allFinite(out); err != nil {
-				return nil, err
+			for _, x := range out {
+				if _, err := result(x); err != nil {
+					return nil, err
+				}
 			}
 			return out, nil
 		},

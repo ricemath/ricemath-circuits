@@ -114,6 +114,19 @@ func TestMissingFunctionIsNamed(t *testing.T) {
 	}
 }
 
+// The three record omissions require a reason; all other omissions fail even
+// when the page supplies a reason.
+func TestOnlyThreeRecordOmissionsAreAllowed(t *testing.T) {
+	for _, name := range []string{"divider_from_e_series", "led_resistor_from_e_series", "wire_voltage_drop"} {
+		if got := missing([]string{name}, nil, "- `"+name+"`: record result\n"); len(got) != 0 {
+			t.Errorf("documented record omission rejected: %v", got)
+		}
+		if got := missing([]string{name}, nil, ""); len(got) != 1 {
+			t.Errorf("undocumented record omission accepted: %s", name)
+		}
+	}
+}
+
 // A function that the package has is not named on the page as missing, and a listed name is a header name.
 func TestPageListsOnlyMissingFunctions(t *testing.T) {
 	readme, err := os.ReadFile("README.md")
