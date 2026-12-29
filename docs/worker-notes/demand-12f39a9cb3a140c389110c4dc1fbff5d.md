@@ -21,3 +21,4 @@ Prepared a temporary Swift launcher that supplies only --cache-path, --config-pa
 Swift gate passes with writable temporary directories, including all 14 XCTest tests and its page example. The complete gate rerun is underway with the same directory-only overrides; no repository gate or binding file was changed.
 Full final-tree gate rerun has passed Go, Rust workspace/package/doctests, microcontroller, Ada, C, MATLAB, WebAssembly, Excel, COBOL and Python; it is progressing through Java and remaining bindings with writable caches.
 Final-tree gate rerun has passed Java and R and reached C#; no failures reported. Continuing to the final GATE GREEN marker without changes to code or check configuration.
+Final-tree gate rerun passed C#, Fortran, Perl, Kotlin, PHP and Swift, including Swift warning checks. It is now building/testing Visual Basic, the last stage.
