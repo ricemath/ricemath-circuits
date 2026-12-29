@@ -3,3 +3,4 @@ I will preserve the required changelog entry, now explicitly within packet scope
 I will fix only necessary Go coverage or implementation gaps, then run focused tests and the declared gate.
 I will leave all work on disk for the launcher and report criterion evidence.
 Focused Go tests passed; retained forms replay generated references at Rust tolerances. The required changelog entry is allowed in revision 4 and remains. Added a direct README pending-port regression test; the full gate is running.
+One Go test invocation used the repository root rather than the Go module and failed setup; reran from go/. Rust replay tolerance checks agree with the retained Go assertions; the full gate has passed Rust and Ada stages so far.
