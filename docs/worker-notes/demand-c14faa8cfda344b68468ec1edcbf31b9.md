@@ -11,3 +11,4 @@ The full gate stopped at Swift because its warning check rejected output, althou
 The Swift warning is caused by unwritable user cache/configuration/security directories in the sandbox. Swift supports explicit writable paths; testing an exported shell function that supplies only those paths, without any repository change or relaxed checks.
 Swift gate now passes with writable cache/configuration/security path overrides in an exported shell function. Started a full tools/gate.sh rerun under bash with that environment and a writable golangci-lint cache; repository checks are unchanged.
 The full rerun passed Go lint/race tests, Rust/package checks, Ada, C, MATLAB, WebAssembly, Excel, COBOL and Python stages with the sandbox path correction; it is running Java and later package checks.
+- 2026-12-29T17:38:07Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-c14faa8cfda344b68468ec1edcbf31b9.md, go/coverage_test.go.
