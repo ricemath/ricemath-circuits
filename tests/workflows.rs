@@ -138,7 +138,6 @@ fn names_are_those_of_this_repository() {
     }
 }
 
-
 #[test]
 fn github_gate_uses_shared_image_and_fetches_locked_crates() {
     let ci = read(".github/workflows/ci.yml");
