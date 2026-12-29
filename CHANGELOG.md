@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Go port: the remaining 33 uncertainty forms for networks, dividers, RC and RL filters, resonance, bandwidth, stored energy and wire voltage drop, with reference-data replay and complete C-header coverage apart from the three record forms.
+
 - The tests of the crate package run on every system from the unpacked package; tests of the repository itself (documents, lint, generators) are no longer in the package.
 
 - Pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them.

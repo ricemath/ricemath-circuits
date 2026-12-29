@@ -73,6 +73,6 @@ func WireVoltageDropU(currentA, lengthM, areaMm2, resistivityOhmM, vSupply Measu
 		return [5]Uncertain{}, err
 	}
 	var out [5]Uncertain
-	copy(out[:], p.Outputs)
+	copy(out[:], p)
 	return out, nil
 }
