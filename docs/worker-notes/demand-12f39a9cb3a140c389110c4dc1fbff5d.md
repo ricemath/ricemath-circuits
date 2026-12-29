@@ -2,3 +2,4 @@ Implement the Go uncertainty forms named by the existing Go page, using reposito
 Read the numerical specifications and existing propagation helpers before editing.
 Add fixture replay and derivative checks, tighten header coverage, and update the page and changelog.
 Run focused Go checks and the configured project gate; record outcomes here.
+Found all 33 deferred forms; fixtures are generated tests/data TSVs, not tests/fixtures. Tightened coverage first to allow only the three intentional record omissions; ran it to expose the missing forms.

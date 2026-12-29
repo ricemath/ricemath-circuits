@@ -77,7 +77,9 @@ var reason = regexp.MustCompile("(?m)^- `([a-z0-9_]+)`: \\S")
 func missing(rust []string, have map[string]bool, readme string) []string {
 	why := map[string]bool{}
 	for _, m := range reason.FindAllStringSubmatch(readme, -1) {
-		why[m[1]] = true
+		if m[1] == "divider_from_e_series" || m[1] == "led_resistor_from_e_series" || m[1] == "wire_voltage_drop" {
+			why[m[1]] = true
+		}
 	}
 	var out []string
 	for _, n := range rust {
@@ -107,8 +109,8 @@ func TestMissingFunctionIsNamed(t *testing.T) {
 	if len(got) != 1 || got[0] != "parallel" {
 		t.Errorf("got %v, want [parallel]", got)
 	}
-	if got := missing([]string{"parallel"}, have, "- `parallel`: not ported yet\n"); len(got) != 0 {
-		t.Errorf("a named reason must pass: %v", got)
+	if got := missing([]string{"parallel"}, have, "- `parallel`: not ported yet\n"); len(got) != 1 {
+		t.Errorf("an arbitrary named reason must not hide a missing function: %v", got)
 	}
 }
 
@@ -192,4 +194,11 @@ func TestLedTimerWireRowFunctionsArePresent(t *testing.T) {
 			t.Errorf("missing %s", n)
 		}
 	}
+}
+
+// Given the completed port, the page has no deferred uncertainty forms.
+func TestPageHasNoDeferredForms(t *testing.T) {
+    page, err := os.ReadFile("README.md")
+    if err != nil { t.Fatal(err) }
+    if strings.Contains(string(page), "not ported yet") { t.Fatal("page still defers uncertainty forms") }
 }
