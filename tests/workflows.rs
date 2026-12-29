@@ -137,3 +137,27 @@ fn names_are_those_of_this_repository() {
         }
     }
 }
+
+
+#[test]
+fn github_gate_uses_shared_image_and_fetches_locked_crates() {
+    let ci = read(".github/workflows/ci.yml");
+    for want in [
+        "permissions:\n  contents: read",
+        "runs-on: ubuntu-24.04",
+        "image: ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed",
+        "run: bash .github/workflows/gate-setup.sh",
+        "run: tools/gate.sh",
+        "fetch-depth: 0",
+    ] {
+        assert!(ci.contains(want), "ci.yml lacks {want}");
+    }
+    assert!(ci.find("gate-setup.sh").unwrap() < ci.find("run: tools/gate.sh").unwrap());
+    let setup = read(".github/workflows/gate-setup.sh");
+    for want in [
+        "git ls-files '*Cargo.lock'",
+        r#"cargo fetch --locked --manifest-path "$folder/Cargo.toml""#,
+    ] {
+        assert!(setup.contains(want), "gate-setup.sh lacks {want}");
+    }
+}
