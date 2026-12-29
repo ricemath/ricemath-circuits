@@ -77,7 +77,9 @@ var reason = regexp.MustCompile("(?m)^- `([a-z0-9_]+)`: \\S")
 func missing(rust []string, have map[string]bool, readme string) []string {
 	why := map[string]bool{}
 	for _, m := range reason.FindAllStringSubmatch(readme, -1) {
-		why[m[1]] = true
+		if m[1] == "divider_from_e_series" || m[1] == "led_resistor_from_e_series" || m[1] == "wire_voltage_drop" {
+			why[m[1]] = true
+		}
 	}
 	var out []string
 	for _, n := range rust {
@@ -100,6 +102,17 @@ func TestEveryRustFunctionIsCovered(t *testing.T) {
 	}
 }
 
+// Given the Go page, reading it must find no pending-port marker.
+func TestPageHasNoPendingPorts(t *testing.T) {
+	readme, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(readme), "not ported yet") {
+		t.Error("Go page still lists functions as not ported yet")
+	}
+}
+
 // A Go package that lacks a Rust function makes the check fail and name it.
 func TestMissingFunctionIsNamed(t *testing.T) {
 	have := map[string]bool{"Series": true}
@@ -107,8 +120,21 @@ func TestMissingFunctionIsNamed(t *testing.T) {
 	if len(got) != 1 || got[0] != "parallel" {
 		t.Errorf("got %v, want [parallel]", got)
 	}
-	if got := missing([]string{"parallel"}, have, "- `parallel`: not ported yet\n"); len(got) != 0 {
-		t.Errorf("a named reason must pass: %v", got)
+	if got := missing([]string{"parallel"}, have, "- `parallel`: not ported yet\n"); len(got) != 1 {
+		t.Errorf("an arbitrary named reason must not hide a missing function: %v", got)
+	}
+}
+
+// The three record omissions require a reason; all other omissions fail even
+// when the page supplies a reason.
+func TestOnlyThreeRecordOmissionsAreAllowed(t *testing.T) {
+	for _, name := range []string{"divider_from_e_series", "led_resistor_from_e_series", "wire_voltage_drop"} {
+		if got := missing([]string{name}, nil, "- `"+name+"`: record result\n"); len(got) != 0 {
+			t.Errorf("documented record omission rejected: %v", got)
+		}
+		if got := missing([]string{name}, nil, ""); len(got) != 1 {
+			t.Errorf("undocumented record omission accepted: %s", name)
+		}
 	}
 }
 
@@ -191,5 +217,16 @@ func TestLedTimerWireRowFunctionsArePresent(t *testing.T) {
 		if !have[camel(n)] {
 			t.Errorf("missing %s", n)
 		}
+	}
+}
+
+// Given the completed port, the page has no deferred uncertainty forms.
+func TestPageHasNoDeferredForms(t *testing.T) {
+	page, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "not ported yet") {
+		t.Fatal("page still defers uncertainty forms")
 	}
 }

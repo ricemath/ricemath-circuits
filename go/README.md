@@ -244,55 +244,58 @@ integer `code` and `bits`. Units are volt, ampere, ohm, farad, second, hertz, wa
 - `WireResistanceU(m1, m2, m3)`: is WireResistance for measured inputs (`Measured`).
 - `WireResistancePropagate(values, stdDevs, correlation)`: gives the result, the exact gradient and correlated inputs.
 
+### More forms with uncertainty
+
+- `BandwidthHzU(centerHz, q)`: is BandwidthHz for measured inputs.
+- `BandwidthHzPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `CapacitorEnergyJU(capacitanceF, voltage)`: is CapacitorEnergyJ for measured inputs.
+- `CapacitorEnergyJPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `CurrentDividerU(iIn, rBranch, rOther)`: is CurrentDivider for measured inputs.
+- `CurrentDividerPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `InductorEnergyJU(inductanceH, current)`: is InductorEnergyJ for measured inputs.
+- `InductorEnergyJPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `LcResonanceHzU(inductanceH, capacitanceF)`: is LcResonanceHz for measured inputs.
+- `LcResonanceHzPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcChargeVoltageU(vIn, r, c, timeS)`: is RcChargeVoltage for measured inputs.
+- `RcChargeVoltagePropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcCutoffHzU(r, c)`: is RcCutoffHz for measured inputs.
+- `RcCutoffHzPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcDischargeVoltageU(vStart, r, c, timeS)`: is RcDischargeVoltage for measured inputs.
+- `RcDischargeVoltagePropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcHighpassGainU(frequencyHz, r, c)`: is RcHighpassGain for measured inputs.
+- `RcHighpassGainPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcHighpassPhaseRadU(frequencyHz, r, c)`: is RcHighpassPhaseRad for measured inputs.
+- `RcHighpassPhaseRadPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcLowpassGainU(frequencyHz, r, c)`: is RcLowpassGain for measured inputs.
+- `RcLowpassGainPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RcLowpassPhaseRadU(frequencyHz, r, c)`: is RcLowpassPhaseRad for measured inputs.
+- `RcLowpassPhaseRadPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `RlCutoffHzU(r, inductanceH)`: is RlCutoffHz for measured inputs.
+- `RlCutoffHzPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `VoltageDividerU(vIn, rTop, rBottom)`: is VoltageDivider for measured inputs.
+- `VoltageDividerPropagate(values, stdDevs, correlation)`: gives the result, exact gradient and correlated inputs.
+- `SeriesU(values)`: gives the series resistance in ohm of independent measured parts.
+- `ParallelU(values)`: gives the parallel resistance in ohm of independent measured parts.
+- `CapacitorsSeriesU(values)`: gives the series capacitance in farad of independent measured parts.
+- `CapacitorsParallelU(values)`: gives the parallel capacitance in farad of independent measured parts.
+- `WireVoltageDropU(currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit)`: gives five uncertain outputs: resistance in ohm, drop in volt, drop in percent, load voltage in volt and conductor loss in watt. Length is one way in metre; area is square millimetre; resistivity is ohm metre. Choose `TwoWire` for go and return conductors or `ThreePhase` for a balanced resistive load with a line-to-line supply. The nominal drop must be below the supply voltage.
+
 ## Release notes
+
+- Added: all network, filter, resonance, energy and wire-drop forms with uncertainty.
 
 - First release: the functions above, the error type and its kinds.
 - Added: network, reactance and uncertain-number functions with their `U` and `Propagate` forms.
 - Added: E series, best pairs, colour codes and marks.
 - Added: LED, 555 timer, amplifier, decibel, converter, battery and wire functions with their `U` and `Propagate` forms.
 
-## Functions that this package does not have yet
+## Record results
 
-Each name below is in the Rust crate and the C header. It has no Go version in this release.
-The Go package covers the network and reactance functions first, and the other groups follow
-in later releases. A name with the ending `_u` or `_propagate` is the form with uncertainty.
+The three record forms below are available in Rust and C. Use their component functions in Go.
 
-- `bandwidth_hz_propagate`: not ported yet; planned for a later release
-- `bandwidth_hz_u`: not ported yet; planned for a later release
-- `capacitor_energy_j_propagate`: not ported yet; planned for a later release
-- `capacitor_energy_j_u`: not ported yet; planned for a later release
-- `capacitors_parallel_u`: not ported yet; planned for a later release
-- `capacitors_series_u`: not ported yet; planned for a later release
-- `current_divider_propagate`: not ported yet; planned for a later release
-- `current_divider_u`: not ported yet; planned for a later release
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `inductor_energy_j_propagate`: not ported yet; planned for a later release
-- `inductor_energy_j_u`: not ported yet; planned for a later release
-- `lc_resonance_hz_propagate`: not ported yet; planned for a later release
-- `lc_resonance_hz_u`: not ported yet; planned for a later release
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `parallel_u`: not ported yet; planned for a later release
-- `rc_charge_voltage_propagate`: not ported yet; planned for a later release
-- `rc_charge_voltage_u`: not ported yet; planned for a later release
-- `rc_cutoff_hz_propagate`: not ported yet; planned for a later release
-- `rc_cutoff_hz_u`: not ported yet; planned for a later release
-- `rc_discharge_voltage_propagate`: not ported yet; planned for a later release
-- `rc_discharge_voltage_u`: not ported yet; planned for a later release
-- `rc_highpass_gain_propagate`: not ported yet; planned for a later release
-- `rc_highpass_gain_u`: not ported yet; planned for a later release
-- `rc_highpass_phase_rad_propagate`: not ported yet; planned for a later release
-- `rc_highpass_phase_rad_u`: not ported yet; planned for a later release
-- `rc_lowpass_gain_propagate`: not ported yet; planned for a later release
-- `rc_lowpass_gain_u`: not ported yet; planned for a later release
-- `rc_lowpass_phase_rad_propagate`: not ported yet; planned for a later release
-- `rc_lowpass_phase_rad_u`: not ported yet; planned for a later release
-- `rl_cutoff_hz_propagate`: not ported yet; planned for a later release
-- `rl_cutoff_hz_u`: not ported yet; planned for a later release
-- `series_u`: not ported yet; planned for a later release
-- `voltage_divider_propagate`: not ported yet; planned for a later release
-- `voltage_divider_u`: not ported yet; planned for a later release
 - `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
-- `wire_voltage_drop_u`: not ported yet; planned for a later release
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
