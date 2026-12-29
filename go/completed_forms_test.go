@@ -196,3 +196,142 @@ func TestCompletedFormsRejectInvalidInputs(t *testing.T) {
 		})
 	}
 }
+
+// Given the generated wire rows, both circuit types match all five outputs and
+// all 25 derivatives at the tolerances used in tests/whole_task.rs.
+func TestWireVoltageDropUReplay(t *testing.T) {
+	seen := map[WireCircuit]int{}
+	for _, r := range rows(t, "whole_task.tsv", "wire") {
+		v, code, want, jac := floats(t, r[0]), floats(t, r[1]), floats(t, r[2]), floats(t, r[3])
+		circuit := WireCircuit(int(code[0]))
+		seen[circuit]++
+		m := make([]Measured, len(v))
+		for i, x := range v {
+			m[i] = Exact(x)
+		}
+		call := func() ([5]Uncertain, error) {
+			return WireVoltageDropU(m[0], m[1], m[2], m[3], m[4], circuit)
+		}
+		out, err := call()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for k, o := range out {
+			requireRelative(t, o.Value, want[k], 1e-9)
+			if o.StdDev != 0 || o.Warning != nil {
+				t.Fatalf("exact wire output %d: %v", k, o)
+			}
+		}
+		for j := range v {
+			m[j].StdDev = 1
+			out, err = call()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for k, o := range out {
+				expected := math.Abs(jac[k*len(v)+j])
+				if math.IsNaN(o.StdDev) || math.Abs(o.StdDev-expected) > 1e-9*math.Max(expected, 1e-12)+1e-300 {
+					t.Fatalf("wire output %d input %d: got %g want %g", k, j, o.StdDev, expected)
+				}
+			}
+			m[j].StdDev = 0
+		}
+	}
+	if seen[TwoWire] == 0 || seen[ThreePhase] == 0 {
+		t.Fatal("missing circuit reference rows")
+	}
+}
+
+// Check warning boundaries and error routing with inputs derived from reference rows.
+func TestCompletedFormsWarningsAndErrors(t *testing.T) {
+	seen := map[string]bool{}
+	for _, r := range replayRows(t) {
+		f, ok := completedForms[r[0]]
+		if !ok || seen[r[0]] {
+			continue
+		}
+		seen[r[0]] = true
+		v := floats(t, r[1])
+		m, s := measuredInputs(v)
+		for i := range v {
+			bad := append([]float64(nil), s...)
+			bad[i] = -1
+			if _, err := f.prop(v, bad, nil); !errors.Is(err, ErrBadStdDev) {
+				t.Fatalf("%s: bad std_dev[%d]: %v", r[0], i, err)
+			}
+			bad = append([]float64(nil), v...)
+			bad[i] = math.NaN()
+			if _, err := f.prop(bad, s, nil); !errors.Is(err, ErrNotFinite) {
+				t.Fatalf("%s: NaN[%d]: %v", r[0], i, err)
+			}
+			m[i].StdDev = math.Abs(v[i])
+		}
+		u, err := f.u(m...)
+		if err != nil || u.Warning == nil || u.Warning.Kind != "near_limit" {
+			t.Fatalf("%s: near limit: %v %v", r[0], u, err)
+		}
+		if _, err := f.prop(v, s, [][]float64{{1}}); !errors.Is(err, ErrBadCorrelation) {
+			t.Fatalf("%s: bad correlation: %v", r[0], err)
+		}
+		if _, err := f.prop(v[:len(v)-1], s, nil); err == nil {
+			t.Fatalf("%s: short values accepted", r[0])
+		}
+	}
+	for name, f := range completedSlices {
+		u, err := f.u([]Measured{{1, 1}})
+		if err != nil || u.Warning == nil || u.Warning.Input != "values" {
+			t.Fatalf("%s: warning: %v %v", name, u, err)
+		}
+		u, err = f.u([]Measured{Exact(1)})
+		if err != nil || u.StdDev != 0 || u.Warning != nil {
+			t.Fatalf("%s: exact: %v %v", name, u, err)
+		}
+		if _, err := f.u([]Measured{{1, math.MaxFloat64}}); !errors.Is(err, ErrResult) {
+			t.Fatalf("%s: variance overflow: %v", name, err)
+		}
+	}
+}
+
+func TestWireVoltageDropUWarningsAndErrors(t *testing.T) {
+	r := rows(t, "whole_task.tsv", "wire")[0]
+	v := floats(t, r[0])
+	m, _ := measuredInputs(v)
+	call := func(c WireCircuit) ([5]Uncertain, error) {
+		return WireVoltageDropU(m[0], m[1], m[2], m[3], m[4], c)
+	}
+	for i := range m {
+		old := m[i]
+		m[i].StdDev = -1
+		if _, err := call(TwoWire); !errors.Is(err, ErrBadStdDev) {
+			t.Fatalf("bad std_dev %d: %v", i, err)
+		}
+		m[i] = old
+		m[i].Value = math.NaN()
+		if _, err := call(TwoWire); !errors.Is(err, ErrNotFinite) {
+			t.Fatalf("NaN %d: %v", i, err)
+		}
+		m[i] = old
+	}
+	if _, err := call(WireCircuit(-1)); err == nil {
+		t.Fatal("invalid circuit accepted")
+	}
+	m[0].StdDev = m[0].Value
+	out, err := call(TwoWire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range out {
+		if o.Warning == nil || o.Warning.Input != "current_a" {
+			t.Fatalf("wire warning missing: %v", o)
+		}
+	}
+	m[0] = Exact(v[0])
+	m[4] = Exact(0)
+	if _, err := call(TwoWire); err == nil {
+		t.Fatal("zero supply accepted")
+	}
+	m[4] = Exact(out[1].Value)
+	if _, err := call(TwoWire); err == nil {
+		t.Fatal("drop equal to supply accepted")
+	}
+}
