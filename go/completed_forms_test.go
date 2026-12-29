@@ -3,6 +3,7 @@ package circuits
 import (
 	"errors"
 	"math"
+	"math/rand"
 	"testing"
 )
 
@@ -333,5 +334,110 @@ func TestWireVoltageDropUWarningsAndErrors(t *testing.T) {
 	m[4] = Exact(out[1].Value)
 	if _, err := call(TwoWire); err == nil {
 		t.Fatal("drop equal to supply accepted")
+	}
+}
+
+// Fixed-seed plain-call Monte Carlo checks first-order propagation for three
+// functions (spec/uncertainty.md section 5), including correlated divider inputs.
+// Nominal values come from oracle rows; the small perturbations keep curvature
+// below sampling error. The 5% bound is a statistical check, not a replay tolerance.
+func TestCompletedFormsMonteCarlo(t *testing.T) {
+	for _, name := range []string{"voltage_divider", "rc_lowpass_gain", "capacitor_energy_j"} {
+		t.Run(name, func(t *testing.T) {
+			var v []float64
+			for _, r := range replayRows(t) {
+				if r[0] == name {
+					v = floats(t, r[1])
+					break
+				}
+			}
+			if len(v) == 0 {
+				t.Fatal("no oracle input")
+			}
+			f := completedForms[name]
+			sd := make([]float64, len(v))
+			for i, x := range v {
+				sd[i] = math.Abs(x) / 10000
+			}
+			var corr [][]float64
+			if name == "voltage_divider" {
+				corr = make([][]float64, len(v))
+				for i := range v {
+					corr[i] = make([]float64, len(v))
+					for j := range v {
+						corr[i][j] = 0.25
+						if i == j {
+							corr[i][j] = 1
+						}
+					}
+				}
+			}
+			p, err := f.prop(v, sd, corr)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rng := rand.New(rand.NewSource(1))
+			const samples = 8192
+			mean, m2 := 0.0, 0.0
+			for sample := 1; sample <= samples; sample++ {
+				x := append([]float64(nil), v...)
+				common := rng.NormFloat64()
+				for i := range x {
+					z := rng.NormFloat64()
+					if corr != nil {
+						z = math.Sqrt(0.25)*common + math.Sqrt(0.75)*z
+					}
+					x[i] += sd[i] * z
+				}
+				y, err := f.plain(x)
+				if err != nil {
+					t.Fatal(err)
+				}
+				delta := y - mean
+				mean += delta / float64(sample)
+				m2 += delta * (y - mean)
+			}
+			empirical := math.Sqrt(m2 / (samples - 1))
+			if math.Abs(empirical/p.Output.StdDev-1) > 0.05 {
+				t.Fatalf("Monte Carlo std_dev %g, propagated %g", empirical, p.Output.StdDev)
+			}
+		})
+	}
+}
+
+// Boundary values use the plain function for the nominal result, with exact
+// inputs checking that zero frequency, time, energy, and a shorted divider work.
+func TestCompletedFormsZeroBoundaries(t *testing.T) {
+	for _, r := range replayRows(t) {
+		f, ok := completedForms[r[0]]
+		if !ok {
+			continue
+		}
+		v := floats(t, r[1])
+		switch r[0] {
+		case "rc_lowpass_gain", "rc_highpass_gain", "rc_lowpass_phase_rad", "rc_highpass_phase_rad":
+			v[0] = 0
+		case "rc_charge_voltage", "rc_discharge_voltage":
+			v[3] = 0
+		case "capacitor_energy_j", "inductor_energy_j":
+			v[0] = 0
+		case "voltage_divider", "current_divider":
+			v[1] = 0
+		default:
+			continue
+		}
+		plain, err := f.plain(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := f.prop(v, make([]float64, len(v)), nil)
+		if err != nil || p.Output.Value != plain || p.Output.StdDev != 0 || p.Output.Warning != nil {
+			t.Fatalf("%s zero boundary: %v %v", r[0], p, err)
+		}
+		for _, g := range p.Gradient {
+			if math.IsNaN(g) || math.IsInf(g, 0) {
+				t.Fatalf("%s nonfinite boundary gradient", r[0])
+			}
+		}
 	}
 }
