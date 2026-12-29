@@ -13,3 +13,4 @@ Swift gate now passes with writable cache/configuration/security path overrides 
 The full rerun passed Go lint/race tests, Rust/package checks, Ada, C, MATLAB, WebAssembly, Excel, COBOL and Python stages with the sandbox path correction; it is running Java and later package checks.
 - 2026-12-29T17:38:07Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-c14faa8cfda344b68468ec1edcbf31b9.md, go/coverage_test.go.
 Java and R passed in the full rerun. C# and the final package gates are still running; the Go code and acceptance tests remain unchanged and green.
+C#, Fortran, and Perl passed in the complete rerun. Kotlin compilation and the final PHP, Swift, and Visual Basic gates remain; no new failures or source changes.
