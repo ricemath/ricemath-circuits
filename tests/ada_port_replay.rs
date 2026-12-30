@@ -25,6 +25,8 @@ fn fixtures() -> Vec<String> {
     let mut all: Vec<String> = fs::read_dir(root().join("tests/data"))
         .unwrap()
         .map(|e| e.unwrap().path().to_string_lossy().to_string())
+        // The pins of the plain calls are text of calls, not fixture rows.
+        .filter(|p| !p.ends_with("plain_api.tsv"))
         .filter(|p| {
             Path::new(p)
                 .extension()
