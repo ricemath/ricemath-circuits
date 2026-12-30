@@ -1,2 +1,3 @@
 plan: drop publish=false, version test, changelog merge, release doc, release.yml capi build, README check
 - 2026-12-30T03:48:45Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, README.md, ada/README.md, docs/release-0.1.0.md, docs/worker-notes/demand-2f03df9182cb4dfd8f1f065cd68b3d63.md, go/README.md, java/README.md, python/README.md, tests/release_versions.rs, wasm/js/README.md.
+- 2026-12-30T03:49:45Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, README.md, ada/README.md, docs/release-0.1.0.md, docs/worker-notes/demand-2f03df9182cb4dfd8f1f065cd68b3d63.md, go/README.md, java/README.md, python/README.md, tests/release_versions.rs, wasm/js/README.md.
