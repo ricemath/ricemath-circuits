@@ -77,3 +77,18 @@ fn a_wrong_version_fails_the_check() {
     list.push(("missing".into(), None));
     assert_eq!(disagreeing(&list, "0.1.0").len(), 2);
 }
+
+#[test]
+fn changelog_has_one_0_1_0_section_and_no_unreleased() {
+    let t = read("CHANGELOG.md");
+    assert_eq!(t.lines().filter(|l| l.starts_with("## 0.1.0")).count(), 1);
+    assert!(!t.contains("Unreleased"));
+}
+
+#[test]
+fn release_page_names_tags_and_workflows() {
+    let t = read("docs/release-0.1.0.md");
+    for s in ["`v0.1.0`", "`c-v0.1.0`", "`py-v0.1.0`", "`go/v0.1.0`", "npm", "never delete", "`release-ci`", "`C archives`", "`release`"] {
+        assert!(t.to_lowercase().contains(&s.to_lowercase()), "missing {s}");
+    }
+}
