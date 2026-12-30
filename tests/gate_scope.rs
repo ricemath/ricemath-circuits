@@ -1,4 +1,4 @@
-//! The rules of tools/gate_scope.py hold for tools/gate.sh.
+//! The rules of `tools/gate_scope.py` hold for `tools/gate.sh`.
 
 use std::path::Path;
 use std::process::Command;
