@@ -285,6 +285,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           notes='Prebuilt C libraries. Verify the archives with SHA256SUMS.txt. The archive without a level name is the normal one and is recommended. The x86-64-v3 and x86-64-v4 archives are for processors of that level.'
-          for n in dist/*.note.txt; do [ -e "$n" ] && notes="$notes $(cat "$n")"; done
+          for n in dist/*.note.txt; do if [ -e "$n" ]; then notes="$notes $(cat "$n")"; fi; done
           gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$notes"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber

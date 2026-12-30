@@ -1,0 +1,1 @@
+- C archives: a build for Windows on ARM, and x86-64-v3 and x86-64-v4 builds for Linux and Windows. The normal archives keep their names.
