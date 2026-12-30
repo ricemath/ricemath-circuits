@@ -11,7 +11,7 @@ Each function returns a value and an error. An error names the argument and the 
 After the first release, get the module with:
 
 ```
-go get github.com/ricemath/ricemath-circuits/go
+go get ricemath.com/circuits
 ```
 
 The module needs Go 1.24 or later. It has no other dependency.
@@ -25,7 +25,7 @@ import (
 	"errors"
 	"fmt"
 
-	circuits "github.com/ricemath/ricemath-circuits/go"
+	circuits "ricemath.com/circuits"
 )
 
 func main() {

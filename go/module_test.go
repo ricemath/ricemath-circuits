@@ -13,7 +13,7 @@ func TestModuleFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(b)
-	if !strings.Contains(s, "module github.com/ricemath/ricemath-circuits/go\n") || !strings.Contains(s, "\ngo 1.24\n") {
+	if !strings.Contains(s, "module ricemath.com/circuits\n") || !strings.Contains(s, "\ngo 1.24\n") {
 		t.Fatalf("bad go.mod:\n%s", s)
 	}
 	if strings.Contains(s, "require") {
