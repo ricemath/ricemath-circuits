@@ -59,6 +59,17 @@ comment has a tested example.
 - `adc_code(v_in, v_ref, bits)`: floor(v_in / v_ref 2^bits), at most 2^bits - 1; `bits` 1 to 24; `v_in` from 0 to `v_ref`; no `_u` form (a step function). `adc_voltage(code, v_ref, bits)`: code / 2^bits v_ref, the lower edge of the code; `adc_voltage_u(code, v_ref, bits)` takes a `Measured` `v_ref`; `adc_voltage_propagate(code, bits, values, std_devs, correlation)` takes one value.
 - `battery_life_h(capacity_ah, current_a)`: capacity_ah / current_a in hour, an ideal value.
 
+## Shared measured-value types
+
+`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the types of the shared number crate (`ricemath_core::measured`), the same in every ricemath library. `Fraction` is exported, so `Measured::from_fraction` gives an exact input. `Measured::new` gives the shared error; `UncertainError` of this library has `From` for it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
 <!-- sources:start -->
 ## Sources
 
@@ -230,14 +241,3 @@ comment has a tested example.
 - `wye_to_delta_propagate`: same as `wye_to_delta`.
 - `wye_to_delta_u`: same as `wye_to_delta`.
 <!-- sources:end -->
-
-## Shared measured-value types
-
-`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the types of the shared number crate (`ricemath_core::measured`), the same in every ricemath library. `Fraction` is exported, so `Measured::from_fraction` gives an exact input. `Measured::new` gives the shared error; `UncertainError` of this library has `From` for it.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->

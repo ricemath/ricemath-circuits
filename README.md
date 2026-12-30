@@ -67,9 +67,7 @@ The page [docs/pages/functions.md](docs/pages/functions.md) lists each function 
 - `docs/validation-report.json` shows the largest error of each function against independent reference values.
 - Sources and methods: see [docs/pages/bibliography.md](docs/pages/bibliography.md).
 
-<!-- bibliography:start -->
-Sources: 158 of 167 public functions have a complete source or derivation; the others are listed in [docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-circuits/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Release notes
 

@@ -27,3 +27,5 @@ Write `missing` for a locator that was not read.
 - Resistance of a wire R = rho * L / A: Ling, Moebs, Sanny, University Physics Volume 2 (OpenStax 2016), locator eq. (9.9) section 9.3, read direct.
 - 555 timer times: Texas Instruments xx555 data sheet SLFS022K, locator sections 6.3.1 and 6.3.2, read direct.
 - Decibel: Recommendation ITU-R V.574-5 (2015), locator section 1.2, read direct.
+
+<!-- parts -->
