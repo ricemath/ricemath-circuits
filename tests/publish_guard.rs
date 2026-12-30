@@ -38,7 +38,7 @@ fn release_notes_hold_no_person_address_or_home_path() {
                     && local
                         .chars()
                         .all(|c| c.is_ascii_alphanumeric() || "._%+-".contains(c));
-                let tld = domain.rsplit_once('.').map(|(_, tld)| tld).unwrap_or("");
+                let tld = domain.rsplit_once('.').map_or("", |(_, tld)| tld);
                 let address = local_ok
                     && domain.contains('.')
                     && tld.len() >= 2
