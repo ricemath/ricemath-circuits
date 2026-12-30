@@ -19,7 +19,6 @@ include = [
     "!/tests/user_pages.rs", "!/tests/workflows.rs", "!/tests/bibliography/**",
     "!/tests/tool_present/**",
 ]
-publish = false
 
 [lib]
 name = "ricemath_circuits"
