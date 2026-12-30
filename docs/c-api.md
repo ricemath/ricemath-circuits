@@ -137,7 +137,17 @@ error 1: v_supply must be above v_forward
 
 ## Use a prebuilt archive
 
-A version tag (`v*` or `c-v*`) makes the `c-release` workflow build one archive for each of five targets and attach them to the tag release with `SHA256SUMS.txt`. Nothing else publishes an archive.
+A version tag (`v*` or `c-v*`) makes the `c-release` workflow build the archives of the table below and attach them to the tag release with `SHA256SUMS.txt`. Nothing else publishes an archive.
+
+| Archive name ends with | Target | Use |
+|---|---|---|
+| `<target>` | each of the six targets, with Windows on ARM (`aarch64-pc-windows-msvc`) | Normal archive. Recommended. Runs on every processor of its target. |
+| `<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Only for processors of level x86-64-v3 (AVX2, BMI2, FMA). |
+| `<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Only for processors of level x86-64-v4 (AVX-512). |
+
+The level archives give the same result bits as the normal archive: the build turns fused multiply-add off, and the fixtures are replayed on each library before it is packed. When the build machine has no x86-64-v4 processor, the archive is built but not run, and the release text says so.
+
+To see the level of a processor: on Linux, run `grep -ow 'avx2\|bmi2\|fma\|avx512f\|avx512bw\|avx512cd\|avx512dq\|avx512vl' /proc/cpuinfo | sort -u`. Level v3 needs `avx2`, `bmi2` and `fma`; level v4 also needs the five `avx512` names. On Windows, use a tool such as CPU-Z, or call `IsProcessorFeaturePresent` with 40 (AVX2) and 41 (AVX-512). When you are not sure, use the normal archive.
 
 1. Download the archive for your target and `SHA256SUMS.txt`. Run `sha256sum -c SHA256SUMS.txt`.
 2. Unpack it. It holds `include/ricemath_circuits.h`, `lib/` (shared and static libraries; on Windows also `ricemath_circuits_capi.dll.lib`), and the licence files.
