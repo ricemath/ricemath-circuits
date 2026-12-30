@@ -4,6 +4,8 @@
 
 First release.
 
+- The development branch keeps `publish = false` in `Cargo.toml`; only the release copy on `main` removes it.
+
 - Go port: the remaining 33 uncertainty forms for networks, dividers, RC and RL filters, resonance, bandwidth, stored energy and wire voltage drop, with reference-data replay and complete C-header coverage apart from the three record forms.
 
 - Pages for Kotlin, PHP, Swift and Visual Basic; the Languages line links to them.
