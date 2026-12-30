@@ -112,7 +112,10 @@ fn names_are_those_of_this_repository() {
     ] {
         assert!(wh.contains(want), "wheels.yml lacks {want}");
     }
-    assert!(wh.contains("tags: ['py-v*']"), "wheels.yml lacks the py-v tag");
+    assert!(
+        wh.contains("tags: ['py-v*']"),
+        "wheels.yml lacks the py-v tag"
+    );
     assert!(!wh.contains("'v*'"), "wheels.yml still starts on v*");
     let (head, publish) = wh.split_once("\n  publish:\n").expect("publish job");
     assert!(head.contains("uses: ./.github/workflows/platform-wheels.yml"));
@@ -128,7 +131,10 @@ fn names_are_those_of_this_repository() {
     }
     assert_eq!(wh.matches("id-token: write").count(), 1, "id-token");
     assert!(!head.contains("id-token"), "wheels job has id-token");
-    assert!(!head.to_lowercase().contains("twine"), "wheels.yml names twine");
+    assert!(
+        !head.to_lowercase().contains("twine"),
+        "wheels.yml names twine"
+    );
     let cr = get("c-release.yml");
     for want in [
         "LIB_CAPI_PACKAGE: ricemath-circuits-capi",
@@ -175,7 +181,9 @@ fn github_gate_uses_shared_image_and_fetches_locked_crates() {
 #[test]
 fn publish_checks_the_wheel_version_against_the_tag() {
     let wh = read(".github/workflows/wheels.yml");
-    let start = wh.find("      - name: The version of each wheel").expect("step");
+    let start = wh
+        .find("      - name: The version of each wheel")
+        .expect("step");
     let body: Vec<&str> = wh[start..].lines().skip(1).collect();
     let mut script = String::new();
     for line in body {
