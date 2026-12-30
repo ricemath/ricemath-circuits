@@ -45,7 +45,10 @@ fn ada_manifest_has_final_authors_and_maintainer() {
         return;
     };
     let lines: Vec<&str> = alire.lines().map(str::trim).collect();
-    assert!(lines.contains(&r#"authors = ["Kevin J. Rice"]"#), "authors differ");
+    assert!(
+        lines.contains(&r#"authors = ["Kevin J. Rice"]"#),
+        "authors differ"
+    );
     assert!(
         lines.contains(&r#"maintainers = ["Kevin J. Rice <info@ricemath.com>"]"#),
         "maintainers differ"
