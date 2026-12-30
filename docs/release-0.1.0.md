@@ -41,7 +41,7 @@ The workflow `gate` (`ci.yml`) has the tag pattern `**`, so every tag starts it 
 - C archives: the GitHub release has the archive of each system; unpack one and build `capi/tests/smoke.c` against it.
 - PyPI: in a new virtual environment, `pip install pyrmathcircuits==0.1.0`, then `python -c "import pyrmathcircuits"`.
 - npm: in an empty folder, `npm install @ricemath/circuits@0.1.0` and import it in Node.
-- Go: in an empty module, `go get github.com/ricemath/ricemath-circuits/go@v0.1.0` and build a program that calls one function.
+- Go: in an empty module, `go get ricemath.com/circuits@v0.1.0` and build a program that calls one function.
 
 After all checks pass, remove the "after the first release" qualifiers from the README files.
 

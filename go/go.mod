@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-circuits/go
+module ricemath.com/circuits
 
 go 1.24

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	circuits "github.com/ricemath/ricemath-circuits/go"
+	circuits "ricemath.com/circuits"
 )
 
 // Example runs the same code as the example on README.md.

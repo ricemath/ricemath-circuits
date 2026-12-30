@@ -1,4 +1,3 @@
-// Package circuits ports the ricemath-circuits Rust crate: everyday electronics formulas.
 package circuits
 
 import (

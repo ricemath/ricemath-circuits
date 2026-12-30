@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	c "github.com/ricemath/ricemath-circuits/go"
+	c "ricemath.com/circuits"
 )
 
 // valueTol is the relative tolerance of the Rust tests for a value (tests/networks.rs).
