@@ -43,7 +43,7 @@ fn versions() -> Vec<(String, Option<String>)> {
     }
     out.push(("csharp/src/RiceMath.Circuits.csproj".into(), {
         let t = read("csharp/src/RiceMath.Circuits.csproj");
-        after(&t, "<Version>", '>').and_then(|s| s.split('<').next().map(str::to_string))
+        after(&t, "<Version>", ' ').and_then(|s| s.split('<').next().map(str::to_string))
     }));
     out.push(("CITATION.cff".into(), after(&read("CITATION.cff"), "version:", '"').or_else(|| after(&read("CITATION.cff"), "version:", ' '))));
     // Cargo.lock: each package of this repository.
