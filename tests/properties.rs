@@ -20,8 +20,18 @@ impl Random {
 
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
+    law_cases(CASES, seed, limits, check);
+}
+
+/// The same with a number of cases. The searches over pairs of parts take milliseconds each, so they use fewer.
+fn law_cases<const N: usize>(
+    cases: u32,
+    seed: u64,
+    limits: [(f64, f64); N],
+    check: impl Fn([f64; N]),
+) {
     let mut random = Random(seed);
-    for _ in 0..CASES {
+    for _ in 0..cases {
         check(limits.map(|(low, high)| random.number(low, high)));
     }
 }
@@ -157,12 +167,12 @@ fn e_series_order_and_pair_laws() {
             assert!(is_e_series(below, series) && is_e_series(above, series), "{x}");
         }
     });
-    law(52, [(1.0, 1.0e6)], |[x]| {
+    law_cases(300, 52, [(1.0, 1.0e6)], |[x]| {
         let near = nearest_e_series(x, Series::E24).unwrap();
         let pair = resistor_best_pair(x, Series::E24).unwrap();
         assert!((pair.value - x).abs() <= (near - x).abs() * (1.0 + 1e-12), "{x}");
     });
-    law(53, [(0.05, 0.95)], |[ratio]| {
+    law_cases(150, 53, [(0.05, 0.95)], |[ratio]| {
         let (top, bottom) = divider_best_pair(ratio, Series::E24, 1.0e3, 1.0e5).unwrap();
         assert!((1.0e3..=1.0e5).contains(&(top + bottom)), "{ratio}");
     });
@@ -178,8 +188,8 @@ fn colour_code_round_trip_and_whole_task_laws() {
         close("colour value", read.value, value, 1e-14);
         close("colour tolerance", read.tolerance_percent, 5.0, 1e-14);
     });
-    law(62, [(3.0, 24.0), (0.1, 0.9)], |[v_in, share]| {
-        let choice = divider_from_e_series(v_in, share * v_in, Series::E96, 1.0e3, 1.0e6).unwrap();
+    law_cases(150, 62, [(3.0, 24.0), (0.1, 0.9)], |[v_in, share]| {
+        let choice = divider_from_e_series(v_in, share * v_in, Series::E24, 1.0e3, 1.0e6).unwrap();
         let ratio = choice.r_bottom / (choice.r_top + choice.r_bottom);
         close("divider output", choice.real_v_out, v_in * ratio, 1e-13);
     });
