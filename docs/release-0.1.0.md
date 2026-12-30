@@ -2,6 +2,8 @@
 
 A person publishes the first release. No workflow publishes without a pushed tag, and nobody runs these commands for you.
 
+The `publish = false` line in the root `Cargo.toml` is the guard of the development branch; only the release copy on `main` removes it, and nothing else removes it.
+
 ## Blocker: a dependency that has only a path
 
 The crate `ricemath-circuits` depends on `ricemath-core` 0.1.3. The root `Cargo.toml` takes it from `vendor/generated/num-core` through `[patch.crates-io]`. crates.io has `ricemath-core` up to 0.1.2 only. So `cargo package --offline --locked -p ricemath-circuits` stops with "failed to select a version for the requirement `ricemath-core = ^0.1.3`", and `cargo publish` fails in the same way. Publish `ricemath-core` 0.1.3 first, then remove the `[patch.crates-io]` entry. Do not tag `v0.1.0` before that.
