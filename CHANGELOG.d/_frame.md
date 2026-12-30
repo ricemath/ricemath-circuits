@@ -50,3 +50,4 @@ First release.
 - Java package `com.ricemath.circuits` in `java/`: Foreign Function and Memory API calls to the C library, one method for each C function, records for structure results, `CircuitsException` with kind, argument and reason, and tests run by the gate.
 - COBOL binding in `cobol/`: copybooks for the status codes and records of the C header, GnuCOBOL tests that replay `tests/data` and call arrays, texts, records and rejected input, and a user page. The functions that take a struct by value cannot be called from COBOL; the page names them.
 - Fortran module `ricemath_circuits` in `fortran/` (fpm, `iso_c_binding`): an interface for each C function, plain routines with a status, tests that replay `tests/data`, and a gate step.
+- Review gate: with SKYBUILD_REVIEW_BASE set, tools/gate.sh leaves out the steps of languages that the change does not touch (tools/gate_scope.py).

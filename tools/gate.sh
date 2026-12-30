@@ -1,15 +1,28 @@
 #!/bin/sh
 # All checks are offline. Run from any directory.
 set -eu
+step() { printf '\n== %s\n' "$1"; }
 for tool in gprbuild gnatmake; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate: required tool is not installed: $tool" >&2; exit 1; }
 done
 cd "$(dirname "$0")/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE sh -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export RICEMATH_REPO_TESTS=1
 PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/perl5/bin:$PATH"
 export PATH
+step "Made files: checks of sources, notices, generators and pages"
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/check_core_snapshot.py
@@ -23,7 +36,9 @@ python3 -I tools/bibliography.py --check
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check
-echo "== Go package: gofmt, go vet, golangci-lint, go test -race"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+step "Go: gofmt, go vet, golangci-lint, go test -race"
 for tool in go gofmt golangci-lint; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate stopped: the tool $tool is not installed" >&2; exit 1; }
 done
@@ -33,10 +48,11 @@ if [ -n "$UNFORMATTED" ]; then
     exit 1
 fi
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
+step "Made files: WebAssembly, Excel and Fortran generators"
 python3 -I tools/gen_wasm.py --check
 python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_fortran.py --check
-echo "== crates.io package: file list and size"
+step "crate package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
 import os
@@ -79,7 +95,7 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
-echo "== crates.io package: unpack it in a new folder and run its tests with no python3, node or git"
+step "crate package: unpack it in a new folder and run its tests with no python3, node or git"
 python3 -I - <<'EOF'
 """Tests the package as a user gets it: cargo test in the unpacked .crate with a thin PATH."""
 import glob
@@ -138,20 +154,22 @@ try:
 finally:
     shutil.rmtree(work, ignore_errors=True)
 EOF
-echo "== lint standard v1: tables, exceptions, ruff"
+step "lint standard v1: tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 command -v ruff >/dev/null 2>&1 || { echo "gate: ruff is not installed; the lint step needs it" >&2; exit 1; }
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo fmt --all --check
+step "cargo clippy: all targets, warnings are errors"
 nice -n 10 cargo clippy --workspace --offline --locked -j 2 --all-targets -- -D warnings
+step "cargo test: workspace"
 nice -n 10 cargo test --workspace --offline --locked -j 2
-echo "== microcontroller: the library builds without the standard library"
+step "no_std: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
     exit 1
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits --target thumbv7em-none-eabihf
-echo "== ARM64: the tests of the library under the emulator"
+step "ARM64: the tests of the library under the emulator"
 if [ "${RICEMATH_ARM64:-}" = 1 ]; then
     for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
         command -v "$tool" >/dev/null 2>&1 || { echo "gate: missing tool: $tool" >&2; exit 1; }
@@ -166,13 +184,14 @@ if [ "${RICEMATH_ARM64:-}" = 1 ]; then
 else
     echo "ARM64 tests: not run here, they run in the release gate"
 fi
+step "cargo doc: no warnings"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --workspace --offline --locked -j 2 --no-deps
-echo "== Ada: build with all warnings as errors, then the replay program, coverage and page tests"
+step "Ada: build with all warnings as errors, then the replay program, coverage and page tests"
 (cd ada && nice -n 10 gprbuild -q -P ricemath_circuits.gpr)
 (cd ada/tests && nice -n 10 gprbuild -q -P circuits_checks.gpr)
 ada/tests/obj/circuits_checks
 nice -n 10 cargo test --offline --locked -j 2 --test ada_port_replay --test ada_port_page
-echo "== C interface: smoke test and the example of docs/c-api.md"
+step "C library: smoke test and the example of docs/c-api.md"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits-capi --test soname
 CAPI_TMP=$(mktemp -d)
@@ -195,15 +214,15 @@ EOF
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -o "$CAPI_TMP/example" "$CAPI_TMP/example.c" "$CAPI_LIB" -lm -lpthread -ldl
 "$CAPI_TMP/example" > "$CAPI_TMP/actual.txt"
 diff "$CAPI_TMP/expected.txt" "$CAPI_TMP/actual.txt"
-echo "== MATLAB and Octave package: generate, build the MEX gateway, run the tests under Octave"
+step "MATLAB: generate, build the MEX gateway, run the tests under Octave"
 sh tools/build_matlab.sh "$CAPI_LIB"
-echo "== Excel add-in: build for x86_64-pc-windows-gnu and check the exports"
+step "XLL: build the Excel add-in for x86_64-pc-windows-gnu and check the exports"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-xll --target x86_64-pc-windows-gnu
 XLL_DLL=target/x86_64-pc-windows-gnu/debug/ricemath_circuits_xll.dll
 for symbol in xlAutoOpen xlAutoClose xlAutoFree12 xll_led_resistor xll_last_error; do
     grep -aq "$symbol" "$XLL_DLL" || { echo "Excel add-in: export $symbol missing"; exit 1; }
 done
-echo "== WebAssembly package: node and the wasm target must be installed; bits of the native calls"
+step "WebAssembly: node and the wasm target must be installed; bits of the native calls"
 command -v node >/dev/null 2>&1 || { echo "gate: missing tool: node" >&2; exit 1; }
 rustup target list --installed | grep -qx wasm32-unknown-unknown || { echo "gate: missing Rust target: wasm32-unknown-unknown" >&2; exit 1; }
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-circuits --test wasm_bits
@@ -211,7 +230,7 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-wasm --targe
 cp target/wasm32-unknown-unknown/release/ricemath_circuits_wasm.wasm wasm/js/ricemath_circuits.wasm
 tsc -p wasm/js
 node wasm/js/test/replay.mjs
-echo "== Excel add-in: strict TypeScript, eslint, fixtures under Node"
+step "Excel: strict TypeScript, eslint, fixtures under Node"
 tsc -p excel
 ESLINT=""
 if command -v eslint >/dev/null 2>&1; then
@@ -229,7 +248,7 @@ if [ -z "$ESLINT" ]; then
 fi
 (cd excel && $ESLINT test/replay.mjs)
 node excel/test/replay.mjs
-echo "== COBOL binding: copybooks, fixture replay, API tests"
+step "COBOL: copybooks, fixture replay, API tests"
 if ! command -v cobc >/dev/null 2>&1; then
     echo "cobc (GnuCOBOL 3 or later) is required and is not installed" >&2
     exit 1
@@ -248,14 +267,14 @@ for COBOL_TEST in REPLAY API; do
     cobc -x -free -fstatic-call -I cobol/copy -o "$CAPI_TMP/cobol_$COBOL_TEST" "cobol/tests/$COBOL_TEST.cob" "$CAPI_LIB" -lm -lpthread -ldl
     "$CAPI_TMP/cobol_$COBOL_TEST"
 done
-echo "== Python package: generated files, ruff, mypy, tests"
+step "Python: generated files, ruff, mypy, tests"
 python3 -I tools/gen_python.py --check
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-circuits-capi
 if command -v ruff >/dev/null 2>&1; then ruff check python; fi
 command -v mypy >/dev/null 2>&1 || { echo "gate: mypy is not installed; install it and run again" >&2; exit 1; }
 mypy --strict python/pyrmathcircuits
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" python3 -I -m unittest discover -s python/tests
-echo "== Java binding: generated files, javac, tests, javadoc"
+step "Java: generated files, javac, tests, javadoc"
 python3 -I java/gen/gen_java.py --check
 for tool in javac java javadoc; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is not installed (a JDK of version 22 or newer is required); install it and run again" >&2; exit 1; }
@@ -270,7 +289,7 @@ done
 env -u RICEMATH_CIRCUITS_LIB java --enable-native-access=ALL-UNNAMED -cp "$JAVA_CLASSES" com.ricemath.circuits.LoaderTest
 javadoc -quiet -Xdoclint:all --release 22 -d "$CAPI_TMP/java-doc" $(find java/src/main -name '*.java') > "$CAPI_TMP/javadoc.txt" 2>&1 || { cat "$CAPI_TMP/javadoc.txt"; exit 1; }
 if grep -qi "warning" "$CAPI_TMP/javadoc.txt"; then cat "$CAPI_TMP/javadoc.txt"; echo "javadoc: warnings found" >&2; exit 1; fi
-echo "== R package: generated files, install, testthat"
+step "R: generated files, install, testthat"
 python3 -I tools/gen_r.py --check
 for tool in R Rscript; do
   command -v "$tool" >/dev/null 2>&1 || { echo "R package: $tool not found (looked in \$HOME/.local/rlang/bin and PATH)"; exit 1; }
@@ -280,7 +299,7 @@ R_LIB_TMP=$(mktemp -d)
 trap 'rm -rf "$CAPI_TMP" "$R_LIB_TMP" r/src/*.o r/src/*.so' EXIT
 R CMD INSTALL --no-docs --library="$R_LIB_TMP" r
 R_LIBS="$R_LIB_TMP" Rscript -e 'library(testthat); library(ricemathcircuits); res <- as.data.frame(test_dir("r/tests/testthat", package = "ricemathcircuits", load_package = "installed", reporter = "summary", stop_on_failure = FALSE)); if (any(res$failed > 0 | res$error)) quit(status = 1)'
-echo "== C# package: generated files, build, format, tests"
+step "C#: generated files, build, format, tests"
 python3 -I tools/gen_csharp.py --check
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "dotnet is not installed: the C# steps of the gate cannot run. Install the .NET SDK 10; this gate does not skip them." >&2
@@ -292,7 +311,7 @@ dotnet build csharp/tests/RiceMath.Circuits.Tests.csproj --no-restore -nologo
 dotnet format csharp/src/RiceMath.Circuits.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/RiceMath.Circuits.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" dotnet run --no-build --project csharp/tests/RiceMath.Circuits.Tests.csproj
-echo "== Fortran binding: gfortran, fpm, fixtures"
+step "Fortran: gfortran, fpm, fixtures"
 for tool in gfortran fpm; do
   command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required (PATH or HOME/.local/rlang/bin)" >&2; exit 1; }
 done
@@ -300,7 +319,7 @@ FORTRAN_LIB="$CAPI_TMP/fortran-lib"
 mkdir -p "$FORTRAN_LIB"
 cp "$CAPI_LIB" "$FORTRAN_LIB/"
 (cd fortran && nice -n 10 fpm test --link-flag "-L$FORTRAN_LIB")
-echo "== Perl package: generated files, perl -c, perlcritic, podchecker, prove"
+step "Perl: generated files, perl -c, perlcritic, podchecker, prove"
 python3 -I tools/gen_perl.py --check
 for tool in perl perlcritic podchecker prove; do
   command -v "$tool" >/dev/null 2>&1 || { echo "gate: $tool is required for the Perl package and is not installed (PATH or HOME/perl5/bin)" >&2; exit 1; }
@@ -317,14 +336,15 @@ perlcritic --profile perl/.perlcriticrc perl/lib
 perlcritic --profile perl/.perlcriticrc --exclude RequireExplicitPackage --exclude RequireEndWithOne perl/t
 podchecker $(find perl/lib -name '*.pm') 2>&1 | grep -v "does not contain any pod commands" | grep -v "pod syntax OK" && { echo "podchecker found a problem" >&2; exit 1; }
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -I perl/lib perl/t
+step "Made files: validation report"
 nice -n 10 python3 -I tools/validation_report.py --check
-echo "== Kotlin package tests =="
+step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
-echo "== PHP package tests =="
+step "PHP: package tests"
 if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
-echo "== Swift package tests =="
+step "Swift: package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
-echo "== Visual Basic package tests =="
+step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
