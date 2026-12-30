@@ -6,9 +6,13 @@ Everyday electronics formulas for Python: standard resistor values (E3 to E192),
 
 ## Install
 
+After the first release, install the package from PyPI:
+
 ```sh
 pip install pyrmathcircuits
 ```
+
+Until then, build it from the repository.
 
 A wheel holds the C library (`libricemath_circuits_capi`) next to the Python files. To use another build of the library, set the environment variable `RICEMATH_CIRCUITS_LIB` to its path.
 

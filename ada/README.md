@@ -11,7 +11,7 @@ All reals are `Long_Float`. The library needs no other package and does not allo
 
 ## Install
 
-Copy the `ada/` folder into your project, or add it with Alire (`alr with ricemath_circuits`).
+Copy the `ada/` folder into your project, or, after the first release, add it with Alire (`alr with ricemath_circuits`).
 To build it by hand, run `gprbuild -P ricemath_circuits.gpr` in this folder.
 In your own project file, write `with "ricemath_circuits.gpr";`.
 

@@ -283,7 +283,7 @@ None. Every function of the C header has a Java method. No function takes a call
 
 ## Release notes
 
-- Unreleased: first version. One method for each function of the C library, records for the structure results, `CircuitsException` with kind, argument and reason, and a loader for the C library.
+- 0.1.0: first version. One method for each function of the C library, records for the structure results, `CircuitsException` with kind, argument and reason, and a loader for the C library.
 
 More: https://github.com/ricemath/ricemath-circuits/tree/main/java
 

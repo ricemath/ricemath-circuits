@@ -8,6 +8,8 @@ Each function returns a value and an error. An error names the argument and the 
 
 ## Install
 
+After the first release, get the module with:
+
 ```
 go get github.com/ricemath/ricemath-circuits/go
 ```

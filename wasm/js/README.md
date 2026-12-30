@@ -6,6 +6,8 @@ Everyday electronics formulas for web pages and Node: standard resistor values (
 
 ## Install
 
+After the first release, install the package from npm:
+
 ```sh
 npm install @ricemath/circuits
 ```

@@ -30,7 +30,7 @@ The crate is `no_std`, uses `f64` only and does not allocate memory.
 cargo add ricemath-circuits
 ```
 
-There is no release yet, so this command does not find the crate. Use the repository until the first release.
+This command works after the first release. Until then, use the repository.
 
 ## Quick start
 
