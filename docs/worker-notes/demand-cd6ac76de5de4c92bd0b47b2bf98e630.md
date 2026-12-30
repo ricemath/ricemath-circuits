@@ -2,3 +2,4 @@ Plan: pin libm =0.2.16; write tests/plain_api.rs, edge_inputs.rs, properties.rs,
 edge_inputs written, passes with no faults; libm pinned. next plain_api, properties, api_names
 - 2026-12-30T20:43:12Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-cd6ac76de5de4c92bd0b47b2bf98e630.md, tests/data/plain_api.tsv, tests/edge_inputs.rs, tests/plain_api.rs, tests/properties.rs.
 - 2026-12-30T20:44:13Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-cd6ac76de5de4c92bd0b47b2bf98e630.md, tests/data/plain_api.tsv, tests/edge_inputs.rs, tests/plain_api.rs, tests/properties.rs.
+properties pass; next api_names + gaps tsv + changelog + gate run
