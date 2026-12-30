@@ -67,7 +67,7 @@ fn rustflags_never_use_native_and_turn_fma_off() {
         let want = format!("rustflags: \"-C target-cpu={level} -C target-feature=-fma\"");
         assert!(e.contains(&want), "missing {want}");
     }
-    assert!(list.iter().filter(|e| e.contains("rustflags")).count() == 4);
+    assert_eq!(list.iter().filter(|e| e.contains("rustflags")).count(), 4);
 }
 
 #[test]
