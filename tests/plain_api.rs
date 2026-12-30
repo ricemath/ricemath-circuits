@@ -157,7 +157,12 @@ fn wire_series_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    let all = [network_calls(), reactance_calls(), led_timer_calls(), wire_series_calls()];
+    let all = [
+        network_calls(),
+        reactance_calls(),
+        led_timer_calls(),
+        wire_series_calls(),
+    ];
     for (call, result) in all.concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");

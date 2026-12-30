@@ -177,9 +177,12 @@ fn wire_series_and_whole_task_functions() {
             => wire_voltage_drop(a, b, c, d, e, WireCircuit::TwoWire);
     }
     // Three phase form of the same function.
-    sweep_with("wire_voltage_drop", [2.5, 12.5, 1.5, 1.68e-8, 400.5], false, |[a, b, c, d, e]| {
-        wire_voltage_drop(a, b, c, d, e, WireCircuit::ThreePhase)
-    });
+    sweep_with(
+        "wire_voltage_drop",
+        [2.5, 12.5, 1.5, 1.68e-8, 400.5],
+        false,
+        |[a, b, c, d, e]| wire_voltage_drop(a, b, c, d, e, WireCircuit::ThreePhase),
+    );
 }
 
 #[test]
@@ -191,9 +194,13 @@ fn whole_number_arguments() {
         run(&name, &[], false, || awg_area_mm2(gauge));
     }
     for bits in [0, 1, 24, 25, u32::MAX] {
-        run("adc_code", &[bits.into()], false, || adc_code(0.5, 1.0, bits));
+        run("adc_code", &[bits.into()], false, || {
+            adc_code(0.5, 1.0, bits)
+        });
         for code in [0, 1, u32::MAX] {
-            run("adc_voltage", &[code.into()], false, || adc_voltage(code, 1.0, bits));
+            run("adc_voltage", &[code.into()], false, || {
+                adc_voltage(code, 1.0, bits)
+            });
         }
     }
     for bands in [0, 1, 3, 4, 5, 6, usize::MAX] {
@@ -221,15 +228,29 @@ fn whole_number_arguments() {
             run("parallel_exact", &[], false, || parallel_exact(&[a, b]));
         }
     }
-    for series in [Series::E3, Series::E6, Series::E12, Series::E24, Series::E48, Series::E96, Series::E192] {
+    for series in [
+        Series::E3,
+        Series::E6,
+        Series::E12,
+        Series::E24,
+        Series::E48,
+        Series::E96,
+        Series::E192,
+    ] {
         assert!(!e_series_values(series).is_empty(), "e_series_values");
-        run("series_tolerance_percent", &[], false, || series_tolerance_percent(series));
+        run("series_tolerance_percent", &[], false, || {
+            series_tolerance_percent(series)
+        });
         for x in SPECIAL {
             let _ = is_e_series(x, series);
-            run("nearest_e_series", &[x], false, || nearest_e_series(x, series));
+            run("nearest_e_series", &[x], false, || {
+                nearest_e_series(x, series)
+            });
             run("e_series_below", &[x], false, || e_series_below(x, series));
             run("e_series_above", &[x], false, || e_series_above(x, series));
-            run("resistor_best_pair", &[x], false, || resistor_best_pair(x, series));
+            run("resistor_best_pair", &[x], false, || {
+                resistor_best_pair(x, series)
+            });
         }
     }
 }
@@ -248,10 +269,16 @@ fn empty_and_wrong_length_lists() {
         run("series", &[], false, || series(&ones));
         run("parallel", &[], false, || parallel(&ones));
         run("capacitors_series", &[], false, || capacitors_series(&ones));
-        run("capacitors_parallel", &[], false, || capacitors_parallel(&ones));
-        run("parallel_exact", &[], false, || parallel_exact(&vec![3_u64; n]));
+        run("capacitors_parallel", &[], false, || {
+            capacitors_parallel(&ones)
+        });
+        run("parallel_exact", &[], false, || {
+            parallel_exact(&vec![3_u64; n])
+        });
         let bands = vec![Color::Brown; n];
-        run("resistor_from_colors", &[], false, || resistor_from_colors(&bands));
+        run("resistor_from_colors", &[], false, || {
+            resistor_from_colors(&bands)
+        });
         for bands in [0, 3, 4, 5] {
             let mut out = vec![Color::Black; n];
             run("resistor_color_code", &[], false, || {
@@ -259,8 +286,24 @@ fn empty_and_wrong_length_lists() {
             });
         }
     }
-    for text in ["", " ", "\u{0}", "R", "k", "999999999999999999999R", "1e999", "NaN", "-5R", "ÿ", "4k7k7"] {
-        run("resistor_from_mark", &[], false, || resistor_from_mark(text));
-        run("capacitor_from_mark", &[], false, || capacitor_from_mark(text));
+    for text in [
+        "",
+        " ",
+        "\u{0}",
+        "R",
+        "k",
+        "999999999999999999999R",
+        "1e999",
+        "NaN",
+        "-5R",
+        "ÿ",
+        "4k7k7",
+    ] {
+        run("resistor_from_mark", &[], false, || {
+            resistor_from_mark(text)
+        });
+        run("capacitor_from_mark", &[], false, || {
+            capacitor_from_mark(text)
+        });
     }
 }
