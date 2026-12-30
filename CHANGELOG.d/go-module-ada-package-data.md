@@ -1,0 +1,2 @@
+- The Go module is `ricemath.com/circuits`; the package comment moved to `go/doc.go`.
+- The Ada manifest names the maintainer as `Kevin J. Rice <info@ricemath.com>`.
