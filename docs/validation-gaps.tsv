@@ -1,0 +1,41 @@
+# function	reason (the plain functions that docs/validation-report.json does not list)
+adc_code	gives a whole number: checked in tests/led_timer.rs
+adc_voltage	exact ratio of whole numbers: checked in tests/led_timer.rs
+awg_area_mm2	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+awg_diameter_mm	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+awg_from_diameter_mm	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+capacitor_from_mark	gives a value from a text mark: compared in tests/color_wire.rs
+capacitors_parallel	sum of parts: compared in tests/networks.rs
+capacitors_series	sum of parts: compared in tests/networks.rs
+current_divider	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+delta_to_wye	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+divider_best_pair	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+divider_from_e_series	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+e_series_values	gives a fixed table of whole numbers: compared in tests/e_series.rs
+identity	returns its input unchanged: pinned bit for bit in tests/plain_api.rs
+is_e_series	gives a boolean: compared in tests/e_series.rs
+led_resistor_from_e_series	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+ohms_law_current	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+ohms_law_resistance	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+ohms_law_voltage	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+parallel	sum of parts: compared in tests/networks.rs
+power_from_current	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+power_from_voltage	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+rc_pair_for_cutoff	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+resistor_best_pair	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+resistor_color_code	gives colour bands: compared in tests/color_wire.rs
+resistor_from_colors	gives a colour code result: compared in tests/color_wire.rs
+resistor_from_mark	gives a value from a text mark: compared in tests/color_wire.rs
+series	sum of parts: compared in tests/networks.rs
+series_tolerance_percent	gives a table value or an error: compared in tests/e_series.rs
+timer_555_parts	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+tolerance	gives a measured number, not a float: pinned in tests/plain_api.rs
+voltage_divider	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+voltage_divider_loaded	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+wheatstone_unknown	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+wheatstone_voltage	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+wire_resistance	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+wire_voltage_drop	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+wye_to_delta	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+digit	gives a digit or none from a colour: pinned bit for bit in tests/plain_api.rs
+from_digit	gives a colour or none from a digit: pinned bit for bit in tests/plain_api.rs
