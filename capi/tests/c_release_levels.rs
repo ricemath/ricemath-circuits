@@ -5,7 +5,7 @@ use std::fs;
 fn workflow() -> String {
     fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/.github/workflows/c-release.yml"
+        "/../.github/workflows/c-release.yml"
     ))
     .unwrap_or_default()
 }
