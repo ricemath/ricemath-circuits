@@ -37,3 +37,5 @@ wheatstone_voltage	gives a structure, a pair or a list, not one number: compared
 wire_resistance	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
 wire_voltage_drop	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
 wye_to_delta	gives a structure, a pair or a list, not one number: compared in tests/networks.rs or tests/whole_task.rs
+digit	gives a digit or none from a colour: pinned bit for bit in tests/plain_api.rs
+from_digit	gives a colour or none from a digit: pinned bit for bit in tests/plain_api.rs

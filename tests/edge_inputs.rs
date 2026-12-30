@@ -256,6 +256,15 @@ fn whole_number_arguments() {
 }
 
 #[test]
+fn colour_digit_methods() {
+    for digit in [0, 9, 10, 255, u8::MAX - 1] {
+        // `Color::from_digit` gives a colour or `None`, and `Color::digit` gives the digit back.
+        let back = Color::from_digit(digit).and_then(Color::digit);
+        assert!(back.is_none() || back == Some(digit), "from_digit({digit})");
+    }
+}
+
+#[test]
 fn identity_keeps_nan_and_signed_zero() {
     // `identity` returns its input unchanged, NaN included (its documentation says so).
     sweep_with("identity", [1.0], true, |[a]| Ok::<_, ()>(identity(a)));

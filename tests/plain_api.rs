@@ -142,6 +142,10 @@ fn wire_series_calls() -> Vec<(&'static str, String)> {
         wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 12.7, WireCircuit::TwoWire);
         wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 400.3, WireCircuit::ThreePhase);
         identity(0.1);
+        Color::Violet.digit();
+        Color::Gold.digit();
+        Color::from_digit(7);
+        Color::from_digit(10);
         identity(-0.0);
         resistor_from_mark("4K7");
         resistor_from_mark("R47");

@@ -82,6 +82,10 @@ divider_from_e_series(5.123, 3.31, Series::E24, 1000.5, 100_000.5)	Ok(DividerCho
 wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 12.7, WireCircuit::TwoWire)	Ok(WireVoltageDrop { resistance_ohm: 0.14224, drop_v: 0.7680960000000001, drop_percent: 6.048000000000002, load_voltage_v: 11.931904, loss_w: 2.0738592000000002 })
 wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 400.3, WireCircuit::ThreePhase)	Ok(WireVoltageDrop { resistance_ohm: 0.14224, drop_v: 0.6651906485452123, drop_percent: 0.16617303236203154, load_voltage_v: 399.6348093514548, loss_w: 3.110788800000001 })
 identity(0.1)	0.1
+Color::Violet.digit()	Some(7)
+Color::Gold.digit()	None
+Color::from_digit(7)	Some(Violet)
+Color::from_digit(10)	None
 identity(-0.0)	-0.0
 resistor_from_mark("4K7")	Ok(4700.0)
 resistor_from_mark("R47")	Ok(0.47)
