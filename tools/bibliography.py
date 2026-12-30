@@ -16,8 +16,6 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 PLAIN = {"direct": "read directly", "via": "known only through another work", "none": "not read"}
 BEGIN, END = "/// <!-- bib:begin -->", "/// <!-- bib:end -->"
-README_BEGIN, README_END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
-PAGE_BEGIN, PAGE_END = "<!-- sources:start -->", "<!-- sources:end -->"
 
 
 def scan_file(text):
@@ -296,11 +294,6 @@ def expected(root, works, entries, gaps, names, cache):
                  + (f" {w['url']}" if w.get("url") else ""), "",
                  f"- Read state: {PLAIN[state]}.", f"- Checked: {w['checked']}.",
                  "- Used by: " + (", ".join(f"`{n}`" for n in sorted(set(used.get(k, [])))) or "no function") + ".", ""]
-    out["docs/pages/bibliography.md"] = "\n".join(page)
-    total = len(names)
-    ok = sum(1 for n in names if done(n))
-    out["README"] = (f"Sources: {ok} of {total} public functions have a complete source or derivation; the others are listed in "
-                     "[docs/missing-citations.txt](docs/missing-citations.txt). See the [bibliography](docs/pages/bibliography.md).")
     lines = []
     for n in sorted(entries):
         e = entries[n]
@@ -311,49 +304,36 @@ def expected(root, works, entries, gaps, names, cache):
                              for r in e.get("refs", [])) or "no work"
             m = e.get("method", "").replace("docs/", "../", 1)
             lines.append(f"- `{n}` ({e['kind']}): {refs}; [method]({m})" + ("" if done(n) else "; not complete") + ".")
-    out["PAGE"] = "## Sources\n\n" + "\n".join(lines)
+    out["docs/pages/bibliography.md"] = "\n".join(page) + "\n## Sources\n\n" + "\n".join(lines)
     return out
 
 
-def replace_marked(text, begin, end, new):
-    if begin not in text or end not in text:
-        return None
-    a, b = text.index(begin), text.index(end)
-    return text[:a] + begin + "\n" + new + "\n" + text[b:]
-
-
 def files(root, works, entries, gaps, names, cache):
-    """Returns {path: new text} for each generated file."""
-    exp = expected(root, works, entries, gaps, names, cache)
+    """Returns {path: new text} for each doc comment that is not up to date."""
     done = lambda n: complete(root, n, entries, cache)
-    result = {"docs/bibliography/works.bib": exp["docs/bibliography/works.bib"],
-              "docs/pages/bibliography.md": exp["docs/pages/bibliography.md"]}
+    result = {}
     for path in sorted((root / "src").glob("**/*.rs")):
         old = path.read_text(encoding="utf-8")
         new = render_file(old, entries, works, done)
         if new != old:
             result[str(path.relative_to(root))] = new
-    for rel, key, b, e in (("README.md", "README", README_BEGIN, README_END), ("docs/pages/functions.md", "PAGE", PAGE_BEGIN, PAGE_END)):
-        p = root / rel
-        if p.exists():
-            old = p.read_text(encoding="utf-8")
-            new = replace_marked(old, b, e, exp[key])
-            if new is None:
-                new = old.rstrip("\n") + f"\n\n{b}\n{exp[key]}\n{e}\n" if rel.endswith("functions.md") else old
-            if new != old:
-                result[rel] = new
     return result
+
+
+def write_made(root, works, entries, gaps, names, cache):
+    """Write the two files that are not in git."""
+    for rel, text in expected(root, works, entries, gaps, names, cache).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
 
 
 def check_files(root, works, entries, gaps, names, cache):
     errs = []
+    write_made(root, works, entries, gaps, names, cache)
     for rel, new in files(root, works, entries, gaps, names, cache).items():
         p = root / rel
         if not p.exists() or p.read_text(encoding="utf-8") != new:
             errs.append(f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; run it")
-    readme = root / "README.md"
-    if readme.exists() and README_BEGIN not in readme.read_text(encoding="utf-8"):
-        errs.append(f"README.md: add the lines {README_BEGIN} and {README_END} where the sources line goes")
     return errs
 
 
@@ -371,6 +351,7 @@ def print_gaps(root):
 def write_all(root):
     works, entries, gaps, _ = load(root)
     names, cache = scan(root), {}
+    write_made(root, works, entries, gaps, names, cache)
     for rel, text in files(root, works, entries, gaps, names, cache).items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text, encoding="utf-8")

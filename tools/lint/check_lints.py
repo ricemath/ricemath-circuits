@@ -6,7 +6,8 @@ import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BASE = ROOT / "tools/lint/baseline.txt"
+BASE = ROOT / "tools/lint/baseline.d/_frame.txt"
+PARTS = ROOT / "tools/lint/baseline.d"
 SKIP = {"target", ".git", "node_modules", "vendor"}
 ALL = {"level": "deny", "priority": -1}
 RUST = """missing_docs missing_debug_implementations unreachable_pub trivial_casts
@@ -50,6 +51,20 @@ def tables() -> list[str]:
     return bad
 
 
+def merged_rows() -> list[str]:
+    """Return the baseline rows after all parts are merged, in order."""
+    rows = {}
+    for part in sorted(PARTS.glob("*.txt"), key=lambda q: (q.name != "_frame.txt", q.name)):
+        for line in part.read_text(encoding="utf-8").splitlines():
+            if line.strip() and line[0] != "#":
+                key = line.split()[0]
+                if key[0] == "-":
+                    rows.pop(key[1:], None)
+                else:
+                    rows[key] = line
+    return list(rows.values())
+
+
 def main() -> None:
     """Run each rule and print the faults."""
     bad = tables()
@@ -65,10 +80,8 @@ def main() -> None:
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
-    lines = [x for x in old.splitlines() if x and x[0] != "#"]
-    if sorted(lines) != sorted(text.splitlines()[1:]):
-        bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")
+    if sorted(merged_rows()) != sorted(text.splitlines()[1:]):
+        bad.append("tools/lint/baseline.d: does not agree with the expect attributes")
     if bad:
         sys.exit("\n".join(bad))
     print(f"lint standard v1: ok, {sum(counts.values())} exceptions")

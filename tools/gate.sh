@@ -23,6 +23,8 @@ export RICEMATH_REPO_TESTS=1
 PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/perl5/bin:$PATH"
 export PATH
 step "Made files: checks of sources, notices, generators and pages"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_spec_functions.py
@@ -344,4 +346,11 @@ step "Swift: package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

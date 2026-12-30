@@ -9,6 +9,15 @@ fn root() -> PathBuf {
 }
 
 fn read(path: &str) -> String {
+    if path == "CHANGELOG.md" {
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(root())
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{path}: parts.py --show failed");
+        return String::from_utf8(out.stdout).unwrap();
+    }
     fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 

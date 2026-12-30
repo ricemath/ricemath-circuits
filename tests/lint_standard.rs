@@ -31,12 +31,13 @@ fn an_allow_attribute_in_src_fails_and_names_the_file() {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("lint_standard");
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(tmp.join("tools/lint")).unwrap();
+    fs::create_dir_all(tmp.join("tools/lint/baseline.d")).unwrap();
     fs::create_dir_all(tmp.join("src")).unwrap();
     for name in ["tools/lint/check_lints.py", "Cargo.toml"] {
         fs::copy(root().join(name), tmp.join(name)).unwrap();
     }
     fs::write(
-        tmp.join("tools/lint/baseline.txt"),
+        tmp.join("tools/lint/baseline.d/_frame.txt"),
         "# Lint exceptions: path and count. A new exception adds its line.\n",
     )
     .unwrap();

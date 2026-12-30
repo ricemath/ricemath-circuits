@@ -176,10 +176,23 @@ fn direct_ref_without_locator_fails() {
 }
 
 #[test]
-fn changed_generated_file_fails() {
+fn changed_doc_comment_fails() {
     let Some(root) = sample("generated") else {
         return;
     };
+    put(&root, "src/lib.rs", LIB);
+    fails_with(&root, "lib.rs: differs");
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git() {
+    let Some(root) = sample("made") else {
+        return;
+    };
     put(&root, "docs/bibliography/works.bib", "hand edit\n");
-    fails_with(&root, "works.bib: differs");
+    let (ok, err) = run(&root, "--check");
+    assert!(ok, "{err}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("@book{book1990"), "{bib}");
+    let _ = fs::remove_dir_all(&root);
 }
