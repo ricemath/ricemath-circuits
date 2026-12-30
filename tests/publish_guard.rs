@@ -35,7 +35,9 @@ fn release_notes_hold_no_person_address_or_home_path() {
             if let Some(at) = word.find('@') {
                 let (local, domain) = (&word[..at], &word[at + 1..]);
                 let local_ok = !local.is_empty()
-                    && local.chars().all(|c| c.is_ascii_alphanumeric() || "._%+-".contains(c));
+                    && local
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "._%+-".contains(c));
                 let tld = domain.rsplit_once('.').map(|(_, tld)| tld).unwrap_or("");
                 let address = local_ok
                     && domain.contains('.')
