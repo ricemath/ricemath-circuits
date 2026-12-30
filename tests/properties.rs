@@ -286,7 +286,9 @@ fn e_series_order_and_pair_laws() {
             let above = e_series_above(x, series).unwrap();
             let near = nearest_e_series(x, series).unwrap();
             assert!(
-                below <= x && x <= above && (near == below || near == above),
+                below <= x
+                    && x <= above
+                    && (near.to_bits() == below.to_bits() || near.to_bits() == above.to_bits()),
                 "{x}"
             );
             assert!(
@@ -312,7 +314,14 @@ fn e_series_order_and_pair_laws() {
 #[test]
 fn colour_code_round_trip_and_whole_task_laws() {
     law(61, [(10.0, 99.0), (0.0, 6.0)], |[digits, power]| {
-        let value = digits.floor() * 10.0_f64.powi(power as i32);
+        // A power of ten by repeated products is exact up to 1e6.
+        let mut scale = 1.0;
+        let mut left = power;
+        while left >= 1.0 {
+            scale *= 10.0;
+            left -= 1.0;
+        }
+        let value = digits.floor() * scale;
         let mut bands = [Color::Black; 4];
         resistor_color_code(value, 5.0, 4, &mut bands).unwrap();
         let read = resistor_from_colors(&bands).unwrap();

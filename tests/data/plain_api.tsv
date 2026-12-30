@@ -76,9 +76,9 @@ e_series_values(Series::E6)	[100, 150, 220, 330, 470, 680]
 series_tolerance_percent(Series::E24)	Ok(5.0)
 series_tolerance_percent(Series::E3)	Err(NoValue { input: "series" })
 resistor_best_pair(4321.5, Series::E24)	Ok(ResistorPair { kind: Series, first: 22.0, second: 4300.0, value: 4322.0 })
-divider_best_pair(0.4321, Series::E24, 1000.5, 100000.5)	Ok((1200.0, 910.0))
+divider_best_pair(0.4321, Series::E24, 1000.5, 100_000.5)	Ok((1200.0, 910.0))
 led_resistor_from_e_series(5.123, 2.07, 0.0173, 2, Series::E24)	Ok(LedResistorChoice { exact_ohm: 56.820809248554944, resistor_ohm: 62.0, real_current_a: 0.015854838709677428, resistor_power_w: 0.015585306451612919, led_power_w: 0.06563903225806454, supply_power_w: 0.08122433870967746, efficiency: 0.8081202420456762 })
-divider_from_e_series(5.123, 3.31, Series::E24, 1000.5, 100000.5)	Ok(DividerChoice { r_top: 820.0, r_bottom: 1500.0, real_v_out: 3.3122844827586206, error_percent: 0.0690176060006209, current_a: 0.002208189655172414, power_top_w: 0.00399840327363258, power_bottom_w: 0.007314152329815696, source_resistance_ohm: 530.1724137931034 })
+divider_from_e_series(5.123, 3.31, Series::E24, 1000.5, 100_000.5)	Ok(DividerChoice { r_top: 820.0, r_bottom: 1500.0, real_v_out: 3.3122844827586206, error_percent: 0.0690176060006209, current_a: 0.002208189655172414, power_top_w: 0.00399840327363258, power_bottom_w: 0.007314152329815696, source_resistance_ohm: 530.1724137931034 })
 wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 12.7, WireCircuit::TwoWire)	Ok(WireVoltageDrop { resistance_ohm: 0.14224, drop_v: 0.7680960000000001, drop_percent: 6.048000000000002, load_voltage_v: 11.931904, loss_w: 2.0738592000000002 })
 wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 400.3, WireCircuit::ThreePhase)	Ok(WireVoltageDrop { resistance_ohm: 0.14224, drop_v: 0.6651906485452123, drop_percent: 0.16617303236203154, load_voltage_v: 399.6348093514548, loss_w: 3.110788800000001 })
 identity(0.1)	0.1

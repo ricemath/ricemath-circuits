@@ -136,9 +136,9 @@ fn wire_series_calls() -> Vec<(&'static str, String)> {
         series_tolerance_percent(Series::E24);
         series_tolerance_percent(Series::E3);
         resistor_best_pair(4321.5, Series::E24);
-        divider_best_pair(0.4321, Series::E24, 1000.5, 100000.5);
+        divider_best_pair(0.4321, Series::E24, 1000.5, 100_000.5);
         led_resistor_from_e_series(5.123, 2.07, 0.0173, 2, Series::E24);
-        divider_from_e_series(5.123, 3.31, Series::E24, 1000.5, 100000.5);
+        divider_from_e_series(5.123, 3.31, Series::E24, 1000.5, 100_000.5);
         wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 12.7, WireCircuit::TwoWire);
         wire_voltage_drop(2.7, 12.7, 1.5, 1.68e-8, 400.3, WireCircuit::ThreePhase);
         identity(0.1);

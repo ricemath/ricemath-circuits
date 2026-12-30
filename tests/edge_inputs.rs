@@ -167,11 +167,11 @@ fn wire_series_and_whole_task_functions() {
         e_series_below(a = 4321.5) => e_series_below(a, Series::E24);
         e_series_above(a = 4321.5) => e_series_above(a, Series::E24);
         resistor_best_pair(a = 4321.5) => resistor_best_pair(a, Series::E24);
-        divider_best_pair(a = 0.4321, b = 1000.5, c = 100000.5)
+        divider_best_pair(a = 0.4321, b = 1000.5, c = 100_000.5)
             => divider_best_pair(a, Series::E24, b, c);
         led_resistor_from_e_series(a = 5.5, b = 2.1, c = 0.0123)
             => led_resistor_from_e_series(a, b, c, 2, Series::E24);
-        divider_from_e_series(a = 5.5, b = 3.3, c = 1000.5, d = 100000.5)
+        divider_from_e_series(a = 5.5, b = 3.3, c = 1000.5, d = 100_000.5)
             => divider_from_e_series(a, b, Series::E24, c, d);
         wire_voltage_drop(a = 2.5, b = 12.5, c = 1.5, d = 1.68e-8, e = 12.5)
             => wire_voltage_drop(a, b, c, d, e, WireCircuit::TwoWire);
