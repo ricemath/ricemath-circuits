@@ -37,7 +37,7 @@ A new public function comes with its entry in docs/bibliography/functions.toml a
 
 ## Lint
 
-The crate has lint standard v1: the tables are in the root `Cargo.toml` (`[workspace.lints.*]`), the thresholds are in `tools/lint/clippy.toml`, and `tools/lint/check_lints.py` checks them. New code in `src/` has no `[i]` index, no unwrap, no panic and no `#[allow]`. An exception is an `expect` with a reason, and its line in `tools/lint/baseline.txt` (`python3 -I tools/lint/check_lints.py --write` writes it). A new Python file has no ruff finding (`tools/lint/ruff.toml`; old findings are in `tools/lint/ruff-baseline.toml`).
+The crate has lint standard v1: the tables are in the root `Cargo.toml` (`[workspace.lints.*]`), the thresholds are in `tools/lint/clippy.toml`, and `tools/lint/check_lints.py` checks them. New code in `src/` has no `[i]` index, no unwrap, no panic and no `#[allow]`. An exception is an `expect` with a reason, and its line in `tools/lint/baseline.d/WRITER.txt` (`python3 -I tools/lint/check_lints.py --write` writes the frame). A new Python file has no ruff finding (`tools/lint/ruff.toml`; old findings are in `tools/lint/ruff-baseline.toml`).
 
 ## Ada
 
