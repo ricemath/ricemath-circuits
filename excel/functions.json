@@ -520,7 +520,7 @@
     {
       "id": "IDENTITY",
       "name": "IDENTITY",
-      "description": "Function identity of the library.",
+      "description": "returns the input unchanged, including signed zero and non-finite values",
       "parameters": [
         {
           "name": "value",
