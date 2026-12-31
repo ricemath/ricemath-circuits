@@ -8,7 +8,7 @@ library=${RICEMATH_CIRCUITS_LIB:-$repo/target/debug/libricemath_circuits_capi.so
 [ -f "$library" ] || { echo "CPAN archive test needs RICEMATH_CIRCUITS_LIB or the debug C library" >&2; exit 1; }
 case "$library" in /*) ;; *) library="$repo/$library" ;; esac
 cpan_tmp=$(mktemp -d)
-trap 'perl -MFile::Path=remove_tree -e '\''remove_tree($ARGV[0])'\'' "$cpan_tmp"' EXIT
+trap 'cd "$repo"; perl -MFile::Path=remove_tree -e '\''remove_tree($ARGV[0])'\'' "$cpan_tmp"' EXIT
 cp -R perl "$cpan_tmp/build"
 cd "$cpan_tmp/build"
 perl Makefile.PL
