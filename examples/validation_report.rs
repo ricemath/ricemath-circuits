@@ -184,6 +184,12 @@ mod tests {
     }
 
     #[test]
+    fn generated_series_rows_are_evaluated() -> Result<(), Box<dyn core::error::Error>> {
+        // Given generated series rows with membership columns, when reported, then the report succeeds.
+        main()
+    }
+
+    #[test]
     fn invalid_fixture_arguments_are_reported() {
         // Given missing inputs or an unknown function, when evaluated, then an error is returned.
         assert!(eval("led_resistor", &[]).is_err());

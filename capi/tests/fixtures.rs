@@ -266,98 +266,12 @@ mod fixtures {
                 for (a, b) in g.iter().zip(&grad) {
                     assert_eq!(a.to_bits(), b.to_bits(), "{name}");
                 }
-<<<<<<< HEAD
             } else {
                 assert_ne!(st, 0, "{name}");
-=======
-            });
-        }
-    });
-}
-
-#[test]
-fn null_pointer_and_rejected_input_give_status_and_detail() {
-    let mut d = RmCircuitsDetail {
-        kind: -1,
-        argument: [0; 32],
-        reason: [0; 96],
-    };
-    let mut out = 7.0_f64;
-    unsafe {
-        assert_eq!(
-            capi::rm_circuits_led_resistor(5.0, 2.0, 0.02, ptr::null_mut(), &mut d),
-            4
-        );
-        assert_eq!(d.kind, 4);
-        assert_eq!(&d.argument[..3], b"out");
-        assert_eq!(
-            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, &mut out, &mut d),
-            1
-        );
-        assert_eq!(d.kind, 1);
-        assert_eq!(&d.argument[..8], b"v_supply");
-        assert_eq!(out.to_bits(), 7.0_f64.to_bits());
-        assert_eq!(
-            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, &mut out, ptr::null_mut()),
-            1
-        );
-        // overflow, length and null slices
-        let (mut n, mut den) = (9_u64, 9_u64);
-        let big = [u64::MAX, u64::MAX - 1, u64::MAX - 2];
-        let st = capi::rm_circuits_parallel_exact(big.as_ptr(), 3, &mut n, &mut den, &mut d);
-        assert_eq!((st, n, den), (3, 9, 9));
-        assert_eq!(
-            capi::rm_circuits_parallel_exact(ptr::null(), 3, &mut n, &mut den, &mut d),
-            4
-        );
-        assert_eq!(
-            capi::rm_circuits_parallel_exact(big.as_ptr(), usize::MAX, &mut n, &mut den, &mut d),
-            2
-        );
-        assert_eq!(
-            capi::rm_circuits_series(big.as_ptr().cast(), 0, &mut out, &mut d),
-            1
-        );
-        let mut cap = 0_usize;
-        let mut buf = [0_u16; 6];
-        assert_eq!(
-            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 4, &mut cap, &mut d),
-            2
-        );
-        assert_eq!((cap, buf), (6, [0; 6]));
-        assert_eq!(
-            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 6, &mut cap, &mut d),
-            0
-        );
-        assert_eq!(buf, [100, 150, 220, 330, 470, 680]);
-        assert_eq!(
-            capi::rm_circuits_e_series_values(9, buf.as_mut_ptr(), 6, &mut cap, &mut d),
-            1
-        );
-    }
-}
-
-#[test]
-fn every_rust_function_has_a_c_export() {
-    let lib = include_str!("../../src/lib.rs");
-    let capi_src = include_str!("../src/lib.rs");
-    let generated = generated_number_forms();
-    let mut missing = Vec::new();
-    for block in lib.split("pub use ").skip(1) {
-        let list = block.split(';').next().unwrap();
-        let Some(open) = list.find('{') else { continue };
-        for item in list[open + 1..].split([',', '}']).map(str::trim) {
-            if !requires_c_export(item, &generated) {
-                continue;
-            }
-            if !has_export(capi_src, item) {
-                missing.push(item.to_string());
->>>>>>> 71b8881a2ca02d511f7d71588c17291a9be045de
             }
         }
     }
 
-<<<<<<< HEAD
     #[test]
     fn four_threads_give_the_same_results() {
         let rows = rows();
@@ -565,16 +479,16 @@ fn every_rust_function_has_a_c_export() {
     }
 
     #[test]
-    fn every_rust_function_has_a_c_export() {
+    fn every_rust_function_has_a_c_export() -> Result<(), Box<dyn core::error::Error>> {
         let lib = include_str!("../../src/lib.rs");
         let capi_src = include_str!("../src/lib.rs");
+        let generated = generated_number_forms()?;
         let mut missing = Vec::new();
         for block in lib.split("pub use ").skip(1) {
             let list = block.split(';').next().unwrap();
             let Some(open) = list.find('{') else { continue };
             for item in list[open + 1..].split([',', '}']).map(str::trim) {
-                let first = item.chars().next();
-                if item.is_empty() || first.is_some_and(char::is_uppercase) {
+                if !requires_c_export(item, &generated) {
                     continue;
                 }
                 if !has_export(capi_src, item) {
@@ -585,6 +499,46 @@ fn every_rust_function_has_a_c_export() {
         // `identity` is declared in lib.rs itself.
         assert!(has_export(capi_src, "identity"));
         assert!(missing.is_empty(), "no C export for: {missing:?}");
+        Ok(())
+    }
+
+
+    fn generated_number_forms() -> Result<Vec<String>, Box<dyn core::error::Error>> {
+        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/generated");
+        let mut names = Vec::new();
+        for entry in std::fs::read_dir(directory)? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|extension| extension == "rs") {
+                let source = std::fs::read_to_string(path)?;
+                for line in source.lines() {
+                    if let Some(signature) = line.strip_prefix("pub fn ") {
+                        let name = signature.split(['(', '<']).next().ok_or("missing function name")?;
+                        if name.ends_with("_f32") || name.ends_with("_ratio") {
+                            names.push(name.to_string());
+                        }
+                    }
+                }
+            }
+        }
+        Ok(names)
+    }
+
+    fn requires_c_export(name: &str, generated: &[String]) -> bool {
+        !name.is_empty()
+            && !name.chars().next().is_some_and(char::is_uppercase)
+            && !generated.iter().any(|generated| generated == name)
+    }
+
+    #[test]
+    fn c_export_coverage_excludes_only_generated_number_forms() {
+        let generated = vec!["example_f32".to_string(), "example_ratio".to_string()];
+        assert!(!requires_c_export("example_f32", &generated));
+        assert!(!requires_c_export("example_ratio", &generated));
+        for name in ["example", "handwritten_f32", "handwritten_ratio"] {
+            assert!(requires_c_export(name, &generated), "{name}");
+        }
+        assert!(!requires_c_export("", &generated));
+        assert!(!requires_c_export("Example", &generated));
     }
 
     fn has_export(src: &str, name: &str) -> bool {
@@ -596,52 +550,4 @@ fn every_rust_function_has_a_c_export() {
             || flat.contains(&format!("{c}, "))
             || flat.contains(&format!(", {c}"))
     }
-=======
-fn generated_number_forms() -> Vec<String> {
-    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/generated");
-    let mut names = Vec::new();
-    for entry in std::fs::read_dir(directory).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|extension| extension == "rs") {
-            let source = std::fs::read_to_string(path).unwrap();
-            for line in source.lines() {
-                if let Some(signature) = line.strip_prefix("pub fn ") {
-                    let name = signature.split(['(', '<']).next().unwrap();
-                    if name.ends_with("_f32") || name.ends_with("_ratio") {
-                        names.push(name.to_string());
-                    }
-                }
-            }
-        }
-    }
-    names
-}
-
-fn requires_c_export(name: &str, generated: &[String]) -> bool {
-    !name.is_empty()
-        && !name.chars().next().is_some_and(char::is_uppercase)
-        && !generated.iter().any(|generated| generated == name)
-}
-
-#[test]
-fn c_export_coverage_excludes_only_generated_number_forms() {
-    let generated = vec!["example_f32".to_string(), "example_ratio".to_string()];
-    assert!(!requires_c_export("example_f32", &generated));
-    assert!(!requires_c_export("example_ratio", &generated));
-    for name in ["example", "handwritten_f32", "handwritten_ratio"] {
-        assert!(requires_c_export(name, &generated), "{name}");
-    }
-    assert!(!requires_c_export("", &generated));
-    assert!(!requires_c_export("Example", &generated));
-}
-
-fn has_export(src: &str, name: &str) -> bool {
-    let c = format!("rm_circuits_{name}");
-    let flat: String = src.split_whitespace().collect::<Vec<_>>().join(" ");
-    flat.contains(&format!("fn {c}("))
-        || flat.contains(&format!("({c},"))
-        || flat.contains(&format!("( {c},"))
-        || flat.contains(&format!("{c}, "))
-        || flat.contains(&format!(", {c}"))
->>>>>>> 71b8881a2ca02d511f7d71588c17291a9be045de
 }
