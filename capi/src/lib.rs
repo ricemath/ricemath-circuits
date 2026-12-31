@@ -17,6 +17,9 @@
     reason = "one block per C interface call"
 )]
 
+mod batch;
+pub use batch::*;
+
 use core::panic::AssertUnwindSafe;
 use core::slice;
 use ricemath_circuits as rc;
