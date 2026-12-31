@@ -1,2 +1,3 @@
 - Add generated C float, signed integer and ratio forms with example coverage and checked output conversion.
 - Keep Fortran generation current when the C header adds number forms; retain plain function names that end in ratio.
+- Keep the Fortran number-form regression test independent of helpers omitted from the crate archive.
