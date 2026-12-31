@@ -122,3 +122,72 @@ pub use led_timer::{
     timer_555_monostable_propagate, timer_555_monostable_u, timer_555_parts, watt_from_dbm,
     watt_from_dbm_propagate, watt_from_dbm_u,
 };
+
+pub use color::{resistor_color_code_f32, resistor_color_code_ratio};
+
+pub use led_timer::{
+    adc_code_f32, adc_code_ratio, adc_voltage_f32, adc_voltage_ratio, amplitude_ratio_from_db_f32,
+    amplitude_ratio_from_db_ratio, battery_life_h_f32, battery_life_h_ratio,
+    db_from_amplitude_ratio_f32, db_from_amplitude_ratio_ratio, db_from_power_ratio_f32,
+    db_from_power_ratio_ratio, dbm_from_watt_f32, dbm_from_watt_ratio, led_resistor_f32,
+    led_resistor_power_w_f32, led_resistor_power_w_ratio, led_resistor_ratio,
+    opamp_bandwidth_hz_f32, opamp_bandwidth_hz_ratio, opamp_gain_inverting_f32,
+    opamp_gain_inverting_ratio, opamp_gain_noninverting_f32, opamp_gain_noninverting_ratio,
+    opamp_output_difference_f32, opamp_output_difference_ratio, power_ratio_from_db_f32,
+    power_ratio_from_db_ratio, timer_555_astable_f32, timer_555_astable_ratio,
+    timer_555_monostable_f32, timer_555_monostable_ratio, timer_555_parts_f32,
+    timer_555_parts_ratio, watt_from_dbm_f32, watt_from_dbm_ratio,
+};
+
+pub use marks::{capacitor_from_mark_f32, resistor_from_mark_f32};
+
+pub use network::{
+    capacitors_parallel_f32, capacitors_parallel_ratio, capacitors_series_f32,
+    capacitors_series_ratio, current_divider_f32, current_divider_ratio, delta_to_wye_f32,
+    delta_to_wye_ratio, ohms_law_current_f32, ohms_law_current_ratio, ohms_law_resistance_f32,
+    ohms_law_resistance_ratio, ohms_law_voltage_f32, ohms_law_voltage_ratio, parallel_f32,
+    parallel_ratio, power_from_current_f32, power_from_current_ratio, power_from_voltage_f32,
+    power_from_voltage_ratio, series_f32, series_ratio, voltage_divider_f32,
+    voltage_divider_loaded_f32, voltage_divider_loaded_ratio, voltage_divider_ratio,
+    wheatstone_unknown_f32, wheatstone_unknown_ratio, wheatstone_voltage_f32,
+    wheatstone_voltage_ratio, wye_to_delta_f32, wye_to_delta_ratio,
+};
+
+pub use pairs::{
+    divider_best_pair_f32, divider_best_pair_ratio, resistor_best_pair_f32,
+    resistor_best_pair_ratio,
+};
+
+pub use reactance::{
+    bandwidth_hz_f32, bandwidth_hz_ratio, capacitor_energy_j_f32, capacitor_energy_j_ratio,
+    impedance_rlc_parallel_f32, impedance_rlc_parallel_ratio, impedance_rlc_series_f32,
+    impedance_rlc_series_ratio, inductor_energy_j_f32, inductor_energy_j_ratio,
+    lc_resonance_hz_f32, lc_resonance_hz_ratio, quality_factor_parallel_f32,
+    quality_factor_parallel_ratio, quality_factor_series_f32, quality_factor_series_ratio,
+    rc_charge_voltage_f32, rc_charge_voltage_ratio, rc_cutoff_hz_f32, rc_cutoff_hz_ratio,
+    rc_discharge_voltage_f32, rc_discharge_voltage_ratio, rc_highpass_gain_f32,
+    rc_highpass_gain_ratio, rc_highpass_phase_rad_f32, rc_highpass_phase_rad_ratio,
+    rc_lowpass_gain_f32, rc_lowpass_gain_ratio, rc_lowpass_phase_rad_f32,
+    rc_lowpass_phase_rad_ratio, rc_pair_for_cutoff_f32, rc_pair_for_cutoff_ratio,
+    rc_time_constant_f32, rc_time_constant_ratio, rc_time_to_voltage_f32, rc_time_to_voltage_ratio,
+    reactance_capacitor_f32, reactance_capacitor_ratio, reactance_inductor_f32,
+    reactance_inductor_ratio, rl_cutoff_hz_f32, rl_cutoff_hz_ratio, rl_time_constant_f32,
+    rl_time_constant_ratio,
+};
+
+pub use series::{
+    e_series_above_f32, e_series_above_ratio, e_series_below_f32, e_series_below_ratio,
+    is_e_series_ratio, nearest_e_series_f32, nearest_e_series_ratio, series_tolerance_percent_f32,
+};
+
+pub use uncertain::{tolerance_f32, tolerance_ratio};
+
+pub use whole_task::{
+    divider_from_e_series_f32, divider_from_e_series_ratio, led_resistor_from_e_series_f32,
+    led_resistor_from_e_series_ratio,
+};
+
+pub use wire::{
+    awg_area_mm2_f32, awg_diameter_mm_f32, awg_from_diameter_mm_f32, awg_from_diameter_mm_ratio,
+    wire_resistance_f32, wire_resistance_ratio,
+};

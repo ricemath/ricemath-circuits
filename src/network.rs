@@ -1179,3 +1179,8 @@ pub fn wye_to_delta_propagate(
 ) -> Result<PropagatedSet<3, 3>, UncertainError> {
     multi(w2d_core, w2d_jac, &W2D, values, std_devs, correlation)
 }
+
+#[rustfmt::skip]
+#[path = "generated/network.rs"]
+mod forms;
+pub use forms::*;

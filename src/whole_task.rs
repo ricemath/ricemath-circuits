@@ -390,3 +390,8 @@ pub fn wire_voltage_drop_u(
     }
     Ok(outputs)
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

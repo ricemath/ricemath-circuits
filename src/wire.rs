@@ -342,3 +342,8 @@ pub fn wire_resistance_propagate(
         gradient,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/wire.rs"]
+mod forms;
+pub use forms::*;
