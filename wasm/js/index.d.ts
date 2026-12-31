@@ -37,8 +37,10 @@ export class CircuitsError extends Error {
 /** The wasm file of the package, as bytes. */
 export type WasmSource = BufferSource | WebAssembly.Module;
 
-/** Starts the module. Call once before the functions. Give the bytes of `ricemath_circuits.wasm`. */
+/** Starts the adjacent module, or uses supplied bytes or a compiled WebAssembly.Module. */
 export function init(source?: WasmSource): Promise<void>;
+/** Alias of init. Call once before the functions. */
+export { init as load };
 /** Bytes of work memory given out and not given back. Zero between calls. */
 export function liveBytes(): number;
 
