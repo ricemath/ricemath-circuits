@@ -12,14 +12,14 @@ After the first release, install the package from npm:
 npm install @ricemath/circuits
 ```
 
-The package is an ES module with types (`index.d.ts`). Node 18 or newer and current browsers can run it.
+The package includes WebAssembly and types (`index.d.ts`); no build step is needed. Node 22 or newer and current browsers can run it.
 
 ## Example
 
 ```js
-import { init, rcCutoffHz, resistorColorCode, resistorBestPair, bandwidthHzU, CircuitsError } from "@ricemath/circuits";
+import { load, rcCutoffHz, resistorColorCode, resistorBestPair, bandwidthHzU, CircuitsError } from "@ricemath/circuits";
 
-await init(); // loads ricemath_circuits.wasm once; in a browser, init(bytes) also works
+await load(); // loads the adjacent ricemath_circuits.wasm; load(bytes) also works
 
 console.log(rcCutoffHz(10000, 1e-8));
 console.log(resistorColorCode(4700, 5, 4));
