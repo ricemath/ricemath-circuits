@@ -123,6 +123,27 @@ async def self_test() -> None:
         raise AssertionError(msg)
 
 
+async def reject_changed_examples(path: Path) -> None:
+    """Prove that wrong numbers in either language fail the real execution check."""
+    text = path.read_text(encoding="utf-8")
+    code = blocks(text)
+    wrong = code["text"].translate(str.maketrans("0123456789", "1234567890"))
+    mutations = (
+        (text.replace("```text\n" + code["text"], "```text\n" + wrong), "rust"),
+        (text.replace("{value:.3f}", "{value + 1:.3f}"), "python"),
+    )
+    for changed, language in mutations:
+        try:
+            await execute(changed)
+        except ValueError as error:
+            if f"{language}: wrong result:" not in str(error):
+                raise
+        else:
+            msg = f"wrong {language} guide number passed"
+            raise AssertionError(msg)
+    print("guide mutations: wrong Rust and Python numbers rejected")
+
+
 async def main() -> None:
     """Check structure in Rust tests; execute all blocks in the gate."""
     if sys.argv[1:] == ["--self-test"]:
@@ -133,6 +154,7 @@ async def main() -> None:
     if sys.argv[1:] != ["--structure"]:
         for path in paths:
             await execute(path.read_text(encoding="utf-8"))
+        await reject_changed_examples(paths[0])
     print(f"guide examples: ok, {len(paths)} guides")
 
 
