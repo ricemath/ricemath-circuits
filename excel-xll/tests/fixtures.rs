@@ -249,6 +249,44 @@ mod fixtures {
         }
     }
 
+    #[test]
+    fn given_the_requested_functions_when_checked_then_each_has_a_call_or_technical_reason() {
+        let coverage = include_str!("../../docs/language-coverage.md");
+        let gaps = include_str!("../../tools/language_gaps/excel-xll.txt");
+        let requested = "adc_code adc_voltage adc_voltage_propagate adc_voltage_u \
+            capacitors_parallel capacitors_parallel_u capacitors_series capacitors_series_u \
+            delta_to_wye delta_to_wye_propagate delta_to_wye_u divider_best_pair \
+            divider_from_e_series e_series_values identity impedance_rlc_parallel \
+            impedance_rlc_parallel_propagate impedance_rlc_parallel_u impedance_rlc_series \
+            impedance_rlc_series_propagate impedance_rlc_series_u is_e_series \
+            led_resistor_from_e_series parallel_exact rc_pair_for_cutoff resistor_best_pair \
+            resistor_color_code resistor_color_code_propagate resistor_color_code_u \
+            resistor_from_colors timer_555_astable timer_555_astable_propagate \
+            timer_555_astable_u timer_555_parts wire_voltage_drop wire_voltage_drop_u \
+            wye_to_delta wye_to_delta_propagate wye_to_delta_u";
+        assert_eq!(requested.split_whitespace().count(), 39);
+        for name in requested.split_whitespace() {
+            assert!(!gaps.lines().any(|line| line == name), "{name} is still a gap");
+            let registered = all().iter().any(|f| {
+                f.name.eq_ignore_ascii_case(&format!("RM.CIRCUITS.{name}"))
+            });
+            let reasons: Vec<_> = coverage.lines().filter_map(|line| {
+                let cells: Vec<_> = line.split('|').map(str::trim).collect();
+                (cells.get(1) == Some(&"excel-xll") && cells.get(2) == Some(&name))
+                    .then(|| cells.get(3).copied().unwrap_or_default())
+            }).collect();
+            if registered {
+                assert!(reasons.is_empty(), "{name} has an unnecessary exception");
+            } else {
+                assert_eq!(reasons.len(), 1, "{name} needs one technical reason");
+                assert!(!reasons[0].is_empty());
+                assert!(README.lines().any(|line| {
+                    line.starts_with(&format!("- `{name}`:")) && line.contains("not in Excel")
+                }), "{name} needs its reason on the user page");
+            }
+        }
+    }
+
     /// The plain C functions of the header (no `_u` and no `_propagate` form), without the `rm_circuits_` prefix.
     fn plain_c_functions() -> Vec<&'static str> {
         HEADER
