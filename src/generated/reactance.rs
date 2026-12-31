@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `reactance`.
 
 use super::{Impedance, Series};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`reactance_capacitor`](super::reactance_capacitor) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 ///
@@ -109,12 +109,20 @@ pub fn rc_time_constant_f32(r: f32, c: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`rc_time_constant`](super::rc_time_constant) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`rc_time_constant`](super::rc_time_constant) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn rc_time_constant_ratio(r: impl ExactNumber, c: impl ExactNumber) -> Result<f64, Error> {
-    super::rc_time_constant(number::real(r, "r")?, number::real(c, "c")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn rc_time_constant_ratio(r: impl ExactNumber, c: impl ExactNumber) -> Result<Fraction, Error> {
+    let r = number::ratio(r, "r")?;
+    let c = number::ratio(c, "c")?;
+    // The plain form checks the range of the inputs.
+    super::rc_time_constant(number::nearest(r), number::nearest(c))?;
+    let value = || {
+        let t0 = r.checked_mul(c)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 /// [`rl_time_constant`](super::rl_time_constant) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -126,15 +134,23 @@ pub fn rl_time_constant_f32(inductance_h: f32, r: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`rl_time_constant`](super::rl_time_constant) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`rl_time_constant`](super::rl_time_constant) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn rl_time_constant_ratio(
     inductance_h: impl ExactNumber,
     r: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::rl_time_constant(number::real(inductance_h, "inductance_h")?, number::real(r, "r")?)
+) -> Result<Fraction, Error> {
+    let inductance_h = number::ratio(inductance_h, "inductance_h")?;
+    let r = number::ratio(r, "r")?;
+    // The plain form checks the range of the inputs.
+    super::rl_time_constant(number::nearest(inductance_h), number::nearest(r))?;
+    let value = || {
+        let t0 = inductance_h.checked_div(r)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 /// [`rc_charge_voltage`](super::rc_charge_voltage) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -403,12 +419,23 @@ pub fn bandwidth_hz_f32(center_hz: f32, q: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`bandwidth_hz`](super::bandwidth_hz) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`bandwidth_hz`](super::bandwidth_hz) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bandwidth_hz_ratio(center_hz: impl ExactNumber, q: impl ExactNumber) -> Result<f64, Error> {
-    super::bandwidth_hz(number::real(center_hz, "center_hz")?, number::real(q, "q")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn bandwidth_hz_ratio(
+    center_hz: impl ExactNumber,
+    q: impl ExactNumber,
+) -> Result<Fraction, Error> {
+    let center_hz = number::ratio(center_hz, "center_hz")?;
+    let q = number::ratio(q, "q")?;
+    // The plain form checks the range of the inputs.
+    super::bandwidth_hz(number::nearest(center_hz), number::nearest(q))?;
+    let value = || {
+        let t0 = center_hz.checked_div(q)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 /// [`capacitor_energy_j`](super::capacitor_energy_j) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -420,15 +447,26 @@ pub fn capacitor_energy_j_f32(capacitance_f: f32, voltage: f32) -> Result<f32, E
     number::single(value)
 }
 
-/// [`capacitor_energy_j`](super::capacitor_energy_j) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`capacitor_energy_j`](super::capacitor_energy_j) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn capacitor_energy_j_ratio(
     capacitance_f: impl ExactNumber,
     voltage: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::capacitor_energy_j(number::real(capacitance_f, "capacitance_f")?, number::real(voltage, "voltage")?)
+) -> Result<Fraction, Error> {
+    let capacitance_f = number::ratio(capacitance_f, "capacitance_f")?;
+    let voltage = number::ratio(voltage, "voltage")?;
+    // The plain form checks the range of the inputs.
+    super::capacitor_energy_j(number::nearest(capacitance_f), number::nearest(voltage))?;
+    let value = || {
+        let t0 = voltage.checked_mul(voltage)?;
+        let t1 = capacitance_f.checked_mul(t0)?;
+        let t2 = number::whole(2_i64)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 /// [`inductor_energy_j`](super::inductor_energy_j) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -440,15 +478,26 @@ pub fn inductor_energy_j_f32(inductance_h: f32, current: f32) -> Result<f32, Err
     number::single(value)
 }
 
-/// [`inductor_energy_j`](super::inductor_energy_j) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`inductor_energy_j`](super::inductor_energy_j) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn inductor_energy_j_ratio(
     inductance_h: impl ExactNumber,
     current: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::inductor_energy_j(number::real(inductance_h, "inductance_h")?, number::real(current, "current")?)
+) -> Result<Fraction, Error> {
+    let inductance_h = number::ratio(inductance_h, "inductance_h")?;
+    let current = number::ratio(current, "current")?;
+    // The plain form checks the range of the inputs.
+    super::inductor_energy_j(number::nearest(inductance_h), number::nearest(current))?;
+    let value = || {
+        let t0 = current.checked_mul(current)?;
+        let t1 = inductance_h.checked_mul(t0)?;
+        let t2 = number::whole(2_i64)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 /// [`rc_pair_for_cutoff`](super::rc_pair_for_cutoff) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -522,18 +571,14 @@ mod tests {
     fn rc_time_constant_forms() {
         let single = rc_time_constant_f32(number::rounded(1_000.0), number::rounded(1.0e-6));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rc_time_constant(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
-        assert_eq!(rc_time_constant_ratio(1_000_i64, (1, 1_000_000)), super::super::rc_time_constant(1_000.0, 1.0e-6));
-        let big = rc_time_constant_ratio(9_007_199_254_740_993_i64, (1, 1_000_000));
-        assert_eq!(big.err(), Some(number::refused("r")));
+        number::agrees(rc_time_constant_ratio(1_000_i64, (1, 1_000_000)), super::super::rc_time_constant(1_000.0, 1.0e-6).unwrap());
     }
 
     #[test]
     fn rl_time_constant_forms() {
         let single = rl_time_constant_f32(number::rounded(0.01), number::rounded(10.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rl_time_constant(f64::from(number::rounded(0.01)), f64::from(number::rounded(10.0))).unwrap()).to_bits());
-        assert_eq!(rl_time_constant_ratio((1, 100), 10_i64), super::super::rl_time_constant(0.01, 10.0));
-        let big = rl_time_constant_ratio(9_007_199_254_740_993_i64, 10_i64);
-        assert_eq!(big.err(), Some(number::refused("inductance_h")));
+        number::agrees(rl_time_constant_ratio((1, 100), 10_i64), super::super::rl_time_constant(0.01, 10.0).unwrap());
     }
 
     #[test]
@@ -582,6 +627,42 @@ mod tests {
     }
 
     #[test]
+    fn rc_lowpass_gain_forms() {
+        let single = rc_lowpass_gain_f32(number::rounded(1_000.0), number::rounded(1_000.0), number::rounded(1.0e-6));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rc_lowpass_gain(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
+        assert_eq!(rc_lowpass_gain_ratio(1_000_i64, 1_000_i64, (1, 1_000_000)), super::super::rc_lowpass_gain(1_000.0, 1_000.0, 1.0e-6));
+        let big = rc_lowpass_gain_ratio(9_007_199_254_740_993_i64, 1_000_i64, (1, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("frequency_hz")));
+    }
+
+    #[test]
+    fn rc_highpass_gain_forms() {
+        let single = rc_highpass_gain_f32(number::rounded(1_000.0), number::rounded(1_000.0), number::rounded(1.0e-6));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rc_highpass_gain(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
+        assert_eq!(rc_highpass_gain_ratio(1_000_i64, 1_000_i64, (1, 1_000_000)), super::super::rc_highpass_gain(1_000.0, 1_000.0, 1.0e-6));
+        let big = rc_highpass_gain_ratio(9_007_199_254_740_993_i64, 1_000_i64, (1, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("frequency_hz")));
+    }
+
+    #[test]
+    fn rc_lowpass_phase_rad_forms() {
+        let single = rc_lowpass_phase_rad_f32(number::rounded(1_000.0), number::rounded(1_000.0), number::rounded(1.0e-6));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rc_lowpass_phase_rad(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
+        assert_eq!(rc_lowpass_phase_rad_ratio(1_000_i64, 1_000_i64, (1, 1_000_000)), super::super::rc_lowpass_phase_rad(1_000.0, 1_000.0, 1.0e-6));
+        let big = rc_lowpass_phase_rad_ratio(9_007_199_254_740_993_i64, 1_000_i64, (1, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("frequency_hz")));
+    }
+
+    #[test]
+    fn rc_highpass_phase_rad_forms() {
+        let single = rc_highpass_phase_rad_f32(number::rounded(1_000.0), number::rounded(1_000.0), number::rounded(1.0e-6));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::rc_highpass_phase_rad(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1_000.0)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
+        assert_eq!(rc_highpass_phase_rad_ratio(1_000_i64, 1_000_i64, (1, 1_000_000)), super::super::rc_highpass_phase_rad(1_000.0, 1_000.0, 1.0e-6));
+        let big = rc_highpass_phase_rad_ratio(9_007_199_254_740_993_i64, 1_000_i64, (1, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("frequency_hz")));
+    }
+
+    #[test]
     fn lc_resonance_hz_forms() {
         let single = lc_resonance_hz_f32(number::rounded(0.01), number::rounded(1.0e-6));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::lc_resonance_hz(f64::from(number::rounded(0.01)), f64::from(number::rounded(1.0e-6))).unwrap()).to_bits());
@@ -612,27 +693,21 @@ mod tests {
     fn bandwidth_hz_forms() {
         let single = bandwidth_hz_f32(number::rounded(1_000.0), number::rounded(10.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::bandwidth_hz(f64::from(number::rounded(1_000.0)), f64::from(number::rounded(10.0))).unwrap()).to_bits());
-        assert_eq!(bandwidth_hz_ratio(1_000_i64, 10_i64), super::super::bandwidth_hz(1_000.0, 10.0));
-        let big = bandwidth_hz_ratio(9_007_199_254_740_993_i64, 10_i64);
-        assert_eq!(big.err(), Some(number::refused("center_hz")));
+        number::agrees(bandwidth_hz_ratio(1_000_i64, 10_i64), super::super::bandwidth_hz(1_000.0, 10.0).unwrap());
     }
 
     #[test]
     fn capacitor_energy_j_forms() {
         let single = capacitor_energy_j_f32(number::rounded(0.001), number::rounded(10.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::capacitor_energy_j(f64::from(number::rounded(0.001)), f64::from(number::rounded(10.0))).unwrap()).to_bits());
-        assert_eq!(capacitor_energy_j_ratio((1, 1_000), 10_i64), super::super::capacitor_energy_j(0.001, 10.0));
-        let big = capacitor_energy_j_ratio(9_007_199_254_740_993_i64, 10_i64);
-        assert_eq!(big.err(), Some(number::refused("capacitance_f")));
+        number::agrees(capacitor_energy_j_ratio((1, 1_000), 10_i64), super::super::capacitor_energy_j(0.001, 10.0).unwrap());
     }
 
     #[test]
     fn inductor_energy_j_forms() {
         let single = inductor_energy_j_f32(number::rounded(0.01), number::rounded(2.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::inductor_energy_j(f64::from(number::rounded(0.01)), f64::from(number::rounded(2.0))).unwrap()).to_bits());
-        assert_eq!(inductor_energy_j_ratio((1, 100), 2_i64), super::super::inductor_energy_j(0.01, 2.0));
-        let big = inductor_energy_j_ratio(9_007_199_254_740_993_i64, 2_i64);
-        assert_eq!(big.err(), Some(number::refused("inductance_h")));
+        number::agrees(inductor_energy_j_ratio((1, 100), 2_i64), super::super::inductor_energy_j(0.01, 2.0).unwrap());
     }
 
     #[test]

@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `led_timer`.
 
 use super::{Astable555, Series};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`led_resistor`](super::led_resistor) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 ///
@@ -13,16 +13,26 @@ pub fn led_resistor_f32(v_supply: f32, v_forward: f32, current_a: f32) -> Result
     number::single(value)
 }
 
-/// [`led_resistor`](super::led_resistor) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`led_resistor`](super::led_resistor) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn led_resistor_ratio(
     v_supply: impl ExactNumber,
     v_forward: impl ExactNumber,
     current_a: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::led_resistor(number::real(v_supply, "v_supply")?, number::real(v_forward, "v_forward")?, number::real(current_a, "current_a")?)
+) -> Result<Fraction, Error> {
+    let v_supply = number::ratio(v_supply, "v_supply")?;
+    let v_forward = number::ratio(v_forward, "v_forward")?;
+    let current_a = number::ratio(current_a, "current_a")?;
+    // The plain form checks the range of the inputs.
+    super::led_resistor(number::nearest(v_supply), number::nearest(v_forward), number::nearest(current_a))?;
+    let value = || {
+        let t0 = v_supply.checked_sub(v_forward)?;
+        let t1 = t0.checked_div(current_a)?;
+        Some(t1)
+    };
+    number::exact(value())
 }
 
 /// [`led_resistor_power_w`](super::led_resistor_power_w) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -38,16 +48,26 @@ pub fn led_resistor_power_w_f32(
     number::single(value)
 }
 
-/// [`led_resistor_power_w`](super::led_resistor_power_w) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`led_resistor_power_w`](super::led_resistor_power_w) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn led_resistor_power_w_ratio(
     v_supply: impl ExactNumber,
     v_forward: impl ExactNumber,
     current_a: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::led_resistor_power_w(number::real(v_supply, "v_supply")?, number::real(v_forward, "v_forward")?, number::real(current_a, "current_a")?)
+) -> Result<Fraction, Error> {
+    let v_supply = number::ratio(v_supply, "v_supply")?;
+    let v_forward = number::ratio(v_forward, "v_forward")?;
+    let current_a = number::ratio(current_a, "current_a")?;
+    // The plain form checks the range of the inputs.
+    super::led_resistor_power_w(number::nearest(v_supply), number::nearest(v_forward), number::nearest(current_a))?;
+    let value = || {
+        let t0 = v_supply.checked_sub(v_forward)?;
+        let t1 = t0.checked_mul(current_a)?;
+        Some(t1)
+    };
+    number::exact(value())
 }
 
 /// [`timer_555_astable`](super::timer_555_astable) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -125,15 +145,25 @@ pub fn opamp_gain_inverting_f32(r_f: f32, r_in: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`opamp_gain_inverting`](super::opamp_gain_inverting) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`opamp_gain_inverting`](super::opamp_gain_inverting) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn opamp_gain_inverting_ratio(
     r_f: impl ExactNumber,
     r_in: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::opamp_gain_inverting(number::real(r_f, "r_f")?, number::real(r_in, "r_in")?)
+) -> Result<Fraction, Error> {
+    let r_f = number::ratio(r_f, "r_f")?;
+    let r_in = number::ratio(r_in, "r_in")?;
+    // The plain form checks the range of the inputs.
+    super::opamp_gain_inverting(number::nearest(r_f), number::nearest(r_in))?;
+    let value = || {
+        let t0 = number::whole(0_i64)?;
+        let t1 = t0.checked_sub(r_f)?;
+        let t2 = t1.checked_div(r_in)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`opamp_gain_noninverting`](super::opamp_gain_noninverting) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -145,15 +175,25 @@ pub fn opamp_gain_noninverting_f32(r_f: f32, r_g: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`opamp_gain_noninverting`](super::opamp_gain_noninverting) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`opamp_gain_noninverting`](super::opamp_gain_noninverting) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn opamp_gain_noninverting_ratio(
     r_f: impl ExactNumber,
     r_g: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::opamp_gain_noninverting(number::real(r_f, "r_f")?, number::real(r_g, "r_g")?)
+) -> Result<Fraction, Error> {
+    let r_f = number::ratio(r_f, "r_f")?;
+    let r_g = number::ratio(r_g, "r_g")?;
+    // The plain form checks the range of the inputs.
+    super::opamp_gain_noninverting(number::nearest(r_f), number::nearest(r_g))?;
+    let value = || {
+        let t0 = number::whole(1_i64)?;
+        let t1 = r_f.checked_div(r_g)?;
+        let t2 = t0.checked_add(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`opamp_output_difference`](super::opamp_output_difference) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -165,16 +205,26 @@ pub fn opamp_output_difference_f32(gain: f32, v_plus: f32, v_minus: f32) -> Resu
     number::single(value)
 }
 
-/// [`opamp_output_difference`](super::opamp_output_difference) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`opamp_output_difference`](super::opamp_output_difference) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn opamp_output_difference_ratio(
     gain: impl ExactNumber,
     v_plus: impl ExactNumber,
     v_minus: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::opamp_output_difference(number::real(gain, "gain")?, number::real(v_plus, "v_plus")?, number::real(v_minus, "v_minus")?)
+) -> Result<Fraction, Error> {
+    let gain = number::ratio(gain, "gain")?;
+    let v_plus = number::ratio(v_plus, "v_plus")?;
+    let v_minus = number::ratio(v_minus, "v_minus")?;
+    // The plain form checks the range of the inputs.
+    super::opamp_output_difference(number::nearest(gain), number::nearest(v_plus), number::nearest(v_minus))?;
+    let value = || {
+        let t0 = v_plus.checked_sub(v_minus)?;
+        let t1 = gain.checked_mul(t0)?;
+        Some(t1)
+    };
+    number::exact(value())
 }
 
 /// [`opamp_bandwidth_hz`](super::opamp_bandwidth_hz) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -186,15 +236,23 @@ pub fn opamp_bandwidth_hz_f32(gain_bandwidth_hz: f32, noise_gain: f32) -> Result
     number::single(value)
 }
 
-/// [`opamp_bandwidth_hz`](super::opamp_bandwidth_hz) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`opamp_bandwidth_hz`](super::opamp_bandwidth_hz) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn opamp_bandwidth_hz_ratio(
     gain_bandwidth_hz: impl ExactNumber,
     noise_gain: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::opamp_bandwidth_hz(number::real(gain_bandwidth_hz, "gain_bandwidth_hz")?, number::real(noise_gain, "noise_gain")?)
+) -> Result<Fraction, Error> {
+    let gain_bandwidth_hz = number::ratio(gain_bandwidth_hz, "gain_bandwidth_hz")?;
+    let noise_gain = number::ratio(noise_gain, "noise_gain")?;
+    // The plain form checks the range of the inputs.
+    super::opamp_bandwidth_hz(number::nearest(gain_bandwidth_hz), number::nearest(noise_gain))?;
+    let value = || {
+        let t0 = gain_bandwidth_hz.checked_div(noise_gain)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 /// [`db_from_power_ratio`](super::db_from_power_ratio) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -346,15 +404,23 @@ pub fn battery_life_h_f32(capacity_ah: f32, current_a: f32) -> Result<f32, Error
     number::single(value)
 }
 
-/// [`battery_life_h`](super::battery_life_h) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`battery_life_h`](super::battery_life_h) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn battery_life_h_ratio(
     capacity_ah: impl ExactNumber,
     current_a: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::battery_life_h(number::real(capacity_ah, "capacity_ah")?, number::real(current_a, "current_a")?)
+) -> Result<Fraction, Error> {
+    let capacity_ah = number::ratio(capacity_ah, "capacity_ah")?;
+    let current_a = number::ratio(current_a, "current_a")?;
+    // The plain form checks the range of the inputs.
+    super::battery_life_h(number::nearest(capacity_ah), number::nearest(current_a))?;
+    let value = || {
+        let t0 = capacity_ah.checked_div(current_a)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -365,18 +431,14 @@ mod tests {
     fn led_resistor_forms() {
         let single = led_resistor_f32(number::rounded(5.0), number::rounded(2.0), number::rounded(0.02));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::led_resistor(f64::from(number::rounded(5.0)), f64::from(number::rounded(2.0)), f64::from(number::rounded(0.02))).unwrap()).to_bits());
-        assert_eq!(led_resistor_ratio(5_i64, 2_i64, (1, 50)), super::super::led_resistor(5.0, 2.0, 0.02));
-        let big = led_resistor_ratio(9_007_199_254_740_993_i64, 2_i64, (1, 50));
-        assert_eq!(big.err(), Some(number::refused("v_supply")));
+        number::agrees(led_resistor_ratio(5_i64, 2_i64, (1, 50)), super::super::led_resistor(5.0, 2.0, 0.02).unwrap());
     }
 
     #[test]
     fn led_resistor_power_w_forms() {
         let single = led_resistor_power_w_f32(number::rounded(5.0), number::rounded(2.0), number::rounded(0.02));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::led_resistor_power_w(f64::from(number::rounded(5.0)), f64::from(number::rounded(2.0)), f64::from(number::rounded(0.02))).unwrap()).to_bits());
-        assert_eq!(led_resistor_power_w_ratio(5_i64, 2_i64, (1, 50)), super::super::led_resistor_power_w(5.0, 2.0, 0.02));
-        let big = led_resistor_power_w_ratio(9_007_199_254_740_993_i64, 2_i64, (1, 50));
-        assert_eq!(big.err(), Some(number::refused("v_supply")));
+        number::agrees(led_resistor_power_w_ratio(5_i64, 2_i64, (1, 50)), super::super::led_resistor_power_w(5.0, 2.0, 0.02).unwrap());
     }
 
     #[test]
@@ -410,36 +472,28 @@ mod tests {
     fn opamp_gain_inverting_forms() {
         let single = opamp_gain_inverting_f32(number::rounded(10_000.0), number::rounded(1_000.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::opamp_gain_inverting(f64::from(number::rounded(10_000.0)), f64::from(number::rounded(1_000.0))).unwrap()).to_bits());
-        assert_eq!(opamp_gain_inverting_ratio(10_000_i64, 1_000_i64), super::super::opamp_gain_inverting(10_000.0, 1_000.0));
-        let big = opamp_gain_inverting_ratio(9_007_199_254_740_993_i64, 1_000_i64);
-        assert_eq!(big.err(), Some(number::refused("r_f")));
+        number::agrees(opamp_gain_inverting_ratio(10_000_i64, 1_000_i64), super::super::opamp_gain_inverting(10_000.0, 1_000.0).unwrap());
     }
 
     #[test]
     fn opamp_gain_noninverting_forms() {
         let single = opamp_gain_noninverting_f32(number::rounded(9_000.0), number::rounded(1_000.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::opamp_gain_noninverting(f64::from(number::rounded(9_000.0)), f64::from(number::rounded(1_000.0))).unwrap()).to_bits());
-        assert_eq!(opamp_gain_noninverting_ratio(9_000_i64, 1_000_i64), super::super::opamp_gain_noninverting(9_000.0, 1_000.0));
-        let big = opamp_gain_noninverting_ratio(9_007_199_254_740_993_i64, 1_000_i64);
-        assert_eq!(big.err(), Some(number::refused("r_f")));
+        number::agrees(opamp_gain_noninverting_ratio(9_000_i64, 1_000_i64), super::super::opamp_gain_noninverting(9_000.0, 1_000.0).unwrap());
     }
 
     #[test]
     fn opamp_output_difference_forms() {
         let single = opamp_output_difference_f32(number::rounded(10.0), number::rounded(0.5), number::rounded(0.25));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::opamp_output_difference(f64::from(number::rounded(10.0)), f64::from(number::rounded(0.5)), f64::from(number::rounded(0.25))).unwrap()).to_bits());
-        assert_eq!(opamp_output_difference_ratio(10_i64, (1, 2), (1, 4)), super::super::opamp_output_difference(10.0, 0.5, 0.25));
-        let big = opamp_output_difference_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 4));
-        assert_eq!(big.err(), Some(number::refused("gain")));
+        number::agrees(opamp_output_difference_ratio(10_i64, (1, 2), (1, 4)), super::super::opamp_output_difference(10.0, 0.5, 0.25).unwrap());
     }
 
     #[test]
     fn opamp_bandwidth_hz_forms() {
         let single = opamp_bandwidth_hz_f32(number::rounded(1_000_000.0), number::rounded(10.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::opamp_bandwidth_hz(f64::from(number::rounded(1_000_000.0)), f64::from(number::rounded(10.0))).unwrap()).to_bits());
-        assert_eq!(opamp_bandwidth_hz_ratio(1_000_000_i64, 10_i64), super::super::opamp_bandwidth_hz(1_000_000.0, 10.0));
-        let big = opamp_bandwidth_hz_ratio(9_007_199_254_740_993_i64, 10_i64);
-        assert_eq!(big.err(), Some(number::refused("gain_bandwidth_hz")));
+        number::agrees(opamp_bandwidth_hz_ratio(1_000_000_i64, 10_i64), super::super::opamp_bandwidth_hz(1_000_000.0, 10.0).unwrap());
     }
 
     #[test]
@@ -518,8 +572,6 @@ mod tests {
     fn battery_life_h_forms() {
         let single = battery_life_h_f32(number::rounded(2.0), number::rounded(0.5));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::battery_life_h(f64::from(number::rounded(2.0)), f64::from(number::rounded(0.5))).unwrap()).to_bits());
-        assert_eq!(battery_life_h_ratio(2_i64, (1, 2)), super::super::battery_life_h(2.0, 0.5));
-        let big = battery_life_h_ratio(9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("capacity_ah")));
+        number::agrees(battery_life_h_ratio(2_i64, (1, 2)), super::super::battery_life_h(2.0, 0.5).unwrap());
     }
 }

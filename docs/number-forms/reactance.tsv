@@ -3,21 +3,21 @@ reactance_capacitor	yes	rounded	yes	rounded	yes		1000.0, 1e-6
 reactance_inductor	yes	rounded	yes	rounded	yes		1000.0, 0.01	
 impedance_rlc_series	yes	rounded	yes	rounded	yes		1000.0, 10.0, 0.0, 1e-6	
 impedance_rlc_parallel	yes	rounded	yes	rounded	yes		1000.0, 100.0, 0.01, 1e-6	
-rc_time_constant	yes	rounded	yes	rounded	yes		1000.0, 1e-6	
-rl_time_constant	yes	rounded	yes	rounded	yes		0.01, 10.0	
+rc_time_constant	yes	rounded	yes	exact	yes	r * c	1000.0, 1e-6	
+rl_time_constant	yes	rounded	yes	exact	yes	inductance_h / r	0.01, 10.0	
 rc_charge_voltage	yes	rounded	yes	rounded	yes		5.0, 1000.0, 1e-6, 1e-3	
 rc_discharge_voltage	yes	rounded	yes	rounded	yes		5.0, 1000.0, 1e-6, 1e-3	
 rc_time_to_voltage	yes	rounded	yes	rounded	yes		5.0, 1000.0, 1e-6, 3.160_602_794_142_788	
 rc_cutoff_hz	yes	rounded	yes	rounded	yes		1000.0, 1e-6	
 rl_cutoff_hz	yes	rounded	yes	rounded	yes		10.0, 0.01	
-rc_lowpass_gain	yes	rounded	yes	rounded	yes		?	
-rc_highpass_gain	yes	rounded	yes	rounded	yes		?	
-rc_lowpass_phase_rad	yes	rounded	yes	rounded	yes		?	
-rc_highpass_phase_rad	yes	rounded	yes	rounded	yes		?	
+rc_lowpass_gain	yes	rounded	yes	rounded	yes		1000.0, 1000.0, 1e-6	
+rc_highpass_gain	yes	rounded	yes	rounded	yes		1000.0, 1000.0, 1e-6	
+rc_lowpass_phase_rad	yes	rounded	yes	rounded	yes		1000.0, 1000.0, 1e-6	
+rc_highpass_phase_rad	yes	rounded	yes	rounded	yes		1000.0, 1000.0, 1e-6	
 lc_resonance_hz	yes	rounded	yes	rounded	yes		0.01, 1e-6	
 quality_factor_series	yes	rounded	yes	rounded	yes		10.0, 0.01, 1e-6	
 quality_factor_parallel	yes	rounded	yes	rounded	yes		1000.0, 0.01, 1e-6	
-bandwidth_hz	yes	rounded	yes	rounded	yes		1000.0, 10.0	
-capacitor_energy_j	yes	rounded	yes	rounded	yes		1e-3, 10.0	
-inductor_energy_j	yes	rounded	yes	rounded	yes		0.01, 2.0	
-rc_pair_for_cutoff	yes	rounded	-	rounded	yes		1000.0, Series::E12, 1e-7, 1e-6	?
+bandwidth_hz	yes	rounded	yes	exact	yes	center_hz / q	1000.0, 10.0	
+capacitor_energy_j	yes	rounded	yes	exact	yes	capacitance_f * voltage ** 2 / 2	1e-3, 10.0	
+inductor_energy_j	yes	rounded	yes	exact	yes	inductance_h * current ** 2 / 2	0.01, 2.0	
+rc_pair_for_cutoff	yes	rounded	-	rounded	yes		1000.0, Series::E12, 1e-7, 1e-6	uncertain: to do

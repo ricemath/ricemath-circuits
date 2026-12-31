@@ -1,18 +1,18 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ohms_law_voltage	yes	rounded	yes	rounded	yes		0.002, 1000.0	
-ohms_law_current	yes	rounded	yes	rounded	yes		5.0, 1000.0	
-ohms_law_resistance	yes	rounded	yes	rounded	yes		5.0, 0.005	
-power_from_voltage	yes	rounded	yes	rounded	yes		10.0, 100.0	
-power_from_current	yes	rounded	yes	rounded	yes		0.5, 8.0	
+ohms_law_voltage	yes	rounded	yes	exact	yes	current * resistance	0.002, 1000.0	
+ohms_law_current	yes	rounded	yes	exact	yes	voltage / resistance	5.0, 1000.0	
+ohms_law_resistance	yes	rounded	yes	exact	yes	voltage / current	5.0, 0.005	
+power_from_voltage	yes	rounded	yes	exact	yes	voltage ** 2 / resistance	10.0, 100.0	
+power_from_current	yes	rounded	yes	exact	yes	current ** 2 * resistance	0.5, 8.0	
 series	yes	rounded	yes	rounded	yes		&[100.0, 220.0]	
 parallel	yes	rounded	yes	rounded	yes		&[100.0, 100.0]	
 parallel_exact	-	-	-	-	-			no real number
 capacitors_series	yes	rounded	yes	rounded	yes		&[2e-6, 2e-6]	
 capacitors_parallel	yes	rounded	yes	rounded	yes		&[1e-6, 2e-6]	
-voltage_divider	yes	rounded	yes	rounded	yes		10.0, 1000.0, 1000.0	
-current_divider	yes	rounded	yes	rounded	yes		3.0, 100.0, 200.0	
-voltage_divider_loaded	yes	rounded	yes	rounded	yes		9.0, 1000.0, 1000.0, 1000.0	
-wheatstone_voltage	yes	rounded	yes	rounded	yes		10.0, 100.0, 100.0, 100.0, 100.0	
-wheatstone_unknown	yes	rounded	yes	rounded	yes		100.0, 200.0, 300.0	
+voltage_divider	yes	rounded	yes	exact	yes	v_in * r_bottom / (r_top + r_bottom)	10.0, 1000.0, 1000.0	
+current_divider	yes	rounded	yes	exact	yes	i_in * r_other / (r_branch + r_other)	3.0, 100.0, 200.0	
+voltage_divider_loaded	yes	rounded	yes	exact	yes	v_in * r_bottom * r_load / (r_top * (r_bottom + r_load) + r_bottom * r_load)	9.0, 1000.0, 1000.0, 1000.0	
+wheatstone_voltage	yes	rounded	yes	exact	yes	v_in * (r3 / (r1 + r3) - r4 / (r2 + r4))	10.0, 100.0, 100.0, 100.0, 100.0	
+wheatstone_unknown	yes	rounded	yes	exact	yes	r2 * r3 / r1	100.0, 200.0, 300.0	
 delta_to_wye	yes	rounded	yes	rounded	yes		30.0, 30.0, 30.0	
 wye_to_delta	yes	rounded	yes	rounded	yes		10.0, 10.0, 10.0	
