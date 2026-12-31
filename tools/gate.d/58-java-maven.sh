@@ -33,9 +33,11 @@ javac --release 22 -Xlint:all -Werror -cp "$JAVA_JAR_TMP/circuits.jar" -d "$JAVA
 JAVA_JAR_SEPARATOR=:
 case "$JAVA_JAR_PLATFORM" in windows-*) JAVA_JAR_SEPARATOR=';' ;; esac
 for java_test in ReplayTest CoverageTest ErrorTest ThreadTest ExampleTest LoaderTest; do
+    set --
+    if [ "$java_test" = ReplayTest ]; then set -- tests/data; fi
     env -u RICEMATH_CIRCUITS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
         java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$JAVA_JAR_TMP/tmp" \
-        -cp "$JAVA_JAR_TMP/circuits.jar$JAVA_JAR_SEPARATOR$JAVA_JAR_TMP/tests" "com.ricemath.circuits.$java_test"
+        -cp "$JAVA_JAR_TMP/circuits.jar$JAVA_JAR_SEPARATOR$JAVA_JAR_TMP/tests" "com.ricemath.circuits.$java_test" "$@"
 done
 env -u RICEMATH_CIRCUITS_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_JAR_TMP/circuits.jar$JAVA_JAR_SEPARATOR$JAVA_JAR_TMP/tests" \

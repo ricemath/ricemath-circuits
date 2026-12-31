@@ -82,5 +82,17 @@ fn gate_rejects_a_different_pom_version() {
     let wrong = run(&bad);
     assert!(!wrong.status.success(), "version drift must fail");
     assert!(String::from_utf8_lossy(&wrong.stderr).contains("POM/Cargo version mismatch"));
+    fs::create_dir_all(dir.join("java")).expect("test Java directory");
+    fs::create_dir_all(dir.join("tools")).expect("test tools directory");
+    fs::copy(&bad, dir.join("java/pom.xml")).expect("mismatched gate POM");
+    fs::copy(&check, dir.join("tools/check_java_version.py")).expect("gate checker");
+    fs::copy(root.join("Cargo.toml"), dir.join("Cargo.toml")).expect("gate manifest");
+    let gate = Command::new("sh")
+        .arg(root.join("tools/gate.d/58-java-maven.sh"))
+        .current_dir(&dir)
+        .output()
+        .expect("Java gate part");
+    assert!(!gate.status.success(), "gate must reject version drift");
+    assert!(String::from_utf8_lossy(&gate.stderr).contains("POM/Cargo version mismatch"));
     fs::remove_dir_all(dir).expect("remove test directory");
 }

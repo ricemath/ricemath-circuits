@@ -32,7 +32,8 @@ def pom_version(path: Path) -> str:
     parser.StartDoctypeDeclHandler = reject_declaration
     parser.EntityDeclHandler = reject_declaration
     parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
-    parser.Parse(path.read_bytes(), True)
+    with path.open("rb") as source:
+        parser.ParseFile(source)
     return "".join(version).strip()
 
 
