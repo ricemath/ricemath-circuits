@@ -3,3 +3,4 @@ I will preserve plain results and document exclusions where uncertainty has no u
 I will add focused Rust tests for any new behavior and use the repository's focused test runner.
 The full gate is reserved for merge checks by the task instructions.
 The four selectors return discrete part choices; tolerance already constructs Measured. Identity needs an analytic form; the protected specification forbids the supplied finite-difference helper. Added the initial failing focused test.
+Focused uncertainty tests pass (3 tests, under a second of execution). The first runner invocation duplicated its built-in offline flag; corrected to the configured command. Root identity is now included in the number-form index, and generated exact identity exposes an unused-result warning to fix in the generator.
