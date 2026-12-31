@@ -6,15 +6,25 @@ Everyday electronics formulas for Perl: standard resistor values (E3 to E192), c
 
 ## Install
 
-You need Perl 5.20 or newer and the Perl module FFI::Platypus. The package calls the C library `ricemath_circuits_capi`. Build the library, then tell Perl where it is:
+You need Perl 5.20 or newer and the C library `ricemath_circuits_capi`.
+Install the Perl package from CPAN:
 
 ```sh
-cpanm --installdeps perl
-export RICEMATH_CIRCUITS_LIB=/path/to/libricemath_circuits_capi.so
-export PERL5LIB=perl/lib
+cpanm Math::RiceMath::Circuits
 ```
 
-If you do not set `RICEMATH_CIRCUITS_LIB`, the package looks for the library in the usual places of your system.
+Get the C library from the [C releases](https://github.com/ricemath/ricemath-circuits/releases),
+or build it from a source checkout with Rust and Cargo:
+
+```sh
+cargo build --locked --release -p ricemath-circuits-capi
+export RICEMATH_CIRCUITS_LIB=/path/to/libricemath_circuits_capi.so
+```
+
+Use `libricemath_circuits_capi.dylib` on macOS or `ricemath_circuits_capi.dll` on Windows.
+The loader checks `RICEMATH_CIRCUITS_LIB` first, then an installed `Alien::RiceMath`,
+then the system library folders through `FFI::CheckLib`, then `target/release` and
+`target/debug` of a source checkout. `Alien::RiceMath` is optional.
 
 ## Example
 

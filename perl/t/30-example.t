@@ -29,6 +29,11 @@ is( $actual, $expected, 'the example prints the output of the page' );
 
 # Given the page, when the function table is read, then each function of the library is in it.
 my $header = File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, 'capi', 'include', 'ricemath_circuits.h' );
+if ( !-d File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir, 'capi' ) ) {
+    note('C header table coverage needs the repository capi folder; the example ran above');
+    done_testing;
+    exit 0;
+}
 open my $h, '<', $header or die "cannot read $header: $!";
 my @symbols = map { /\Aint32_t rm_circuits_(\w+)\(/ ? $1 : () } <$h>;
 close $h or die "cannot close $header: $!";

@@ -10,6 +10,7 @@ use Math::RiceMath::Circuits qw(:all);
 # Given the fixtures of tests/data (written by tools/oracle), when they are replayed through the C library,
 # then each result agrees with the Rust result: relative 1e-12, the tolerance of the other bindings.
 my $data = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir, 'tests', 'data' );
+plan skip_all => 'Oracle replay needs repository tests/data' if !-d $data;
 opendir my $dh, $data or die "cannot read $data: $!";
 my @files = sort grep { /\.tsv\z/ } readdir $dh;
 closedir $dh;
