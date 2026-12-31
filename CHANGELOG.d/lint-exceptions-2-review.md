@@ -1,0 +1,2 @@
+- Fix validation report parsing of generated E-series rows with membership columns, with a regression test.
+- Preserve generated number-form C export coverage checks alongside the C fixture lint cleanup when resolving the merge.

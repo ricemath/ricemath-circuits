@@ -1,258 +1,255 @@
 //! Replays the fixtures of `tests/data` through the registered worksheet functions, checks the error values and the
 //! coverage of the C header, and checks the user page.
-#![expect(clippy::expect_used, reason = "a failure stops the program on purpose")]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "one block per C interface call"
-)]
-#![expect(clippy::panic, reason = "a failure stops the program on purpose")]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "the crate uses the standard library here"
-)]
-#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 
-use ricemath_circuits_xll::{
-    ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard, type_text,
-    xlAutoFree12,
-};
-
-const FILES: [&str; 3] = [
-    include_str!("../../tests/data/reactance.tsv"),
-    include_str!("../../tests/data/networks.tsv"),
-    include_str!("../../tests/data/led_timer.tsv"),
-];
-const HEADER: &str = include_str!("../../capi/include/ricemath_circuits.h");
-const README: &str = include_str!("../README.md");
-
-fn find(name: &str) -> &'static Func {
-    let full = format!("RM.CIRCUITS.{}", name.to_uppercase());
-    all()
-        .into_iter()
-        .find(|f| f.name == full)
-        .unwrap_or_else(|| panic!("no function {full}"))
-}
-
-/// Calls a function and frees the result. Returns the number or the error code.
-fn call(f: &Func, args: &[Xloper12]) -> Result<f64, i32> {
-    let pointers: Vec<*const Xloper12> = args.iter().map(core::ptr::from_ref).collect();
-    // SAFETY: the pointers are valid for the call.
-    let p = unsafe { (f.call)(&pointers) };
-    // SAFETY: `p` is a value that the add-in gave out.
-    let x = unsafe { *p };
-    let r = x
-        .as_num()
-        .ok_or_else(|| x.as_err().expect("number or error"));
-    // SAFETY: `p` came from the add-in and is freed once.
-    unsafe { xlAutoFree12(p) };
-    r
-}
-
-fn text_of(f: &Func) -> String {
-    // SAFETY: no argument; the result is freed once below.
-    let p = unsafe { (f.call)(&[]) };
-    // SAFETY: a text value of the add-in: the first unit is the length.
-    let s = unsafe {
-        let s = (*p).val.str_;
-        String::from_utf16(std::slice::from_raw_parts(s.add(1), usize::from(*s))).unwrap()
+#[cfg(test)]
+mod fixtures {
+    use ricemath_circuits_xll::{
+        ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard,
+        type_text, xlAutoFree12,
     };
-    // SAFETY: freed once.
-    unsafe { xlAutoFree12(p) };
-    s
-}
 
-#[test]
-fn fixtures_agree_with_the_rust_results() {
-    let mut count = 0;
-    for file in FILES {
-        for line in file.lines().filter(|l| !l.starts_with('#')) {
-            let c: Vec<&str> = line.split('\t').collect();
-            if c[0] != "fn" {
-                continue;
-            }
-            let Some(f) = all().into_iter().find(|f| {
-                f.name
-                    .eq_ignore_ascii_case(&format!("RM.CIRCUITS.{}", c[1]))
-            }) else {
-                continue;
-            };
-            let args: Vec<Xloper12> = c[2]
-                .split_whitespace()
-                .map(|x| Xloper12::num(x.parse().unwrap()))
-                .collect();
-            let want: f64 = c[3].split_whitespace().next().unwrap().parse().unwrap();
-            let got = call(f, &args).unwrap_or_else(|e| panic!("{}: error {e} for {line}", c[1]));
-            let tol = 1e-12 * want.abs().max(f64::MIN_POSITIVE);
-            assert!((got - want).abs() <= tol, "{}: {got} against {want}", c[1]);
-            count += 1;
-        }
-    }
-    assert!(count > 100, "only {count} rows replayed");
-}
-
-#[test]
-fn rejected_input_gives_num_and_the_kind_and_argument_name() {
-    let f = find("led_resistor");
-    let args = [Xloper12::num(1.0), Xloper12::num(2.0), Xloper12::num(0.02)];
-    assert_eq!(call(f, &args), Err(XLERR_NUM));
-    let last = text_of(find("last_error"));
-    assert!(last.starts_with("invalid: v_supply: "), "{last}");
-    assert_eq!(
-        call(
-            f,
-            &[Xloper12::num(5.0), Xloper12::num(2.0), Xloper12::num(0.02)]
-        )
-        .map(f64::round),
-        Ok(150.0)
-    );
-    assert_eq!(text_of(find("last_error")), "");
-}
-
-#[test]
-fn wrong_argument_types_give_value_and_the_argument_name() {
-    let f = find("led_resistor");
-    let mut buffer = Vec::new();
-    let args = [
-        Xloper12::num(5.0),
-        Xloper12::text(&mut buffer, "x"),
-        Xloper12::num(0.02),
+    const FILES: [&str; 3] = [
+        include_str!("../../tests/data/reactance.tsv"),
+        include_str!("../../tests/data/networks.tsv"),
+        include_str!("../../tests/data/led_timer.tsv"),
     ];
-    assert_eq!(call(f, &args), Err(XLERR_VALUE));
-    assert!(text_of(find("last_error")).starts_with("value: v_forward: must be a number"));
-    assert_eq!(
-        call(
-            f,
-            &[Xloper12::num(5.0), Xloper12::missing(), Xloper12::num(0.02)]
-        ),
-        Err(XLERR_VALUE)
-    );
-    assert_eq!(call(f, &[Xloper12::num(5.0)]), Err(XLERR_VALUE));
-    let series = find("nearest_e_series");
-    assert_eq!(
-        call(series, &[Xloper12::num(4.0), Xloper12::num(1.5)]),
-        Err(XLERR_VALUE)
-    );
-    assert_eq!(
-        call(series, &[Xloper12::num(4.0), Xloper12::num(9.0)]),
-        Err(XLERR_NUM)
-    );
-    assert!(text_of(find("last_error")).starts_with("invalid: series: "));
-    assert_eq!(
-        call(find("db_from_power_ratio"), &[Xloper12::num(f64::NAN)]),
-        Err(XLERR_NUM)
-    );
-}
+    const HEADER: &str = include_str!("../../capi/include/ricemath_circuits.h");
+    const README: &str = include_str!("../README.md");
 
-#[test]
-fn text_functions_read_marks() {
-    let mut buffer = Vec::new();
-    assert_eq!(
-        call(
-            find("resistor_from_mark"),
-            &[Xloper12::text(&mut buffer, "4K7")]
-        ),
-        Ok(4700.0)
-    );
-    assert_eq!(
-        call(
-            find("capacitor_from_mark"),
-            &[Xloper12::text(&mut buffer, "104")]
-        ),
-        Ok(100_000.0)
-    );
-    assert_eq!(
-        call(
-            find("resistor_from_mark"),
-            &[Xloper12::text(&mut buffer, "zz")]
-        ),
-        Err(XLERR_NUM)
-    );
-    assert!(text_of(find("last_error")).starts_with("invalid: text: "));
-    assert_eq!(
-        call(find("resistor_from_mark"), &[Xloper12::num(472.0)]),
-        Err(XLERR_VALUE)
-    );
-}
+    fn find(name: &str) -> &'static Func {
+        let full = format!("RM.CIRCUITS.{}", name.to_uppercase());
+        all()
+            .into_iter()
+            .find(|f| f.name == full)
+            .unwrap_or_else(|| panic!("no function {full}"))
+    }
 
-#[test]
-fn a_panic_does_not_leave_the_boundary() {
-    let p = guard(|| -> Result<f64, Failure> { panic!("test") });
-    // SAFETY: a value that the add-in gave out.
-    let x = unsafe { *p };
-    assert_eq!(x.as_err(), Some(XLERR_VALUE));
-    // SAFETY: freed once.
-    unsafe { xlAutoFree12(p) };
-    assert!(text_of(find("last_error")).starts_with("internal: "));
-}
+    /// Calls a function and frees the result. Returns the number or the error code.
+    fn call(f: &Func, args: &[Xloper12]) -> Result<f64, i32> {
+        let pointers: Vec<*const Xloper12> = args.iter().map(core::ptr::from_ref).collect();
+        // SAFETY: the pointers are valid for the call.
+        let p = unsafe { (f.call)(&pointers) };
+        // SAFETY: `p` is a value that the add-in gave out.
+        let x = unsafe { *p };
+        let r = x
+            .as_num()
+            .ok_or_else(|| x.as_err().expect("number or error"));
+        // SAFETY: `p` came from the add-in and is freed once.
+        unsafe { xlAutoFree12(p) };
+        r
+    }
 
-#[test]
-fn every_function_has_help_and_a_valid_registration() {
-    let funcs = all();
-    assert!(funcs.len() <= 60);
-    let mut names = std::collections::HashSet::new();
-    for f in funcs {
-        assert!(names.insert(f.name), "{} twice", f.name);
-        assert!(f.name.starts_with("RM.CIRCUITS."));
-        assert!(!f.help.is_empty() && f.help.len() <= 255, "{}", f.name);
-        assert!(f.args.len() <= 20);
-        for ArgInfo { name, help } in f.args {
-            assert!(
-                !name.is_empty() && !help.is_empty() && help.len() <= 255,
-                "{}",
-                f.name
-            );
+    fn text_of(f: &Func) -> String {
+        // SAFETY: no argument; the result is freed once below.
+        let p = unsafe { (f.call)(&[]) };
+        // SAFETY: the returned value is a live text result.
+        let value = unsafe { *p };
+        // SAFETY: the returned value has the string type tag.
+        let units = unsafe { value.val.str_ };
+        // SAFETY: the first unit holds the length of the following UTF-16 text.
+        let len = usize::from(unsafe { *units });
+        // SAFETY: the add-in allocated exactly len text units after the length.
+        let text = unsafe { core::slice::from_raw_parts(units.wrapping_add(1), len) };
+        let s = String::from_utf16(text).unwrap();
+        // SAFETY: freed once.
+        unsafe { xlAutoFree12(p) };
+        s
+    }
+
+    #[test]
+    fn fixtures_agree_with_the_rust_results() {
+        let mut count = 0;
+        for file in FILES {
+            for line in file.lines().filter(|l| !l.starts_with('#')) {
+                let c: Vec<&str> = line.split('\t').collect();
+                if c[0] != "fn" {
+                    continue;
+                }
+                let Some(f) = all().into_iter().find(|f| {
+                    f.name
+                        .eq_ignore_ascii_case(&format!("RM.CIRCUITS.{}", c[1]))
+                }) else {
+                    continue;
+                };
+                let args: Vec<Xloper12> = c[2]
+                    .split_whitespace()
+                    .map(|x| Xloper12::num(x.parse().unwrap()))
+                    .collect();
+                let want: f64 = c[3].split_whitespace().next().unwrap().parse().unwrap();
+                let got =
+                    call(f, &args).unwrap_or_else(|e| panic!("{}: error {e} for {line}", c[1]));
+                let tol = 1e-12 * want.abs().max(f64::MIN_POSITIVE);
+                assert!((got - want).abs() <= tol, "{}: {got} against {want}", c[1]);
+                count += 1;
+            }
         }
-        assert_eq!(type_text(f).len(), f.args.len() + 1);
+        assert!(count > 100, "only {count} rows replayed");
+    }
+
+    #[test]
+    fn rejected_input_gives_num_and_the_kind_and_argument_name() {
+        let f = find("led_resistor");
+        let args = [Xloper12::num(1.0), Xloper12::num(2.0), Xloper12::num(0.02)];
+        assert_eq!(call(f, &args), Err(XLERR_NUM));
+        let last = text_of(find("last_error"));
+        assert!(last.starts_with("invalid: v_supply: "), "{last}");
         assert_eq!(
-            argument_text(f).matches(',').count() + usize::from(!f.args.is_empty()),
-            f.args.len()
+            call(
+                f,
+                &[Xloper12::num(5.0), Xloper12::num(2.0), Xloper12::num(0.02)]
+            )
+            .map(f64::round),
+            Ok(150.0)
+        );
+        assert_eq!(text_of(find("last_error")), "");
+    }
+
+    #[test]
+    fn wrong_argument_types_give_value_and_the_argument_name() {
+        let f = find("led_resistor");
+        let mut buffer = Vec::new();
+        let args = [
+            Xloper12::num(5.0),
+            Xloper12::text(&mut buffer, "x"),
+            Xloper12::num(0.02),
+        ];
+        assert_eq!(call(f, &args), Err(XLERR_VALUE));
+        assert!(text_of(find("last_error")).starts_with("value: v_forward: must be a number"));
+        assert_eq!(
+            call(
+                f,
+                &[Xloper12::num(5.0), Xloper12::missing(), Xloper12::num(0.02)]
+            ),
+            Err(XLERR_VALUE)
+        );
+        assert_eq!(call(f, &[Xloper12::num(5.0)]), Err(XLERR_VALUE));
+        let series = find("nearest_e_series");
+        assert_eq!(
+            call(series, &[Xloper12::num(4.0), Xloper12::num(1.5)]),
+            Err(XLERR_VALUE)
+        );
+        assert_eq!(
+            call(series, &[Xloper12::num(4.0), Xloper12::num(9.0)]),
+            Err(XLERR_NUM)
+        );
+        assert!(text_of(find("last_error")).starts_with("invalid: series: "));
+        assert_eq!(
+            call(find("db_from_power_ratio"), &[Xloper12::num(f64::NAN)]),
+            Err(XLERR_NUM)
         );
     }
-}
 
-/// The plain C functions of the header (no `_u` and no `_propagate` form), without the `rm_circuits_` prefix.
-fn plain_c_functions() -> Vec<&'static str> {
-    HEADER
-        .lines()
-        .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
-        .filter_map(|l| l.split('(').next())
-        .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
-        .collect()
-}
+    #[test]
+    fn text_functions_read_marks() {
+        let mut buffer = Vec::new();
+        assert_eq!(
+            call(
+                find("resistor_from_mark"),
+                &[Xloper12::text(&mut buffer, "4K7")]
+            ),
+            Ok(4700.0)
+        );
+        assert_eq!(
+            call(
+                find("capacitor_from_mark"),
+                &[Xloper12::text(&mut buffer, "104")]
+            ),
+            Ok(100_000.0)
+        );
+        assert_eq!(
+            call(
+                find("resistor_from_mark"),
+                &[Xloper12::text(&mut buffer, "zz")]
+            ),
+            Err(XLERR_NUM)
+        );
+        assert!(text_of(find("last_error")).starts_with("invalid: text: "));
+        assert_eq!(
+            call(find("resistor_from_mark"), &[Xloper12::num(472.0)]),
+            Err(XLERR_VALUE)
+        );
+    }
 
-#[test]
-fn each_public_function_is_registered_or_named_with_its_reason_on_the_page() {
-    let registered: Vec<String> = all().iter().map(|f| f.name.to_string()).collect();
-    let plain = plain_c_functions();
-    assert!(plain.len() > 60);
-    for n in plain {
-        let name = format!("RM.CIRCUITS.{}", n.to_uppercase());
-        if !registered.contains(&name) {
-            let line = README
-                .lines()
-                .find(|l| l.contains(&format!("`{n}`")) && l.contains("not in Excel"));
-            assert!(
-                line.is_some(),
-                "{n} is neither registered nor named with a reason on the page"
+    #[test]
+    fn a_panic_does_not_leave_the_boundary() {
+        let p = guard(|| -> Result<f64, Failure> { panic!("test") });
+        // SAFETY: a value that the add-in gave out.
+        let x = unsafe { *p };
+        assert_eq!(x.as_err(), Some(XLERR_VALUE));
+        // SAFETY: freed once.
+        unsafe { xlAutoFree12(p) };
+        assert!(text_of(find("last_error")).starts_with("internal: "));
+    }
+
+    #[test]
+    fn every_function_has_help_and_a_valid_registration() {
+        let funcs = all();
+        assert!(funcs.len() <= 60);
+        let mut names = std::collections::HashSet::new();
+        for f in funcs {
+            assert!(names.insert(f.name), "{} twice", f.name);
+            assert!(f.name.starts_with("RM.CIRCUITS."));
+            assert!(!f.help.is_empty() && f.help.len() <= 255, "{}", f.name);
+            assert!(f.args.len() <= 20);
+            for ArgInfo { name, help } in f.args {
+                assert!(
+                    !name.is_empty() && !help.is_empty() && help.len() <= 255,
+                    "{}",
+                    f.name
+                );
+            }
+            assert_eq!(type_text(f).len(), f.args.len() + 1);
+            assert_eq!(
+                argument_text(f).matches(',').count() + usize::from(!f.args.is_empty()),
+                f.args.len()
             );
         }
     }
-}
 
-#[test]
-fn the_page_describes_each_registered_function() {
-    for f in all() {
-        let line = README
+    /// The plain C functions of the header (no `_u` and no `_propagate` form), without the `rm_circuits_` prefix.
+    fn plain_c_functions() -> Vec<&'static str> {
+        HEADER
             .lines()
-            .find(|l| l.starts_with(&format!("- `{}(", f.name)));
-        assert!(line.is_some(), "{} is not on the page", f.name);
-        for a in f.args {
-            assert!(
-                line.unwrap().contains(a.name),
-                "{}: argument {} is not on the page",
-                f.name,
-                a.name
-            );
+            .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
+            .filter_map(|l| l.split('(').next())
+            .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
+            .collect()
+    }
+
+    #[test]
+    fn each_public_function_is_registered_or_named_with_its_reason_on_the_page() {
+        let registered: Vec<String> = all().iter().map(|f| f.name.to_string()).collect();
+        let plain = plain_c_functions();
+        assert!(plain.len() > 60);
+        for n in plain {
+            let name = format!("RM.CIRCUITS.{}", n.to_uppercase());
+            if !registered.contains(&name) {
+                let line = README
+                    .lines()
+                    .find(|l| l.contains(&format!("`{n}`")) && l.contains("not in Excel"));
+                assert!(
+                    line.is_some(),
+                    "{n} is neither registered nor named with a reason on the page"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_page_describes_each_registered_function() {
+        for f in all() {
+            let line = README
+                .lines()
+                .find(|l| l.starts_with(&format!("- `{}(", f.name)));
+            assert!(line.is_some(), "{} is not on the page", f.name);
+            for a in f.args {
+                assert!(
+                    line.unwrap().contains(a.name),
+                    "{}: argument {} is not on the page",
+                    f.name,
+                    a.name
+                );
+            }
         }
     }
 }

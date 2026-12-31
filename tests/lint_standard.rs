@@ -52,3 +52,25 @@ fn an_allow_attribute_in_src_fails_and_names_the_file() {
     assert!(!out.status.success());
     assert!(text.contains("src/extra.rs"), "{text}");
 }
+
+#[test]
+fn avoidable_lint_exceptions_are_removed() {
+    // Given the corrected sources, when read, then no file-wide exception remains.
+    for name in [
+        "capi/tests/fixtures.rs",
+        "excel-xll/tests/fixtures.rs",
+        "examples/validation_report.rs",
+        "src/color.rs",
+        "capi/src/lib.rs",
+        "excel-xll/src/table.rs",
+        "examples/guide_uncertainty.rs",
+        "examples/guide_warnings.rs",
+        "examples/pages_demo.rs",
+    ] {
+        let text = fs::read_to_string(root().join(name)).unwrap();
+        assert!(
+            !text.contains("#![expect("),
+            "{name} retains a file-wide exception"
+        );
+    }
+}

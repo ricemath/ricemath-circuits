@@ -1,12 +1,9 @@
 //! LED resistor, 555 timer, operational amplifier, decibel, converter and battery formulas.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 // The core functions share one signature (`&[f64; N]`), also for N = 1.
+
 #![expect(
     clippy::trivially_copy_pass_by_ref,
-    reason = "same slice form as the public propagate functions"
+    reason = "one-output callbacks must match the shared propagation signature taking a reference to an array"
 )]
 
 use crate::network::{
@@ -51,17 +48,21 @@ fn led_drop(v: &[f64; 3]) -> Result<f64, Error> {
     }
 }
 fn led_core(v: &[f64; 3]) -> Result<f64, Error> {
-    result_ok(led_drop(v)? / v[2])
+    let [_, _, x2] = *v;
+    result_ok(led_drop(v)? / x2)
 }
 fn led_grad(v: &[f64; 3]) -> [f64; 3] {
-    let r = (v[0] - v[1]) / v[2];
-    [1.0 / v[2], -1.0 / v[2], -r / v[2]]
+    let [x0, x1, x2] = *v;
+    let r = (x0 - x1) / x2;
+    [1.0 / x2, -1.0 / x2, -r / x2]
 }
 fn ledp_core(v: &[f64; 3]) -> Result<f64, Error> {
-    result_ok(led_drop(v)? * v[2])
+    let [_, _, x2] = *v;
+    result_ok(led_drop(v)? * x2)
 }
 fn ledp_grad(v: &[f64; 3]) -> [f64; 3] {
-    [v[2], -v[2], v[0] - v[1]]
+    let [x0, x1, x2] = *v;
+    [x2, -x2, x0 - x1]
 }
 
 /// The series resistor `(v_supply - v_forward) / current_a` (ohm) of an LED.
@@ -170,15 +171,16 @@ fn ast_jac(v: &[f64; 3]) -> [[f64; 3]; 5] {
     let t = ra + 2.0 * rb;
     let period = LN_2 * t * c;
     let dp = [LN_2 * c, 2.0 * LN_2 * c, LN_2 * t];
+    let [dp0, dp1, dp2] = dp;
     let dd = [rb / (t * t), -ra / (t * t), 0.0];
     [
         [LN_2 * c, LN_2 * c, LN_2 * (ra + rb)],
         [0.0, LN_2 * c, LN_2 * rb],
         dp,
         [
-            -dp[0] / (period * period),
-            -dp[1] / (period * period),
-            -dp[2] / (period * period),
+            -dp0 / (period * period),
+            -dp1 / (period * period),
+            -dp2 / (period * period),
         ],
         dd,
     ]
@@ -205,9 +207,9 @@ fn ast_checked(
         std_dev: 0.0,
         warning: warn,
     }; 5];
-    for k in 0..5 {
-        outputs[k].value = out[k];
-        outputs[k].std_dev = propagate::std_dev(&jac[k], std_devs, correlation)?;
+    for ((output, value), row) in outputs.iter_mut().zip(out).zip(&jac) {
+        output.value = value;
+        output.std_dev = propagate::std_dev(row, std_devs, correlation)?;
     }
     Ok(PropagatedSet {
         outputs,
@@ -216,12 +218,13 @@ fn ast_checked(
 }
 
 fn to_astable(o: [f64; 5]) -> Astable555 {
+    let [time_high_s, time_low_s, period_s, frequency_hz, duty] = o;
     Astable555 {
-        time_high_s: o[0],
-        time_low_s: o[1],
-        period_s: o[2],
-        frequency_hz: o[3],
-        duty: o[4],
+        time_high_s,
+        time_low_s,
+        period_s,
+        frequency_hz,
+        duty,
     }
 }
 
@@ -313,10 +316,12 @@ const MONO: [&str; 2] = ["r", "c"];
 const MONO_L: [Limit; 2] = [POSITIVE, POSITIVE];
 
 fn mono_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(libm::log(3.0) * v[0] * v[1])
+    let [x0, x1] = *v;
+    result_ok(libm::log(3.0) * x0 * x1)
 }
 fn mono_grad(v: &[f64; 2]) -> [f64; 2] {
-    [libm::log(3.0) * v[1], libm::log(3.0) * v[0]]
+    let [x0, x1] = *v;
+    [libm::log(3.0) * x1, libm::log(3.0) * x0]
 }
 
 /// The pulse width `ln 3 r c` (second) of a 555 timer in monostable mode.
@@ -411,16 +416,20 @@ const INV: [&str; 2] = ["r_f", "r_in"];
 const INV_L: [Limit; 2] = [NOT_NEGATIVE, POSITIVE];
 
 fn inv_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(-v[0] / v[1])
+    let [x0, x1] = *v;
+    result_ok(-x0 / x1)
 }
 fn inv_grad(v: &[f64; 2]) -> [f64; 2] {
-    [-1.0 / v[1], v[0] / (v[1] * v[1])]
+    let [x0, x1] = *v;
+    [-1.0 / x1, x0 / (x1 * x1)]
 }
 fn non_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(1.0 + v[0] / v[1])
+    let [x0, x1] = *v;
+    result_ok(1.0 + x0 / x1)
 }
 fn non_grad(v: &[f64; 2]) -> [f64; 2] {
-    [1.0 / v[1], -v[0] / (v[1] * v[1])]
+    let [x0, x1] = *v;
+    [1.0 / x1, -x0 / (x1 * x1)]
 }
 const NON: [&str; 2] = ["r_f", "r_g"];
 
@@ -498,10 +507,12 @@ const DIFF: [&str; 3] = ["gain", "v_plus", "v_minus"];
 const DIFF_L: [Limit; 3] = [FINITE, FINITE, FINITE];
 
 fn diff_core(v: &[f64; 3]) -> Result<f64, Error> {
-    result_ok(v[0] * (v[1] - v[2]))
+    let [x0, x1, x2] = *v;
+    result_ok(x0 * (x1 - x2))
 }
 fn diff_grad(v: &[f64; 3]) -> [f64; 3] {
-    [v[1] - v[2], v[0], -v[0]]
+    let [x0, x1, x2] = *v;
+    [x1 - x2, x0, -x0]
 }
 
 /// The output voltage `gain * (v_plus - v_minus)` (volt) of an amplifier for the voltage between its inputs.
@@ -544,10 +555,12 @@ const BW: [&str; 2] = ["gain_bandwidth_hz", "noise_gain"];
 const BW_L: [Limit; 2] = [POSITIVE, POSITIVE];
 
 fn bw_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(v[0] / v[1])
+    let [x0, x1] = *v;
+    result_ok(x0 / x1)
 }
 fn bw_grad(v: &[f64; 2]) -> [f64; 2] {
-    [1.0 / v[1], -v[0] / (v[1] * v[1])]
+    let [x0, x1] = *v;
+    [1.0 / x1, -x0 / (x1 * x1)]
 }
 
 /// The bandwidth `gain_bandwidth_hz / noise_gain` (hertz) of a closed-loop amplifier.
@@ -595,37 +608,48 @@ const DBM: [&str; 1] = ["dbm"];
 const DB_L: [Limit; 1] = [FINITE];
 
 fn dbp_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(10.0 * libm::log10(v[0]))
+    let [x0] = *v;
+    result_ok(10.0 * libm::log10(x0))
 }
 fn dbp_grad(v: &[f64; 1]) -> [f64; 1] {
-    [10.0 / (v[0] * LN_10)]
+    let [x0] = *v;
+    [10.0 / (x0 * LN_10)]
 }
 fn dba_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(20.0 * libm::log10(v[0]))
+    let [x0] = *v;
+    result_ok(20.0 * libm::log10(x0))
 }
 fn dba_grad(v: &[f64; 1]) -> [f64; 1] {
-    [20.0 / (v[0] * LN_10)]
+    let [x0] = *v;
+    [20.0 / (x0 * LN_10)]
 }
 fn prb_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(libm::pow(10.0, v[0] / 10.0))
+    let [x0] = *v;
+    result_ok(libm::pow(10.0, x0 / 10.0))
 }
 fn prb_grad(v: &[f64; 1]) -> [f64; 1] {
-    [libm::pow(10.0, v[0] / 10.0) * LN_10 / 10.0]
+    let [x0] = *v;
+    [libm::pow(10.0, x0 / 10.0) * LN_10 / 10.0]
 }
 fn arb_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(libm::pow(10.0, v[0] / 20.0))
+    let [x0] = *v;
+    result_ok(libm::pow(10.0, x0 / 20.0))
 }
 fn arb_grad(v: &[f64; 1]) -> [f64; 1] {
-    [libm::pow(10.0, v[0] / 20.0) * LN_10 / 20.0]
+    let [x0] = *v;
+    [libm::pow(10.0, x0 / 20.0) * LN_10 / 20.0]
 }
 fn dbm_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(10.0 * (libm::log10(v[0]) + 3.0))
+    let [x0] = *v;
+    result_ok(10.0 * (libm::log10(x0) + 3.0))
 }
 fn wdb_core(v: &[f64; 1]) -> Result<f64, Error> {
-    result_ok(libm::pow(10.0, v[0] / 10.0) / 1e3)
+    let [x0] = *v;
+    result_ok(libm::pow(10.0, x0 / 10.0) / 1e3)
 }
 fn wdb_grad(v: &[f64; 1]) -> [f64; 1] {
-    [libm::pow(10.0, v[0] / 10.0) * LN_10 / 10.0 / 1e3]
+    let [x0] = *v;
+    [libm::pow(10.0, x0 / 10.0) * LN_10 / 10.0 / 1e3]
 }
 
 /// The level `10 log10(ratio)` (decibel) of a power ratio.
@@ -891,13 +915,17 @@ pub fn adc_code(v_in: f64, v_ref: f64, bits: u32) -> Result<u32, Error> {
     }
     let code = libm::floor(v_in / v_ref * levels);
     let top = levels - 1.0;
-    // `code` is an integer from 0 to 2^24, so the cast is exact.
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "value is checked and in range"
-    )]
-    #[expect(clippy::cast_sign_loss, reason = "value is checked and not negative")]
-    Ok(if code > top { top } else { code } as u32)
+    // `code` is an integer from 0 to 2^24: read it bit by bit, so no cast is needed.
+    let mut rest = if code > top { top } else { code };
+    let mut out: u32 = 0;
+    for bit in (0..=24_u32).rev() {
+        let weight = f64::from(1_u32 << bit);
+        if rest >= weight {
+            rest -= weight;
+            out |= 1 << bit;
+        }
+    }
+    Ok(out)
 }
 
 fn check_adc(code: u32, v_ref: f64, bits: u32) -> Result<f64, Error> {
@@ -980,8 +1008,9 @@ pub fn adc_voltage_propagate(
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     propagate::check(std_devs, correlation, &["v_ref"])?;
-    let levels = check_adc(code, values[0], bits)?;
-    let value = adc_voltage(code, values[0], bits)?;
+    let [v_ref] = *values;
+    let levels = check_adc(code, v_ref, bits)?;
+    let value = adc_voltage(code, v_ref, bits)?;
     let gradient = [f64::from(code) / levels];
     let std_dev = propagate::std_dev(&gradient, std_devs, correlation)?;
     Ok(Propagated {
@@ -997,10 +1026,12 @@ pub fn adc_voltage_propagate(
 const BAT: [&str; 2] = ["capacity_ah", "current_a"];
 
 fn bat_core(v: &[f64; 2]) -> Result<f64, Error> {
-    result_ok(v[0] / v[1])
+    let [x0, x1] = *v;
+    result_ok(x0 / x1)
 }
 fn bat_grad(v: &[f64; 2]) -> [f64; 2] {
-    [1.0 / v[1], -v[0] / (v[1] * v[1])]
+    let [x0, x1] = *v;
+    [1.0 / x1, -x0 / (x1 * x1)]
 }
 
 /// The run time `capacity_ah / current_a` (hour) of a battery at a constant current.
