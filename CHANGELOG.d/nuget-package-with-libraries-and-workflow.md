@@ -1,0 +1,1 @@
+- C#: the NuGet package RiceMath.Circuits holds the native library for each platform; `csharp/pack.sh` packs it and replays the fixtures from the package; `.github/workflows/nuget.yml` builds it.
