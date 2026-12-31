@@ -232,6 +232,4 @@ int32_t rm_circuits_wye_to_delta_u(rm_circuits_measured_t r_a, rm_circuits_measu
 }
 #endif
 
-#include "ricemath_circuits_batch.h"
-
 #endif
