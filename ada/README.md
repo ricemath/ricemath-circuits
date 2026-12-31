@@ -174,6 +174,12 @@ Each public function of the Rust crate is in this library, except the functions 
 - `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
 - `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+- `db_from_power_ratio_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `lc_resonance_hz_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `led_resistor_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `ohms_law_voltage_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `rc_cutoff_hz_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `voltage_divider_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
 
 The `_u` and `_propagate` forms exist for the E series functions and `Resistor_Color_Code` only.
 The other functions have no `_u` or `_propagate` form in Ada yet.

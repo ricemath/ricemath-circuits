@@ -10,7 +10,13 @@ use tool_present::tool_present;
 
 /// Rust functions that give a record of several results; the Ada port has the single functions that
 /// they join. No other Rust function may be missing.
-const NOT_YET_IN_ADA: [&str; 3] = [
+const NOT_YET_IN_ADA: [&str; 9] = [
+    "db_from_power_ratio_batch",
+    "lc_resonance_hz_batch",
+    "led_resistor_batch",
+    "ohms_law_voltage_batch",
+    "rc_cutoff_hz_batch",
+    "voltage_divider_batch",
     "divider_from_e_series",
     "led_resistor_from_e_series",
     "wire_voltage_drop",
