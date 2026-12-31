@@ -127,9 +127,19 @@ public readonly record struct Uncertain(double Value, double StdDev, Uncertainty
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct Astable555(double TimeHighS, double TimeLowS, double PeriodS, double FrequencyHz, double Duty);
 
-/// <summary>The answer of LedResistorFromESeries.</summary>
+/// <summary>The answer of the divider search with standard resistor values.</summary>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct DividerChoice(double RTop, double RBottom, double RealVOut, double ErrorPercent, double CurrentA, double PowerTopW, double PowerBottomW, double SourceResistanceOhm);
+
+/// <summary>The answer of LedResistorFromESeries.</summary>
+/// <param name="ExactOhm">The exact resistance in ohm.</param>
+/// <param name="ResistorOhm">The standard resistance that was chosen, in ohm.</param>
+/// <param name="RealCurrentA">The current with the chosen resistor, in ampere.</param>
+/// <param name="ResistorPowerW">The power in the resistor, in watt.</param>
+/// <param name="LedPowerW">The power in the LED, in watt.</param>
+/// <param name="SupplyPowerW">The power from the supply, in watt.</param>
+/// <param name="Efficiency">The share of the supply power that the LED uses.</param>
+[StructLayout(LayoutKind.Sequential)]
 public readonly record struct LedResistorChoice(double ExactOhm, double ResistorOhm, double RealCurrentA, double ResistorPowerW, double LedPowerW, double SupplyPowerW, double Efficiency);
 
 /// <summary>The answer of WireVoltageDrop.</summary>
