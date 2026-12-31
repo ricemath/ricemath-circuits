@@ -110,11 +110,19 @@ lint_cobol() {
 }
 
 lint_perl() {
-    need perlcritic podchecker || return 1
+    need perl perlcritic podchecker || return 1
+    if [ -d "$HOME/perl5/lib/perl5" ]; then
+        PERL5LIB="$HOME/perl5/lib/perl5:$(perl -MConfig -e 'print "$ENV{HOME}/perl5/lib/perl5/$Config::Config{archname}"')${PERL5LIB:+:$PERL5LIB}"
+        export PERL5LIB
+    fi
     perlcritic --quiet --profile perl/.perlcriticrc perl/lib || return 1
     perlcritic --quiet --profile perl/.perlcriticrc --exclude RequireExplicitPackage --exclude RequireEndWithOne perl/t || return 1
     # shellcheck disable=SC2046
-    podchecker $(files perl 'lib/*.pm')
+    # A module with no pod is not a finding; the others must pass.
+    for pm in $(files perl 'lib/*.pm'); do
+        grep -q '^=' "$pm" || continue
+        podchecker "$pm" || return 1
+    done
 }
 
 lint_matlab() {

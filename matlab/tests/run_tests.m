@@ -182,7 +182,7 @@ for f = 1:numel(files)
       otherwise
         % pair rows: other result types, checked by the tests of the Rust crate and the C interface
     end
-    count.rows++;
+    count.rows = count.rows + 1;
   end
 end
 disp(sprintf('matlab tests: %d functions, %d fixture rows', count.functions, count.rows));

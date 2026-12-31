@@ -38,16 +38,11 @@ python3 -I tools/gen_matlab.py --check
 python3 -I tools/gen_go_tables.py --check
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
-step "Go: gofmt, go vet, golangci-lint, go test -race"
-for tool in go gofmt golangci-lint; do
+step "Go: go test -race (the lint is in tools/lint.sh)"
+for tool in go; do
     command -v "$tool" >/dev/null 2>&1 || { echo "gate stopped: the tool $tool is not installed" >&2; exit 1; }
 done
-UNFORMATTED=$(gofmt -l go)
-if [ -n "$UNFORMATTED" ]; then
-    echo "gofmt: not formatted: $UNFORMATTED" >&2
-    exit 1
-fi
-(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
+(cd go && go test -race -count=1 ./...)
 step "Made files: WebAssembly, Excel and Fortran generators"
 python3 -I tools/gen_wasm.py --check
 python3 -I tools/gen_excel.py --check
@@ -332,9 +327,6 @@ perl -MFFI::Platypus -e1 2>/dev/null || { echo "gate: the Perl module FFI::Platy
 for PERL_FILE in $(find perl/lib perl/t -name '*.pm' -o -name '*.t'); do
   perl -Iperl/lib -c "$PERL_FILE" 2>&1 | grep -qx "$PERL_FILE syntax OK" || { echo "perl -c failed: $PERL_FILE" >&2; exit 1; }
 done
-perlcritic --profile perl/.perlcriticrc perl/lib
-perlcritic --profile perl/.perlcriticrc --exclude RequireExplicitPackage --exclude RequireEndWithOne perl/t
-podchecker $(find perl/lib -name '*.pm') 2>&1 | grep -v "does not contain any pod commands" | grep -v "pod syntax OK" && { echo "podchecker found a problem" >&2; exit 1; }
 RICEMATH_CIRCUITS_LIB="$PWD/target/debug/libricemath_circuits_capi.so" prove -I perl/lib perl/t
 step "Made files: validation report"
 nice -n 10 python3 -I tools/validation_report.py --check
