@@ -39,3 +39,25 @@ fn divider_and_tolerance_example() {
     page_has("tolerance(1000.0, 5.0).unwrap()", &out);
     assert_eq!(out, "2.5 28.8675");
 }
+
+#[test]
+fn task_guides_have_complete_examples() {
+    // Given the guide index, when checked, then at least four linked guides have runnable examples.
+    let status = std::process::Command::new("python3")
+        .args(["-I", "tools/document_examples.py", "--structure"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn task_guides_reject_wrong_results() {
+    // Given a wrong result, when the example checker runs, then the check fails.
+    let status = std::process::Command::new("python3")
+        .args(["-I", "tools/document_examples.py", "--self-test"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
