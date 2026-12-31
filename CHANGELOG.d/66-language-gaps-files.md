@@ -1,0 +1,1 @@
+- One file for each language in tools/language_gaps/, so two languages finish one function without a merge conflict.
