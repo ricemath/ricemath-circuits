@@ -1,7 +1,8 @@
 """Writes fortran/src/ricemath_circuits.f90 and fortran/test/fixture_calls.f90 from capi/include/ricemath_circuits.h.
 
 Usage: python3 -I tools/gen_fortran.py [--check]   (--check fails when a committed file differs)
-The module has one `bind(C)` interface for each C function, and for each plain function (only `double`
+Number forms belong to the Fortran task; this module binds the existing C functions.
+For each plain function (only `double`
 inputs and one `double` result) a short routine `circuits_<name>(inputs, result, status)`.
 """
 import re
