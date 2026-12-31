@@ -141,12 +141,16 @@ See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for t
 
 Each function `name` takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its calculation fits the exact fraction type. A 64-bit integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`. For example, `led_resistor(5.0, 2.0, 0.02)` gives `150`, `led_resistor_f32(5.0, 2.0, 0.02)` gives `150`, `led_resistor_u(...)` gives an uncertain result, and `led_resistor_ratio(5, 2, (2, 100))` gives `150/1`.
 
-<<<<<<< HEAD
+### `identity`
+
+<a id="identity_u"></a>
+
 - `identity(value)`: returns the input unchanged, including signed zero and non-finite values. `identity_u(value)` returns the measured input with the same standard deviation (derivative 1), with no warning or error. Its Rust documentation has a tested example.
-=======
+
+**How it fits:** Use this to pass a value through unchanged. Use [`tolerance`](#tolerance) to give a part a standard deviation under the [uniform distribution](https://en.wikipedia.org/wiki/Continuous_uniform_distribution) model.
+
 ### `tolerance`
 
->>>>>>> 8822d024628ba15e37e26dee796ffc62e6e688e1
 - `tolerance(value, percent)`: a part with a tolerance as a `Measured` number. Rule: uniform distribution, standard deviation `percent / 100 * |value| / sqrt(3)`. Errors: `value` or `percent` not finite, `percent` negative.
 
 **How it fits:** Use this before a receiving function's `_u` form, such as `voltage_divider_u` beside [`voltage_divider`](#voltage_divider). The [uniform distribution](https://en.wikipedia.org/wiki/Continuous_uniform_distribution) model turns a tolerance into a standard deviation.
