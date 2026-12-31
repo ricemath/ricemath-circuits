@@ -4,3 +4,5 @@ Add a focused regression test, repair affected binding generation, and run avail
 Full gate execution is reserved for merge tests by this work packet.
 Regression test added for the Fortran generator and declaration coverage; comparing the existing language deferral policy before the fix.
 Reproduced KeyError: float in the new Rust regression test, then deferred only added forms with a matching plain C function; legacy ratio names remain covered.
+Focused Rust regression now passes (2 tests); Fortran --check is current with no generated changes. mw-test cannot run Cargo here because it injects --collect-only; using explicit Cargo test targets.
+C tests passed: 560 generated examples/edge cases, 4 number-form regressions, 6 fixture checks; Rust index and API-name tests also passed. Gate-configured Ruff and lint baseline passed; additional strict Ruff reports legacy findings in the old generator.
