@@ -134,3 +134,8 @@ pub fn tolerance(value: f64, percent: f64) -> Result<Measured<f64>, Error> {
     Measured::new(value, std_dev)
         .map_err(|_| Error::invalid("value", "gives a standard deviation that is not finite"))
 }
+
+#[rustfmt::skip]
+#[path = "generated/uncertain.rs"]
+mod forms;
+pub use forms::*;

@@ -43,6 +43,8 @@ def scan_file(text):
 def scan(root):
     names = {}
     for path in sorted((root / "src").glob("**/*.rs")):
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         for name, line in scan_file(path.read_text(encoding="utf-8")):
             names.setdefault(name, []).append((path, line))
     return names
