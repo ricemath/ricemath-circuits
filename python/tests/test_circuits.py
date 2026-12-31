@@ -75,7 +75,7 @@ class Coverage(unittest.TestCase):
             match = re.search(r"^signature: pub fn \w+\((.*)\) ->", text, re.MULTILINE)
             if not match:
                 continue
-            rust = [a.split(":")[0].strip() for a in match.group(1).split(", ") if ":" in a and "&mut" not in a]
+            rust = [a.split(":")[0].strip() for a in match.group(1).split(", ") if ":" in a and ("&mut" not in a or path.stem.endswith("_batch"))]
             python = list(inspect.signature(getattr(pm, path.stem)).parameters)
             self.assertEqual(rust, python, path.stem)
 

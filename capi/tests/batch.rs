@@ -119,3 +119,29 @@ check!(
     [a],
     1
 );
+
+#[test]
+fn benchmark_choices_have_reasons() {
+    let page = include_str!("../../docs/benchmarks.md");
+    for (name, decision) in [
+        ("ohms_law_voltage", "Yes"),
+        ("voltage_divider", "Yes"),
+        ("rc_cutoff_hz", "Yes"),
+        ("lc_resonance_hz", "Yes"),
+        ("led_resistor", "Yes"),
+        ("db_from_power_ratio", "No"),
+    ] {
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` |")));
+        assert!(
+            row.is_some_and(|line| {
+                let fields: Vec<_> = line.split('|').map(str::trim).collect();
+                fields.get(2).is_some_and(|reason| !reason.is_empty())
+                    && fields.get(3) == Some(&decision)
+                    && fields.get(4).is_some_and(|reason| !reason.is_empty())
+            }),
+            "missing choice, decision or reason: {name}"
+        );
+    }
+}
