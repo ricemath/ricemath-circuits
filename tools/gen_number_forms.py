@@ -92,7 +92,7 @@ def closing(text: str, start: int) -> int:
     """Return the place after the bracket that closes the bracket before `start`."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{" ) - (text[start] in ")]}")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
 
@@ -294,7 +294,6 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
     if len(line) <= WIDTH:
         return head + line
     return (
-   
         head
         + f"pub fn {f.name}_{form}(\n"
         + "".join(f"    {p},\n" for p in params)
