@@ -1,0 +1,1 @@
+- Add generated C float, signed integer and ratio forms with example coverage and checked output conversion.

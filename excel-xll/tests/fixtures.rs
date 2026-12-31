@@ -216,7 +216,11 @@ fn plain_c_functions() -> Vec<&'static str> {
         .lines()
         .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
         .filter_map(|l| l.split('(').next())
-        .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
+        .filter(|n| {
+            !["_u", "_propagate", "_f32", "_ratio", "_i64"]
+                .iter()
+                .any(|ending| n.ends_with(ending))
+        })
         .collect()
 }
 

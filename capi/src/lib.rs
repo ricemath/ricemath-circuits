@@ -1821,20 +1821,32 @@ fn ratio_real(value: RmRatio, name: &'static str) -> Result<f64, Fail> {
     if value.den == 1 {
         integer_real(value.num, name)
     } else {
-        (value.num, value.den).to_f64().ok_or(Fail::invalid(name, "invalid ratio"))
+        (value.num, value.den)
+            .to_f64()
+            .ok_or(Fail::invalid(name, "invalid ratio"))
     }
 }
 
 fn integer_real(value: i64, name: &'static str) -> Result<f64, Fail> {
     use rc::ExactNumber;
-    value.to_f64().ok_or(Fail::invalid(name, "integer cannot be represented by double"))
+    value.to_f64().ok_or(Fail::invalid(
+        name,
+        "integer cannot be represented by double",
+    ))
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "checked single precision boundary rounding")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "checked single precision boundary rounding"
+)]
 fn single(value: f64) -> Result<f32, Fail> {
     let result = value as f32;
     if !result.is_finite() {
-        return Err(Fail { kind: STATUS_OVERFLOW, argument: "result", reason: "result is outside float range" });
+        return Err(Fail {
+            kind: STATUS_OVERFLOW,
+            argument: "result",
+            reason: "result is outside float range",
+        });
     }
     Ok(result)
 }

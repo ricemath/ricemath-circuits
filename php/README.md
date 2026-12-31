@@ -116,8 +116,10 @@ Each function is a static method of `Circuits`. A line of the table has the func
 | `capacitorsParallel`, `capacitorsParallelU` | `$values` | farad | a float |
 | `capacitorsSeries`, `capacitorsSeriesU` | `$values` | farad | a float |
 | `currentDivider`, `currentDividerU`, `currentDividerPropagate` | `$iIn`, `$rBranch`, `$rOther` | A, ohm, ohm -> A | a float |
-| `dbFromAmplitudeRatio`, `dbFromAmplitudeRatioU`, `dbFromAmplitudeRatioPropagate` | `$ratio` | none -> dB | a float |
-| `dbFromPowerRatio`, `dbFromPowerRatioU`, `dbFromPowerRatioPropagate` | `$ratio` | none -> dB | a float |
+| `dbFromAmplitudeRatioPropagate` | `$values`, `$stdDevs`, `$correlation` | SI units or none | a Propagated |
+| `dbFromAmplitudeRatioU` | `$ratio` | SI units or none | an Uncertain |
+| `dbFromPowerRatioPropagate` | `$values`, `$stdDevs`, `$correlation` | SI units or none | a Propagated |
+| `dbFromPowerRatioU` | `$ratio` | SI units or none | an Uncertain |
 | `dbmFromWatt`, `dbmFromWattU`, `dbmFromWattPropagate` | `$watt` | W -> dBm | a float |
 | `deltaToWye`, `deltaToWyeU`, `deltaToWyePropagate` | `$rAb`, `$rBc`, `$rCa` | ohm x3 -> ohm x3 | a list of floats |
 | `dividerBestPair` | `$ratio`, `$series`, `$totalMin`, `$totalMax` | ohm | a PartPair |
