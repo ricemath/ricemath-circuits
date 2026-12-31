@@ -3,20 +3,31 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet:
+one name on each line.
+A language with no gap has no file. The old file tools/language_gaps.txt is an error.
+These lists only become shorter: --write changes only the file of a language whose list changes,
+removes the file when its list is empty, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 """
 
+import os
 import re
+import shutil
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+OLD_GAPS = "tools/language_gaps.txt"
+HEAD = (
+    "# Functions of the C header that this language does not have yet. "
+    "Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -132,25 +143,44 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
 
 
-def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+def read_gaps(root: Path) -> tuple[set[tuple[str, str]], list[str]]:
+    """Return the functions that are not written yet, and the errors of the files."""
+    found: set[tuple[str, str]] = set()
+    errors = []
+    if (root / OLD_GAPS).exists():
+        errors.append(
+            f"{OLD_GAPS} is old: take the version of the base (or `git rm` it), "
+            "then run `python3 -I tools/check_language_functions.py --write`"
+        )
+    for path in sorted((root / GAPS).glob("*")) if (root / GAPS).is_dir() else []:
+        if path.suffix != ".txt" or path.stem not in LANGUAGES:
+            errors.append(
+                f"{GAPS}/{path.name}: the file name is not a language: take the version of the "
+                "base (or `git rm` it), then run "
+                "`python3 -I tools/check_language_functions.py --write`"
+            )
+            continue
+        text = path.read_text(encoding="utf-8")
+        found |= {(path.stem, x.strip()) for x in text.splitlines() if x.strip() and x[0] != "#"}
+    return found, errors
 
 
-def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+def write_gaps(root: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap files; a list that exists only becomes shorter."""
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    folder = root / GAPS
+    if folder.is_dir():
+        now &= read_gaps(root)[0]
+    folder.mkdir(exist_ok=True)
+    for language in LANGUAGES:
+        path = folder / f"{language}.txt"
+        text = "".join(f"{n}\n" for n in sorted(n for x, n in now if x == language))
+        if not text:
+            path.unlink(missing_ok=True)
+        elif not path.is_file() or path.read_text(encoding="utf-8") != HEAD + text:
+            path.write_text(HEAD + text, encoding="utf-8")
+    if not any(folder.iterdir()):
+        folder.rmdir()
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -165,6 +195,74 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
         if f"{language}: {name} is absent" not in check(lost, [], set()):
             out.append(f"self-test: {language}: the absent function {name} was not found")
     return out
+
+
+def tree_test() -> list[str]:
+    """Run the gap files in a temporary tree, and a git merge of two languages."""
+    out: list[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        folder = root / GAPS
+        folder.mkdir(parents=True)
+        for language in ("java", "go", "perl"):
+            (folder / f"{language}.txt").write_text(HEAD + "a_fn\nb_fn\n", encoding="utf-8")
+        before = (folder / "perl.txt").read_bytes()
+        got, errors = read_gaps(root)
+        if errors or got != {(x, f) for x in ("java", "go", "perl") for f in ("a_fn", "b_fn")}:
+            out.append("self-test: two languages with one function must give two files")
+        write_gaps(root, {("java", "b_fn"), ("go", "a_fn"), ("go", "b_fn"), ("perl", "a_fn"),
+                          ("perl", "b_fn"), ("java", "a_fn")} - {("java", "a_fn")}, [])
+        want = {("java", "b_fn"), ("go", "a_fn"), ("go", "b_fn"),
+                ("perl", "a_fn"), ("perl", "b_fn")}
+        if read_gaps(root)[0] != want or (folder / "perl.txt").read_bytes() != before:
+            out.append("self-test: --write must change only the file of the language that changed")
+        write_gaps(root, {("java", "new_fn"), ("java", "b_fn")}, [])
+        if ("java", "new_fn") in read_gaps(root)[0]:
+            out.append("self-test: --write must add no line")
+        write_gaps(root, set(), [])
+        if folder.exists():
+            out.append("self-test: --write must remove the files of empty lists")
+        folder.mkdir()
+        (folder / "cobolt.txt").write_text(HEAD, encoding="utf-8")
+        (root / OLD_GAPS).write_text("a: java\n", encoding="utf-8")
+        if len(read_gaps(root)[1]) != 2:
+            out.append("self-test: a wrong file name and the old file must be errors")
+    return out + merge_test()
+
+
+def merge_test() -> list[str]:
+    """Two branches that take the same function from two languages merge without a conflict."""
+    if shutil.which("git") is None:
+        return []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        def git(*args: str) -> int:
+            cmd = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args]
+            null = os.open(os.devnull, os.O_RDWR)
+            try:
+                pid = os.posix_spawnp(
+                    "git", cmd, os.environ,
+                    file_actions=[(os.POSIX_SPAWN_DUP2, null, 1), (os.POSIX_SPAWN_DUP2, null, 2)],
+                )
+            finally:
+                os.close(null)
+            return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+
+        git("init", "-q", "-b", "base")
+        (root / GAPS).mkdir(parents=True)
+        for language in ("java", "go"):
+            (root / GAPS / f"{language}.txt").write_text(HEAD + "a_fn\nb_fn\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        for language in ("java", "go"):
+            git("checkout", "-q", "-b", language, "base")
+            (root / GAPS / f"{language}.txt").write_text(HEAD + "b_fn\n", encoding="utf-8")
+            git("commit", "-qam", language)
+        git("checkout", "-q", "java")
+        if git("merge", "-q", "--no-edit", "go"):
+            return ["self-test: two languages that finish one function must merge without conflict"]
+    return []
 
 
 def dynamic_names(library: str) -> set[str]:
@@ -208,7 +306,7 @@ def exports(root: Path, library: str) -> list[str]:
 
 def main() -> None:
     """Run the check that the arguments name."""
-    all_names, rows, gap_file = functions(ROOT), exceptions(ROOT), ROOT / GAPS
+    all_names, rows = functions(ROOT), exceptions(ROOT)
     if not all_names:
         sys.exit("no function in capi/include/")
     have = {x: names(ROOT, x) for x in LANGUAGES if (ROOT / x).is_dir()}
@@ -216,12 +314,13 @@ def main() -> None:
     if mode == "--exports":
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
-        errors = self_test(all_names, have)
+        errors = self_test(all_names, have) + tree_test()
     else:
         lost = absent(all_names, have)
         if mode == "--write":
-            write_gaps(gap_file, lost, rows)
-        errors = check(lost, rows, read_gaps(gap_file))
+            write_gaps(ROOT, lost, rows)
+        gaps, errors = read_gaps(ROOT)
+        errors += check(lost, rows, gaps)
     if errors:
         sys.exit("\n".join(errors))
     print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
