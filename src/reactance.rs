@@ -1,8 +1,4 @@
 //! Reactance, impedance, RC and RL timing, filters, resonance and stored energy.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::network::{
     FREE, Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok,
@@ -148,16 +144,29 @@ pub struct Impedance {
 
 type Jacobian = [[f64; 4]; 4];
 
+/// The entries `i` of two arrays of four; zero when `i` is outside (never, for `i < 4`).
+fn pair(a: &[f64; 4], b: &[f64; 4], i: usize) -> (f64, f64) {
+    (
+        a.get(i).copied().unwrap_or(0.0),
+        b.get(i).copied().unwrap_or(0.0),
+    )
+}
+
 /// Rectangular parts and their derivatives by the inputs give the four outputs and the Jacobian.
 fn polar(re: f64, im: f64, dre: [f64; 4], dim: [f64; 4]) -> ([f64; 4], Jacobian) {
     let mag = libm::hypot(re, im);
-    let mut jac = [[0.0; 4]; 4];
-    jac[0] = dre;
-    jac[1] = dim;
-    for i in 0..4 {
-        jac[2][i] = (re * dre[i] + im * dim[i]) / mag;
-        jac[3][i] = (re * dim[i] - im * dre[i]) / (mag * mag);
-    }
+    let jac = [
+        dre,
+        dim,
+        core::array::from_fn(|i| {
+            let (a, b) = pair(&dre, &dim, i);
+            (re * a + im * b) / mag
+        }),
+        core::array::from_fn(|i| {
+            let (a, b) = pair(&dre, &dim, i);
+            (re * b - im * a) / (mag * mag)
+        }),
+    ];
     ([re, im, mag, libm::atan2(im, re)], jac)
 }
 
@@ -179,12 +188,18 @@ fn z_parallel(v: &[f64; 4]) -> ([f64; 4], Jacobian) {
     let dg = [0.0, -g * g, 0.0, 0.0];
     let db = [TAU * c + 1.0 / (TAU * f * f * l), 0.0, 1.0 / (w * l * l), w];
     let d = g * g + b * b;
-    let (mut dre, mut dim) = ([0.0; 4], [0.0; 4]);
-    for i in 0..4 {
-        let dd = 2.0 * g * dg[i] + 2.0 * b * db[i];
-        dre[i] = dg[i] / d - g * dd / (d * d);
-        dim[i] = -db[i] / d + b * dd / (d * d);
-    }
+    let dd: [f64; 4] = core::array::from_fn(|i| {
+        let (x, y) = pair(&dg, &db, i);
+        2.0 * g * x + 2.0 * b * y
+    });
+    let dre: [f64; 4] = core::array::from_fn(|i| {
+        let (x, e) = pair(&dg, &dd, i);
+        x / d - g * e / (d * d)
+    });
+    let dim: [f64; 4] = core::array::from_fn(|i| {
+        let (y, e) = pair(&db, &dd, i);
+        -y / d + b * e / (d * d)
+    });
     polar(g / d, -b / d, dre, dim)
 }
 
@@ -211,9 +226,9 @@ fn z_checked(
         std_dev: 0.0,
         warning: warn,
     }; 4];
-    for k in 0..4 {
-        outputs[k].value = out[k];
-        outputs[k].std_dev = propagate::std_dev(&jac[k], std_devs, correlation)?;
+    for ((o, v), row) in outputs.iter_mut().zip(out).zip(&jac) {
+        o.value = v;
+        o.std_dev = propagate::std_dev(row, std_devs, correlation)?;
     }
     Ok(PropagatedSet {
         outputs,
