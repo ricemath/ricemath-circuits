@@ -1,3 +1,5 @@
+//! Checks plain-word function pages and the missing-text regression cases.
+
 use std::path::Path;
 use std::process::Command;
 
