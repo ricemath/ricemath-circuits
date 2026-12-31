@@ -269,14 +269,10 @@ type Plain = fn(f64, Series) -> Result<f64, Error>;
 
 /// The result is a step function: its derivative is 0 except at the steps. Near a step the standard deviation
 /// is `Unavailable`, unless the steps in two standard deviations total at most 1 % of the standard deviation.
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "same slice form as the public propagate functions"
-)]
 fn step_propagate(
     plain: Plain,
-    values: &[f64; 1],
-    std_devs: &[f64; 1],
+    values: [f64; 1],
+    std_devs: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
     series: Series,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
@@ -332,7 +328,7 @@ fn step_u(
     value: Measured<f64>,
     series: Series,
 ) -> Result<Uncertain<f64>, UncertainError> {
-    step_propagate(plain, &[value.value()], &[value.std_dev()], None, series).map(|p| p.output)
+    step_propagate(plain, [value.value()], [value.std_dev()], None, series).map(|p| p.output)
 }
 
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
@@ -384,7 +380,7 @@ pub fn nearest_e_series_propagate(
     correlation: Option<&[[f64; 1]; 1]>,
     series: Series,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    step_propagate(nearest_e_series, values, std_devs, correlation, series)
+    step_propagate(nearest_e_series, *values, *std_devs, correlation, series)
 }
 
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
@@ -436,7 +432,7 @@ pub fn e_series_below_propagate(
     correlation: Option<&[[f64; 1]; 1]>,
     series: Series,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    step_propagate(e_series_below, values, std_devs, correlation, series)
+    step_propagate(e_series_below, *values, *std_devs, correlation, series)
 }
 
 // Only a paid standard; closed by the owner's decision of 2026-12-25.
@@ -488,5 +484,5 @@ pub fn e_series_above_propagate(
     correlation: Option<&[[f64; 1]; 1]>,
     series: Series,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    step_propagate(e_series_above, values, std_devs, correlation, series)
+    step_propagate(e_series_above, *values, *std_devs, correlation, series)
 }
