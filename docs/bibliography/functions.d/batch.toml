@@ -33,4 +33,3 @@ kind = "same-as"
 of = "db_from_power_ratio"
 method = "docs/methods/batch.md#db_from_power_ratio_batch"
 refs = []
-

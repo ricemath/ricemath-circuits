@@ -27,4 +27,3 @@ Uses `led_resistor` unchanged; see [its method](led_timer.md#led_resistor).
 ## db_from_power_ratio_batch
 
 Uses `db_from_power_ratio` unchanged; see [its method](led_timer.md#db_from_power_ratio).
-
