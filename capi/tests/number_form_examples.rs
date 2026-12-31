@@ -150,8 +150,8 @@ fn resistor_color_code_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_resistor_color_code_f32(
-            f32::from_bits(1167253504),
-            f32::from_bits(1084227584),
+            f32::from_bits(1_167_253_504),
+            f32::from_bits(1_084_227_584),
             4,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -160,8 +160,8 @@ fn resistor_color_code_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_resistor_color_code(
-            f64::from(f32::from_bits(1167253504)),
-            f64::from(f32::from_bits(1084227584)),
+            f64::from(f32::from_bits(1_167_253_504)),
+            f64::from(f32::from_bits(1_084_227_584)),
             4,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -179,7 +179,7 @@ fn resistor_color_code_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_resistor_color_code_ratio(
-            RmRatio { num: 4700, den: 1 },
+            RmRatio { num: 4_700, den: 1 },
             RmRatio { num: 5, den: 1 },
             4,
             out_actual.as_mut_ptr(),
@@ -202,7 +202,7 @@ fn resistor_color_code_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_resistor_color_code_i64(
-            4700_i64,
+            4_700_i64,
             5_i64,
             4,
             out_actual.as_mut_ptr(),
@@ -225,9 +225,9 @@ fn led_resistor_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_led_resistor_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1073741824),
-            f32::from_bits(1017370378),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_073_741_824),
+            f32::from_bits(1_017_370_378),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -235,9 +235,9 @@ fn led_resistor_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_led_resistor(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1073741824)),
-            f64::from(f32::from_bits(1017370378)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_073_741_824)),
+            f64::from(f32::from_bits(1_017_370_378)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -308,9 +308,9 @@ fn led_resistor_power_w_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_led_resistor_power_w_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1073741824),
-            f32::from_bits(1017370378),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_073_741_824),
+            f32::from_bits(1_017_370_378),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -318,9 +318,9 @@ fn led_resistor_power_w_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_led_resistor_power_w(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1073741824)),
-            f64::from(f32::from_bits(1017370378)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_073_741_824)),
+            f64::from(f32::from_bits(1_017_370_378)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -404,9 +404,9 @@ fn timer_555_astable_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_astable_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1176256512),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_176_256_512),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -414,9 +414,9 @@ fn timer_555_astable_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_astable(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1176256512)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_176_256_512)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -467,11 +467,14 @@ fn timer_555_astable_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_astable_ratio(
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 10000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -525,8 +528,8 @@ fn timer_555_astable_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_astable_i64(
-            1000_i64,
-            10000_i64,
+            1_000_i64,
+            10_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -568,8 +571,8 @@ fn timer_555_monostable_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_monostable_f32(
-            f32::from_bits(1176256512),
-            f32::from_bits(897988541),
+            f32::from_bits(1_176_256_512),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -577,8 +580,8 @@ fn timer_555_monostable_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_monostable(
-            f64::from(f32::from_bits(1176256512)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_176_256_512)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -598,10 +601,13 @@ fn timer_555_monostable_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_monostable_ratio(
-            RmRatio { num: 10000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -626,7 +632,7 @@ fn timer_555_monostable_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_monostable_i64(
-            10000_i64,
+            10_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -653,10 +659,10 @@ fn timer_555_parts_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_parts_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1058642330),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_058_642_330),
             2,
-            f32::from_bits(869711765),
+            f32::from_bits(869_711_765),
             first_actual.as_mut_ptr(),
             second_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -665,10 +671,10 @@ fn timer_555_parts_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_parts(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1058642330)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_058_642_330)),
             2,
-            f64::from(f32::from_bits(869711765)),
+            f64::from(f32::from_bits(869_711_765)),
             first_plain.as_mut_ptr(),
             second_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -695,12 +701,12 @@ fn timer_555_parts_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_parts_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 3, den: 5 },
             2,
             RmRatio {
                 num: 1,
-                den: 10000000,
+                den: 10_000_000,
             },
             first_actual.as_mut_ptr(),
             second_actual.as_mut_ptr(),
@@ -740,7 +746,7 @@ fn timer_555_parts_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_timer_555_parts_i64(
-            1000_i64,
+            1_000_i64,
             3_i64,
             2,
             1_i64,
@@ -780,8 +786,8 @@ fn opamp_gain_inverting_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_inverting_f32(
-            f32::from_bits(1176256512),
-            f32::from_bits(1148846080),
+            f32::from_bits(1_176_256_512),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -789,8 +795,8 @@ fn opamp_gain_inverting_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_gain_inverting(
-            f64::from(f32::from_bits(1176256512)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_176_256_512)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -810,8 +816,11 @@ fn opamp_gain_inverting_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_inverting_ratio(
-            RmRatio { num: 10000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -835,8 +844,8 @@ fn opamp_gain_inverting_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_inverting_i64(
-            10000_i64,
-            1000_i64,
+            10_000_i64,
+            1_000_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -860,8 +869,8 @@ fn opamp_gain_noninverting_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_noninverting_f32(
-            f32::from_bits(1175232512),
-            f32::from_bits(1148846080),
+            f32::from_bits(1_175_232_512),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -869,8 +878,8 @@ fn opamp_gain_noninverting_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_gain_noninverting(
-            f64::from(f32::from_bits(1175232512)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_175_232_512)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -890,8 +899,8 @@ fn opamp_gain_noninverting_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_noninverting_ratio(
-            RmRatio { num: 9000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 9_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -915,8 +924,8 @@ fn opamp_gain_noninverting_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_gain_noninverting_i64(
-            9000_i64,
-            1000_i64,
+            9_000_i64,
+            1_000_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -940,9 +949,9 @@ fn opamp_output_difference_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_output_difference_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1056964608),
-            f32::from_bits(1048576000),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_056_964_608),
+            f32::from_bits(1_048_576_000),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -950,9 +959,9 @@ fn opamp_output_difference_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_output_difference(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1056964608)),
-            f64::from(f32::from_bits(1048576000)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_056_964_608)),
+            f64::from(f32::from_bits(1_048_576_000)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1030,8 +1039,8 @@ fn opamp_bandwidth_hz_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_bandwidth_hz_f32(
-            f32::from_bits(1232348160),
-            f32::from_bits(1092616192),
+            f32::from_bits(1_232_348_160),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1039,8 +1048,8 @@ fn opamp_bandwidth_hz_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_bandwidth_hz(
-            f64::from(f32::from_bits(1232348160)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_232_348_160)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1061,7 +1070,7 @@ fn opamp_bandwidth_hz_ratio_example() {
     let actual = unsafe {
         rm_circuits_opamp_bandwidth_hz_ratio(
             RmRatio {
-                num: 1000000,
+                num: 1_000_000,
                 den: 1,
             },
             RmRatio { num: 10, den: 1 },
@@ -1088,7 +1097,7 @@ fn opamp_bandwidth_hz_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_opamp_bandwidth_hz_i64(
-            1000000_i64,
+            1_000_000_i64,
             10_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -1113,7 +1122,7 @@ fn db_from_power_ratio_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_db_from_power_ratio_f32(
-            f32::from_bits(1120403456),
+            f32::from_bits(1_120_403_456),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1121,7 +1130,7 @@ fn db_from_power_ratio_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_db_from_power_ratio(
-            f64::from(f32::from_bits(1120403456)),
+            f64::from(f32::from_bits(1_120_403_456)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1183,7 +1192,7 @@ fn db_from_amplitude_ratio_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_db_from_amplitude_ratio_f32(
-            f32::from_bits(1092616192),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1191,7 +1200,7 @@ fn db_from_amplitude_ratio_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_db_from_amplitude_ratio(
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1255,7 +1264,7 @@ fn power_ratio_from_db_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_power_ratio_from_db_f32(
-            f32::from_bits(1101004800),
+            f32::from_bits(1_101_004_800),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1263,7 +1272,7 @@ fn power_ratio_from_db_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_power_ratio_from_db(
-            f64::from(f32::from_bits(1101004800)),
+            f64::from(f32::from_bits(1_101_004_800)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1325,7 +1334,7 @@ fn amplitude_ratio_from_db_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_amplitude_ratio_from_db_f32(
-            f32::from_bits(1101004800),
+            f32::from_bits(1_101_004_800),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1333,7 +1342,7 @@ fn amplitude_ratio_from_db_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_amplitude_ratio_from_db(
-            f64::from(f32::from_bits(1101004800)),
+            f64::from(f32::from_bits(1_101_004_800)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1397,7 +1406,7 @@ fn dbm_from_watt_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_dbm_from_watt_f32(
-            f32::from_bits(1065353216),
+            f32::from_bits(1_065_353_216),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1405,7 +1414,7 @@ fn dbm_from_watt_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_dbm_from_watt(
-            f64::from(f32::from_bits(1065353216)),
+            f64::from(f32::from_bits(1_065_353_216)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1466,7 +1475,7 @@ fn watt_from_dbm_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_watt_from_dbm_f32(
-            f32::from_bits(1106247680),
+            f32::from_bits(1_106_247_680),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1474,7 +1483,7 @@ fn watt_from_dbm_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_watt_from_dbm(
-            f64::from(f32::from_bits(1106247680)),
+            f64::from(f32::from_bits(1_106_247_680)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1535,8 +1544,8 @@ fn adc_code_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_adc_code_f32(
-            f32::from_bits(1075838976),
-            f32::from_bits(1084227584),
+            f32::from_bits(1_075_838_976),
+            f32::from_bits(1_084_227_584),
             10,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -1545,8 +1554,8 @@ fn adc_code_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_adc_code(
-            f64::from(f32::from_bits(1075838976)),
-            f64::from(f32::from_bits(1084227584)),
+            f64::from(f32::from_bits(1_075_838_976)),
+            f64::from(f32::from_bits(1_084_227_584)),
             10,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -1603,7 +1612,7 @@ fn adc_voltage_f32_example() {
     let actual = unsafe {
         rm_circuits_adc_voltage_f32(
             512,
-            f32::from_bits(1084227584),
+            f32::from_bits(1_084_227_584),
             10,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -1613,7 +1622,7 @@ fn adc_voltage_f32_example() {
     let expected = unsafe {
         rm_circuits_adc_voltage(
             512,
-            f64::from(f32::from_bits(1084227584)),
+            f64::from(f32::from_bits(1_084_227_584)),
             10,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -1678,8 +1687,8 @@ fn battery_life_h_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_battery_life_h_f32(
-            f32::from_bits(1073741824),
-            f32::from_bits(1056964608),
+            f32::from_bits(1_073_741_824),
+            f32::from_bits(1_056_964_608),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1687,8 +1696,8 @@ fn battery_life_h_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_battery_life_h(
-            f64::from(f32::from_bits(1073741824)),
-            f64::from(f32::from_bits(1056964608)),
+            f64::from(f32::from_bits(1_073_741_824)),
+            f64::from(f32::from_bits(1_056_964_608)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1813,8 +1822,8 @@ fn ohms_law_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_ohms_law_voltage_f32(
-            f32::from_bits(990057071),
-            f32::from_bits(1148846080),
+            f32::from_bits(990_057_071),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1822,8 +1831,8 @@ fn ohms_law_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_ohms_law_voltage(
-            f64::from(f32::from_bits(990057071)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(990_057_071)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1844,7 +1853,7 @@ fn ohms_law_voltage_ratio_example() {
     let actual = unsafe {
         rm_circuits_ohms_law_voltage_ratio(
             RmRatio { num: 1, den: 500 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1867,7 +1876,7 @@ fn ohms_law_voltage_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_ohms_law_voltage_i64(1_i64, 1000_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_voltage_i64(1_i64, 1_000_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
@@ -1888,8 +1897,8 @@ fn ohms_law_current_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_ohms_law_current_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1148846080),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1897,8 +1906,8 @@ fn ohms_law_current_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_ohms_law_current(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1919,7 +1928,7 @@ fn ohms_law_current_ratio_example() {
     let actual = unsafe {
         rm_circuits_ohms_law_current_ratio(
             RmRatio { num: 5, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1942,7 +1951,7 @@ fn ohms_law_current_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_ohms_law_current_i64(5_i64, 1000_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_current_i64(5_i64, 1_000_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
@@ -1963,8 +1972,8 @@ fn ohms_law_resistance_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_ohms_law_resistance_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1000593162),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_000_593_162),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -1972,8 +1981,8 @@ fn ohms_law_resistance_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_ohms_law_resistance(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1000593162)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_000_593_162)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2038,8 +2047,8 @@ fn power_from_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_power_from_voltage_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1120403456),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_120_403_456),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2047,8 +2056,8 @@ fn power_from_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_power_from_voltage(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1120403456)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_120_403_456)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2118,8 +2127,8 @@ fn power_from_current_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_power_from_current_f32(
-            f32::from_bits(1056964608),
-            f32::from_bits(1090519040),
+            f32::from_bits(1_056_964_608),
+            f32::from_bits(1_090_519_040),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2127,8 +2136,8 @@ fn power_from_current_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_power_from_current(
-            f64::from(f32::from_bits(1056964608)),
-            f64::from(f32::from_bits(1090519040)),
+            f64::from(f32::from_bits(1_056_964_608)),
+            f64::from(f32::from_bits(1_090_519_040)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2188,10 +2197,10 @@ fn power_from_current_i64_example() {
 }
 #[test]
 fn series_f32_example() {
-    let values = [f32::from_bits(1120403456), f32::from_bits(1130102784)];
+    let values = [f32::from_bits(1_120_403_456), f32::from_bits(1_130_102_784)];
     let values_plain = [
-        f64::from(f32::from_bits(1120403456)),
-        f64::from(f32::from_bits(1130102784)),
+        f64::from(f32::from_bits(1_120_403_456)),
+        f64::from(f32::from_bits(1_130_102_784)),
     ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -2287,10 +2296,10 @@ fn series_i64_example() {
 }
 #[test]
 fn parallel_f32_example() {
-    let values = [f32::from_bits(1120403456), f32::from_bits(1120403456)];
+    let values = [f32::from_bits(1_120_403_456), f32::from_bits(1_120_403_456)];
     let values_plain = [
-        f64::from(f32::from_bits(1120403456)),
-        f64::from(f32::from_bits(1120403456)),
+        f64::from(f32::from_bits(1_120_403_456)),
+        f64::from(f32::from_bits(1_120_403_456)),
     ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -2386,10 +2395,10 @@ fn parallel_i64_example() {
 }
 #[test]
 fn capacitors_series_f32_example() {
-    let values = [f32::from_bits(906377149), f32::from_bits(906377149)];
+    let values = [f32::from_bits(906_377_149), f32::from_bits(906_377_149)];
     let values_plain = [
-        f64::from(f32::from_bits(906377149)),
-        f64::from(f32::from_bits(906377149)),
+        f64::from(f32::from_bits(906_377_149)),
+        f64::from(f32::from_bits(906_377_149)),
     ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -2424,11 +2433,11 @@ fn capacitors_series_ratio_example() {
     let values = [
         RmRatio {
             num: 1,
-            den: 500000,
+            den: 500_000,
         },
         RmRatio {
             num: 1,
-            den: 500000,
+            den: 500_000,
         },
     ];
     let values_plain = [2e-06, 2e-06];
@@ -2494,10 +2503,10 @@ fn capacitors_series_i64_example() {
 }
 #[test]
 fn capacitors_parallel_f32_example() {
-    let values = [f32::from_bits(897988541), f32::from_bits(906377149)];
+    let values = [f32::from_bits(897_988_541), f32::from_bits(906_377_149)];
     let values_plain = [
-        f64::from(f32::from_bits(897988541)),
-        f64::from(f32::from_bits(906377149)),
+        f64::from(f32::from_bits(897_988_541)),
+        f64::from(f32::from_bits(906_377_149)),
     ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -2532,11 +2541,11 @@ fn capacitors_parallel_ratio_example() {
     let values = [
         RmRatio {
             num: 1,
-            den: 1000000,
+            den: 1_000_000,
         },
         RmRatio {
             num: 1,
-            den: 500000,
+            den: 500_000,
         },
     ];
     let values_plain = [1e-06, 2e-06];
@@ -2607,9 +2616,9 @@ fn voltage_divider_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_voltage_divider_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2617,9 +2626,9 @@ fn voltage_divider_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2640,8 +2649,8 @@ fn voltage_divider_ratio_example() {
     let actual = unsafe {
         rm_circuits_voltage_divider_ratio(
             RmRatio { num: 10, den: 1 },
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2672,8 +2681,8 @@ fn voltage_divider_i64_example() {
     let actual = unsafe {
         rm_circuits_voltage_divider_i64(
             10_i64,
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2703,9 +2712,9 @@ fn current_divider_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_current_divider_f32(
-            f32::from_bits(1077936128),
-            f32::from_bits(1120403456),
-            f32::from_bits(1128792064),
+            f32::from_bits(1_077_936_128),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_128_792_064),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2713,9 +2722,9 @@ fn current_divider_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_current_divider(
-            f64::from(f32::from_bits(1077936128)),
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1128792064)),
+            f64::from(f32::from_bits(1_077_936_128)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_128_792_064)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2787,10 +2796,10 @@ fn voltage_divider_loaded_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_voltage_divider_loaded_f32(
-            f32::from_bits(1091567616),
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
+            f32::from_bits(1_091_567_616),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2798,10 +2807,10 @@ fn voltage_divider_loaded_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider_loaded(
-            f64::from(f32::from_bits(1091567616)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_091_567_616)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2822,9 +2831,9 @@ fn voltage_divider_loaded_ratio_example() {
     let actual = unsafe {
         rm_circuits_voltage_divider_loaded_ratio(
             RmRatio { num: 9, den: 1 },
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2856,9 +2865,9 @@ fn voltage_divider_loaded_i64_example() {
     let actual = unsafe {
         rm_circuits_voltage_divider_loaded_i64(
             9_i64,
-            1000_i64,
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
+            1_000_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2889,11 +2898,11 @@ fn wheatstone_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_wheatstone_voltage_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1120403456),
-            f32::from_bits(1120403456),
-            f32::from_bits(1120403456),
-            f32::from_bits(1120403456),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_120_403_456),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2901,11 +2910,11 @@ fn wheatstone_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wheatstone_voltage(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1120403456)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_120_403_456)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2997,9 +3006,9 @@ fn wheatstone_unknown_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_wheatstone_unknown_f32(
-            f32::from_bits(1120403456),
-            f32::from_bits(1128792064),
-            f32::from_bits(1133903872),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_128_792_064),
+            f32::from_bits(1_133_903_872),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3007,9 +3016,9 @@ fn wheatstone_unknown_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wheatstone_unknown(
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1128792064)),
-            f64::from(f32::from_bits(1133903872)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_128_792_064)),
+            f64::from(f32::from_bits(1_133_903_872)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3081,9 +3090,9 @@ fn delta_to_wye_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_delta_to_wye_f32(
-            f32::from_bits(1106247680),
-            f32::from_bits(1106247680),
-            f32::from_bits(1106247680),
+            f32::from_bits(1_106_247_680),
+            f32::from_bits(1_106_247_680),
+            f32::from_bits(1_106_247_680),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3091,9 +3100,9 @@ fn delta_to_wye_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_delta_to_wye(
-            f64::from(f32::from_bits(1106247680)),
-            f64::from(f32::from_bits(1106247680)),
-            f64::from(f32::from_bits(1106247680)),
+            f64::from(f32::from_bits(1_106_247_680)),
+            f64::from(f32::from_bits(1_106_247_680)),
+            f64::from(f32::from_bits(1_106_247_680)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3165,9 +3174,9 @@ fn wye_to_delta_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_wye_to_delta_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1092616192),
-            f32::from_bits(1092616192),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3175,9 +3184,9 @@ fn wye_to_delta_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wye_to_delta(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3251,10 +3260,10 @@ fn divider_best_pair_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_divider_best_pair_f32(
-            f32::from_bits(1056964608),
+            f32::from_bits(1_056_964_608),
             2,
-            f32::from_bits(1148846080),
-            f32::from_bits(1189765120),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_189_765_120),
             top_actual.as_mut_ptr(),
             bottom_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3263,10 +3272,10 @@ fn divider_best_pair_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_best_pair(
-            f64::from(f32::from_bits(1056964608)),
+            f64::from(f32::from_bits(1_056_964_608)),
             2,
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1189765120)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_189_765_120)),
             top_plain.as_mut_ptr(),
             bottom_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3295,8 +3304,11 @@ fn divider_best_pair_ratio_example() {
         rm_circuits_divider_best_pair_ratio(
             RmRatio { num: 1, den: 2 },
             2,
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 30000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 30_000,
+                den: 1,
+            },
             top_actual.as_mut_ptr(),
             bottom_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3337,8 +3349,8 @@ fn divider_best_pair_i64_example() {
         rm_circuits_divider_best_pair_i64(
             1_i64,
             2,
-            1000_i64,
-            30000_i64,
+            1_000_i64,
+            30_000_i64,
             top_actual.as_mut_ptr(),
             bottom_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3385,7 +3397,7 @@ fn resistor_best_pair_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_resistor_best_pair_f32(
-            f32::from_bits(1167253504),
+            f32::from_bits(1_167_253_504),
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3394,7 +3406,7 @@ fn resistor_best_pair_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_resistor_best_pair(
-            f64::from(f32::from_bits(1167253504)),
+            f64::from(f32::from_bits(1_167_253_504)),
             2,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3430,7 +3442,7 @@ fn resistor_best_pair_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_resistor_best_pair_ratio(
-            RmRatio { num: 4700, den: 1 },
+            RmRatio { num: 4_700, den: 1 },
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3469,7 +3481,7 @@ fn resistor_best_pair_i64_example() {
     }; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_resistor_best_pair_i64(4700_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_best_pair_i64(4_700_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
@@ -3495,8 +3507,8 @@ fn reactance_capacitor_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_capacitor_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3504,8 +3516,8 @@ fn reactance_capacitor_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_reactance_capacitor(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3525,10 +3537,10 @@ fn reactance_capacitor_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_capacitor_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3553,7 +3565,7 @@ fn reactance_capacitor_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_capacitor_i64(
-            1000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3578,8 +3590,8 @@ fn reactance_inductor_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_inductor_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1008981770),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_008_981_770),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3587,8 +3599,8 @@ fn reactance_inductor_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_reactance_inductor(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1008981770)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_008_981_770)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3608,7 +3620,7 @@ fn reactance_inductor_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_inductor_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3633,7 +3645,7 @@ fn reactance_inductor_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_reactance_inductor_i64(
-            1000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3668,10 +3680,10 @@ fn impedance_rlc_series_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_series_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1092616192),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_092_616_192),
             f32::from_bits(0),
-            f32::from_bits(897988541),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3679,10 +3691,10 @@ fn impedance_rlc_series_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_series(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_092_616_192)),
             f64::from(f32::from_bits(0)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3724,12 +3736,12 @@ fn impedance_rlc_series_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_series_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 10, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3779,7 +3791,7 @@ fn impedance_rlc_series_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_series_i64(
-            1000_i64,
+            1_000_i64,
             10_i64,
             0_i64,
             1_i64,
@@ -3831,10 +3843,10 @@ fn impedance_rlc_parallel_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_parallel_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1120403456),
-            f32::from_bits(1008981770),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3842,10 +3854,10 @@ fn impedance_rlc_parallel_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_parallel(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3887,12 +3899,12 @@ fn impedance_rlc_parallel_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_parallel_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -3942,7 +3954,7 @@ fn impedance_rlc_parallel_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_impedance_rlc_parallel_i64(
-            1000_i64,
+            1_000_i64,
             100_i64,
             1_i64,
             1_i64,
@@ -3984,8 +3996,8 @@ fn rc_time_constant_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_time_constant_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3993,8 +4005,8 @@ fn rc_time_constant_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_time_constant(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4014,10 +4026,10 @@ fn rc_time_constant_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_time_constant_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4041,7 +4053,7 @@ fn rc_time_constant_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_rc_time_constant_i64(1000_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_time_constant_i64(1_000_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
@@ -4062,8 +4074,8 @@ fn rl_time_constant_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rl_time_constant_f32(
-            f32::from_bits(1008981770),
-            f32::from_bits(1092616192),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4071,8 +4083,8 @@ fn rl_time_constant_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rl_time_constant(
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4136,10 +4148,10 @@ fn rc_charge_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_charge_voltage_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
-            f32::from_bits(981668463),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
+            f32::from_bits(981_668_463),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4147,10 +4159,10 @@ fn rc_charge_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_charge_voltage(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
-            f64::from(f32::from_bits(981668463)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
+            f64::from(f32::from_bits(981_668_463)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4171,12 +4183,12 @@ fn rc_charge_voltage_ratio_example() {
     let actual = unsafe {
         rm_circuits_rc_charge_voltage_ratio(
             RmRatio { num: 5, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4208,7 +4220,7 @@ fn rc_charge_voltage_i64_example() {
     let actual = unsafe {
         rm_circuits_rc_charge_voltage_i64(
             5_i64,
-            1000_i64,
+            1_000_i64,
             1_i64,
             1_i64,
             out_actual.as_mut_ptr(),
@@ -4241,10 +4253,10 @@ fn rc_discharge_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_discharge_voltage_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
-            f32::from_bits(981668463),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
+            f32::from_bits(981_668_463),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4252,10 +4264,10 @@ fn rc_discharge_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_discharge_voltage(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
-            f64::from(f32::from_bits(981668463)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
+            f64::from(f32::from_bits(981_668_463)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4276,12 +4288,12 @@ fn rc_discharge_voltage_ratio_example() {
     let actual = unsafe {
         rm_circuits_rc_discharge_voltage_ratio(
             RmRatio { num: 5, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4313,7 +4325,7 @@ fn rc_discharge_voltage_i64_example() {
     let actual = unsafe {
         rm_circuits_rc_discharge_voltage_i64(
             5_i64,
-            1000_i64,
+            1_000_i64,
             1_i64,
             1_i64,
             out_actual.as_mut_ptr(),
@@ -4346,10 +4358,10 @@ fn rc_time_to_voltage_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_time_to_voltage_f32(
-            f32::from_bits(1084227584),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
-            f32::from_bits(1078609745),
+            f32::from_bits(1_084_227_584),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
+            f32::from_bits(1_078_609_745),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4357,10 +4369,10 @@ fn rc_time_to_voltage_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_time_to_voltage(
-            f64::from(f32::from_bits(1084227584)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
-            f64::from(f32::from_bits(1078609745)),
+            f64::from(f32::from_bits(1_084_227_584)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
+            f64::from(f32::from_bits(1_078_609_745)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4381,14 +4393,14 @@ fn rc_time_to_voltage_ratio_example() {
     let actual = unsafe {
         rm_circuits_rc_time_to_voltage_ratio(
             RmRatio { num: 5, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio {
-                num: 790150698535697,
-                den: 250000000000000,
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4421,9 +4433,9 @@ fn rc_time_to_voltage_i64_example() {
     let actual = unsafe {
         rm_circuits_rc_time_to_voltage_i64(
             5_i64,
-            1000_i64,
+            1_000_i64,
             1_i64,
-            790150698535697_i64,
+            790_150_698_535_697_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4454,8 +4466,8 @@ fn rc_cutoff_hz_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_cutoff_hz_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4463,8 +4475,8 @@ fn rc_cutoff_hz_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_cutoff_hz(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4484,10 +4496,10 @@ fn rc_cutoff_hz_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_cutoff_hz_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4510,7 +4522,7 @@ fn rc_cutoff_hz_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_rc_cutoff_hz_i64(1000_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_cutoff_hz_i64(1_000_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -4530,8 +4542,8 @@ fn rl_cutoff_hz_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rl_cutoff_hz_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1008981770),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_008_981_770),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4539,8 +4551,8 @@ fn rl_cutoff_hz_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rl_cutoff_hz(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1008981770)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_008_981_770)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4603,9 +4615,9 @@ fn rc_lowpass_gain_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_gain_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4613,9 +4625,9 @@ fn rc_lowpass_gain_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_gain(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4635,11 +4647,11 @@ fn rc_lowpass_gain_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_gain_ratio(
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4670,8 +4682,8 @@ fn rc_lowpass_gain_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_gain_i64(
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4696,9 +4708,9 @@ fn rc_highpass_gain_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_gain_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4706,9 +4718,9 @@ fn rc_highpass_gain_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_gain(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4728,11 +4740,11 @@ fn rc_highpass_gain_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_gain_ratio(
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4763,8 +4775,8 @@ fn rc_highpass_gain_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_gain_i64(
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4789,9 +4801,9 @@ fn rc_lowpass_phase_rad_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_phase_rad_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4799,9 +4811,9 @@ fn rc_lowpass_phase_rad_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_phase_rad(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4821,11 +4833,11 @@ fn rc_lowpass_phase_rad_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_phase_rad_ratio(
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4856,8 +4868,8 @@ fn rc_lowpass_phase_rad_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_lowpass_phase_rad_i64(
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4888,9 +4900,9 @@ fn rc_highpass_phase_rad_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_phase_rad_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1148846080),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4898,9 +4910,9 @@ fn rc_highpass_phase_rad_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_phase_rad(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4920,11 +4932,11 @@ fn rc_highpass_phase_rad_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_phase_rad_ratio(
-            RmRatio { num: 1000, den: 1 },
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4955,8 +4967,8 @@ fn rc_highpass_phase_rad_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_highpass_phase_rad_i64(
-            1000_i64,
-            1000_i64,
+            1_000_i64,
+            1_000_i64,
             1_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -4987,8 +4999,8 @@ fn lc_resonance_hz_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_lc_resonance_hz_f32(
-            f32::from_bits(1008981770),
-            f32::from_bits(897988541),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4996,8 +5008,8 @@ fn lc_resonance_hz_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_lc_resonance_hz(
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5020,7 +5032,7 @@ fn lc_resonance_hz_ratio_example() {
             RmRatio { num: 1, den: 100 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5064,9 +5076,9 @@ fn quality_factor_series_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_quality_factor_series_f32(
-            f32::from_bits(1092616192),
-            f32::from_bits(1008981770),
-            f32::from_bits(897988541),
+            f32::from_bits(1_092_616_192),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5074,9 +5086,9 @@ fn quality_factor_series_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_series(
-            f64::from(f32::from_bits(1092616192)),
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_092_616_192)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5100,7 +5112,7 @@ fn quality_factor_series_ratio_example() {
             RmRatio { num: 1, den: 100 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5157,9 +5169,9 @@ fn quality_factor_parallel_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_quality_factor_parallel_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1008981770),
-            f32::from_bits(897988541),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(897_988_541),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5167,9 +5179,9 @@ fn quality_factor_parallel_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_parallel(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(897_988_541)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5189,11 +5201,11 @@ fn quality_factor_parallel_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_quality_factor_parallel_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 100 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5224,7 +5236,7 @@ fn quality_factor_parallel_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_quality_factor_parallel_i64(
-            1000_i64,
+            1_000_i64,
             1_i64,
             1_i64,
             out_actual.as_mut_ptr(),
@@ -5256,8 +5268,8 @@ fn bandwidth_hz_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_bandwidth_hz_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1092616192),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5265,8 +5277,8 @@ fn bandwidth_hz_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_bandwidth_hz(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5286,7 +5298,7 @@ fn bandwidth_hz_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_bandwidth_hz_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 10, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5309,7 +5321,7 @@ fn bandwidth_hz_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_bandwidth_hz_i64(1000_i64, 10_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_bandwidth_hz_i64(1_000_i64, 10_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5329,8 +5341,8 @@ fn capacitor_energy_j_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_capacitor_energy_j_f32(
-            f32::from_bits(981668463),
-            f32::from_bits(1092616192),
+            f32::from_bits(981_668_463),
+            f32::from_bits(1_092_616_192),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5338,8 +5350,8 @@ fn capacitor_energy_j_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_capacitor_energy_j(
-            f64::from(f32::from_bits(981668463)),
-            f64::from(f32::from_bits(1092616192)),
+            f64::from(f32::from_bits(981_668_463)),
+            f64::from(f32::from_bits(1_092_616_192)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5359,7 +5371,7 @@ fn capacitor_energy_j_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_capacitor_energy_j_ratio(
-            RmRatio { num: 1, den: 1000 },
+            RmRatio { num: 1, den: 1_000 },
             RmRatio { num: 10, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5404,8 +5416,8 @@ fn inductor_energy_j_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_inductor_energy_j_f32(
-            f32::from_bits(1008981770),
-            f32::from_bits(1073741824),
+            f32::from_bits(1_008_981_770),
+            f32::from_bits(1_073_741_824),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5413,8 +5425,8 @@ fn inductor_energy_j_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_inductor_energy_j(
-            f64::from(f32::from_bits(1008981770)),
-            f64::from(f32::from_bits(1073741824)),
+            f64::from(f32::from_bits(1_008_981_770)),
+            f64::from(f32::from_bits(1_073_741_824)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5480,10 +5492,10 @@ fn rc_pair_for_cutoff_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_pair_for_cutoff_f32(
-            f32::from_bits(1148846080),
+            f32::from_bits(1_148_846_080),
             2,
-            f32::from_bits(869711765),
-            f32::from_bits(897988541),
+            f32::from_bits(869_711_765),
+            f32::from_bits(897_988_541),
             r_actual.as_mut_ptr(),
             c_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5492,10 +5504,10 @@ fn rc_pair_for_cutoff_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_pair_for_cutoff(
-            f64::from(f32::from_bits(1148846080)),
+            f64::from(f32::from_bits(1_148_846_080)),
             2,
-            f64::from(f32::from_bits(869711765)),
-            f64::from(f32::from_bits(897988541)),
+            f64::from(f32::from_bits(869_711_765)),
+            f64::from(f32::from_bits(897_988_541)),
             r_plain.as_mut_ptr(),
             c_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5522,15 +5534,15 @@ fn rc_pair_for_cutoff_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_pair_for_cutoff_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             2,
             RmRatio {
                 num: 1,
-                den: 10000000,
+                den: 10_000_000,
             },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             r_actual.as_mut_ptr(),
             c_actual.as_mut_ptr(),
@@ -5570,7 +5582,7 @@ fn rc_pair_for_cutoff_i64_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_rc_pair_for_cutoff_i64(
-            1000_i64,
+            1_000_i64,
             2,
             1_i64,
             1_i64,
@@ -5610,7 +5622,7 @@ fn e_series_below_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_e_series_below_f32(
-            f32::from_bits(1167867904),
+            f32::from_bits(1_167_867_904),
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5619,7 +5631,7 @@ fn e_series_below_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_e_series_below(
-            f64::from(f32::from_bits(1167867904)),
+            f64::from(f32::from_bits(1_167_867_904)),
             2,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5640,7 +5652,7 @@ fn e_series_below_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_e_series_below_ratio(
-            RmRatio { num: 5000, den: 1 },
+            RmRatio { num: 5_000, den: 1 },
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5663,7 +5675,7 @@ fn e_series_below_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_e_series_below_i64(5000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_e_series_below_i64(5_000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5683,7 +5695,7 @@ fn e_series_above_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_e_series_above_f32(
-            f32::from_bits(1167458304),
+            f32::from_bits(1_167_458_304),
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5692,7 +5704,7 @@ fn e_series_above_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_e_series_above(
-            f64::from(f32::from_bits(1167458304)),
+            f64::from(f32::from_bits(1_167_458_304)),
             2,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5713,7 +5725,7 @@ fn e_series_above_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_e_series_above_ratio(
-            RmRatio { num: 4800, den: 1 },
+            RmRatio { num: 4_800, den: 1 },
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5736,7 +5748,7 @@ fn e_series_above_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_e_series_above_i64(4800_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_e_series_above_i64(4_800_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5756,7 +5768,7 @@ fn nearest_e_series_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_nearest_e_series_f32(
-            f32::from_bits(1167867904),
+            f32::from_bits(1_167_867_904),
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5765,7 +5777,7 @@ fn nearest_e_series_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_nearest_e_series(
-            f64::from(f32::from_bits(1167867904)),
+            f64::from(f32::from_bits(1_167_867_904)),
             2,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5786,7 +5798,7 @@ fn nearest_e_series_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_nearest_e_series_ratio(
-            RmRatio { num: 5000, den: 1 },
+            RmRatio { num: 5_000, den: 1 },
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5809,7 +5821,7 @@ fn nearest_e_series_i64_example() {
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_nearest_e_series_i64(5000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_nearest_e_series_i64(5_000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5829,7 +5841,7 @@ fn is_e_series_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_is_e_series_ratio(
-            RmRatio { num: 4700, den: 1 },
+            RmRatio { num: 4_700, den: 1 },
             2,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5849,7 +5861,7 @@ fn is_e_series_i64_example() {
     let mut out_plain = [0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_is_e_series_i64(4700_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_is_e_series_i64(4_700_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5891,8 +5903,8 @@ fn tolerance_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_tolerance_f32(
-            f32::from_bits(1148846080),
-            f32::from_bits(1084227584),
+            f32::from_bits(1_148_846_080),
+            f32::from_bits(1_084_227_584),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5900,8 +5912,8 @@ fn tolerance_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_tolerance(
-            f64::from(f32::from_bits(1148846080)),
-            f64::from(f32::from_bits(1084227584)),
+            f64::from(f32::from_bits(1_148_846_080)),
+            f64::from(f32::from_bits(1_084_227_584)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5929,7 +5941,7 @@ fn tolerance_ratio_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_tolerance_ratio(
-            RmRatio { num: 1000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 5, den: 1 },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -5960,7 +5972,7 @@ fn tolerance_i64_example() {
     }; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
-        rm_circuits_tolerance_i64(1000_i64, 5_i64, out_actual.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_tolerance_i64(1_000_i64, 5_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
@@ -5998,9 +6010,9 @@ fn led_resistor_from_e_series_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_led_resistor_from_e_series_f32(
-            f32::from_bits(1094713344),
-            f32::from_bits(1078774989),
-            f32::from_bits(1017370378),
+            f32::from_bits(1_094_713_344),
+            f32::from_bits(1_078_774_989),
+            f32::from_bits(1_017_370_378),
             1,
             2,
             out_actual.as_mut_ptr(),
@@ -6010,9 +6022,9 @@ fn led_resistor_from_e_series_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_led_resistor_from_e_series(
-            f64::from(f32::from_bits(1094713344)),
-            f64::from(f32::from_bits(1078774989)),
-            f64::from(f32::from_bits(1017370378)),
+            f64::from(f32::from_bits(1_094_713_344)),
+            f64::from(f32::from_bits(1_078_774_989)),
+            f64::from(f32::from_bits(1_017_370_378)),
             1,
             2,
             out_plain.as_mut_ptr(),
@@ -6244,11 +6256,11 @@ fn divider_from_e_series_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_divider_from_e_series_f32(
-            f32::from_bits(1094713344),
-            f32::from_bits(1084227584),
+            f32::from_bits(1_094_713_344),
+            f32::from_bits(1_084_227_584),
             2,
-            f32::from_bits(1176256512),
-            f32::from_bits(1195593728),
+            f32::from_bits(1_176_256_512),
+            f32::from_bits(1_195_593_728),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6256,11 +6268,11 @@ fn divider_from_e_series_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_from_e_series(
-            f64::from(f32::from_bits(1094713344)),
-            f64::from(f32::from_bits(1084227584)),
+            f64::from(f32::from_bits(1_094_713_344)),
+            f64::from(f32::from_bits(1_084_227_584)),
             2,
-            f64::from(f32::from_bits(1176256512)),
-            f64::from(f32::from_bits(1195593728)),
+            f64::from(f32::from_bits(1_176_256_512)),
+            f64::from(f32::from_bits(1_195_593_728)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6337,8 +6349,14 @@ fn divider_from_e_series_ratio_example() {
             RmRatio { num: 12, den: 1 },
             RmRatio { num: 5, den: 1 },
             2,
-            RmRatio { num: 10000, den: 1 },
-            RmRatio { num: 50000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6419,8 +6437,8 @@ fn divider_from_e_series_i64_example() {
             12_i64,
             5_i64,
             2,
-            10000_i64,
-            50000_i64,
+            10_000_i64,
+            50_000_i64,
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6515,7 +6533,7 @@ fn awg_from_diameter_mm_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_awg_from_diameter_mm_f32(
-            f32::from_bits(1040321610),
+            f32::from_bits(1_040_321_610),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6523,7 +6541,7 @@ fn awg_from_diameter_mm_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_awg_from_diameter_mm(
-            f64::from(f32::from_bits(1040321610)),
+            f64::from(f32::from_bits(1_040_321_610)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6545,7 +6563,7 @@ fn awg_from_diameter_mm_ratio_example() {
         rm_circuits_awg_from_diameter_mm_ratio(
             RmRatio {
                 num: 127,
-                den: 1000,
+                den: 1_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
@@ -6588,9 +6606,9 @@ fn wire_resistance_f32_example() {
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
     let actual = unsafe {
         rm_circuits_wire_resistance_f32(
-            f32::from_bits(1120403456),
-            f32::from_bits(897988541),
-            f32::from_bits(848430949),
+            f32::from_bits(1_120_403_456),
+            f32::from_bits(897_988_541),
+            f32::from_bits(848_430_949),
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6598,9 +6616,9 @@ fn wire_resistance_f32_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wire_resistance(
-            f64::from(f32::from_bits(1120403456)),
-            f64::from(f32::from_bits(897988541)),
-            f64::from(f32::from_bits(848430949)),
+            f64::from(f32::from_bits(1_120_403_456)),
+            f64::from(f32::from_bits(897_988_541)),
+            f64::from(f32::from_bits(848_430_949)),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6623,11 +6641,11 @@ fn wire_resistance_ratio_example() {
             RmRatio { num: 100, den: 1 },
             RmRatio {
                 num: 1,
-                den: 1000000,
+                den: 1_000_000,
             },
             RmRatio {
                 num: 17,
-                den: 1000000000,
+                den: 1_000_000_000,
             },
             out_actual.as_mut_ptr(),
             ptr::null_mut(),
