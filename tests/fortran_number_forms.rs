@@ -2,13 +2,11 @@
 use std::path::Path;
 use std::process::Command;
 
-#[path = "tool_present/mod.rs"]
-mod tool_present;
-
 #[test]
 fn c_number_forms_keep_fortran_generation_current() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("fortran").is_dir() || !tool_present::tool_present("python3", "--version") {
+    // The crate archive omits repository bindings and their tool-check helper.
+    if !root.join("fortran").is_dir() {
         return;
     }
     let output = Command::new("python3")
