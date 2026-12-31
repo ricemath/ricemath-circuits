@@ -71,13 +71,13 @@ public final class ReplayTest {
     /**
      * Runs the test.
      *
-     * @param args not used
+     * @param args optional folder containing the generated TSV fixtures
      * @throws Exception when a file cannot be read or a call fails
      */
     public static void main(String[] args) throws Exception {
         int replayed = 0;
         int other = 0;
-        try (var files = Files.list(Check.root().resolve("tests/data"))) {
+        try (var files = Files.list(args.length == 0 ? Check.root().resolve("tests/data") : Path.of(args[0]))) {
             for (Path file : files.filter(p -> p.toString().endsWith(".tsv")).sorted().toList()) {
                 for (String line : Files.readAllLines(file)) {
                     if (line.isEmpty() || line.startsWith("#")) {
