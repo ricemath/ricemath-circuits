@@ -50,6 +50,8 @@ my %OUT_SIZE = (
 );
 
 my ( $ffi, %function );
+my $REPOSITORY_ROOT = File::Spec->rel2abs(
+    File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 4 ) );
 
 sub import {
     my ( $class, @names ) = @_;
@@ -71,7 +73,7 @@ sub _alien_library {
 
 sub _repository_library {
     my ($root) = @_;
-    $root //= File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 4 );
+    $root //= $REPOSITORY_ROOT;
     return if !-f File::Spec->catfile( $root, 'Cargo.toml' ) || !-d File::Spec->catdir( $root, 'capi' );
     for my $profile (qw(release debug)) {
         for my $name (qw(libricemath_circuits_capi.so libricemath_circuits_capi.dylib ricemath_circuits_capi.dll)) {
