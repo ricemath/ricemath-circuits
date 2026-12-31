@@ -1,0 +1,1 @@
+- Add whole-circuit LED, divider and wire results to Ada and Go, Ada identity and measured wire drop, and Excel row results; document Excel exact-integer and measured-record input limits.
