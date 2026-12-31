@@ -55,11 +55,13 @@ fn later_row_and_gate_step_are_connected() {
     let names: std::collections::BTreeSet<_> = todo.lines().collect();
     assert_eq!(names.len(), 40);
     assert_eq!(names.len(), todo.lines().count());
-    let gate = std::fs::read_to_string(root.join("tools/gate.sh"))
-        .expect("the gate exists");
+    let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("the gate exists");
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));
     let part = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh"))
         .expect("the checker has a gate part");
-    assert!(part.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(
+        part.lines()
+            .any(|line| line == "python3 -I tools/check_plain_words.py")
+    );
 }
