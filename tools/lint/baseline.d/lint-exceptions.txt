@@ -2,3 +2,4 @@
 -tests/wasm_bits.rs
 -tests/networks.rs
 -tests/led_timer.rs
+-tests/reactance.rs
