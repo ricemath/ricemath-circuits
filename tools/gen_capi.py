@@ -368,7 +368,8 @@ def format_rust(text):
     formatter = shutil.which("rustfmt")
     if formatter is None:
         sys.exit("gen_capi: rustfmt is required")
-    return subprocess.run(["rustfmt", "--edition", "2024"], executable=formatter, input=text, text=True,
+    # executable selects the resolved tool; argv[0] only names it.
+    return subprocess.run(["/rustfmt", "--edition", "2024"], executable=formatter, input=text, text=True,
                           capture_output=True, check=True).stdout
 
 
