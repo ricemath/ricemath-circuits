@@ -1,9 +1,4 @@
 //! The examples of docs/guide/numbers-with-an-uncertainty.md: a warning, an unavailable output, linked inputs.
-#![expect(
-    clippy::print_stdout,
-    reason = "the program writes its report to the output"
-)]
-#![expect(clippy::unwrap_used, reason = "a failure stops the program on purpose")]
 use ricemath_circuits::{
     Color, Measured, ohms_law_voltage_propagate, ohms_law_voltage_u, resistor_color_code_u,
 };
