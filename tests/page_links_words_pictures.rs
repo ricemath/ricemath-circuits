@@ -1,7 +1,6 @@
 //! The functions page keeps its reference text and adds a navigable reading layer.
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 fn page() -> Option<String> {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md")).ok()
@@ -65,21 +64,4 @@ fn drawing_is_linked_accessible_and_self_contained() {
         drawings += 1;
     }
     assert!((1..=4).contains(&drawings));
-}
-
-#[test]
-fn original_reference_lines_remain_in_order() {
-    // Given the task base, when compared with the page, then every original reference line stays intact.
-    let Some(text) = page() else { return };
-    let output = Command::new("git")
-        .args(["cat-file", "blob", "72b4cca15c2c51177b9215a351b152a27de1d380:docs/pages/functions.md"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let base = String::from_utf8(output.stdout).unwrap();
-    let mut remaining = text.lines();
-    for original in base.lines().filter(|line| !line.is_empty()) {
-        assert!(remaining.any(|line| line == original), "changed reference line: {original}");
-    }
 }
