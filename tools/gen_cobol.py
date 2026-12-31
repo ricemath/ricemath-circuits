@@ -267,7 +267,7 @@ def main():
     files = copybooks()
     text, _, _ = replay(funcs)
     files["tests/REPLAY.cob"] = text
-    files["README.md"] = readme(funcs)
+    files["README.md"] = readme(funcs) + "\n## Number types\n\nThe C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here: the forms of this language come with its own task.\n"
     bad = 0
     for rel, content in files.items():
         path = OUT / rel

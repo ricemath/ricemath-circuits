@@ -585,7 +585,7 @@ def main():
     missing = [n for n in table if n not in DESC]
     if missing:
         sys.exit("gen_matlab: no description for " + ", ".join(missing))
-    files = {GATEWAY: source, PAGE: page(funcs, structs)}
+    files = {GATEWAY: source, PAGE: page(funcs, structs) + '\n## Number types\n\nThe C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here: the forms of this language come with its own task.\n'}
     if check:
         for path, text in files.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
