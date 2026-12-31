@@ -10,9 +10,14 @@ fn page() -> Option<String> {
 fn reading_sections_and_function_connections() {
     // Given the page, when read, then each function entry has a heading and call relationships.
     let Some(text) = page() else { return };
-    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
+    for heading in [
+        "In plain words",
+        "Words to know",
+        "How the parts fit together",
+    ] {
         assert!(text.contains(&format!("## {heading}\n")), "{heading}");
     }
+    assert!(text.contains("\n### "), "missing function sections");
     for section in text.split("\n### ").skip(1) {
         assert!(section.contains("**How it fits:**"), "{section}");
         assert!(section.contains("](https://en.wikipedia.org/wiki/"));
@@ -48,12 +53,20 @@ fn drawing_is_linked_accessible_and_self_contained() {
         let (alt, rest) = image.split_once("](").unwrap();
         assert!(!alt.trim().is_empty());
         let target = rest.split(')').next().unwrap();
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages").join(target);
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("docs/pages")
+            .join(target);
         let svg = fs::read_to_string(path).unwrap();
         assert!(target.starts_with("../images/") && target.ends_with(".svg"));
         assert!(svg.len() <= 40 * 1024);
-        assert!(svg.contains("<title>") && svg.contains("<desc>"));
-        for forbidden in ["<script", "href=", "<!ENTITY", "<foreignObject", "@font-face"] {
+        assert!(svg.contains("<title") && svg.contains("<desc"));
+        for forbidden in [
+            "<script",
+            "href=",
+            "<!ENTITY",
+            "<foreignObject",
+            "@font-face",
+        ] {
             assert!(!svg.contains(forbidden), "{forbidden}");
         }
         for token in svg.split_whitespace() {
