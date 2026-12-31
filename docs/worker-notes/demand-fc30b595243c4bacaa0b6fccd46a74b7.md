@@ -4,3 +4,4 @@ Update only writer-owned baseline and change-log parts.
 Run focused checks through mw-test; leave the full gate to merge tests.
 The graph index is empty; inspected the baseline directly. Remaining exceptions include avoidable indexing, unchecked test failures, and boundary documentation gaps.
 Added a failing Rust regression check. Removed broad attributes for diagnosis; Clippy now identifies the concrete fixes. Array patterns replace LED/timer indexing without changing arithmetic.
+Core color indexing is corrected; timer arithmetic uses array destructuring. Kept the shared callback reference exception with a specific type-contract reason. Running Clippy to expose boundary and example issues.
