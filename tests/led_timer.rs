@@ -62,11 +62,7 @@ type PropRows = (Vec<f64>, Vec<f64>, Vec<f64>);
 /// One function: valid inputs, the argument names, and the values that each argument refuses.
 type LimitCase = (&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>);
 
-fn prop(
-    name: &str,
-    v: &[f64],
-    s: &[f64],
-) -> Result<PropRows, UncertainError> {
+fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<PropRows, UncertainError> {
     macro_rules! one {
         ($f:ident) => {{
             let p = $f(&a(v), &a(s), None)?;

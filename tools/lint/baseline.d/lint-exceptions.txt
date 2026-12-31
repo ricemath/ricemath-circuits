@@ -1,3 +1,4 @@
 # Exceptions that a change corrected. A "-path" row removes the row of the frame; a path row replaces it.
 -tests/wasm_bits.rs
 -tests/networks.rs
+-tests/led_timer.rs
