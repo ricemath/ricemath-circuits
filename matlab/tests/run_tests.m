@@ -73,7 +73,7 @@ for k = 1:numel(names)
   text = fileread(fullfile(pkg, [name '.m']));
   check(~isempty(strfind(text, '%   Example:')) && ~isempty(strfind(text, 'Errors:')), ['help text of ' name]);
   check(~isempty(strfind(page, ['### ' name])), ['page of ' name]);
-  count.functions++;
+  count.functions = count.functions + 1;
 end
 
 % Each example of a help text runs.
