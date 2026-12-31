@@ -35,162 +35,50 @@ fn astable(t: Astable555) -> Vec<f64> {
 }
 
 fn eval(name: &str, v: &[f64]) -> Out {
-    let [a, b, c, d] = [
-        v.first().copied(),
-        v.get(1).copied(),
-        v.get(2).copied(),
-        v.get(3).copied(),
-    ];
-    let missing = || Error::NoValue {
-        input: "fixture arguments",
-    };
+    macro_rules! arg {
+        ($i:literal) => {
+            *v.get($i).ok_or(Error::NoValue {
+                input: "fixture arguments",
+            })?
+        };
+    }
     Ok(match name {
-        "led_resistor" => vec![led_resistor(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "led_resistor_power_w" => vec![led_resistor_power_w(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "timer_555_astable" => astable(timer_555_astable(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?),
-        "timer_555_monostable" => vec![timer_555_monostable(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "opamp_gain_inverting" => vec![opamp_gain_inverting(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "opamp_gain_noninverting" => vec![opamp_gain_noninverting(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "opamp_output_difference" => vec![opamp_output_difference(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "opamp_bandwidth_hz" => vec![opamp_bandwidth_hz(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "db_from_power_ratio" => vec![db_from_power_ratio(a.ok_or_else(missing)?)?],
-        "db_from_amplitude_ratio" => vec![db_from_amplitude_ratio(a.ok_or_else(missing)?)?],
-        "power_ratio_from_db" => vec![power_ratio_from_db(a.ok_or_else(missing)?)?],
-        "amplitude_ratio_from_db" => vec![amplitude_ratio_from_db(a.ok_or_else(missing)?)?],
-        "dbm_from_watt" => vec![dbm_from_watt(a.ok_or_else(missing)?)?],
-        "watt_from_dbm" => vec![watt_from_dbm(a.ok_or_else(missing)?)?],
-        "battery_life_h" => vec![battery_life_h(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "reactance_capacitor" => vec![reactance_capacitor(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "reactance_inductor" => vec![reactance_inductor(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "impedance_rlc_series" => z(impedance_rlc_series(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-            d.ok_or_else(missing)?,
-        )?),
-        "impedance_rlc_parallel" => z(impedance_rlc_parallel(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-            d.ok_or_else(missing)?,
-        )?),
-        "rc_time_constant" => vec![rc_time_constant(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "rl_time_constant" => vec![rl_time_constant(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "rc_charge_voltage" => vec![rc_charge_voltage(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-            d.ok_or_else(missing)?,
-        )?],
-        "rc_discharge_voltage" => vec![rc_discharge_voltage(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-            d.ok_or_else(missing)?,
-        )?],
-        "rc_time_to_voltage" => vec![rc_time_to_voltage(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-            d.ok_or_else(missing)?,
-        )?],
-        "rc_cutoff_hz" => vec![rc_cutoff_hz(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "rl_cutoff_hz" => vec![rl_cutoff_hz(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "rc_lowpass_gain" => vec![rc_lowpass_gain(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "rc_highpass_gain" => vec![rc_highpass_gain(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "rc_lowpass_phase_rad" => vec![rc_lowpass_phase_rad(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "rc_highpass_phase_rad" => vec![rc_highpass_phase_rad(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "lc_resonance_hz" => vec![lc_resonance_hz(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "quality_factor_series" => vec![quality_factor_series(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "quality_factor_parallel" => vec![quality_factor_parallel(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-            c.ok_or_else(missing)?,
-        )?],
-        "bandwidth_hz" => vec![bandwidth_hz(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "capacitor_energy_j" => vec![capacitor_energy_j(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
-        "inductor_energy_j" => vec![inductor_energy_j(
-            a.ok_or_else(missing)?,
-            b.ok_or_else(missing)?,
-        )?],
+        "led_resistor" => vec![led_resistor(arg!(0), arg!(1), arg!(2))?],
+        "led_resistor_power_w" => vec![led_resistor_power_w(arg!(0), arg!(1), arg!(2))?],
+        "timer_555_astable" => astable(timer_555_astable(arg!(0), arg!(1), arg!(2))?),
+        "timer_555_monostable" => vec![timer_555_monostable(arg!(0), arg!(1))?],
+        "opamp_gain_inverting" => vec![opamp_gain_inverting(arg!(0), arg!(1))?],
+        "opamp_gain_noninverting" => vec![opamp_gain_noninverting(arg!(0), arg!(1))?],
+        "opamp_output_difference" => vec![opamp_output_difference(arg!(0), arg!(1), arg!(2))?],
+        "opamp_bandwidth_hz" => vec![opamp_bandwidth_hz(arg!(0), arg!(1))?],
+        "db_from_power_ratio" => vec![db_from_power_ratio(arg!(0))?],
+        "db_from_amplitude_ratio" => vec![db_from_amplitude_ratio(arg!(0))?],
+        "power_ratio_from_db" => vec![power_ratio_from_db(arg!(0))?],
+        "amplitude_ratio_from_db" => vec![amplitude_ratio_from_db(arg!(0))?],
+        "dbm_from_watt" => vec![dbm_from_watt(arg!(0))?],
+        "watt_from_dbm" => vec![watt_from_dbm(arg!(0))?],
+        "battery_life_h" => vec![battery_life_h(arg!(0), arg!(1))?],
+        "reactance_capacitor" => vec![reactance_capacitor(arg!(0), arg!(1))?],
+        "reactance_inductor" => vec![reactance_inductor(arg!(0), arg!(1))?],
+        "impedance_rlc_series" => z(impedance_rlc_series(arg!(0), arg!(1), arg!(2), arg!(3))?),
+        "impedance_rlc_parallel" => z(impedance_rlc_parallel(arg!(0), arg!(1), arg!(2), arg!(3))?),
+        "rc_time_constant" => vec![rc_time_constant(arg!(0), arg!(1))?],
+        "rl_time_constant" => vec![rl_time_constant(arg!(0), arg!(1))?],
+        "rc_charge_voltage" => vec![rc_charge_voltage(arg!(0), arg!(1), arg!(2), arg!(3))?],
+        "rc_discharge_voltage" => vec![rc_discharge_voltage(arg!(0), arg!(1), arg!(2), arg!(3))?],
+        "rc_time_to_voltage" => vec![rc_time_to_voltage(arg!(0), arg!(1), arg!(2), arg!(3))?],
+        "rc_cutoff_hz" => vec![rc_cutoff_hz(arg!(0), arg!(1))?],
+        "rl_cutoff_hz" => vec![rl_cutoff_hz(arg!(0), arg!(1))?],
+        "rc_lowpass_gain" => vec![rc_lowpass_gain(arg!(0), arg!(1), arg!(2))?],
+        "rc_highpass_gain" => vec![rc_highpass_gain(arg!(0), arg!(1), arg!(2))?],
+        "rc_lowpass_phase_rad" => vec![rc_lowpass_phase_rad(arg!(0), arg!(1), arg!(2))?],
+        "rc_highpass_phase_rad" => vec![rc_highpass_phase_rad(arg!(0), arg!(1), arg!(2))?],
+        "lc_resonance_hz" => vec![lc_resonance_hz(arg!(0), arg!(1))?],
+        "quality_factor_series" => vec![quality_factor_series(arg!(0), arg!(1), arg!(2))?],
+        "quality_factor_parallel" => vec![quality_factor_parallel(arg!(0), arg!(1), arg!(2))?],
+        "bandwidth_hz" => vec![bandwidth_hz(arg!(0), arg!(1))?],
+        "capacitor_energy_j" => vec![capacitor_energy_j(arg!(0), arg!(1))?],
+        "inductor_energy_j" => vec![inductor_energy_j(arg!(0), arg!(1))?],
         _ => {
             return Err(Error::NoValue {
                 input: "fixture function",

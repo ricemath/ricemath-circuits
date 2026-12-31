@@ -8,8 +8,9 @@
     reason = "WebAssembly exports allocate and release caller work memory through raw pointers"
 )]
 
+use core::alloc::Layout;
 use core::sync::atomic::{AtomicUsize, Ordering};
-use std::alloc::{Layout, alloc_zeroed, dealloc};
+use std::alloc::{alloc_zeroed, dealloc};
 
 pub use ricemath_circuits_capi::*;
 
