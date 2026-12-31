@@ -15,9 +15,16 @@ def main() -> None:
         else (root / "Cargo.toml", root / "java/pom.xml")
     )
     version = tomllib.loads(cargo.read_text(encoding="utf-8"))["package"]["version"]
-    found = ET.parse(pom).getroot().findtext("{*}version")
+    text = pom.read_text(encoding="utf-8")
+    if "<!DOCTYPE" in text or "<!ENTITY" in text:
+        message = "Java POM must not declare a DTD or entity"
+        raise SystemExit(message)
+    parser = ET.XMLParser()
+    parser.feed(text)
+    found = parser.close().findtext("{*}version")
     if found != version:
-        raise SystemExit(f"POM/Cargo version mismatch: {found} != {version}")
+        message = f"POM/Cargo version mismatch: {found} != {version}"
+        raise SystemExit(message)
     print(f"Java POM/Cargo version OK: {version}")
 
 

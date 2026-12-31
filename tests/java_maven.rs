@@ -16,17 +16,32 @@ fn root() -> Option<PathBuf> {
 fn maven_package_and_workflow_exist() {
     let Some(root) = root() else { return };
     let pom = fs::read_to_string(root.join("java/pom.xml")).expect("Java POM");
-    for required in ["<groupId>com.ricemath</groupId>", "<artifactId>ricemath-circuits</artifactId>",
-        "maven-source-plugin", "maven-javadoc-plugin", "LICENSE-MIT", "LICENSE-APACHE"] {
+    for required in [
+        "<groupId>com.ricemath</groupId>",
+        "<artifactId>ricemath-circuits</artifactId>",
+        "maven-source-plugin",
+        "maven-javadoc-plugin",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+    ] {
         assert!(pom.contains(required), "POM lacks {required}");
     }
     assert!(!pom.contains("<dependency>"));
-    let workflow = fs::read_to_string(root.join(".github/workflows/maven.yml")).expect("Maven workflow");
-    for platform in ["linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-aarch64", "windows-x86_64"] {
+    let workflow =
+        fs::read_to_string(root.join(".github/workflows/maven.yml")).expect("Maven workflow");
+    for platform in [
+        "linux-x86_64",
+        "linux-aarch64",
+        "macos-x86_64",
+        "macos-aarch64",
+        "windows-x86_64",
+    ] {
         assert!(workflow.contains(platform), "workflow lacks {platform}");
     }
     assert!(workflow.contains("needs: [assemble, replay]"));
-    assert!(workflow.contains("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        workflow.contains("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
 }
 
 #[test]
@@ -38,10 +53,31 @@ fn gate_rejects_a_different_pom_version() {
     fs::create_dir_all(&dir).expect("test directory");
     let pom = fs::read_to_string(root.join("java/pom.xml")).expect("POM");
     let cargo = fs::read_to_string(root.join("Cargo.toml")).expect("Cargo manifest");
-    let version = cargo.lines().find_map(|l| l.strip_prefix("version = \"").and_then(|s| s.strip_suffix('"'))).expect("Cargo version");
+    let version = cargo
+        .lines()
+        .find_map(|l| {
+            l.strip_prefix("version = \"")
+                .and_then(|s| s.strip_suffix('"'))
+        })
+        .expect("Cargo version");
     let bad = dir.join("pom.xml");
-    fs::write(&bad, pom.replace(&format!("<version>{version}</version>"), "<version>different</version>")).expect("changed POM");
-    let run = |path: &std::path::Path| Command::new("python3").arg("-I").arg(&check).arg(root.join("Cargo.toml")).arg(path).output().expect("version check");
+    fs::write(
+        &bad,
+        pom.replace(
+            &format!("<version>{version}</version>"),
+            "<version>different</version>",
+        ),
+    )
+    .expect("changed POM");
+    let run = |path: &std::path::Path| {
+        Command::new("python3")
+            .arg("-I")
+            .arg(&check)
+            .arg(root.join("Cargo.toml"))
+            .arg(path)
+            .output()
+            .expect("version check")
+    };
     assert!(run(&root.join("java/pom.xml")).status.success());
     let wrong = run(&bad);
     assert!(!wrong.status.success(), "version drift must fail");
