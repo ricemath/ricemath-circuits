@@ -3,7 +3,7 @@ led_resistor	yes	rounded	yes	exact	yes	(v_supply - v_forward) / current_a	5.0, 2
 led_resistor_power_w	yes	rounded	yes	exact	yes	(v_supply - v_forward) * current_a	5.0, 2.0, 0.02	
 timer_555_astable	yes	rounded	yes	rounded	yes		1000.0, 10_000.0, 1e-6	
 timer_555_monostable	yes	rounded	yes	rounded	yes		10_000.0, 1e-6	
-timer_555_parts	yes	rounded	-	rounded	yes		1000.0, 0.6, Series::E12, 1e-7	uncertain: to do
+timer_555_parts	yes	rounded	-	rounded	yes		1000.0, 0.6, Series::E12, 1e-7	uncertain: selects a discrete class of standard resistor pairs, not measured component values; use timer_555_astable_u for measured parts
 opamp_gain_inverting	yes	rounded	yes	exact	yes	(0 - r_f) / r_in	10_000.0, 1000.0	
 opamp_gain_noninverting	yes	rounded	yes	exact	yes	1 + r_f / r_g	9000.0, 1000.0	
 opamp_output_difference	yes	rounded	yes	exact	yes	gain * (v_plus - v_minus)	10.0, 0.5, 0.25	

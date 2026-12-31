@@ -169,3 +169,5 @@ The gate builds and runs this program and compares its output with the block aft
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+`identity_u`: not exported, the C form comes with its own task.

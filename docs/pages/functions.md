@@ -73,3 +73,9 @@ comment has a tested example.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `identity_u`
+
+Returns the value and standard deviation of a `Measured<f64>` unchanged. Like
+`identity`, it preserves signed zero and non-finite values; it has no range error
+or warning. See the runnable example in its Rust documentation.

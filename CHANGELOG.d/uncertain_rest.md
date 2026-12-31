@@ -1,0 +1,1 @@
+- Add `identity_u`, preserving the input value bits and standard deviation; document why standard-part selectors and the tolerance constructor need no uncertainty form.

@@ -56,6 +56,35 @@ pub const fn identity(value: f64) -> f64 {
     value
 }
 
+/// Returns a measured input unchanged, with its standard deviation.
+///
+/// The derivative of `identity(x) = x` is 1, so the output standard deviation is
+/// the input standard deviation. Signed zero and non-finite values are preserved.
+///
+/// # Examples
+/// ```
+/// use ricemath_circuits::{Measured, identity_u};
+/// let input = Measured::new(2.0, 0.5).unwrap();
+/// let output = identity_u(input);
+/// assert_eq!(output.value, input.value());
+/// assert_eq!(output.std_dev, input.std_dev());
+/// assert_eq!(output.warning, None);
+/// ```
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `identity`.
+/// <!-- bib:end -->
+#[must_use]
+pub fn identity_u(value: Measured<f64>) -> Uncertain<f64> {
+    Uncertain {
+        value: identity(value.value()),
+        std_dev: value.std_dev(),
+        warning: None,
+    }
+}
+
 pub use whole_task::{
     DividerChoice, LedResistorChoice, WireCircuit, WireVoltageDrop, divider_from_e_series,
     led_resistor_from_e_series, wire_voltage_drop, wire_voltage_drop_u,
@@ -191,3 +220,8 @@ pub use wire::{
     awg_area_mm2_f32, awg_diameter_mm_f32, awg_from_diameter_mm_f32, awg_from_diameter_mm_ratio,
     wire_resistance_f32, wire_resistance_ratio,
 };
+
+#[rustfmt::skip]
+#[path = "generated/lib.rs"]
+mod forms;
+pub use forms::*;
