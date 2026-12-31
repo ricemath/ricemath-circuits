@@ -32,7 +32,8 @@ public final class CoverageTest {
         }
         int count = 0;
         while (m.find()) {
-            if (m.group(1).matches(".*_(f32|ratio|i64)$")) {
+            if (m.group(1).matches(".*_(f32|ratio|i64)$")
+                    && header.contains("rm_circuits_" + m.group(1).replaceFirst("_(f32|ratio|i64)$", "") + "(")) {
                 Check.that(readme.contains("Number types"), "page explains number forms");
                 continue;
             }

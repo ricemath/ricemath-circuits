@@ -65,7 +65,8 @@ page = fileread('matlab/README.md');
 check(~isempty(strfind(page, 'The forms with uncertainty (`_u` and `_propagate`)')), 'page names the reason');
 names = header_names();
 % Number forms are supplied by the MATLAB task, as the page explains.
-names = names(cellfun(@(n) isempty(regexp(n, '_(f32|ratio|i64)$', 'once')), names));
+names = names(cellfun(@(n) isempty(regexp(n, '_(f32|ratio|i64)$', 'once')) || ...
+  ~any(strcmp(regexprep(n, '_(f32|ratio|i64)$', ''), names)), names));
 for k = 1:numel(names)
   name = names{k};
   if ~isempty(regexp(name, '_(u|propagate)$', 'once'))

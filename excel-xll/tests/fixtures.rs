@@ -219,7 +219,11 @@ fn plain_c_functions() -> Vec<&'static str> {
         .filter(|n| {
             !["_u", "_propagate", "_f32", "_ratio", "_i64"]
                 .iter()
-                .any(|ending| n.ends_with(ending))
+                .any(|ending| {
+                    n.strip_suffix(ending).is_some_and(|base| {
+                        HEADER.contains(&format!("int32_t rm_circuits_{base}("))
+                    })
+                })
         })
         .collect()
 }

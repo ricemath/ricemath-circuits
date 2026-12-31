@@ -80,7 +80,8 @@ internal static class Program
         var methods = typeof(Circuits).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (var name in names)
         {
-            if (name.EndsWith("_f32", StringComparison.Ordinal) || name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+            var baseName = Regex.Replace(name, @"_(f32|ratio|i64)$", "");
+            if (baseName != name && names.Contains(baseName))
             {
                 Check(readme.Contains("Number types", StringComparison.Ordinal), "page explains number forms");
                 continue;
