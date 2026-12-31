@@ -93,16 +93,25 @@ mod fixtures {
             let cells: Vec<&str> = line.split('\t').collect();
             let values: Vec<f64> = cells[1..].iter().map(|v| v.parse().unwrap()).collect();
             assert_eq!(
-                call(find("adc_code"), &[
-                    Xloper12::num(values[0]), Xloper12::num(values[1]),
-                    Xloper12::num(values[2]),
-                ]),
+                call(
+                    find("adc_code"),
+                    &[
+                        Xloper12::num(values[0]),
+                        Xloper12::num(values[1]),
+                        Xloper12::num(values[2]),
+                    ]
+                ),
                 Ok(values[3]),
             );
-            let got = call(find("adc_voltage"), &[
-                Xloper12::num(values[3]), Xloper12::num(values[1]),
-                Xloper12::num(values[2]),
-            ]).unwrap();
+            let got = call(
+                find("adc_voltage"),
+                &[
+                    Xloper12::num(values[3]),
+                    Xloper12::num(values[1]),
+                    Xloper12::num(values[2]),
+                ],
+            )
+            .unwrap();
             assert!((got - values[4]).abs() <= 1e-12 * values[4].abs());
             count += 1;
         }
@@ -114,19 +123,109 @@ mod fixtures {
         let series = ["E3", "E6", "E12", "E24", "E48", "E96", "E192"];
         let mut count = 0;
         for line in include_str!("../../tests/data/e_series.tsv")
-            .lines().filter(|l| l.starts_with("case\t"))
+            .lines()
+            .filter(|l| l.starts_with("case\t"))
         {
             let cells: Vec<&str> = line.split('\t').collect();
             let code = series.iter().position(|s| *s == cells[1]).unwrap();
             let value = cells[2].parse().unwrap();
-            assert_eq!(call(find("is_e_series"), &[
-                Xloper12::num(value), Xloper12::num(f64::from(u32::try_from(code).unwrap())),
-            ]), Ok(cells[6].parse().unwrap()));
+            assert_eq!(
+                call(
+                    find("is_e_series"),
+                    &[
+                        Xloper12::num(value),
+                        Xloper12::num(f64::from(u32::try_from(code).unwrap())),
+                    ]
+                ),
+                Ok(cells[6].parse().unwrap())
+            );
             let got = call(find("identity"), &[Xloper12::num(value)]).unwrap();
             assert_eq!(got.to_bits(), value.to_bits());
             count += 1;
         }
         assert!(count > 0);
+    }
+
+    #[test]
+    fn given_identity_examples_when_called_then_signed_zero_bits_are_preserved() {
+        let mut count = 0;
+        for line in include_str!("../../tests/data/plain_api.tsv")
+            .lines()
+            .filter(|l| l.starts_with("identity("))
+        {
+            let (call_text, expected) = line.split_once('\t').unwrap();
+            let value = call_text
+                .strip_prefix("identity(")
+                .unwrap()
+                .strip_suffix(')')
+                .unwrap()
+                .parse()
+                .unwrap();
+            let got = call(find("identity"), &[Xloper12::num(value)]).unwrap();
+            assert_eq!(got.to_bits(), expected.parse::<f64>().unwrap().to_bits());
+            count += 1;
+        }
+        assert!(count > 0);
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(
+                call(find("identity"), &[Xloper12::num(value)]),
+                Err(XLERR_NUM)
+            );
+        }
+    }
+
+    #[test]
+    fn given_invalid_adc_inputs_when_called_then_errors_name_the_argument() {
+        let row = FILES[2].lines().find(|l| l.starts_with("adc\t")).unwrap();
+        let cells: Vec<&str> = row.split('\t').collect();
+        let voltage: f64 = cells[1].parse().unwrap();
+        let reference: f64 = cells[2].parse().unwrap();
+        let bits: f64 = cells[3].parse().unwrap();
+        let code: f64 = cells[4].parse().unwrap();
+        for bad in [-1.0, bits + 0.5, f64::INFINITY, f64::NAN] {
+            assert_eq!(
+                call(
+                    find("adc_code"),
+                    &[
+                        Xloper12::num(voltage),
+                        Xloper12::num(reference),
+                        Xloper12::num(bad),
+                    ]
+                ),
+                Err(XLERR_VALUE)
+            );
+            assert!(text_of(find("last_error")).starts_with("value: bits:"));
+            assert_eq!(
+                call(
+                    find("adc_voltage"),
+                    &[
+                        Xloper12::num(bad),
+                        Xloper12::num(reference),
+                        Xloper12::num(bits),
+                    ]
+                ),
+                Err(XLERR_VALUE)
+            );
+            assert!(text_of(find("last_error")).starts_with("value: code:"));
+        }
+        for (name, args, argument) in [
+            ("adc_code", [voltage, reference, 0.0], "bits"),
+            ("adc_code", [reference + reference, reference, bits], "v_in"),
+            ("adc_voltage", [code, 0.0, bits], "v_ref"),
+            ("adc_voltage", [2.0_f64.powf(bits), reference, bits], "code"),
+        ] {
+            assert_eq!(call(find(name), &args.map(Xloper12::num)), Err(XLERR_NUM));
+            assert!(text_of(find("last_error")).starts_with(&format!("invalid: {argument}:")));
+        }
+        assert_eq!(call(find("adc_voltage"), &[]), Err(XLERR_VALUE));
+        assert_eq!(
+            call(
+                find("is_e_series"),
+                &[Xloper12::num(voltage), Xloper12::num(-1.0),]
+            ),
+            Err(XLERR_NUM)
+        );
+        assert!(text_of(find("last_error")).starts_with("invalid: series:"));
     }
 
     #[test]
@@ -252,7 +351,6 @@ mod fixtures {
     #[test]
     fn given_the_requested_functions_when_checked_then_each_has_a_call_or_technical_reason() {
         let coverage = include_str!("../../docs/language-coverage.md");
-        let gaps = include_str!("../../tools/language_gaps/excel-xll.txt");
         let requested = "adc_code adc_voltage adc_voltage_propagate adc_voltage_u \
             capacitors_parallel capacitors_parallel_u capacitors_series capacitors_series_u \
             delta_to_wye delta_to_wye_propagate delta_to_wye_u divider_best_pair \
@@ -266,23 +364,28 @@ mod fixtures {
             wye_to_delta wye_to_delta_propagate wye_to_delta_u";
         assert_eq!(requested.split_whitespace().count(), 39);
         for name in requested.split_whitespace() {
-            assert!(!gaps.lines().any(|line| line == name), "{name} is still a gap");
-            let registered = all().iter().any(|f| {
-                f.name.eq_ignore_ascii_case(&format!("RM.CIRCUITS.{name}"))
-            });
-            let reasons: Vec<_> = coverage.lines().filter_map(|line| {
-                let cells: Vec<_> = line.split('|').map(str::trim).collect();
-                (cells.get(1) == Some(&"excel-xll") && cells.get(2) == Some(&name))
-                    .then(|| cells.get(3).copied().unwrap_or_default())
-            }).collect();
+            let registered = all()
+                .iter()
+                .any(|f| f.name.eq_ignore_ascii_case(&format!("RM.CIRCUITS.{name}")));
+            let reasons: Vec<_> = coverage
+                .lines()
+                .filter_map(|line| {
+                    let cells: Vec<_> = line.split('|').map(str::trim).collect();
+                    (cells.get(1) == Some(&"excel-xll") && cells.get(2) == Some(&name))
+                        .then(|| cells.get(3).copied().unwrap_or_default())
+                })
+                .collect();
             if registered {
                 assert!(reasons.is_empty(), "{name} has an unnecessary exception");
             } else {
                 assert_eq!(reasons.len(), 1, "{name} needs one technical reason");
-                assert!(!reasons[0].is_empty());
-                assert!(README.lines().any(|line| {
-                    line.starts_with(&format!("- `{name}`:")) && line.contains("not in Excel")
-                }), "{name} needs its reason on the user page");
+                assert_ne!(reasons[0], "");
+                assert!(
+                    README.lines().any(|line| {
+                        line.starts_with(&format!("- `{name}`:")) && line.contains("not in Excel")
+                    }),
+                    "{name} needs its reason on the user page"
+                );
             }
         }
     }

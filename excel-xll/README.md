@@ -106,45 +106,44 @@ This add-in accepts scalar numbers or text and returns one number or text value.
 result handling. The functions below require lists, pairs or records. Use the library from another language for them.
 Excel itself supports ranges and array results; this restriction belongs to this add-in.
 
-- `capacitors_parallel`: not in Excel, takes a list of capacitances; this scalar XLL has no range input handling.
-- `capacitors_series`: not in Excel, takes a list of capacitances; this scalar XLL has no range input handling.
-- `parallel`: not in Excel, it takes a list of values.
-- `parallel_exact`: not in Excel, takes a list of uint64 resistances and returns a numerator and denominator; this scalar XLL has no range or fraction result handling, and Excel numbers cannot preserve all uint64 integers.
-- `series`: not in Excel, it takes a list of values.
-- `delta_to_wye`: not in Excel, returns three resistances; this scalar XLL has no array result handling.
-- `wye_to_delta`: not in Excel, returns three resistances; this scalar XLL has no array result handling.
-- `divider_best_pair`: not in Excel, returns two resistor values; this scalar XLL has no pair result handling.
-- `rc_pair_for_cutoff`: not in Excel, returns a resistor and capacitor pair; this scalar XLL has no pair result handling.
-- `timer_555_parts`: not in Excel, returns two resistor values; this scalar XLL has no pair result handling.
-- `timer_555_astable`: not in Excel, returns five timing values; this scalar XLL has no record result handling.
-- `impedance_rlc_series`: not in Excel, returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling.
-- `impedance_rlc_parallel`: not in Excel, returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling.
-- `resistor_best_pair`: not in Excel, returns a record with the pair kind and three values; this scalar XLL has no record result handling.
-- `resistor_color_code`: not in Excel, returns a list of colour bands; this scalar XLL has no array result handling.
-- `resistor_from_colors`: not in Excel, takes a list of colour bands and returns resistance, tolerance and temperature coefficient fields; this scalar XLL has no range or record handling.
-- `e_series_values`: not in Excel, returns a list of standard values; this scalar XLL has no array result handling.
-- `tolerance`: not in Excel, it gives a value with a standard deviation.
-- `divider_from_e_series`: not in Excel, returns a divider choice record with resistor, voltage, current and power fields; this scalar XLL has no record result handling.
-- `led_resistor_from_e_series`: not in Excel, returns an LED resistor choice record with resistor, current, power and efficiency fields; this scalar XLL has no record result handling.
-- `wire_voltage_drop`: not in Excel, returns resistance, voltage drop, drop percent, load voltage and power loss fields; this scalar XLL has no record result handling.
 - `adc_voltage_propagate`: not in Excel, requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling.
 - `adc_voltage_u`: not in Excel, returns a value, standard deviation and warning record; this scalar XLL has no record result handling.
 - `capacitors_parallel_u`: not in Excel, takes a list of measured capacitances and returns uncertainty fields; this scalar XLL has no range or record handling.
+- `capacitors_parallel`: not in Excel, takes a list of capacitances; this scalar XLL has no range input handling.
 - `capacitors_series_u`: not in Excel, takes a list of measured capacitances and returns uncertainty fields; this scalar XLL has no range or record handling.
+- `capacitors_series`: not in Excel, takes a list of capacitances; this scalar XLL has no range input handling.
 - `delta_to_wye_propagate`: not in Excel, requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling.
 - `delta_to_wye_u`: not in Excel, returns uncertainty records for three resistances; this scalar XLL has no array or record result handling.
+- `delta_to_wye`: not in Excel, returns three resistances; this scalar XLL has no array result handling.
+- `divider_best_pair`: not in Excel, returns two resistor values; this scalar XLL has no pair result handling.
+- `divider_from_e_series`: not in Excel, returns a divider choice record with resistor, voltage, current and power fields; this scalar XLL has no record result handling.
+- `e_series_values`: not in Excel, returns a list of standard values; this scalar XLL has no array result handling.
 - `impedance_rlc_parallel_propagate`: not in Excel, requires correlation arrays and returns uncertainty records and a Jacobian for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record handling.
 - `impedance_rlc_parallel_u`: not in Excel, returns uncertainty records for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record result handling.
+- `impedance_rlc_parallel`: not in Excel, returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling.
 - `impedance_rlc_series_propagate`: not in Excel, requires correlation arrays and returns uncertainty records and a Jacobian for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record handling.
 - `impedance_rlc_series_u`: not in Excel, returns uncertainty records for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record result handling.
+- `impedance_rlc_series`: not in Excel, returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling.
+- `led_resistor_from_e_series`: not in Excel, returns an LED resistor choice record with resistor, current, power and efficiency fields; this scalar XLL has no record result handling.
+- `parallel_exact`: not in Excel, takes a list of uint64 resistances and returns a numerator and denominator; this scalar XLL has no range or fraction result handling, and Excel numbers cannot preserve all uint64 integers.
+- `parallel`: not in Excel, it takes a list of values.
+- `rc_pair_for_cutoff`: not in Excel, returns a resistor and capacitor pair; this scalar XLL has no pair result handling.
+- `resistor_best_pair`: not in Excel, returns a record with the pair kind and three values; this scalar XLL has no record result handling.
 - `resistor_color_code_propagate`: not in Excel, requires correlation arrays and returns colour bands, uncertainty and gradient outputs; this scalar XLL has no array or record handling.
 - `resistor_color_code_u`: not in Excel, returns a list of colour bands and an uncertainty record; this scalar XLL has no array or record result handling.
+- `resistor_color_code`: not in Excel, returns a list of colour bands; this scalar XLL has no array result handling.
+- `resistor_from_colors`: not in Excel, takes a list of colour bands and returns resistance, tolerance and temperature coefficient fields; this scalar XLL has no range or record handling.
+- `series`: not in Excel, it takes a list of values.
 - `timer_555_astable_propagate`: not in Excel, requires correlation arrays and returns uncertainty records and a Jacobian for five timing values; this scalar XLL has no array or record handling.
 - `timer_555_astable_u`: not in Excel, returns uncertainty records for five timing values; this scalar XLL has no array or record result handling.
+- `timer_555_astable`: not in Excel, returns five timing values; this scalar XLL has no record result handling.
+- `timer_555_parts`: not in Excel, returns two resistor values; this scalar XLL has no pair result handling.
+- `tolerance`: not in Excel, it gives a value with a standard deviation.
 - `wire_voltage_drop_u`: not in Excel, returns five uncertainty records; this scalar XLL has no array or record result handling.
+- `wire_voltage_drop`: not in Excel, returns resistance, voltage drop, drop percent, load voltage and power loss fields; this scalar XLL has no record result handling.
 - `wye_to_delta_propagate`: not in Excel, requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling.
 - `wye_to_delta_u`: not in Excel, returns uncertainty records for three resistances; this scalar XLL has no array or record result handling.
-
+- `wye_to_delta`: not in Excel, returns three resistances; this scalar XLL has no array result handling.
 
 ## Release notes
 
