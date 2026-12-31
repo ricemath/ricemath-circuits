@@ -140,7 +140,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     }
     for line in ESERIES.lines().filter(|l| l.starts_with("case\t")) {
         let f: Vec<&str> = line.split('\t').collect();
-        let [_, name, value, below, above, nearest] = f.as_slice() else {
+        let [_, name, value, below, above, nearest, _is_member] = f.as_slice() else {
             return Err("invalid series fixture".into());
         };
         let (s, v) = (series_of(name), value.parse::<f64>()?);

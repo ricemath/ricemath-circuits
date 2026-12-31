@@ -502,7 +502,6 @@ mod fixtures {
         Ok(())
     }
 
-
     fn generated_number_forms() -> Result<Vec<String>, Box<dyn core::error::Error>> {
         let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/generated");
         let mut names = Vec::new();
@@ -512,7 +511,10 @@ mod fixtures {
                 let source = std::fs::read_to_string(path)?;
                 for line in source.lines() {
                     if let Some(signature) = line.strip_prefix("pub fn ") {
-                        let name = signature.split(['(', '<']).next().ok_or("missing function name")?;
+                        let name = signature
+                            .split(['(', '<'])
+                            .next()
+                            .ok_or("missing function name")?;
                         if name.ends_with("_f32") || name.ends_with("_ratio") {
                             names.push(name.to_string());
                         }
