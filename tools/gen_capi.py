@@ -148,7 +148,8 @@ typedef struct { double value; double tolerance_percent; int32_t has_temp_coeff;
 def build():
     src = SRC.read_text(encoding="utf-8")
     lines = list(starmap(decl, exports(src)))
-    return PROLOGUE + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
+    return (PROLOGUE + "\n".join(lines)
+            + '\n\n#ifdef __cplusplus\n}\n#endif\n\n#include "ricemath_circuits_batch.h"\n\n#endif\n')
 
 
 CALLS = ROOT / "capi" / "tests" / "smoke_calls.h"

@@ -183,21 +183,21 @@ def build_batch():
     """Batch wrappers use a separate buffer ABI, outside the scalar signature table."""
     header = (ROOT / "capi/include/ricemath_circuits_batch.h").read_text(encoding="utf-8")
     body = ['"""Written by tools/gen_python.py. Do not edit by hand."""',
-            'from ._batch_core import call_batch', '', '']
+            "from ._batch_core import call_batch", "", ""]
     names = []
-    for symbol, params_text in re.findall(r'int32_t (rm_circuits_\w+_batch)\((.*?)\);', header):
-        args = re.findall(r'const double \*(\w+)', params_text)
+    for symbol, params_text in re.findall(r"int32_t (rm_circuits_\w+_batch)\((.*?)\);", header):
+        args = re.findall(r"const double \*(\w+)", params_text)
         name = snake(symbol)
         names.append(name)
-        parameters = ', '.join(f'{arg}: object' for arg in args)
-        given = ', '.join(args) + (',' if len(args) == 1 else '')
-        body.extend([f'def {name}({parameters}, out: object) -> None:',
+        parameters = ", ".join(f"{arg}: object" for arg in args)
+        given = ", ".join(args) + ("," if len(args) == 1 else "")
+        body.extend([f"def {name}({parameters}, out: object) -> None:",
                      f'    """Write `{name.removesuffix("_batch")}` rows to a writable double buffer.',
-                     '', '    Inputs accept double buffers, including read-only and strided buffers.',
-                     '    Invalid rows get NaN; raises CircuitsBatchError with the first row index.',
-                     '    Length errors leave out unchanged.', '    """',
-                     f'    call_batch("{symbol}", ({given}), out)', '', ''])
-    body.extend(['__all__ = [', *(f'    "{name}",' for name in sorted(names)), ']', ''])
+                     "", "    Inputs accept double buffers, including read-only and strided buffers.",
+                     "    Invalid rows get NaN; raises CircuitsBatchError with the first row index.",
+                     "    Length errors leave out unchanged.", '    """',
+                     f'    call_batch("{symbol}", ({given}), out)', "", ""])
+    body.extend(["__all__ = [", *(f'    "{name}",' for name in sorted(names)), "]", ""])
     return "\n".join(body)
 
 
