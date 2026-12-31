@@ -20,6 +20,12 @@
       ]
    },
    "prereqs" : {
+      "configure" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "6.64",
+            "JSON::PP" : "0"
+         }
+      },
       "develop" : {
          "requires" : {
             "Perl::Critic" : "0",
@@ -42,6 +48,8 @@
       },
       "test" : {
          "requires" : {
+            "File::Path" : "0",
+            "File::Spec" : "0",
             "File::Temp" : "0",
             "FindBin" : "0",
             "Test::More" : "0.98"
