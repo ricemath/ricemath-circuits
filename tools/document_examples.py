@@ -123,9 +123,8 @@ async def self_test() -> None:
         raise AssertionError(msg)
 
 
-async def reject_changed_examples(path: Path) -> None:
+async def reject_changed_examples(text: str) -> None:
     """Prove that wrong numbers in either language fail the real execution check."""
-    text = path.read_text(encoding="utf-8")
     code = blocks(text)
     wrong = code["text"].translate(str.maketrans("0123456789", "1234567890"))
     mutations = (
@@ -154,7 +153,7 @@ async def main() -> None:
     if sys.argv[1:] != ["--structure"]:
         for path in paths:
             await execute(path.read_text(encoding="utf-8"))
-        await reject_changed_examples(paths[0])
+        await reject_changed_examples(paths[0].read_text(encoding="utf-8"))
     print(f"guide examples: ok, {len(paths)} guides")
 
 
