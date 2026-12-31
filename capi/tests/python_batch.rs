@@ -41,6 +41,13 @@ import array, ctypes, math, pathlib, struct, sys
 sys.path.insert(0, str(pathlib.Path.cwd() / 'python'))
 import pyrmathcircuits as api
 from pyrmathcircuits._batch import __all__ as names
+from pyrmathcircuits._functions import __all__ as scalar_names
+
+assert api.__all__ == scalar_names + names + [
+    'CircuitsBatchError', 'CircuitsError', 'CircuitsOverflowError', '__version__',
+    'e_series_above_iter', 'e_series_below_iter',
+]
+assert all(hasattr(api, name) for name in api.__all__)
 
 bits = lambda value: struct.pack('d', value)
 for batch_name in names:
