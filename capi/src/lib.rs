@@ -1817,14 +1817,20 @@ impl RmRatio {
 
 fn ratio_real(value: RmRatio, name: &'static str) -> Result<f64, Fail> {
     use rc::ExactNumber;
-    value.pair(name)?;
-    if value.den == 1 {
-        integer_real(value.num, name)
-    } else {
-        (value.num, value.den)
-            .to_f64()
-            .ok_or(Fail::invalid(name, "invalid ratio"))
+    let pair = value.pair(name)?;
+    let fraction = pair
+        .to_fraction()
+        .ok_or(Fail::invalid(name, "invalid ratio"))?;
+    let size = fraction.numer().unsigned_abs();
+    if fraction.denom() == 1 && 128 - size.leading_zeros() > 53 + size.trailing_zeros() {
+        return Err(Fail::invalid(
+            name,
+            "integer cannot be represented by double",
+        ));
     }
+    fraction
+        .to_f64()
+        .ok_or(Fail::invalid(name, "invalid ratio"))
 }
 
 fn integer_real(value: i64, name: &'static str) -> Result<f64, Fail> {

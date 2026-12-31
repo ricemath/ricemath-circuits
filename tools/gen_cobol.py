@@ -53,7 +53,7 @@ def header_functions():
     text = HEADER.read_text(encoding="utf-8")
     funcs = {}
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
-        if m.group(1).endswith(("_f32", "_ratio", "_i64")):
+        if m.group(1).endswith(("_f32", "_ratio", "_i64")) and (m.group(1)).rsplit("_", 1)[0] + "(" in text:
             continue  # Number forms are supplied by the COBOL task.
         funcs[m.group(1)] = [p.strip() for p in m.group(2).split(",")]
     return funcs

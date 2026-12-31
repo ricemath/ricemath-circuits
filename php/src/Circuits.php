@@ -299,7 +299,17 @@ final class Circuits
     }
 
     /**
-     * Call rm_circuits_db_from_amplitude_ratio_propagate of the library. Returns a Propagated.
+     * Call rm_circuits_db_from_amplitude_ratio of the library. Units: none -> dB. Valid input: ratio above 0. Returns a float.
+     *
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static function dbFromAmplitudeRatio(float $ratio): float
+    {
+        return Native::call('dbFromAmplitudeRatio', [$ratio]);
+    }
+
+    /**
+     * Like dbFromAmplitudeRatio, with lists of values and standard deviations. Units: none -> dB. Valid input: ratio above 0. Returns a Propagated.
      *
      * @throws CircuitsException when the library rejects an input
      */
@@ -309,7 +319,7 @@ final class Circuits
     }
 
     /**
-     * Call rm_circuits_db_from_amplitude_ratio_u of the library. Returns an Uncertain.
+     * Like dbFromAmplitudeRatio, with a Measured for each input; gives an Uncertain. Units: none -> dB. Valid input: ratio above 0. Returns an Uncertain.
      *
      * @throws CircuitsException when the library rejects an input
      */
@@ -319,7 +329,17 @@ final class Circuits
     }
 
     /**
-     * Call rm_circuits_db_from_power_ratio_propagate of the library. Returns a Propagated.
+     * Call rm_circuits_db_from_power_ratio of the library. Units: none -> dB. Valid input: ratio above 0. Returns a float.
+     *
+     * @throws CircuitsException when the library rejects an input
+     */
+    public static function dbFromPowerRatio(float $ratio): float
+    {
+        return Native::call('dbFromPowerRatio', [$ratio]);
+    }
+
+    /**
+     * Like dbFromPowerRatio, with lists of values and standard deviations. Units: none -> dB. Valid input: ratio above 0. Returns a Propagated.
      *
      * @throws CircuitsException when the library rejects an input
      */
@@ -329,7 +349,7 @@ final class Circuits
     }
 
     /**
-     * Call rm_circuits_db_from_power_ratio_u of the library. Returns an Uncertain.
+     * Like dbFromPowerRatio, with a Measured for each input; gives an Uncertain. Units: none -> dB. Valid input: ratio above 0. Returns an Uncertain.
      *
      * @throws CircuitsException when the library rejects an input
      */

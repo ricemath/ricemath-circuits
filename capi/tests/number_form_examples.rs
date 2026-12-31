@@ -143,6 +143,9 @@ use ricemath_circuits_capi::{
 fn ratio_value(x: RmRatio) -> f64 {
     (x.num as f64) / (x.den as f64)
 }
+fn assert_close(a: f64, b: f64) {
+    assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+}
 #[test]
 fn resistor_color_code_f32_example() {
     let mut out_actual = [0; 5];
@@ -188,7 +191,7 @@ fn resistor_color_code_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_color_code(4700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_color_code(4_700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -211,7 +214,7 @@ fn resistor_color_code_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_color_code(4700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_color_code(4_700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -246,7 +249,7 @@ fn led_resistor_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -272,7 +275,7 @@ fn led_resistor_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -297,7 +300,7 @@ fn led_resistor_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -329,7 +332,7 @@ fn led_resistor_power_w_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -355,7 +358,7 @@ fn led_resistor_power_w_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -381,7 +384,7 @@ fn led_resistor_power_w_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -424,27 +427,11 @@ fn timer_555_astable_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.time_high_s) - b.time_high_s).abs()
-                    <= b.time_high_s.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.time_low_s) - b.time_low_s).abs() <= b.time_low_s.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.period_s) - b.period_s).abs() <= b.period_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.frequency_hz) - b.frequency_hz).abs()
-                    <= b.frequency_hz.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.duty) - b.duty).abs() <= b.duty.abs().max(1.0) / 1e6);
+            assert_close(f64::from(a.time_high_s), b.time_high_s);
+            assert_close(f64::from(a.time_low_s), b.time_low_s);
+            assert_close(f64::from(a.period_s), b.period_s);
+            assert_close(f64::from(a.frequency_hz), b.frequency_hz);
+            assert_close(f64::from(a.duty), b.duty);
         }
     }
 }
@@ -483,8 +470,8 @@ fn timer_555_astable_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_astable(
-            1000.0,
-            10000.0,
+            1_000.0,
+            10_000.0,
             1e-06,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -493,19 +480,11 @@ fn timer_555_astable_ratio_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.time_high_s - b.time_high_s).abs() <= b.time_high_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.time_low_s - b.time_low_s).abs() <= b.time_low_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.period_s - b.period_s).abs() <= b.period_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.frequency_hz - b.frequency_hz).abs() <= b.frequency_hz.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.duty - b.duty).abs() <= b.duty.abs().max(1.0) / 1e6);
+            assert_close(a.time_high_s, b.time_high_s);
+            assert_close(a.time_low_s, b.time_low_s);
+            assert_close(a.period_s, b.period_s);
+            assert_close(a.frequency_hz, b.frequency_hz);
+            assert_close(a.duty, b.duty);
         }
     }
 }
@@ -538,8 +517,8 @@ fn timer_555_astable_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_astable(
-            1000.0,
-            10000.0,
+            1_000.0,
+            10_000.0,
             1.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -548,19 +527,11 @@ fn timer_555_astable_i64_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.time_high_s - b.time_high_s).abs() <= b.time_high_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.time_low_s - b.time_low_s).abs() <= b.time_low_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.period_s - b.period_s).abs() <= b.period_s.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.frequency_hz - b.frequency_hz).abs() <= b.frequency_hz.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.duty - b.duty).abs() <= b.duty.abs().max(1.0) / 1e6);
+            assert_close(a.time_high_s, b.time_high_s);
+            assert_close(a.time_low_s, b.time_low_s);
+            assert_close(a.period_s, b.period_s);
+            assert_close(a.frequency_hz, b.frequency_hz);
+            assert_close(a.duty, b.duty);
         }
     }
 }
@@ -590,7 +561,7 @@ fn timer_555_monostable_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -615,13 +586,13 @@ fn timer_555_monostable_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_timer_555_monostable(10000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_timer_555_monostable(10_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -640,13 +611,13 @@ fn timer_555_monostable_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_timer_555_monostable(10000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_timer_555_monostable(10_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -684,11 +655,11 @@ fn timer_555_parts_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in first_actual.iter().zip(first_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in second_actual.iter().zip(second_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -716,7 +687,7 @@ fn timer_555_parts_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_parts(
-            1000.0,
+            1_000.0,
             0.6,
             2,
             1e-07,
@@ -729,11 +700,11 @@ fn timer_555_parts_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in first_actual.iter().zip(first_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in second_actual.iter().zip(second_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -758,7 +729,7 @@ fn timer_555_parts_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_parts(
-            1000.0,
+            1_000.0,
             3.0,
             2,
             1.0,
@@ -771,11 +742,11 @@ fn timer_555_parts_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in first_actual.iter().zip(first_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in second_actual.iter().zip(second_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -805,7 +776,7 @@ fn opamp_gain_inverting_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -827,13 +798,13 @@ fn opamp_gain_inverting_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_inverting(10000.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_inverting(10_000.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -852,13 +823,13 @@ fn opamp_gain_inverting_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_inverting(10000.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_inverting(10_000.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -888,7 +859,7 @@ fn opamp_gain_noninverting_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -907,13 +878,18 @@ fn opamp_gain_noninverting_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_noninverting(9000.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_noninverting(
+            9_000.0,
+            1_000.0,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -932,13 +908,18 @@ fn opamp_gain_noninverting_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_noninverting(9000.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_noninverting(
+            9_000.0,
+            1_000.0,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -970,7 +951,7 @@ fn opamp_output_difference_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1002,7 +983,7 @@ fn opamp_output_difference_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1028,7 +1009,7 @@ fn opamp_output_difference_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1058,7 +1039,7 @@ fn opamp_bandwidth_hz_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1080,13 +1061,13 @@ fn opamp_bandwidth_hz_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_bandwidth_hz(1000000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_bandwidth_hz(1_000_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1105,13 +1086,13 @@ fn opamp_bandwidth_hz_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_bandwidth_hz(1000000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_bandwidth_hz(1_000_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1139,7 +1120,7 @@ fn db_from_power_ratio_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1162,7 +1143,7 @@ fn db_from_power_ratio_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1181,7 +1162,7 @@ fn db_from_power_ratio_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1209,7 +1190,7 @@ fn db_from_amplitude_ratio_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1233,7 +1214,7 @@ fn db_from_amplitude_ratio_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1253,7 +1234,7 @@ fn db_from_amplitude_ratio_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1281,7 +1262,7 @@ fn power_ratio_from_db_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1304,7 +1285,7 @@ fn power_ratio_from_db_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1323,7 +1304,7 @@ fn power_ratio_from_db_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1351,7 +1332,7 @@ fn amplitude_ratio_from_db_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1375,7 +1356,7 @@ fn amplitude_ratio_from_db_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1395,7 +1376,7 @@ fn amplitude_ratio_from_db_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1423,7 +1404,7 @@ fn dbm_from_watt_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1446,7 +1427,7 @@ fn dbm_from_watt_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1464,7 +1445,7 @@ fn dbm_from_watt_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1492,7 +1473,7 @@ fn watt_from_dbm_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1515,7 +1496,7 @@ fn watt_from_dbm_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1533,7 +1514,7 @@ fn watt_from_dbm_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1632,7 +1613,7 @@ fn adc_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1657,7 +1638,7 @@ fn adc_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1676,7 +1657,7 @@ fn adc_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1706,7 +1687,7 @@ fn battery_life_h_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1730,7 +1711,7 @@ fn battery_life_h_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1749,7 +1730,7 @@ fn battery_life_h_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1780,7 +1761,7 @@ fn resistor_from_mark_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1811,7 +1792,7 @@ fn capacitor_from_mark_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1841,7 +1822,7 @@ fn ohms_law_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1860,13 +1841,13 @@ fn ohms_law_voltage_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_voltage(0.002, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_voltage(0.002, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1880,13 +1861,13 @@ fn ohms_law_voltage_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_voltage(1.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_voltage(1.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1916,7 +1897,7 @@ fn ohms_law_current_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1935,13 +1916,13 @@ fn ohms_law_current_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_current(5.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_current(5.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1955,13 +1936,13 @@ fn ohms_law_current_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_current(5.0, 1000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_current(5.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -1991,7 +1972,7 @@ fn ohms_law_resistance_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2016,7 +1997,7 @@ fn ohms_law_resistance_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2036,7 +2017,7 @@ fn ohms_law_resistance_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2066,7 +2047,7 @@ fn power_from_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2091,7 +2072,7 @@ fn power_from_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2116,7 +2097,7 @@ fn power_from_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2146,7 +2127,7 @@ fn power_from_current_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2171,7 +2152,7 @@ fn power_from_current_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2191,7 +2172,7 @@ fn power_from_current_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2226,7 +2207,7 @@ fn series_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2258,7 +2239,7 @@ fn series_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2290,7 +2271,7 @@ fn series_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2325,7 +2306,7 @@ fn parallel_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2357,7 +2338,7 @@ fn parallel_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2389,7 +2370,7 @@ fn parallel_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2424,7 +2405,7 @@ fn capacitors_series_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2465,7 +2446,7 @@ fn capacitors_series_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2497,7 +2478,7 @@ fn capacitors_series_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2532,7 +2513,7 @@ fn capacitors_parallel_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2573,7 +2554,7 @@ fn capacitors_parallel_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2605,7 +2586,7 @@ fn capacitors_parallel_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2637,7 +2618,7 @@ fn voltage_divider_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2659,8 +2640,8 @@ fn voltage_divider_ratio_example() {
     let expected = unsafe {
         rm_circuits_voltage_divider(
             10.0,
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2669,7 +2650,7 @@ fn voltage_divider_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2691,8 +2672,8 @@ fn voltage_divider_i64_example() {
     let expected = unsafe {
         rm_circuits_voltage_divider(
             10.0,
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2701,7 +2682,7 @@ fn voltage_divider_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2733,7 +2714,7 @@ fn current_divider_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2759,7 +2740,7 @@ fn current_divider_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2785,7 +2766,7 @@ fn current_divider_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2819,7 +2800,7 @@ fn voltage_divider_loaded_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2842,9 +2823,9 @@ fn voltage_divider_loaded_ratio_example() {
     let expected = unsafe {
         rm_circuits_voltage_divider_loaded(
             9.0,
-            1000.0,
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
+            1_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2853,7 +2834,7 @@ fn voltage_divider_loaded_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2876,9 +2857,9 @@ fn voltage_divider_loaded_i64_example() {
     let expected = unsafe {
         rm_circuits_voltage_divider_loaded(
             9.0,
-            1000.0,
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
+            1_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2887,7 +2868,7 @@ fn voltage_divider_loaded_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2923,7 +2904,7 @@ fn wheatstone_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2959,7 +2940,7 @@ fn wheatstone_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -2995,7 +2976,7 @@ fn wheatstone_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3027,7 +3008,7 @@ fn wheatstone_unknown_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3053,7 +3034,7 @@ fn wheatstone_unknown_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3079,7 +3060,7 @@ fn wheatstone_unknown_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3111,7 +3092,7 @@ fn delta_to_wye_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3137,7 +3118,7 @@ fn delta_to_wye_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3163,7 +3144,7 @@ fn delta_to_wye_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3195,7 +3176,7 @@ fn wye_to_delta_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3221,7 +3202,7 @@ fn wye_to_delta_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3247,7 +3228,7 @@ fn wye_to_delta_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3285,11 +3266,11 @@ fn divider_best_pair_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in top_actual.iter().zip(top_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in bottom_actual.iter().zip(bottom_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3319,8 +3300,8 @@ fn divider_best_pair_ratio_example() {
         rm_circuits_divider_best_pair(
             0.5,
             2,
-            1000.0,
-            30000.0,
+            1_000.0,
+            30_000.0,
             top_plain.as_mut_ptr(),
             bottom_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3330,11 +3311,11 @@ fn divider_best_pair_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in top_actual.iter().zip(top_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in bottom_actual.iter().zip(bottom_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3361,8 +3342,8 @@ fn divider_best_pair_i64_example() {
         rm_circuits_divider_best_pair(
             1.0,
             2,
-            1000.0,
-            30000.0,
+            1_000.0,
+            30_000.0,
             top_plain.as_mut_ptr(),
             bottom_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3372,11 +3353,11 @@ fn divider_best_pair_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in top_actual.iter().zip(top_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in bottom_actual.iter().zip(bottom_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3415,13 +3396,9 @@ fn resistor_best_pair_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.first) - b.first).abs() <= b.first.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.second) - b.second).abs() <= b.second.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.value) - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
+            assert_close(f64::from(a.first), b.first);
+            assert_close(f64::from(a.second), b.second);
+            assert_close(f64::from(a.value), b.value);
         }
     }
 }
@@ -3450,18 +3427,14 @@ fn resistor_best_pair_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_best_pair(4700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_best_pair(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.first - b.first).abs() <= b.first.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.second - b.second).abs() <= b.second.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.value - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
+            assert_close(a.first, b.first);
+            assert_close(a.second, b.second);
+            assert_close(a.value, b.value);
         }
     }
 }
@@ -3485,18 +3458,14 @@ fn resistor_best_pair_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_best_pair(4700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_best_pair(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.first - b.first).abs() <= b.first.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.second - b.second).abs() <= b.second.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.value - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
+            assert_close(a.first, b.first);
+            assert_close(a.second, b.second);
+            assert_close(a.value, b.value);
         }
     }
 }
@@ -3526,7 +3495,7 @@ fn reactance_capacitor_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3548,13 +3517,13 @@ fn reactance_capacitor_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_capacitor(1000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_capacitor(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3573,13 +3542,13 @@ fn reactance_capacitor_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_capacitor(1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_capacitor(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3609,7 +3578,7 @@ fn reactance_inductor_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3628,13 +3597,13 @@ fn reactance_inductor_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_inductor(1000.0, 0.01, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_inductor(1_000.0, 0.01, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3653,13 +3622,13 @@ fn reactance_inductor_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_inductor(1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_inductor(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -3702,20 +3671,10 @@ fn impedance_rlc_series_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.real) - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.imag) - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.magnitude) - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.phase_rad) - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6
-            );
+            assert_close(f64::from(a.real), b.real);
+            assert_close(f64::from(a.imag), b.imag);
+            assert_close(f64::from(a.magnitude), b.magnitude);
+            assert_close(f64::from(a.phase_rad), b.phase_rad);
         }
     }
 }
@@ -3750,7 +3709,7 @@ fn impedance_rlc_series_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_series(
-            1000.0,
+            1_000.0,
             10.0,
             0.0,
             1e-06,
@@ -3761,16 +3720,10 @@ fn impedance_rlc_series_ratio_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.imag - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.magnitude - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.phase_rad - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6);
+            assert_close(a.real, b.real);
+            assert_close(a.imag, b.imag);
+            assert_close(a.magnitude, b.magnitude);
+            assert_close(a.phase_rad, b.phase_rad);
         }
     }
 }
@@ -3802,7 +3755,7 @@ fn impedance_rlc_series_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_series(
-            1000.0,
+            1_000.0,
             10.0,
             0.0,
             1.0,
@@ -3813,16 +3766,10 @@ fn impedance_rlc_series_i64_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.imag - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.magnitude - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.phase_rad - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6);
+            assert_close(a.real, b.real);
+            assert_close(a.imag, b.imag);
+            assert_close(a.magnitude, b.magnitude);
+            assert_close(a.phase_rad, b.phase_rad);
         }
     }
 }
@@ -3865,20 +3812,10 @@ fn impedance_rlc_parallel_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.real) - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.imag) - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.magnitude) - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.phase_rad) - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6
-            );
+            assert_close(f64::from(a.real), b.real);
+            assert_close(f64::from(a.imag), b.imag);
+            assert_close(f64::from(a.magnitude), b.magnitude);
+            assert_close(f64::from(a.phase_rad), b.phase_rad);
         }
     }
 }
@@ -3913,7 +3850,7 @@ fn impedance_rlc_parallel_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_parallel(
-            1000.0,
+            1_000.0,
             100.0,
             0.01,
             1e-06,
@@ -3924,16 +3861,10 @@ fn impedance_rlc_parallel_ratio_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.imag - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.magnitude - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.phase_rad - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6);
+            assert_close(a.real, b.real);
+            assert_close(a.imag, b.imag);
+            assert_close(a.magnitude, b.magnitude);
+            assert_close(a.phase_rad, b.phase_rad);
         }
     }
 }
@@ -3965,7 +3896,7 @@ fn impedance_rlc_parallel_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_parallel(
-            1000.0,
+            1_000.0,
             100.0,
             1.0,
             1.0,
@@ -3976,16 +3907,10 @@ fn impedance_rlc_parallel_i64_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real - b.real).abs() <= b.real.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.imag - b.imag).abs() <= b.imag.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.magnitude - b.magnitude).abs() <= b.magnitude.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.phase_rad - b.phase_rad).abs() <= b.phase_rad.abs().max(1.0) / 1e6);
+            assert_close(a.real, b.real);
+            assert_close(a.imag, b.imag);
+            assert_close(a.magnitude, b.magnitude);
+            assert_close(a.phase_rad, b.phase_rad);
         }
     }
 }
@@ -4015,7 +3940,7 @@ fn rc_time_constant_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4037,13 +3962,13 @@ fn rc_time_constant_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_time_constant(1000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_time_constant(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4057,13 +3982,13 @@ fn rc_time_constant_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_time_constant(1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_time_constant(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4093,7 +4018,7 @@ fn rl_time_constant_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4118,7 +4043,7 @@ fn rl_time_constant_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4137,7 +4062,7 @@ fn rl_time_constant_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4171,7 +4096,7 @@ fn rc_charge_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4197,7 +4122,7 @@ fn rc_charge_voltage_ratio_example() {
     let expected = unsafe {
         rm_circuits_rc_charge_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1e-06,
             0.001,
             out_plain.as_mut_ptr(),
@@ -4208,7 +4133,7 @@ fn rc_charge_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4231,7 +4156,7 @@ fn rc_charge_voltage_i64_example() {
     let expected = unsafe {
         rm_circuits_rc_charge_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1.0,
             1.0,
             out_plain.as_mut_ptr(),
@@ -4242,7 +4167,7 @@ fn rc_charge_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4276,7 +4201,7 @@ fn rc_discharge_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4302,7 +4227,7 @@ fn rc_discharge_voltage_ratio_example() {
     let expected = unsafe {
         rm_circuits_rc_discharge_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1e-06,
             0.001,
             out_plain.as_mut_ptr(),
@@ -4313,7 +4238,7 @@ fn rc_discharge_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4336,7 +4261,7 @@ fn rc_discharge_voltage_i64_example() {
     let expected = unsafe {
         rm_circuits_rc_discharge_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1.0,
             1.0,
             out_plain.as_mut_ptr(),
@@ -4347,7 +4272,7 @@ fn rc_discharge_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4381,7 +4306,7 @@ fn rc_time_to_voltage_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4410,7 +4335,7 @@ fn rc_time_to_voltage_ratio_example() {
     let expected = unsafe {
         rm_circuits_rc_time_to_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1e-06,
             3.160602794142788,
             out_plain.as_mut_ptr(),
@@ -4421,7 +4346,7 @@ fn rc_time_to_voltage_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4444,9 +4369,9 @@ fn rc_time_to_voltage_i64_example() {
     let expected = unsafe {
         rm_circuits_rc_time_to_voltage(
             5.0,
-            1000.0,
+            1_000.0,
             1.0,
-            790150698535697.0,
+            790_150_698_535_697.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4455,7 +4380,7 @@ fn rc_time_to_voltage_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4485,7 +4410,7 @@ fn rc_cutoff_hz_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4506,13 +4431,14 @@ fn rc_cutoff_hz_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_rc_cutoff_hz(1000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_rc_cutoff_hz(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4526,12 +4452,12 @@ fn rc_cutoff_hz_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_rc_cutoff_hz(1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_rc_cutoff_hz(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4561,7 +4487,7 @@ fn rl_cutoff_hz_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4585,7 +4511,7 @@ fn rl_cutoff_hz_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4604,7 +4530,7 @@ fn rl_cutoff_hz_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4636,7 +4562,7 @@ fn rc_lowpass_gain_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4660,8 +4586,8 @@ fn rc_lowpass_gain_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_gain(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1e-06,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4671,7 +4597,7 @@ fn rc_lowpass_gain_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4691,13 +4617,19 @@ fn rc_lowpass_gain_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_lowpass_gain(1000.0, 1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_lowpass_gain(
+            1_000.0,
+            1_000.0,
+            1.0,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4729,7 +4661,7 @@ fn rc_highpass_gain_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4753,8 +4685,8 @@ fn rc_highpass_gain_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_gain(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1e-06,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4764,7 +4696,7 @@ fn rc_highpass_gain_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4784,13 +4716,19 @@ fn rc_highpass_gain_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_highpass_gain(1000.0, 1000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_highpass_gain(
+            1_000.0,
+            1_000.0,
+            1.0,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4822,7 +4760,7 @@ fn rc_lowpass_phase_rad_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4846,8 +4784,8 @@ fn rc_lowpass_phase_rad_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_phase_rad(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1e-06,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4857,7 +4795,7 @@ fn rc_lowpass_phase_rad_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4878,8 +4816,8 @@ fn rc_lowpass_phase_rad_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_phase_rad(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4889,7 +4827,7 @@ fn rc_lowpass_phase_rad_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4921,7 +4859,7 @@ fn rc_highpass_phase_rad_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4945,8 +4883,8 @@ fn rc_highpass_phase_rad_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_phase_rad(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1e-06,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4956,7 +4894,7 @@ fn rc_highpass_phase_rad_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -4977,8 +4915,8 @@ fn rc_highpass_phase_rad_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_phase_rad(
-            1000.0,
-            1000.0,
+            1_000.0,
+            1_000.0,
             1.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -4988,7 +4926,7 @@ fn rc_highpass_phase_rad_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5018,7 +4956,7 @@ fn lc_resonance_hz_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5046,7 +4984,7 @@ fn lc_resonance_hz_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5065,7 +5003,7 @@ fn lc_resonance_hz_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5097,7 +5035,7 @@ fn quality_factor_series_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5132,7 +5070,7 @@ fn quality_factor_series_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5158,7 +5096,7 @@ fn quality_factor_series_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5190,7 +5128,7 @@ fn quality_factor_parallel_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5214,7 +5152,7 @@ fn quality_factor_parallel_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_parallel(
-            1000.0,
+            1_000.0,
             0.01,
             1e-06,
             out_plain.as_mut_ptr(),
@@ -5225,7 +5163,7 @@ fn quality_factor_parallel_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5246,7 +5184,7 @@ fn quality_factor_parallel_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_parallel(
-            1000.0,
+            1_000.0,
             1.0,
             1.0,
             out_plain.as_mut_ptr(),
@@ -5257,7 +5195,7 @@ fn quality_factor_parallel_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5287,7 +5225,7 @@ fn bandwidth_hz_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5306,12 +5244,12 @@ fn bandwidth_hz_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_bandwidth_hz(1000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_bandwidth_hz(1_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5325,12 +5263,12 @@ fn bandwidth_hz_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_bandwidth_hz(1000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_bandwidth_hz(1_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5360,7 +5298,7 @@ fn capacitor_energy_j_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5385,7 +5323,7 @@ fn capacitor_energy_j_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5405,7 +5343,7 @@ fn capacitor_energy_j_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5435,7 +5373,7 @@ fn inductor_energy_j_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5460,7 +5398,7 @@ fn inductor_energy_j_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5479,7 +5417,7 @@ fn inductor_energy_j_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5517,11 +5455,11 @@ fn rc_pair_for_cutoff_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in r_actual.iter().zip(r_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in c_actual.iter().zip(c_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5552,7 +5490,7 @@ fn rc_pair_for_cutoff_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_pair_for_cutoff(
-            1000.0,
+            1_000.0,
             2,
             1e-07,
             1e-06,
@@ -5565,11 +5503,11 @@ fn rc_pair_for_cutoff_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in r_actual.iter().zip(r_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in c_actual.iter().zip(c_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5594,7 +5532,7 @@ fn rc_pair_for_cutoff_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_pair_for_cutoff(
-            1000.0,
+            1_000.0,
             2,
             1.0,
             1.0,
@@ -5607,11 +5545,11 @@ fn rc_pair_for_cutoff_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in r_actual.iter().zip(r_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
         for (a, b) in c_actual.iter().zip(c_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5641,7 +5579,7 @@ fn e_series_below_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5660,12 +5598,12 @@ fn e_series_below_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_e_series_below(5000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_e_series_below(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5679,12 +5617,12 @@ fn e_series_below_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_e_series_below(5000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_e_series_below(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5714,7 +5652,7 @@ fn e_series_above_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5733,12 +5671,12 @@ fn e_series_above_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_e_series_above(4800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_e_series_above(4_800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5752,12 +5690,12 @@ fn e_series_above_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_e_series_above(4800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_e_series_above(4_800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5787,7 +5725,7 @@ fn nearest_e_series_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5805,13 +5743,14 @@ fn nearest_e_series_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_nearest_e_series(5000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_nearest_e_series(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5824,13 +5763,14 @@ fn nearest_e_series_i64_example() {
         rm_circuits_nearest_e_series_i64(5_000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_nearest_e_series(5000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_nearest_e_series(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5849,7 +5789,7 @@ fn is_e_series_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_is_e_series(4700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_is_e_series(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
@@ -5865,7 +5805,7 @@ fn is_e_series_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_is_e_series(4700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_is_e_series(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
@@ -5886,7 +5826,7 @@ fn series_tolerance_percent_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -5921,10 +5861,8 @@ fn tolerance_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.value) - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.std_dev) - b.std_dev).abs() <= b.std_dev.abs().max(1.0) / 1e6);
+            assert_close(f64::from(a.value), b.value);
+            assert_close(f64::from(a.std_dev), b.std_dev);
         }
     }
 }
@@ -5949,14 +5887,12 @@ fn tolerance_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_tolerance(1000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_tolerance(1_000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.value - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.std_dev - b.std_dev).abs() <= b.std_dev.abs().max(1.0) / 1e6);
+            assert_close(a.value, b.value);
+            assert_close(a.std_dev, b.std_dev);
         }
     }
 }
@@ -5976,14 +5912,12 @@ fn tolerance_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected =
-        unsafe { rm_circuits_tolerance(1000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+        unsafe { rm_circuits_tolerance(1_000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.value - b.value).abs() <= b.value.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.std_dev - b.std_dev).abs() <= b.std_dev.abs().max(1.0) / 1e6);
+            assert_close(a.value, b.value);
+            assert_close(a.std_dev, b.std_dev);
         }
     }
 }
@@ -6034,44 +5968,13 @@ fn led_resistor_from_e_series_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.exact_ohm) - b.exact_ohm).abs() <= b.exact_ohm.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.resistor_ohm) - b.resistor_ohm).abs()
-                    <= b.resistor_ohm.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.real_current_a) - b.real_current_a).abs()
-                    <= b.real_current_a.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.resistor_power_w) - b.resistor_power_w).abs()
-                    <= b.resistor_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.led_power_w) - b.led_power_w).abs()
-                    <= b.led_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.supply_power_w) - b.supply_power_w).abs()
-                    <= b.supply_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.efficiency) - b.efficiency).abs() <= b.efficiency.abs().max(1.0) / 1e6
-            );
+            assert_close(f64::from(a.exact_ohm), b.exact_ohm);
+            assert_close(f64::from(a.resistor_ohm), b.resistor_ohm);
+            assert_close(f64::from(a.real_current_a), b.real_current_a);
+            assert_close(f64::from(a.resistor_power_w), b.resistor_power_w);
+            assert_close(f64::from(a.led_power_w), b.led_power_w);
+            assert_close(f64::from(a.supply_power_w), b.supply_power_w);
+            assert_close(f64::from(a.efficiency), b.efficiency);
         }
     }
 }
@@ -6122,34 +6025,13 @@ fn led_resistor_from_e_series_ratio_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.exact_ohm - b.exact_ohm).abs() <= b.exact_ohm.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.resistor_ohm - b.resistor_ohm).abs() <= b.resistor_ohm.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.real_current_a - b.real_current_a).abs()
-                    <= b.real_current_a.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.resistor_power_w - b.resistor_power_w).abs()
-                    <= b.resistor_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.led_power_w - b.led_power_w).abs() <= b.led_power_w.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.supply_power_w - b.supply_power_w).abs()
-                    <= b.supply_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.efficiency - b.efficiency).abs() <= b.efficiency.abs().max(1.0) / 1e6);
+            assert_close(a.exact_ohm, b.exact_ohm);
+            assert_close(a.resistor_ohm, b.resistor_ohm);
+            assert_close(a.real_current_a, b.real_current_a);
+            assert_close(a.resistor_power_w, b.resistor_power_w);
+            assert_close(a.led_power_w, b.led_power_w);
+            assert_close(a.supply_power_w, b.supply_power_w);
+            assert_close(a.efficiency, b.efficiency);
         }
     }
 }
@@ -6200,34 +6082,13 @@ fn led_resistor_from_e_series_i64_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.exact_ohm - b.exact_ohm).abs() <= b.exact_ohm.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.resistor_ohm - b.resistor_ohm).abs() <= b.resistor_ohm.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.real_current_a - b.real_current_a).abs()
-                    <= b.real_current_a.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.resistor_power_w - b.resistor_power_w).abs()
-                    <= b.resistor_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.led_power_w - b.led_power_w).abs() <= b.led_power_w.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.supply_power_w - b.supply_power_w).abs()
-                    <= b.supply_power_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.efficiency - b.efficiency).abs() <= b.efficiency.abs().max(1.0) / 1e6);
+            assert_close(a.exact_ohm, b.exact_ohm);
+            assert_close(a.resistor_ohm, b.resistor_ohm);
+            assert_close(a.real_current_a, b.real_current_a);
+            assert_close(a.resistor_power_w, b.resistor_power_w);
+            assert_close(a.led_power_w, b.led_power_w);
+            assert_close(a.supply_power_w, b.supply_power_w);
+            assert_close(a.efficiency, b.efficiency);
         }
     }
 }
@@ -6280,44 +6141,14 @@ fn divider_from_e_series_f32_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.r_top) - b.r_top).abs() <= b.r_top.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((f64::from(a.r_bottom) - b.r_bottom).abs() <= b.r_bottom.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.real_v_out) - b.real_v_out).abs() <= b.real_v_out.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.error_percent) - b.error_percent).abs()
-                    <= b.error_percent.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.current_a) - b.current_a).abs() <= b.current_a.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.power_top_w) - b.power_top_w).abs()
-                    <= b.power_top_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.power_bottom_w) - b.power_bottom_w).abs()
-                    <= b.power_bottom_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (f64::from(a.source_resistance_ohm) - b.source_resistance_ohm).abs()
-                    <= b.source_resistance_ohm.abs().max(1.0) / 1e6
-            );
+            assert_close(f64::from(a.r_top), b.r_top);
+            assert_close(f64::from(a.r_bottom), b.r_bottom);
+            assert_close(f64::from(a.real_v_out), b.real_v_out);
+            assert_close(f64::from(a.error_percent), b.error_percent);
+            assert_close(f64::from(a.current_a), b.current_a);
+            assert_close(f64::from(a.power_top_w), b.power_top_w);
+            assert_close(f64::from(a.power_bottom_w), b.power_bottom_w);
+            assert_close(f64::from(a.source_resistance_ohm), b.source_resistance_ohm);
         }
     }
 }
@@ -6367,8 +6198,8 @@ fn divider_from_e_series_ratio_example() {
             12.0,
             5.0,
             2,
-            10000.0,
-            50000.0,
+            10_000.0,
+            50_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6376,36 +6207,14 @@ fn divider_from_e_series_ratio_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.r_top - b.r_top).abs() <= b.r_top.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.r_bottom - b.r_bottom).abs() <= b.r_bottom.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real_v_out - b.real_v_out).abs() <= b.real_v_out.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.error_percent - b.error_percent).abs() <= b.error_percent.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.current_a - b.current_a).abs() <= b.current_a.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.power_top_w - b.power_top_w).abs() <= b.power_top_w.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.power_bottom_w - b.power_bottom_w).abs()
-                    <= b.power_bottom_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.source_resistance_ohm - b.source_resistance_ohm).abs()
-                    <= b.source_resistance_ohm.abs().max(1.0) / 1e6
-            );
+            assert_close(a.r_top, b.r_top);
+            assert_close(a.r_bottom, b.r_bottom);
+            assert_close(a.real_v_out, b.real_v_out);
+            assert_close(a.error_percent, b.error_percent);
+            assert_close(a.current_a, b.current_a);
+            assert_close(a.power_top_w, b.power_top_w);
+            assert_close(a.power_bottom_w, b.power_bottom_w);
+            assert_close(a.source_resistance_ohm, b.source_resistance_ohm);
         }
     }
 }
@@ -6449,8 +6258,8 @@ fn divider_from_e_series_i64_example() {
             12.0,
             5.0,
             2,
-            10000.0,
-            50000.0,
+            10_000.0,
+            50_000.0,
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6458,36 +6267,14 @@ fn divider_from_e_series_i64_example() {
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.r_top - b.r_top).abs() <= b.r_top.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.r_bottom - b.r_bottom).abs() <= b.r_bottom.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.real_v_out - b.real_v_out).abs() <= b.real_v_out.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.error_percent - b.error_percent).abs() <= b.error_percent.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.current_a - b.current_a).abs() <= b.current_a.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!((a.power_top_w - b.power_top_w).abs() <= b.power_top_w.abs().max(1.0) / 1e6);
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.power_bottom_w - b.power_bottom_w).abs()
-                    <= b.power_bottom_w.abs().max(1.0) / 1e6
-            );
-        }
-        for (a, b) in out_actual.iter().zip(out_plain) {
-            assert!(
-                (a.source_resistance_ohm - b.source_resistance_ohm).abs()
-                    <= b.source_resistance_ohm.abs().max(1.0) / 1e6
-            );
+            assert_close(a.r_top, b.r_top);
+            assert_close(a.r_bottom, b.r_bottom);
+            assert_close(a.real_v_out, b.real_v_out);
+            assert_close(a.error_percent, b.error_percent);
+            assert_close(a.current_a, b.current_a);
+            assert_close(a.power_top_w, b.power_top_w);
+            assert_close(a.power_bottom_w, b.power_bottom_w);
+            assert_close(a.source_resistance_ohm, b.source_resistance_ohm);
         }
     }
 }
@@ -6505,7 +6292,7 @@ fn awg_diameter_mm_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6522,7 +6309,7 @@ fn awg_area_mm2_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6550,7 +6337,7 @@ fn awg_from_diameter_mm_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6576,7 +6363,7 @@ fn awg_from_diameter_mm_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6595,7 +6382,7 @@ fn awg_from_diameter_mm_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = *a;
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6627,7 +6414,7 @@ fn wire_resistance_f32_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = f64::from(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6665,7 +6452,7 @@ fn wire_resistance_ratio_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
@@ -6691,7 +6478,7 @@ fn wire_resistance_i64_example() {
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
             let a = ratio_value(*a);
-            assert!((a - b).abs() <= b.abs().max(1.0) / 1e6);
+            assert_close(a, b);
         }
     }
 }
