@@ -1,8 +1,4 @@
 //! Number marks of resistors and capacitors (4R7, 472, 4702, 4K7).
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::Error;
 use crate::color::scaled;
