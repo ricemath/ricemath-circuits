@@ -488,3 +488,8 @@ fn step(
         gradient: [0.0],
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/color.rs"]
+mod forms;
+pub use forms::*;

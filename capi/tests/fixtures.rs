@@ -356,6 +356,7 @@ mod fixtures {
 
     #[test]
     fn exact_slice_rejections_preserve_outputs() {
+        let mut out = 7.0_f64;
         let mut d = RmCircuitsDetail {
             kind: -1,
             argument: [0; 32],

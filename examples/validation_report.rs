@@ -87,7 +87,7 @@ fn eval(name: &str, v: &[f64]) -> Out {
     })
 }
 
-fn nums(s: &str) -> Result<Vec<f64>, std::num::ParseFloatError> {
+fn nums(s: &str) -> Result<Vec<f64>, core::num::ParseFloatError> {
     s.split_whitespace().map(str::parse).collect()
 }
 
