@@ -149,7 +149,7 @@ def build():
     src = SRC.read_text(encoding="utf-8")
     lines = list(starmap(decl, exports(src)))
     return (PROLOGUE + "\n".join(lines)
-            + '\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n')
+            + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n")
 
 
 CALLS = ROOT / "capi" / "tests" / "smoke_calls.h"
