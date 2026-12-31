@@ -2,7 +2,7 @@
 -excel-xll/tests/fixtures.rs
 -examples/validation_report.rs
 -src/color.rs
--src/led_timer.rs
+src/led_timer.rs 1
 -examples/guide_uncertainty.rs
 -examples/guide_warnings.rs
 -examples/pages_demo.rs

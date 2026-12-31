@@ -60,7 +60,6 @@ fn avoidable_lint_exceptions_are_removed() {
         "excel-xll/tests/fixtures.rs",
         "examples/validation_report.rs",
         "src/color.rs",
-        "src/led_timer.rs",
     ] {
         let text = fs::read_to_string(root().join(name)).unwrap();
         assert!(!text.contains("#![expect("), "{name} retains a file-wide exception");

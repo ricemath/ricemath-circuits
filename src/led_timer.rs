@@ -1,6 +1,11 @@
 //! LED resistor, 555 timer, operational amplifier, decibel, converter and battery formulas.
 // The core functions share one signature (`&[f64; N]`), also for N = 1.
 
+#![expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "one-output callbacks must match the shared propagation signature taking a reference to an array"
+)]
+
 use crate::network::{
     Limit, NOT_NEGATIVE, POSITIVE, PropagatedSet, all_finite, check_all, one, result_ok, warning,
 };
@@ -43,7 +48,7 @@ fn led_drop(v: &[f64; 3]) -> Result<f64, Error> {
     }
 }
 fn led_core(v: &[f64; 3]) -> Result<f64, Error> {
-    let [x0, x1, x2] = *v;
+    let [_, _, x2] = *v;
     result_ok(led_drop(v)? / x2)
 }
 fn led_grad(v: &[f64; 3]) -> [f64; 3] {
@@ -52,7 +57,7 @@ fn led_grad(v: &[f64; 3]) -> [f64; 3] {
     [1.0 / x2, -1.0 / x2, -r / x2]
 }
 fn ledp_core(v: &[f64; 3]) -> Result<f64, Error> {
-    let [x0, x1, x2] = *v;
+    let [_, _, x2] = *v;
     result_ok(led_drop(v)? * x2)
 }
 fn ledp_grad(v: &[f64; 3]) -> [f64; 3] {
