@@ -17,7 +17,7 @@ pub fn identity_f32(value: f32) -> f32 {
 pub fn identity_ratio(value: impl ExactNumber) -> Result<Fraction, Error> {
     let value = number::ratio(value, "value")?;
     // The plain form checks the range of the inputs.
-    super::identity(number::nearest(value));
+    let _ = super::identity(number::nearest(value));
     let value = || {
         Some(value)
     };
