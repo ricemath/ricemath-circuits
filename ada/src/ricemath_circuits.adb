@@ -820,6 +820,7 @@ package body Ricemath_Circuits is
    function Value_Total (Kind : Series_Kind) return Positive is
      (Count_Of (Kind) * (Max_Exp - Min_Exp + 1));
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "search over series and decades kept as one function");
    function Divider_Best_Pair
      (Ratio : Long_Float; Kind : Series_Kind; Total_Min, Total_Max : Long_Float)
       return Real_Pair
@@ -891,6 +892,7 @@ package body Ricemath_Circuits is
       end if;
       return [Best_Top, Best_Bottom];
    end Divider_Best_Pair;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Resistor_Best_Pair (Value : Long_Float; Kind : Series_Kind) return Resistor_Pair is
       Found    : Boolean := False;
@@ -971,6 +973,7 @@ package body Ricemath_Circuits is
       return Best;
    end Resistor_Best_Pair;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "search over series and decades kept as one function");
    function Rc_Pair_For_Cutoff
      (Frequency_Hz : Long_Float; Kind : Series_Kind; C_Min_F, C_Max_F : Long_Float)
       return Real_Pair
@@ -1028,6 +1031,7 @@ package body Ricemath_Circuits is
       end if;
       return [Best_R, Best_C];
    end Rc_Pair_For_Cutoff;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Timer_555_Parts
      (Frequency_Hz, Duty : Long_Float; Kind : Series_Kind; C : Long_Float) return Real_Pair
@@ -1109,6 +1113,7 @@ package body Ricemath_Circuits is
       return Result;
    end Resistor_From_Colors;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "table-driven colour search kept as one function");
    function Resistor_Color_Code
      (Value, Tolerance_Percent : Long_Float; Bands : Positive) return Color_Array
    is
@@ -1177,6 +1182,7 @@ package body Ricemath_Circuits is
       end;
       Fail ("value", "is not exactly digits times a multiplier for this number of bands");
    end Resistor_Color_Code;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    --  Marks
    function Parse_Mark (Text : String; Capacitor : Boolean) return Real is
@@ -1449,17 +1455,23 @@ package body Ricemath_Circuits is
                if Lo < Color_Min or else Hi > Color_Max then
                   Result.Warning := Near_Limit;
                end if;
-               if Plain'Length = 0
-                 or else Resistor_Color_Code (Real'Max (Lo, Color_Min), Tolerance_Percent, Bands)
-                         /= Resistor_Color_Code (Real'Min (Hi, Color_Max), Tolerance_Percent, Bands)
-               then
-                  raise Circuits_Error with
-                    "unavailable: value is within 2 standard deviations of a change of the colours";
-               end if;
-            exception
-               when Circuits_Error =>
-                  raise Circuits_Error with
-                    "unavailable: value is within 2 standard deviations of a change of the colours";
+               declare
+                  Unavailable : Boolean;
+               begin
+                  begin
+                     Unavailable :=
+                       Plain'Length = 0
+                       or else Resistor_Color_Code (Real'Max (Lo, Color_Min), Tolerance_Percent, Bands)
+                               /= Resistor_Color_Code (Real'Min (Hi, Color_Max), Tolerance_Percent, Bands);
+                  exception
+                     when Circuits_Error =>
+                        Unavailable := True;
+                  end;
+                  if Unavailable then
+                     raise Circuits_Error with
+                       "unavailable: value is within 2 standard deviations of a change of the colours";
+                  end if;
+               end;
             end;
          end if;
       end;

@@ -73,7 +73,7 @@ for k = 1:numel(names)
   text = fileread(fullfile(pkg, [name '.m']));
   check(~isempty(strfind(text, '%   Example:')) && ~isempty(strfind(text, 'Errors:')), ['help text of ' name]);
   check(~isempty(strfind(page, ['### ' name])), ['page of ' name]);
-  count.functions++;
+  count.functions = count.functions + 1;
 end
 
 % Each example of a help text runs.
@@ -182,7 +182,7 @@ for f = 1:numel(files)
       otherwise
         % pair rows: other result types, checked by the tests of the Rust crate and the C interface
     end
-    count.rows++;
+    count.rows = count.rows + 1;
   end
 end
 disp(sprintf('matlab tests: %d functions, %d fixture rows', count.functions, count.rows));
