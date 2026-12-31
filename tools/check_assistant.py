@@ -182,9 +182,12 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
 
 def dump(data: Entry) -> str:
     """Return the JSON text: one line for each group and each entry."""
-    one = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
-    head = ",\n".join(f" {one(k)}: {one(v)}" for k, v in data.items() if k != "functions")
-    body = ",\n".join(f"  {one(e)}" for e in data["functions"])
+    head = ",\n".join(
+        f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}"
+        for k, v in data.items()
+        if k != "functions"
+    )
+    body = ",\n".join(f"  {json.dumps(e, ensure_ascii=False)}" for e in data["functions"])
     return "{\n" + head + ',\n "functions": [\n' + body + "\n ]\n}\n"
 
 
