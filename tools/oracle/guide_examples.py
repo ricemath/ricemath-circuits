@@ -36,7 +36,7 @@ def example(name: str, values: list[float], unit: str, result: mpmath.mpf) -> st
     args = ", ".join(map(repr, values))
     rust_args = f"&[{args}]" if name == "parallel" else args
     python_args = f"[{args}]" if name == "parallel" else args
-    return f'''{BEGIN}
+    return f"""{BEGIN}
 Rust (add `ricemath-circuits` to your Cargo dependencies):
 
 ```rust
@@ -62,7 +62,7 @@ Both programs print:
 ```text
 {float(result):.3f} {unit}
 ```
-{END}'''
+{END}"""
 
 
 def main() -> None:

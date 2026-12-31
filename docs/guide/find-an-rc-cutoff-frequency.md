@@ -57,7 +57,7 @@ Use `rc_time_constant` for the time scale in seconds.
 
 ## Related
 
-[Filter functions](../pages/functions.md#reactance-filters-and-resonance),
+[Filter functions](../pages/functions.md),
 [method](../methods/reactance.md#rc_cutoff_hz),
 [specification](../../spec/functions/rc_cutoff_hz.yaml),
 [numbers with an uncertainty](numbers-with-an-uncertainty.md), [all guides](index.md).

@@ -56,7 +56,7 @@ Use `led_resistor_power_w` to calculate the heat in the resistor.
 
 ## Related
 
-[Function list](../pages/functions.md#led-555-timer-op-amp-decibels-and-converters),
+[Function list](../pages/functions.md),
 [method and units](../methods/led_timer.md#led_resistor),
 [specification](../../spec/functions/led_resistor.yaml),
 [numbers with an uncertainty](numbers-with-an-uncertainty.md), [all guides](index.md).

@@ -80,8 +80,9 @@ async def execute(text: str) -> None:
         source = Path(folder) / "example.rs"
         binary = Path(folder) / "example"
         source.write_text(code["rust"], encoding="utf-8")
+        library = ROOT / "target/debug/libricemath_circuits.rlib"
         await run("rustc", "--edition=2024", str(source), "-o", str(binary),
-                  "--extern", f"ricemath_circuits={ROOT / 'target/debug/libricemath_circuits.rlib'}",
+                  "--extern", f"ricemath_circuits={library}",
                   "-L", f"dependency={ROOT / 'target/debug/deps'}")
         compare("rust", await run(str(binary)), code["text"])
     env = dict(os.environ)
