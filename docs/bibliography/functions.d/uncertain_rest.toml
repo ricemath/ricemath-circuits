@@ -1,0 +1,5 @@
+["identity_u"]
+kind = "same-as"
+of = "identity"
+method = "docs/methods/lib.md#identity_u"
+refs = []

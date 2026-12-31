@@ -389,7 +389,7 @@ def ratio_form(f: Function, formula: str) -> str:
         args = [f"number::nearest({p.name})" if p.kind == "real" else p.name for p in f.params]
         lines += [
             "    // The plain form checks the range of the inputs.",
-            f"    super::{f.name}({', '.join(args)}){mark};",
+            f"    {'' if mark else 'let _ = '}super::{f.name}({', '.join(args)}){mark};",
         ]
         lines += [*Formula(f).text(formula), "    number::exact(value())"]
         inner = "Fraction"
@@ -605,7 +605,7 @@ def modules() -> list[str]:
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
-    skip = {"lib", "number"}
+    skip = {"number"}
     return [m for m in found if m not in skip and "generated/" not in m and read_module(m)]
 
 

@@ -83,6 +83,8 @@ arguments and in the units of the Rust documentation: `reactance_capacitor`, `re
 `watt_from_dbm`, `battery_life_h`.
 The header has the exact signature of each export.
 
+`identity_u`: not exported, the C form comes with its own task.
+
 ## Errors
 
 | Status | Name | Meaning |

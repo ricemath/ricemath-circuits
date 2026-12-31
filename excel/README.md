@@ -73,7 +73,7 @@ Inputs are in the order shown. A range input takes a column or a row of cells.
 | `E_SERIES_ABOVE` | `value`, `series` | one value. the smallest series value at least value |
 | `E_SERIES_BELOW` | `value`, `series` | one value. the largest series value at most value |
 | `E_SERIES_VALUES` | `series` | an array (a row). the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192 |
-| `IDENTITY` | `value` | one value. see the list of the library |
+| `IDENTITY` | `value` | one value. returns the input unchanged, including signed zero and non-finite values |
 | `IMPEDANCE_RLC_PARALLEL` | `frequency_hz`, `r`, `inductance_h`, `capacitance_f` | an array (a row). an Impedance with real, imag, magnitude (ohm) and phase_rad |
 | `IMPEDANCE_RLC_SERIES` | `frequency_hz`, `r`, `inductance_h`, `capacitance_f` | an array (a row). an Impedance with real, imag, magnitude (ohm) and phase_rad |
 | `INDUCTOR_ENERGY_J` | `inductance_h`, `current` | one value. L I^2 / 2 |

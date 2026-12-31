@@ -110,3 +110,50 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn crate_root_functions_join_the_index_and_exact_forms_consume_must_use_results() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        return; // Repository generators are not included in the crate archive.
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("root-number-forms");
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    // The function and example are the crate's identity definition.
+    fs::write(
+        root.join("src/lib.rs"),
+        "/// `identity(2.0)`\n#[must_use]\npub const fn identity(value: f64) -> f64 { value }\n",
+    )
+    .unwrap();
+    assert!(tool(&root, &["--write", "lib"]).0);
+    let list = root.join("docs/number-forms/lib.tsv");
+    let mut rows = fs::read_to_string(&list)
+        .unwrap()
+        .lines()
+        .map(|line| line.split('\t').map(str::to_owned).collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    rows[1][6] = "value".into();
+    rows[1][8] = "uncertain: test input has no uncertainty form".into();
+    fs::write(
+        &list,
+        rows.iter()
+            .map(|row| row.join("\t") + "\n")
+            .collect::<String>(),
+    )
+    .unwrap();
+    assert!(tool(&root, &["--write", "lib"]).0);
+    assert!(tool(&root, &["--join"]).0);
+    let joined = fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
+    assert!(joined.lines().any(|row| row.starts_with("lib\tidentity\t")));
+    let generated = fs::read_to_string(root.join("src/generated/lib.rs")).unwrap();
+    assert!(generated.contains("let _ = super::identity(number::nearest(value));"));
+    assert!(tool(&root, &["--check", "--complete"]).0);
+    fs::remove_dir_all(root).unwrap();
+}
