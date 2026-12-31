@@ -1,4 +1,10 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	ohms_law_voltage_batch	yes	-	-	-	-			?
+batch	voltage_divider_batch	yes	-	-	-	-			?
+batch	rc_cutoff_hz_batch	yes	-	-	-	-			?
+batch	lc_resonance_hz_batch	yes	-	-	-	-			?
+batch	led_resistor_batch	yes	-	-	-	-			?
+batch	db_from_power_ratio_batch	yes	-	-	-	-			?
 color	resistor_from_colors	-	-	-	-	-			no real number
 color	resistor_color_code	yes	rounded	yes	rounded	yes		4700.0, 5.0, 4, &mut [Color::Black; 4]	
 led_timer	led_resistor	yes	rounded	yes	exact	yes	(v_supply - v_forward) / current_a	5.0, 2.0, 0.02	

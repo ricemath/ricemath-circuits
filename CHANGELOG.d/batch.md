@@ -1,0 +1,1 @@
+- Add six caller-buffer batch calls in Rust, C and Python, with scalar-identical results, isolated row errors and SIMD suitability notes.

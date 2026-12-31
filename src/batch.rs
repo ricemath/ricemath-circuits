@@ -64,6 +64,12 @@ fn run<const N: usize>(
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `ohms_law_voltage`.
+/// <!-- bib:end -->
 pub fn ohms_law_voltage_batch(current: &[f64], resistance: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([current, resistance], ["current", "resistance"], out, |[current, resistance]| crate::ohms_law_voltage(current, resistance))
 }
@@ -73,6 +79,12 @@ pub fn ohms_law_voltage_batch(current: &[f64], resistance: &[f64], out: &mut [f6
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `voltage_divider`.
+/// <!-- bib:end -->
 pub fn voltage_divider_batch(v_in: &[f64], r_top: &[f64], r_bottom: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([v_in, r_top, r_bottom], ["v_in", "r_top", "r_bottom"], out, |[v_in, r_top, r_bottom]| crate::voltage_divider(v_in, r_top, r_bottom))
 }
@@ -82,6 +94,12 @@ pub fn voltage_divider_batch(v_in: &[f64], r_top: &[f64], r_bottom: &[f64], out:
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `rc_cutoff_hz`.
+/// <!-- bib:end -->
 pub fn rc_cutoff_hz_batch(r: &[f64], c: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([r, c], ["r", "c"], out, |[r, c]| crate::rc_cutoff_hz(r, c))
 }
@@ -91,6 +109,12 @@ pub fn rc_cutoff_hz_batch(r: &[f64], c: &[f64], out: &mut [f64]) -> Result<(), B
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `lc_resonance_hz`.
+/// <!-- bib:end -->
 pub fn lc_resonance_hz_batch(inductance_h: &[f64], capacitance_f: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([inductance_h, capacitance_f], ["inductance_h", "capacitance_f"], out, |[inductance_h, capacitance_f]| crate::lc_resonance_hz(inductance_h, capacitance_f))
 }
@@ -100,6 +124,12 @@ pub fn lc_resonance_hz_batch(inductance_h: &[f64], capacitance_f: &[f64], out: &
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `led_resistor`.
+/// <!-- bib:end -->
 pub fn led_resistor_batch(v_supply: &[f64], v_forward: &[f64], current_a: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([v_supply, v_forward, current_a], ["v_supply", "v_forward", "current_a"], out, |[v_supply, v_forward, current_a]| crate::led_resistor(v_supply, v_forward, current_a))
 }
@@ -109,6 +139,12 @@ pub fn led_resistor_batch(v_supply: &[f64], v_forward: &[f64], current_a: &[f64]
 /// # Errors
 /// Returns [`BatchError::Length`] without writing if lengths differ. Otherwise writes every
 /// row, places NaN at invalid rows and returns the first [`BatchError::Element`].
+///
+/// <!-- bib:begin -->
+/// # References
+///
+/// Same method and sources as `db_from_power_ratio`.
+/// <!-- bib:end -->
 pub fn db_from_power_ratio_batch(ratio: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     run([ratio], ["ratio"], out, |[ratio]| crate::db_from_power_ratio(ratio))
 }
