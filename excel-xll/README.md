@@ -41,6 +41,10 @@ A name that ends in `_mm`, `_hz`, `_h`, `_ah` or similar tells the unit.
 
 Series code (the input `series`): 0 is E3, 1 is E6, 2 is E12, 3 is E24, 4 is E48, 5 is E96, 6 is E192.
 
+- `RM.CIRCUITS.ADC_CODE(v_in, v_ref, bits)`: whole number converter code, with `bits` from 1 to 24, positive `v_ref` and `v_in` from 0 to `v_ref`.
+- `RM.CIRCUITS.ADC_VOLTAGE(code, v_ref, bits)`: voltage at the lower edge of a converter code, with whole number `code` from 0 to 2^bits - 1, positive `v_ref` and `bits` from 1 to 24.
+- `RM.CIRCUITS.IS_E_SERIES(value, series)`: 1 when the value belongs to the series, otherwise 0.
+- `RM.CIRCUITS.IDENTITY(value)`: returns a finite number unchanged, including signed zero. Non-finite results give `#NUM!`.
 - `RM.CIRCUITS.REACTANCE_CAPACITOR(frequency_hz, capacitance_f)`: reactance of a capacitor, in ohm.
 - `RM.CIRCUITS.REACTANCE_INDUCTOR(frequency_hz, inductance_h)`: reactance of an inductor, in ohm.
 - `RM.CIRCUITS.RC_TIME_CONSTANT(r, c)`: R times C, in second.
@@ -98,11 +102,10 @@ Series code (the input `series`): 0 is E3, 1 is E6, 2 is E12, 3 is E24, 4 is E48
 
 ### Functions that are not in Excel
 
-These functions of the library give a list, a pair or a record of several numbers, and a worksheet function gives one
-value. Use the library from another language for them.
+This add-in accepts scalar numbers or text and returns one number or text value. It has no range input or array
+result handling. The functions below require lists, pairs or records. Use the library from another language for them.
+Excel itself supports ranges and array results; this restriction belongs to this add-in.
 
-- `adc_code`: not in Excel, it gives a whole number code of a converter (use the voltage side with a cell formula).
-- `adc_voltage`: not in Excel, it takes a whole number code of a converter.
 - `capacitors_parallel`: not in Excel, it takes a list of values.
 - `capacitors_series`: not in Excel, it takes a list of values.
 - `parallel`: not in Excel, it takes a list of values.
@@ -120,16 +123,14 @@ value. Use the library from another language for them.
 - `resistor_color_code`: not in Excel, it gives a list of bands.
 - `resistor_from_colors`: not in Excel, it takes a list of bands and gives a record.
 - `e_series_values`: not in Excel, it gives a list of numbers.
-- `is_e_series`: not in Excel, it gives a yes or no answer, not a number.
 - `tolerance`: not in Excel, it gives a value with a standard deviation.
 - `divider_from_e_series`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
 - `led_resistor_from_e_series`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
 - `wire_voltage_drop`: not in Excel, it gives a record of several results; the single functions that it joins are in this language.
-- `identity`: not in Excel, it is a test function.
 
 ## Release notes
 
-Version 0.1.0 (not released): the first version, with 54 worksheet functions (one of them is `RM.CIRCUITS.LAST_ERROR`)
+Version 0.1.0 (not released): the first version, with 58 worksheet functions (one of them is `RM.CIRCUITS.LAST_ERROR`)
 and help text for each input.
 
 ---

@@ -22,6 +22,14 @@ impl Arg for i32 {
     }
 }
 
+impl Arg for u32 {
+    fn get(p: *const Xloper12, name: &'static str) -> Result<Self, Failure> {
+        // Valid ADC codes and bit counts fit i32; reject other integers before the C call.
+        u32::try_from(whole(p, name)?)
+            .map_err(|_| crate::bad_value(name, "must be a nonnegative whole number"))
+    }
+}
+
 macro_rules! functions {
     ($($sym:ident $name:literal $capi:ident $help:literal [$(($a:ident $t:ident $ah:literal)),+];)*) => {
         $(
@@ -33,11 +41,11 @@ macro_rules! functions {
             pub(crate) unsafe extern "system" fn $sym($($a: *const Xloper12),+) -> *mut Xloper12 {
                 guard(|| {
                     $(let $a = <$t as Arg>::get($a, stringify!($a))?;)+
-                    let mut out = 0.0_f64;
+                    let mut out = Default::default();
                     let mut detail = capi::RmCircuitsDetail { kind: 0, argument: [0; 32], reason: [0; 96] };
                     // SAFETY: `out` and `detail` are live locals; the C function writes only through them.
                     let status = unsafe { capi::$capi($($a,)+ &raw mut out, &raw mut detail) };
-                    finish(status, &detail, out)
+                    finish(status, &detail, f64::from(out))
                 })
             }
         )*
@@ -63,6 +71,22 @@ macro_rules! functions {
 }
 
 functions! {
+    xll_adc_code "RM.CIRCUITS.ADC_CODE" rm_circuits_adc_code
+        "Whole number code of an analog-to-digital converter."
+        [(v_in f64 "Input voltage, from zero to the reference voltage"),
+         (v_ref f64 "Reference voltage, above zero"), (bits u32 "Resolution in bits, 1 to 24")];
+    xll_adc_voltage "RM.CIRCUITS.ADC_VOLTAGE" rm_circuits_adc_voltage
+        "Voltage at the lower edge of an analog-to-digital converter code."
+        [(code u32 "Whole number code, from zero to 2^bits - 1"),
+         (v_ref f64 "Reference voltage, above zero"), (bits u32 "Resolution in bits, 1 to 24")];
+    xll_is_e_series "RM.CIRCUITS.IS_E_SERIES" rm_circuits_is_e_series
+        "One if the value belongs to the E series, otherwise zero."
+        [(value f64 "Value to test"),
+         (series i32 "Series code: 0 E3, 1 E6, 2 E12, 3 E24, 4 E48, 5 E96, 6 E192")];
+    xll_identity "RM.CIRCUITS.IDENTITY" rm_circuits_identity
+        "Returns the input number unchanged; non-finite results give #NUM!."
+        [(value f64 "A finite number")];
+
     xll_reactance_capacitor "RM.CIRCUITS.REACTANCE_CAPACITOR" rm_circuits_reactance_capacitor
         "Reactance of a capacitor in ohm: 1 / (2 pi f C)."
         [(frequency_hz f64 "Frequency in hertz"), (capacitance_f f64 "Capacitance in farad")];
