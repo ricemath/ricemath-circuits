@@ -10,6 +10,7 @@ See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for t
 
 Each function `name` takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its calculation fits the exact fraction type. A 64-bit integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`. For example, `led_resistor(5.0, 2.0, 0.02)` gives `150`, `led_resistor_f32(5.0, 2.0, 0.02)` gives `150`, `led_resistor_u(...)` gives an uncertain result, and `led_resistor_ratio(5, 2, (2, 100))` gives `150/1`.
 
+- `identity(value)`: returns the input unchanged, including signed zero and non-finite values. `identity_u(value)` returns the measured input with the same standard deviation (derivative 1), with no warning or error. Its Rust documentation has a tested example.
 - `tolerance(value, percent)`: a part with a tolerance as a `Measured` number. Rule: uniform distribution, standard deviation `percent / 100 * |value| / sqrt(3)`. Errors: `value` or `percent` not finite, `percent` negative.
 - `e_series_values(series)`: the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192.
 - `nearest_e_series(value, series)`: the series value nearest by ratio. Forms: `nearest_e_series_u`, `nearest_e_series_propagate`. Errors: `value` out of range.
@@ -73,9 +74,3 @@ comment has a tested example.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### `identity_u`
-
-Returns the value and standard deviation of a `Measured<f64>` unchanged. Like
-`identity`, it preserves signed zero and non-finite values; it has no range error
-or warning. See the runnable example in its Rust documentation.

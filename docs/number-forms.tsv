@@ -19,7 +19,7 @@ led_timer	watt_from_dbm	yes	rounded	yes	rounded	yes		30.0
 led_timer	adc_code	yes	rounded	-	rounded	yes		2.5, 5.0, 10	uncertain: the result is not a real number
 led_timer	adc_voltage	yes	rounded	yes	rounded	yes		512, 5.0, 10	
 led_timer	battery_life_h	yes	rounded	yes	exact	yes	capacity_ah / current_a	2.0, 0.5	
-lib	identity	yes	rounded	yes	exact	yes	value	2.0	
+lib	identity	yes	rounded	yes	exact	yes	value	2.0	uncertain: identity_u uses the analytic derivative 1
 marks	resistor_from_mark	yes	rounded	-	-	-		"472"	no real parameter
 marks	capacitor_from_mark	yes	rounded	-	-	-		"104"	no real parameter
 network	ohms_law_voltage	yes	rounded	yes	exact	yes	current * resistance	0.002, 1000.0	
