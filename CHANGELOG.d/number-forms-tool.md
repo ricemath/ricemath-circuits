@@ -1,0 +1,1 @@
+- Tools: add a generator and gate check for `f32` and ratio forms of public functions.
