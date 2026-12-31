@@ -31,9 +31,13 @@ fn reading_sections_and_function_connections() {
     for entry in text.lines().filter(|line| line.starts_with("- `")) {
         for code in entry.split('`').skip(1).step_by(2) {
             if let Some((name, _)) = code.split_once('(') {
-                if !name.chars().all(|character| {
-                    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_'
-                }) {
+                if name.is_empty()
+                    || !name.chars().all(|character| {
+                        character.is_ascii_lowercase()
+                            || character.is_ascii_digit()
+                            || character == '_'
+                    })
+                {
                     continue;
                 }
                 assert!(
