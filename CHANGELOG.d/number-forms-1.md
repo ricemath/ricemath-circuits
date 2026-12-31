@@ -1,0 +1,1 @@
+- Add generated f32 and exact-number forms for color, timers, marks, networks, pairs, reactance, standard series, uncertainty, whole-task calculations, and wire calculations. Rational expressions return exact fractions; other forms preserve the plain calculation.

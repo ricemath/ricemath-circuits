@@ -37,10 +37,10 @@ mod tests {
 
     #[test]
     fn resistor_color_code_forms() {
-        let single = resistor_color_code_f32(number::rounded(4_700.0), number::rounded(5.0), 4, &mut [0.0; 4]);
-        assert_eq!(single, super::super::resistor_color_code(f64::from(number::rounded(4_700.0)), f64::from(number::rounded(5.0)), 4, &mut [0.0; 4]));
-        assert_eq!(resistor_color_code_ratio(4_700_i64, 5_i64, 4, &mut [0.0; 4]), super::super::resistor_color_code(4_700.0, 5.0, 4, &mut [0.0; 4]));
-        let big = resistor_color_code_ratio(9_007_199_254_740_993_i64, 5_i64, 4, &mut [0.0; 4]);
+        let single = resistor_color_code_f32(number::rounded(4_700.0), number::rounded(5.0), 4, &mut [Color::Black; 4]);
+        assert_eq!(single, super::super::resistor_color_code(f64::from(number::rounded(4_700.0)), f64::from(number::rounded(5.0)), 4, &mut [Color::Black; 4]));
+        assert_eq!(resistor_color_code_ratio(4_700_i64, 5_i64, 4, &mut [Color::Black; 4]), super::super::resistor_color_code(4_700.0, 5.0, 4, &mut [Color::Black; 4]));
+        let big = resistor_color_code_ratio(9_007_199_254_740_993_i64, 5_i64, 4, &mut [Color::Black; 4]);
         assert_eq!(big.err(), Some(number::refused("value")));
     }
 }

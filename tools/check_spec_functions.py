@@ -32,7 +32,8 @@ def code_only(text: str) -> str:
     return "".join(result) + text[start:]
 
 
-source = "\n".join(code_only(p.read_text()) for p in Path("src").rglob("*.rs"))
+source = "\n".join(code_only(p.read_text()) for p in Path("src").rglob("*.rs")
+                   if "generated" not in p.relative_to("src").parts)
 functions = set(re.findall(r"\bfn\s+([A-Za-z_][A-Za-z_0-9]*)\s*[<(]", source))
 for spec in sorted(Path("spec").rglob("*")):
     if spec.suffix not in (".yaml", ".yml"):
