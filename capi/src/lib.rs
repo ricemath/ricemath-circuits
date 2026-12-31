@@ -9,19 +9,28 @@ use core::slice;
 use ricemath_circuits as rc;
 use std::panic::catch_unwind;
 
+/// The operation succeeded.
 pub const STATUS_OK: i32 = 0;
+/// An argument is invalid.
 pub const STATUS_INVALID: i32 = 1;
+/// A buffer length is invalid.
 pub const STATUS_LENGTH: i32 = 2;
+/// The result overflowed.
 pub const STATUS_OVERFLOW: i32 = 3;
+/// A required pointer is null.
 pub const STATUS_NULL: i32 = 4;
+/// An internal failure was caught.
 pub const STATUS_INTERNAL: i32 = 5;
 
 /// The detail of an error: the kind, the argument name and the reason (both end with a zero byte).
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsDetail {
+    /// Status code of the error.
     pub kind: i32,
+    /// Zero-terminated argument name.
     pub argument: [u8; 32],
+    /// Zero-terminated error reason.
     pub reason: [u8; 96],
 }
 
@@ -29,7 +38,9 @@ pub struct RmCircuitsDetail {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsMeasured {
+    /// Nominal result or measured input.
     pub value: f64,
+    /// Standard deviation of the value.
     pub std_dev: f64,
 }
 
@@ -37,8 +48,11 @@ pub struct RmCircuitsMeasured {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsUncertain {
+    /// Nominal result or measured input.
     pub value: f64,
+    /// Standard deviation of the value.
     pub std_dev: f64,
+    /// Warning code: zero for none, one for near limit, two for outside calibration.
     pub warning: i32,
 }
 
@@ -46,10 +60,15 @@ pub struct RmCircuitsUncertain {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsAstable555 {
+    /// Time high s.
     pub time_high_s: f64,
+    /// Time low s.
     pub time_low_s: f64,
+    /// Period s.
     pub period_s: f64,
+    /// Frequency hz.
     pub frequency_hz: f64,
+    /// Duty.
     pub duty: f64,
 }
 
@@ -57,12 +76,19 @@ pub struct RmCircuitsAstable555 {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsLedResistorChoice {
+    /// Exact ohm.
     pub exact_ohm: f64,
+    /// Resistor ohm.
     pub resistor_ohm: f64,
+    /// Real current a.
     pub real_current_a: f64,
+    /// Resistor power w.
     pub resistor_power_w: f64,
+    /// Led power w.
     pub led_power_w: f64,
+    /// Supply power w.
     pub supply_power_w: f64,
+    /// Efficiency.
     pub efficiency: f64,
 }
 
@@ -70,13 +96,21 @@ pub struct RmCircuitsLedResistorChoice {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsDividerChoice {
+    /// R top.
     pub r_top: f64,
+    /// R bottom.
     pub r_bottom: f64,
+    /// Real v out.
     pub real_v_out: f64,
+    /// Error percent.
     pub error_percent: f64,
+    /// Current a.
     pub current_a: f64,
+    /// Power top w.
     pub power_top_w: f64,
+    /// Power bottom w.
     pub power_bottom_w: f64,
+    /// Source resistance ohm.
     pub source_resistance_ohm: f64,
 }
 
@@ -84,10 +118,15 @@ pub struct RmCircuitsDividerChoice {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsWireVoltageDrop {
+    /// Resistance ohm.
     pub resistance_ohm: f64,
+    /// Drop v.
     pub drop_v: f64,
+    /// Drop percent.
     pub drop_percent: f64,
+    /// Load voltage v.
     pub load_voltage_v: f64,
+    /// Loss w.
     pub loss_w: f64,
 }
 
@@ -95,9 +134,13 @@ pub struct RmCircuitsWireVoltageDrop {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsImpedance {
+    /// Real.
     pub real: f64,
+    /// Imag.
     pub imag: f64,
+    /// Magnitude.
     pub magnitude: f64,
+    /// Phase rad.
     pub phase_rad: f64,
 }
 
@@ -105,9 +148,13 @@ pub struct RmCircuitsImpedance {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsPair {
+    /// Status code of the error.
     pub kind: i32,
+    /// First.
     pub first: f64,
+    /// Second.
     pub second: f64,
+    /// Nominal result or measured input.
     pub value: f64,
 }
 
@@ -115,9 +162,13 @@ pub struct RmCircuitsPair {
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmCircuitsResistorColors {
+    /// Nominal result or measured input.
     pub value: f64,
+    /// Tolerance percent.
     pub tolerance_percent: f64,
+    /// Has temp coeff.
     pub has_temp_coeff: i32,
+    /// Temp coeff ppm.
     pub temp_coeff_ppm: f64,
 }
 
@@ -339,6 +390,11 @@ fn array_in<const N: usize>(p: *const f64, name: &'static str) -> Result<[f64; N
 /// The plain, `_u` and `_propagate` exports of a function of `$n` numbers that gives one number.
 macro_rules! scalar {
     ($cp:ident, $plain:ident, $cu:ident, $u:ident, $cg:ident, $prop:ident, $n:literal, [$($arg:ident),+]) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cp($($arg: f64,)+ out: *mut f64, detail: *mut RmCircuitsDetail) -> i32 {
             guard(detail, || {
@@ -346,6 +402,11 @@ macro_rules! scalar {
                 put(out, rc::$plain($($arg),+)?, "out")
             })
         }
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cu(
             $($arg: RmCircuitsMeasured,)+ out: *mut RmCircuitsUncertain, detail: *mut RmCircuitsDetail,
@@ -356,6 +417,11 @@ macro_rules! scalar {
                 put(out, unc(r), "out")
             })
         }
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cg(
             values: *const f64, std_devs: *const f64, correlation: *const f64,
@@ -371,7 +437,7 @@ macro_rules! scalar {
                 put(out, unc(p.output), "out")?;
                 for (i, g) in p.gradient.iter().enumerate() {
                     // SAFETY: `gradient` is not null and the caller promises room for `$n` numbers.
-                    unsafe { gradient.add(i).write(*g) };
+                    unsafe { gradient.wrapping_add(i).write(*g) };
                 }
                 Ok(())
             })
@@ -836,6 +902,11 @@ scalar!(
 
 macro_rules! one_out {
     ($name:ident, $rust:ident, [$($arg:ident: $t:ty),*]) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)* out: *mut f64, detail: *mut RmCircuitsDetail) -> i32 {
             guard(detail, || { nn(out.cast_const(), "out")?; put(out, rc::$rust($($arg),*)?, "out") })
@@ -843,6 +914,11 @@ macro_rules! one_out {
     };
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_identity(
     value: f64,
@@ -855,6 +931,11 @@ one_out!(rm_circuits_awg_diameter_mm, awg_diameter_mm, [gauge: i32]);
 one_out!(rm_circuits_awg_area_mm2, awg_area_mm2, [gauge: i32]);
 one_out!(rm_circuits_adc_voltage, adc_voltage, [code: u32, v_ref: f64, bits: u32]);
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_adc_code(
     v_in: f64,
@@ -869,6 +950,11 @@ pub unsafe extern "C" fn rm_circuits_adc_code(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_adc_voltage_u(
     code: u32,
@@ -887,6 +973,11 @@ pub unsafe extern "C" fn rm_circuits_adc_voltage_u(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_adc_voltage_propagate(
     code: u32,
@@ -912,6 +1003,11 @@ pub unsafe extern "C" fn rm_circuits_adc_voltage_propagate(
 
 macro_rules! slice_fn {
     ($cp:ident, $plain:ident, $cu:ident, $u:ident) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cp(
             values: *const f64,
@@ -925,6 +1021,11 @@ macro_rules! slice_fn {
                 put(out, rc::$plain(s)?, "out")
             })
         }
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cu(
             values: *const RmCircuitsMeasured,
@@ -964,7 +1065,7 @@ fn fold_u(s: &[RmCircuitsMeasured], f: SliceU) -> Result<rc::Uncertain<f64>, Fai
     for (slot, m) in buf.iter_mut().zip(s) {
         *slot = meas(*m)?;
     }
-    Ok(f(&buf[..s.len()])?)
+    Ok(f(buf.get(..s.len()).ok_or(Fail::invalid("values", "invalid length"))?)?)
 }
 
 slice_fn!(rm_circuits_series, series, rm_circuits_series_u, series_u);
@@ -987,6 +1088,11 @@ slice_fn!(
     capacitors_parallel_u
 );
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_parallel_exact(
     values: *const u64,
@@ -1008,6 +1114,11 @@ fn text<'a>(p: *const u8, len: usize) -> Result<&'a str, Fail> {
     core::str::from_utf8(input(p, len, "text")?).map_err(|_| Fail::invalid("text", "must be UTF-8"))
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_from_mark(
     text_ptr: *const u8,
@@ -1021,6 +1132,11 @@ pub unsafe extern "C" fn rm_circuits_resistor_from_mark(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_capacitor_from_mark(
     text_ptr: *const u8,
@@ -1036,6 +1152,11 @@ pub unsafe extern "C" fn rm_circuits_capacitor_from_mark(
 
 macro_rules! series_fn {
     ($name:ident, $rust:ident) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             value: f64,
@@ -1054,6 +1175,11 @@ series_fn!(rm_circuits_e_series_below, e_series_below);
 series_fn!(rm_circuits_e_series_above, e_series_above);
 series_fn!(rm_circuits_nearest_e_series, nearest_e_series);
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_is_e_series(
     value: f64,
@@ -1071,6 +1197,11 @@ pub unsafe extern "C" fn rm_circuits_is_e_series(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_series_tolerance_percent(
     series: i32,
@@ -1088,6 +1219,11 @@ pub unsafe extern "C" fn rm_circuits_series_tolerance_percent(
 }
 
 /// Copies the base values of a series (3 digits each) to `out` (room for `capacity`); `needed` gets the count.
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_e_series_values(
     series: i32,
@@ -1110,12 +1246,17 @@ pub unsafe extern "C" fn rm_circuits_e_series_values(
         nn(out.cast_const(), "out")?;
         for (i, x) in v.iter().enumerate() {
             // SAFETY: `out` is not null and the caller promises room for `capacity` (at least `v.len()`) items.
-            unsafe { out.add(i).write(*x) };
+            unsafe { out.wrapping_add(i).write(*x) };
         }
         put(needed, v.len(), "needed")
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_divider_best_pair(
     ratio: f64,
@@ -1135,6 +1276,11 @@ pub unsafe extern "C" fn rm_circuits_divider_best_pair(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_rc_pair_for_cutoff(
     frequency_hz: f64,
@@ -1154,6 +1300,11 @@ pub unsafe extern "C" fn rm_circuits_rc_pair_for_cutoff(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_timer_555_parts(
     frequency_hz: f64,
@@ -1173,6 +1324,11 @@ pub unsafe extern "C" fn rm_circuits_timer_555_parts(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_best_pair(
     value: f64,
@@ -1203,6 +1359,11 @@ pub unsafe extern "C" fn rm_circuits_resistor_best_pair(
 
 macro_rules! triple_fn {
     ($name:ident, $rust:ident, [$a:ident, $b:ident, $c:ident]) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             $a: f64,
@@ -1216,7 +1377,7 @@ macro_rules! triple_fn {
                 let r = rc::$rust($a, $b, $c)?;
                 for (i, x) in r.iter().enumerate() {
                     // SAFETY: `out` is not null and the caller promises room for 3 numbers.
-                    unsafe { out.add(i).write(*x) };
+                    unsafe { out.wrapping_add(i).write(*x) };
                 }
                 Ok(())
             })
@@ -1226,6 +1387,11 @@ macro_rules! triple_fn {
 triple_fn!(rm_circuits_delta_to_wye, delta_to_wye, [r_ab, r_bc, r_ca]);
 triple_fn!(rm_circuits_wye_to_delta, wye_to_delta, [r_a, r_b, r_c]);
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_timer_555_astable(
     ra: f64,
@@ -1251,6 +1417,11 @@ pub unsafe extern "C" fn rm_circuits_timer_555_astable(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_led_resistor_from_e_series(
     v_supply: f64,
@@ -1286,6 +1457,11 @@ pub unsafe extern "C" fn rm_circuits_led_resistor_from_e_series(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_divider_from_e_series(
     v_in: f64,
@@ -1316,6 +1492,11 @@ pub unsafe extern "C" fn rm_circuits_divider_from_e_series(
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_wire_voltage_drop(
     current_a: f64,
@@ -1363,6 +1544,11 @@ pub unsafe extern "C" fn rm_circuits_wire_voltage_drop(
 
 macro_rules! impedance_fn {
     ($name:ident, $rust:ident) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             frequency_hz: f64,
@@ -1392,6 +1578,11 @@ macro_rules! impedance_fn {
 impedance_fn!(rm_circuits_impedance_rlc_series, impedance_rlc_series);
 impedance_fn!(rm_circuits_impedance_rlc_parallel, impedance_rlc_parallel);
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_tolerance(
     value: f64,
@@ -1443,6 +1634,11 @@ fn color_code(c: rc::Color) -> i32 {
 
 /// Colour codes: 0 black, 1 brown, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 violet, 8 grey, 9 white,
 /// 10 gold, 11 silver, 12 none.
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_from_colors(
     bands: *const i32,
@@ -1464,7 +1660,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_from_colors(
         for (slot, c) in buf.iter_mut().zip(s) {
             *slot = color_of(*c)?;
         }
-        let r = rc::resistor_from_colors(&buf[..s.len()])?;
+        let r = rc::resistor_from_colors(buf.get(..s.len()).ok_or(Fail::invalid("values", "invalid length"))?)?;
         put(
             out,
             RmCircuitsResistorColors {
@@ -1479,6 +1675,11 @@ pub unsafe extern "C" fn rm_circuits_resistor_from_colors(
 }
 
 /// Writes `bands` colour codes to `out` (room for `bands` items).
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_color_code(
     value: f64,
@@ -1497,10 +1698,10 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code(
             .into());
         }
         let mut buf = [rc::Color::None; 5];
-        rc::resistor_color_code(value, tolerance_percent, bands, &mut buf[..bands])?;
-        for (i, c) in buf[..bands].iter().enumerate() {
+        rc::resistor_color_code(value, tolerance_percent, bands, buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?)?;
+        for (i, c) in buf.iter().take(bands).enumerate() {
             // SAFETY: `out` is not null and the caller promises room for `bands` items.
-            unsafe { out.add(i).write(color_code(*c)) };
+            unsafe { out.wrapping_add(i).write(color_code(*c)) };
         }
         Ok(())
     })
@@ -1515,7 +1716,7 @@ fn put_set<const M: usize>(
     nn(out.cast_const(), "out")?;
     for (i, x) in r.iter().enumerate() {
         // SAFETY: `out` is not null and the caller promises room for `M` items.
-        unsafe { out.add(i).write(unc(*x)) };
+        unsafe { out.wrapping_add(i).write(unc(*x)) };
     }
     Ok(())
 }
@@ -1523,6 +1724,11 @@ fn put_set<const M: usize>(
 /// The `_u` and `_propagate` exports of a function of `$n` numbers with `$m` outputs. `jacobian` is row by row.
 macro_rules! multi {
     ($cu:ident, $u:ident, $cg:ident, $prop:ident, $m:literal, $n:literal, [$($arg:ident),+]) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cu(
             $($arg: RmCircuitsMeasured,)+ out: *mut RmCircuitsUncertain, detail: *mut RmCircuitsDetail,
@@ -1532,6 +1738,11 @@ macro_rules! multi {
                 put_set::<$m>(out, &rc::$u($(meas($arg)?),+)?)
             })
         }
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cg(
             values: *const f64, std_devs: *const f64, correlation: *const f64,
@@ -1548,7 +1759,7 @@ macro_rules! multi {
                 for (k, row) in p.jacobian.iter().enumerate() {
                     for (i, x) in row.iter().enumerate() {
                         // SAFETY: `jacobian` is not null and the caller promises room for `$m` times `$n` numbers.
-                        unsafe { jacobian.add(k * $n + i).write(*x) };
+                        unsafe { jacobian.wrapping_add(k * $n + i).write(*x) };
                     }
                 }
                 Ok(())
@@ -1557,6 +1768,11 @@ macro_rules! multi {
     };
 }
 /// The `_u` export of `wire_voltage_drop`: five measured inputs, a circuit code, five uncertain outputs.
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_wire_voltage_drop_u(
     current_a: RmCircuitsMeasured,
@@ -1640,6 +1856,11 @@ multi!(
 /// The `_u` and `_propagate` exports of an E series step function (the gradient is 0).
 macro_rules! series_u {
     ($cu:ident, $u:ident, $cg:ident, $prop:ident) => {
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cu(
             value: RmCircuitsMeasured,
@@ -1652,6 +1873,11 @@ macro_rules! series_u {
                 put(out, unc(rc::$u(meas(value)?, series_of(series)?)?), "out")
             })
         }
+        /// Calls the corresponding circuits operation and writes its result on success.
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for the documented input or output length.
+        /// Output regions must be writable and must not overlap inputs or other outputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $cg(
             values: *const f64,
@@ -1694,6 +1920,11 @@ series_u!(
     nearest_e_series_propagate
 );
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_color_code_u(
     value: RmCircuitsMeasured,
@@ -1715,16 +1946,21 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_u(
         }
         let mut buf = [rc::Color::None; 5];
         let r =
-            rc::resistor_color_code_u(meas(value)?, tolerance_percent, bands, &mut buf[..bands])?;
+            rc::resistor_color_code_u(meas(value)?, tolerance_percent, bands, buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?)?;
         put(out, unc(r), "out")?;
-        for (i, c) in buf[..bands].iter().enumerate() {
+        for (i, c) in buf.iter().take(bands).enumerate() {
             // SAFETY: `colors` is not null and the caller promises room for `bands` items.
-            unsafe { colors.add(i).write(color_code(*c)) };
+            unsafe { colors.wrapping_add(i).write(color_code(*c)) };
         }
         Ok(())
     })
 }
 
+/// Calls the corresponding circuits operation and writes its result on success.
+///
+/// # Safety
+/// Non-null pointers must be aligned and valid for the documented input or output length.
+/// Output regions must be writable and must not overlap inputs or other outputs.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_circuits_resistor_color_code_propagate(
     values: *const f64,
@@ -1758,13 +1994,13 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_propagate(
             c.as_ref(),
             tolerance_percent,
             bands,
-            &mut buf[..bands],
+            buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?,
         )?;
         put(out, unc(p.output), "out")?;
         put(gradient, p.gradient[0], "gradient")?;
-        for (i, c) in buf[..bands].iter().enumerate() {
+        for (i, c) in buf.iter().take(bands).enumerate() {
             // SAFETY: `colors` is not null and the caller promises room for `bands` items.
-            unsafe { colors.add(i).write(color_code(*c)) };
+            unsafe { colors.wrapping_add(i).write(color_code(*c)) };
         }
         Ok(())
     })

@@ -83,26 +83,27 @@ fn rows() -> Vec<(String, Vec<f64>)> {
 
 unsafe fn c_plain(name: &str, v: &[f64]) -> (i32, f64) {
     let mut out = f64::from_bits(0x7ff8_dead_beef_0001);
+    // SAFETY: fixture inputs and output buffers remain valid for each C call.
     let status = unsafe {
         match name {
             "reactance_capacitor" => {
-                capi::rm_circuits_reactance_capacitor(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_reactance_capacitor(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "reactance_inductor" => {
-                capi::rm_circuits_reactance_inductor(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_reactance_inductor(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rc_time_constant" => {
-                capi::rm_circuits_rc_time_constant(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_rc_time_constant(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rl_time_constant" => {
-                capi::rm_circuits_rl_time_constant(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_rl_time_constant(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rc_charge_voltage" => capi::rm_circuits_rc_charge_voltage(
                 v[0],
                 v[1],
                 v[2],
                 v[3],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
             "rc_discharge_voltage" => capi::rm_circuits_rc_discharge_voltage(
@@ -110,7 +111,7 @@ unsafe fn c_plain(name: &str, v: &[f64]) -> (i32, f64) {
                 v[1],
                 v[2],
                 v[3],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
             "rc_time_to_voltage" => capi::rm_circuits_rc_time_to_voltage(
@@ -118,70 +119,70 @@ unsafe fn c_plain(name: &str, v: &[f64]) -> (i32, f64) {
                 v[1],
                 v[2],
                 v[3],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
-            "rc_cutoff_hz" => capi::rm_circuits_rc_cutoff_hz(v[0], v[1], &mut out, ptr::null_mut()),
-            "rl_cutoff_hz" => capi::rm_circuits_rl_cutoff_hz(v[0], v[1], &mut out, ptr::null_mut()),
+            "rc_cutoff_hz" => capi::rm_circuits_rc_cutoff_hz(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut()),
+            "rl_cutoff_hz" => capi::rm_circuits_rl_cutoff_hz(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut()),
             "rc_lowpass_gain" => {
-                capi::rm_circuits_rc_lowpass_gain(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_rc_lowpass_gain(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rc_highpass_gain" => {
-                capi::rm_circuits_rc_highpass_gain(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_rc_highpass_gain(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rc_lowpass_phase_rad" => {
-                capi::rm_circuits_rc_lowpass_phase_rad(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_rc_lowpass_phase_rad(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "rc_highpass_phase_rad" => {
-                capi::rm_circuits_rc_highpass_phase_rad(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_rc_highpass_phase_rad(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "lc_resonance_hz" => {
-                capi::rm_circuits_lc_resonance_hz(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_lc_resonance_hz(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "quality_factor_series" => {
-                capi::rm_circuits_quality_factor_series(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_quality_factor_series(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "quality_factor_parallel" => capi::rm_circuits_quality_factor_parallel(
                 v[0],
                 v[1],
                 v[2],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
-            "bandwidth_hz" => capi::rm_circuits_bandwidth_hz(v[0], v[1], &mut out, ptr::null_mut()),
+            "bandwidth_hz" => capi::rm_circuits_bandwidth_hz(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut()),
             "capacitor_energy_j" => {
-                capi::rm_circuits_capacitor_energy_j(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_capacitor_energy_j(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "inductor_energy_j" => {
-                capi::rm_circuits_inductor_energy_j(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_inductor_energy_j(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "ohms_law_voltage" => {
-                capi::rm_circuits_ohms_law_voltage(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_ohms_law_voltage(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "ohms_law_current" => {
-                capi::rm_circuits_ohms_law_current(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_ohms_law_current(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "ohms_law_resistance" => {
-                capi::rm_circuits_ohms_law_resistance(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_ohms_law_resistance(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "power_from_voltage" => {
-                capi::rm_circuits_power_from_voltage(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_power_from_voltage(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "power_from_current" => {
-                capi::rm_circuits_power_from_current(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_power_from_current(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "voltage_divider" => {
-                capi::rm_circuits_voltage_divider(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_voltage_divider(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "current_divider" => {
-                capi::rm_circuits_current_divider(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_current_divider(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "voltage_divider_loaded" => capi::rm_circuits_voltage_divider_loaded(
                 v[0],
                 v[1],
                 v[2],
                 v[3],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
             "wheatstone_voltage" => capi::rm_circuits_wheatstone_voltage(
@@ -190,59 +191,59 @@ unsafe fn c_plain(name: &str, v: &[f64]) -> (i32, f64) {
                 v[2],
                 v[3],
                 v[4],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
             "wheatstone_unknown" => {
-                capi::rm_circuits_wheatstone_unknown(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_wheatstone_unknown(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "awg_from_diameter_mm" => {
-                capi::rm_circuits_awg_from_diameter_mm(v[0], &mut out, ptr::null_mut())
+                capi::rm_circuits_awg_from_diameter_mm(v[0], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "wire_resistance" => {
-                capi::rm_circuits_wire_resistance(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_wire_resistance(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "led_resistor" => {
-                capi::rm_circuits_led_resistor(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_led_resistor(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "led_resistor_power_w" => {
-                capi::rm_circuits_led_resistor_power_w(v[0], v[1], v[2], &mut out, ptr::null_mut())
+                capi::rm_circuits_led_resistor_power_w(v[0], v[1], v[2], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "timer_555_monostable" => {
-                capi::rm_circuits_timer_555_monostable(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_timer_555_monostable(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "opamp_gain_inverting" => {
-                capi::rm_circuits_opamp_gain_inverting(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_opamp_gain_inverting(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "opamp_gain_noninverting" => {
-                capi::rm_circuits_opamp_gain_noninverting(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_opamp_gain_noninverting(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "opamp_output_difference" => capi::rm_circuits_opamp_output_difference(
                 v[0],
                 v[1],
                 v[2],
-                &mut out,
+                ptr::from_mut(&mut out),
                 ptr::null_mut(),
             ),
             "opamp_bandwidth_hz" => {
-                capi::rm_circuits_opamp_bandwidth_hz(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_opamp_bandwidth_hz(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "db_from_power_ratio" => {
-                capi::rm_circuits_db_from_power_ratio(v[0], &mut out, ptr::null_mut())
+                capi::rm_circuits_db_from_power_ratio(v[0], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "db_from_amplitude_ratio" => {
-                capi::rm_circuits_db_from_amplitude_ratio(v[0], &mut out, ptr::null_mut())
+                capi::rm_circuits_db_from_amplitude_ratio(v[0], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "power_ratio_from_db" => {
-                capi::rm_circuits_power_ratio_from_db(v[0], &mut out, ptr::null_mut())
+                capi::rm_circuits_power_ratio_from_db(v[0], ptr::from_mut(&mut out), ptr::null_mut())
             }
             "amplitude_ratio_from_db" => {
-                capi::rm_circuits_amplitude_ratio_from_db(v[0], &mut out, ptr::null_mut())
+                capi::rm_circuits_amplitude_ratio_from_db(v[0], ptr::from_mut(&mut out), ptr::null_mut())
             }
-            "dbm_from_watt" => capi::rm_circuits_dbm_from_watt(v[0], &mut out, ptr::null_mut()),
-            "watt_from_dbm" => capi::rm_circuits_watt_from_dbm(v[0], &mut out, ptr::null_mut()),
+            "dbm_from_watt" => capi::rm_circuits_dbm_from_watt(v[0], ptr::from_mut(&mut out), ptr::null_mut()),
+            "watt_from_dbm" => capi::rm_circuits_watt_from_dbm(v[0], ptr::from_mut(&mut out), ptr::null_mut()),
             "battery_life_h" => {
-                capi::rm_circuits_battery_life_h(v[0], v[1], &mut out, ptr::null_mut())
+                capi::rm_circuits_battery_life_h(v[0], v[1], ptr::from_mut(&mut out), ptr::null_mut())
             }
             _ => panic!("{name}"),
         }
@@ -326,10 +327,11 @@ unsafe fn c_u(
         std_dev: 0.0,
         warning: -1,
     };
+    // SAFETY: fixture inputs and output buffers remain valid for each C call.
     let (st, r) = unsafe {
         match name {
             "reactance_capacitor" => (
-                capi::rm_circuits_reactance_capacitor_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_reactance_capacitor_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::reactance_capacitor_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -337,7 +339,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "reactance_inductor" => (
-                capi::rm_circuits_reactance_inductor_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_reactance_inductor_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::reactance_inductor_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -345,7 +347,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "rc_time_constant" => (
-                capi::rm_circuits_rc_time_constant_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_rc_time_constant_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::rc_time_constant_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -353,7 +355,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "rl_time_constant" => (
-                capi::rm_circuits_rl_time_constant_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_rl_time_constant_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::rl_time_constant_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -366,7 +368,7 @@ unsafe fn c_u(
                     m(v[1], s[1]),
                     m(v[2], s[2]),
                     m(v[3], s[3]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_charge_voltage_u(
@@ -383,7 +385,7 @@ unsafe fn c_u(
                     m(v[1], s[1]),
                     m(v[2], s[2]),
                     m(v[3], s[3]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_discharge_voltage_u(
@@ -400,7 +402,7 @@ unsafe fn c_u(
                     m(v[1], s[1]),
                     m(v[2], s[2]),
                     m(v[3], s[3]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_time_to_voltage_u(
@@ -412,7 +414,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "rc_cutoff_hz" => (
-                capi::rm_circuits_rc_cutoff_hz_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_rc_cutoff_hz_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::rc_cutoff_hz_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -420,7 +422,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "rl_cutoff_hz" => (
-                capi::rm_circuits_rl_cutoff_hz_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_rl_cutoff_hz_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::rl_cutoff_hz_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -432,7 +434,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_lowpass_gain_u(
@@ -447,7 +449,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_highpass_gain_u(
@@ -462,7 +464,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_lowpass_phase_rad_u(
@@ -477,7 +479,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::rc_highpass_phase_rad_u(
@@ -488,7 +490,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "lc_resonance_hz" => (
-                capi::rm_circuits_lc_resonance_hz_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_lc_resonance_hz_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::lc_resonance_hz_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -500,7 +502,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::quality_factor_series_u(
@@ -515,7 +517,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::quality_factor_parallel_u(
@@ -526,7 +528,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "bandwidth_hz" => (
-                capi::rm_circuits_bandwidth_hz_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_bandwidth_hz_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::bandwidth_hz_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -534,7 +536,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "capacitor_energy_j" => (
-                capi::rm_circuits_capacitor_energy_j_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_capacitor_energy_j_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::capacitor_energy_j_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -542,7 +544,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "inductor_energy_j" => (
-                capi::rm_circuits_inductor_energy_j_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_inductor_energy_j_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::inductor_energy_j_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -550,7 +552,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "ohms_law_voltage" => (
-                capi::rm_circuits_ohms_law_voltage_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_ohms_law_voltage_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::ohms_law_voltage_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -558,7 +560,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "ohms_law_current" => (
-                capi::rm_circuits_ohms_law_current_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_ohms_law_current_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::ohms_law_current_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -566,7 +568,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "ohms_law_resistance" => (
-                capi::rm_circuits_ohms_law_resistance_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_ohms_law_resistance_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::ohms_law_resistance_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -574,7 +576,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "power_from_voltage" => (
-                capi::rm_circuits_power_from_voltage_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_power_from_voltage_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::power_from_voltage_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -582,7 +584,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "power_from_current" => (
-                capi::rm_circuits_power_from_current_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_power_from_current_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::power_from_current_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -594,7 +596,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::voltage_divider_u(
@@ -609,7 +611,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::current_divider_u(
@@ -625,7 +627,7 @@ unsafe fn c_u(
                     m(v[1], s[1]),
                     m(v[2], s[2]),
                     m(v[3], s[3]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::voltage_divider_loaded_u(
@@ -643,7 +645,7 @@ unsafe fn c_u(
                     m(v[2], s[2]),
                     m(v[3], s[3]),
                     m(v[4], s[4]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::wheatstone_voltage_u(
@@ -660,7 +662,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::wheatstone_unknown_u(
@@ -671,7 +673,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "awg_from_diameter_mm" => (
-                capi::rm_circuits_awg_from_diameter_mm_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_awg_from_diameter_mm_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::awg_from_diameter_mm_u(Measured::new(v[0], s[0]).unwrap()).ok(),
             ),
             "wire_resistance" => (
@@ -679,7 +681,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::wire_resistance_u(
@@ -694,7 +696,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::led_resistor_u(
@@ -709,7 +711,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::led_resistor_power_w_u(
@@ -720,7 +722,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "timer_555_monostable" => (
-                capi::rm_circuits_timer_555_monostable_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_timer_555_monostable_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::timer_555_monostable_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -728,7 +730,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "opamp_gain_inverting" => (
-                capi::rm_circuits_opamp_gain_inverting_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_opamp_gain_inverting_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::opamp_gain_inverting_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -739,7 +741,7 @@ unsafe fn c_u(
                 capi::rm_circuits_opamp_gain_noninverting_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::opamp_gain_noninverting_u(
@@ -753,7 +755,7 @@ unsafe fn c_u(
                     m(v[0], s[0]),
                     m(v[1], s[1]),
                     m(v[2], s[2]),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     d,
                 ),
                 ricemath_circuits::opamp_output_difference_u(
@@ -764,7 +766,7 @@ unsafe fn c_u(
                 .ok(),
             ),
             "opamp_bandwidth_hz" => (
-                capi::rm_circuits_opamp_bandwidth_hz_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_opamp_bandwidth_hz_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::opamp_bandwidth_hz_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -772,33 +774,33 @@ unsafe fn c_u(
                 .ok(),
             ),
             "db_from_power_ratio" => (
-                capi::rm_circuits_db_from_power_ratio_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_db_from_power_ratio_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::db_from_power_ratio_u(Measured::new(v[0], s[0]).unwrap()).ok(),
             ),
             "db_from_amplitude_ratio" => (
-                capi::rm_circuits_db_from_amplitude_ratio_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_db_from_amplitude_ratio_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::db_from_amplitude_ratio_u(Measured::new(v[0], s[0]).unwrap())
                     .ok(),
             ),
             "power_ratio_from_db" => (
-                capi::rm_circuits_power_ratio_from_db_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_power_ratio_from_db_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::power_ratio_from_db_u(Measured::new(v[0], s[0]).unwrap()).ok(),
             ),
             "amplitude_ratio_from_db" => (
-                capi::rm_circuits_amplitude_ratio_from_db_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_amplitude_ratio_from_db_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::amplitude_ratio_from_db_u(Measured::new(v[0], s[0]).unwrap())
                     .ok(),
             ),
             "dbm_from_watt" => (
-                capi::rm_circuits_dbm_from_watt_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_dbm_from_watt_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::dbm_from_watt_u(Measured::new(v[0], s[0]).unwrap()).ok(),
             ),
             "watt_from_dbm" => (
-                capi::rm_circuits_watt_from_dbm_u(m(v[0], s[0]), &mut u, d),
+                capi::rm_circuits_watt_from_dbm_u(m(v[0], s[0]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::watt_from_dbm_u(Measured::new(v[0], s[0]).unwrap()).ok(),
             ),
             "battery_life_h" => (
-                capi::rm_circuits_battery_life_h_u(m(v[0], s[0]), m(v[1], s[1]), &mut u, d),
+                capi::rm_circuits_battery_life_h_u(m(v[0], s[0]), m(v[1], s[1]), ptr::from_mut(&mut u), d),
                 ricemath_circuits::battery_life_h_u(
                     Measured::new(v[0], s[0]).unwrap(),
                     Measured::new(v[1], s[1]).unwrap(),
@@ -828,6 +830,7 @@ unsafe fn c_p(
         warning: -1,
     };
     let mut g = vec![0.0; v.len()];
+    // SAFETY: fixture inputs and output buffers remain valid for each C call.
     let (st, r) = unsafe {
         match name {
             "reactance_capacitor" => (
@@ -835,7 +838,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -852,7 +855,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -869,7 +872,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -886,7 +889,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -903,7 +906,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -920,7 +923,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -937,7 +940,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -954,7 +957,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -971,7 +974,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -988,7 +991,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1005,7 +1008,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1022,7 +1025,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1039,7 +1042,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1056,7 +1059,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1073,7 +1076,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1090,7 +1093,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1107,7 +1110,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1124,7 +1127,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1141,7 +1144,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1158,7 +1161,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1175,7 +1178,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1192,7 +1195,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1209,7 +1212,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1226,7 +1229,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1243,7 +1246,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1260,7 +1263,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1277,7 +1280,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1294,7 +1297,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1311,7 +1314,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1328,7 +1331,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1345,7 +1348,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1362,7 +1365,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1379,7 +1382,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1396,7 +1399,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1413,7 +1416,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1430,7 +1433,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1447,7 +1450,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1464,7 +1467,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1481,7 +1484,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1498,7 +1501,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1515,7 +1518,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1532,7 +1535,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1549,7 +1552,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1566,7 +1569,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1583,7 +1586,7 @@ unsafe fn c_p(
                     v.as_ptr(),
                     s.as_ptr(),
                     ptr::null(),
-                    &mut u,
+                    ptr::from_mut(&mut u),
                     g.as_mut_ptr(),
                     d,
                 ),
@@ -1606,6 +1609,7 @@ fn plain_results_have_the_same_bits() {
     let rows = rows();
     assert!(rows.len() > 100);
     for (name, v) in &rows {
+        // SAFETY: fixture inputs and output buffers remain valid for each C call.
         let (status, out) = unsafe { c_plain(name, v) };
         match r_plain(name, v) {
             Some(x) => {
@@ -1628,6 +1632,7 @@ fn plain_results_have_the_same_bits() {
 fn u_and_propagate_results_have_the_same_bits() {
     for (name, v) in rows() {
         let s: Vec<f64> = v.iter().map(|x| x.abs() * 1e-3).collect();
+        // SAFETY: fixture inputs and output buffers remain valid for each C call.
         let (st, u, r) = unsafe { c_u(&name, &v, &s, ptr::null_mut()) };
         if let Some(r) = r {
             assert_eq!(st, 0, "{name}");
@@ -1637,6 +1642,7 @@ fn u_and_propagate_results_have_the_same_bits() {
             assert_ne!(st, 0, "{name}");
             assert_eq!(u.warning, -1, "{name}: output changed on error");
         }
+        // SAFETY: fixture inputs and output buffers remain valid for each C call.
         let (st, u, g, r) = unsafe { c_p(&name, &v, &s, ptr::null_mut()) };
         if let Some((o, grad)) = r {
             assert_eq!(st, 0, "{name}");
@@ -1656,6 +1662,7 @@ fn four_threads_give_the_same_results() {
     let rows = rows();
     let want: Vec<u64> = rows
         .iter()
+        // SAFETY: fixture inputs and output buffers remain valid for each C call.
         .map(|(n, v)| unsafe { c_plain(n, v) }.1.to_bits())
         .collect();
     std::thread::scope(|scope| {
@@ -1679,55 +1686,56 @@ fn null_pointer_and_rejected_input_give_status_and_detail() {
         reason: [0; 96],
     };
     let mut out = 7.0_f64;
+    // SAFETY: fixture inputs and output buffers remain valid for each C call.
     unsafe {
         assert_eq!(
-            capi::rm_circuits_led_resistor(5.0, 2.0, 0.02, ptr::null_mut(), &mut d),
+            capi::rm_circuits_led_resistor(5.0, 2.0, 0.02, ptr::null_mut(), ptr::from_mut(&mut d)),
             4
         );
         assert_eq!(d.kind, 4);
         assert_eq!(&d.argument[..3], b"out");
         assert_eq!(
-            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, &mut out, &mut d),
+            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, ptr::from_mut(&mut out), ptr::from_mut(&mut d)),
             1
         );
         assert_eq!(d.kind, 1);
         assert_eq!(&d.argument[..8], b"v_supply");
         assert_eq!(out.to_bits(), 7.0_f64.to_bits());
         assert_eq!(
-            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, &mut out, ptr::null_mut()),
+            capi::rm_circuits_led_resistor(1.0, 2.0, 0.02, ptr::from_mut(&mut out), ptr::null_mut()),
             1
         );
         // overflow, length and null slices
         let (mut n, mut den) = (9_u64, 9_u64);
         let big = [u64::MAX, u64::MAX - 1, u64::MAX - 2];
-        let st = capi::rm_circuits_parallel_exact(big.as_ptr(), 3, &mut n, &mut den, &mut d);
+        let st = capi::rm_circuits_parallel_exact(big.as_ptr(), 3, ptr::from_mut(&mut n), ptr::from_mut(&mut den), ptr::from_mut(&mut d));
         assert_eq!((st, n, den), (3, 9, 9));
         assert_eq!(
-            capi::rm_circuits_parallel_exact(ptr::null(), 3, &mut n, &mut den, &mut d),
+            capi::rm_circuits_parallel_exact(ptr::null(), 3, ptr::from_mut(&mut n), ptr::from_mut(&mut den), ptr::from_mut(&mut d)),
             4
         );
         assert_eq!(
-            capi::rm_circuits_parallel_exact(big.as_ptr(), usize::MAX, &mut n, &mut den, &mut d),
+            capi::rm_circuits_parallel_exact(big.as_ptr(), usize::MAX, ptr::from_mut(&mut n), ptr::from_mut(&mut den), ptr::from_mut(&mut d)),
             2
         );
         assert_eq!(
-            capi::rm_circuits_series(big.as_ptr().cast(), 0, &mut out, &mut d),
+            capi::rm_circuits_series(big.as_ptr().cast(), 0, ptr::from_mut(&mut out), ptr::from_mut(&mut d)),
             1
         );
         let mut cap = 0_usize;
         let mut buf = [0_u16; 6];
         assert_eq!(
-            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 4, &mut cap, &mut d),
+            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 4, ptr::from_mut(&mut cap), ptr::from_mut(&mut d)),
             2
         );
         assert_eq!((cap, buf), (6, [0; 6]));
         assert_eq!(
-            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 6, &mut cap, &mut d),
+            capi::rm_circuits_e_series_values(1, buf.as_mut_ptr(), 6, ptr::from_mut(&mut cap), ptr::from_mut(&mut d)),
             0
         );
         assert_eq!(buf, [100, 150, 220, 330, 470, 680]);
         assert_eq!(
-            capi::rm_circuits_e_series_values(9, buf.as_mut_ptr(), 6, &mut cap, &mut d),
+            capi::rm_circuits_e_series_values(9, buf.as_mut_ptr(), 6, ptr::from_mut(&mut cap), ptr::from_mut(&mut d)),
             1
         );
     }
