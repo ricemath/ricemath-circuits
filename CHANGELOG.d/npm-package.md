@@ -1,0 +1,1 @@
+- Include WebAssembly in the npm archive, expose load() for default loading, and add a tag-only trusted publishing workflow with manual dry runs.

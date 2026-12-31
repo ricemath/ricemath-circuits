@@ -34,6 +34,7 @@ fn own_workflows_exist() {
         "release-ci.yml",
         "wheels.yml",
         "c-release.yml",
+        "npm.yml",
     ] {
         assert!(names.iter().any(|n| n == want), "missing {want}");
     }

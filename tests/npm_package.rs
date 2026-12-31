@@ -11,9 +11,9 @@ fn npm_manual_run_cannot_publish() {
     let text = fs::read_to_string(root.join(".github/workflows/npm.yml")).expect("npm workflow");
     let (build, publish) = text.split_once("\n  publish:\n").expect("publish job");
     for required in [
-        "tags: [npm-v*]",
+        "tags: ['npm-v*']",
         "workflow_dispatch:",
-        "if: github.event_name == workflow_dispatch",
+        "if: github.event_name == 'workflow_dispatch'",
         "run: npm publish --dry-run --access public",
         "bash wasm/build-npm.sh",
         "node --test wasm/js/test/package.mjs",
@@ -26,7 +26,7 @@ fn npm_manual_run_cannot_publish() {
     assert_eq!(build.matches("npm publish").count(), 1);
     for required in [
         "needs: build",
-        "if: github.ref_type == tag && startsWith(github.ref_name, npm-v)",
+        "if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
         "environment: npm",
         "id-token: write",
         "run: npm publish --provenance --access public",
