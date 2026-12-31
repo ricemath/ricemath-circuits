@@ -1,0 +1,4 @@
+This task checks the thirteen named Ada, Excel, and Go language gaps.
+I will preserve the packet scope and use existing implementations and generated replay data.
+I will add implementations or documented language names and regenerate the gap lists.
+I will run focused checks; the launcher reserves the full gate for merge testing.
