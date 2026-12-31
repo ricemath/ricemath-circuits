@@ -2,6 +2,7 @@
 package Replay_Table is
 
    --  Name of the first argument of a function of f64 arguments; empty when unknown.
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each function name in a generated table");
    function First_Arg (Name : String) return String is
      (if Name = "amplitude_ratio_from_db" then "db"
      elsif Name = "awg_from_diameter_mm" then "diameter_mm"
@@ -55,8 +56,10 @@ package Replay_Table is
      elsif Name = "wire_resistance" then "length_m"
      elsif Name = "wye_to_delta" then "r_a"
      else "");
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    --  Count of f64 arguments of a function; 0 when unknown.
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each function name in a generated table");
    function Arg_Count (Name : String) return Natural is
      (if Name = "amplitude_ratio_from_db" then 1
      elsif Name = "awg_from_diameter_mm" then 1
@@ -110,5 +113,6 @@ package Replay_Table is
      elsif Name = "wire_resistance" then 3
      elsif Name = "wye_to_delta" then 3
      else 0);
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
 end Replay_Table;
