@@ -1,0 +1,1 @@
+- New exact input numbers: `i32`, `u32`, `i64` and `u64` integers, `Fraction` ratios and `(i64, i64)` pairs now work as inputs to the `_ratio` forms; an integer that `f64` cannot hold is refused, not rounded.
