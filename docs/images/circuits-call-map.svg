@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img" aria-labelledby="title description">
+  <title id="title">From a target value to a checked circuit</title>
+  <desc id="description">Two independent paths show optional call order. For an LED, calculate an ideal resistor, choose a standard value, then check current and power. For an RC filter, choose parts, check cutoff, then calculate gain and phase. The arrows describe values passed by the caller, not automatic calls.</desc>
+  <rect width="900" height="540" rx="16" fill="#ffffff"/>
+  <g font-family="sans-serif" fill="#172b40" text-anchor="middle">
+    <text x="450" y="38" font-size="24" font-weight="bold">Choose parts, then check the circuit</text>
+    <text x="450" y="67" font-size="16">Arrows show the order of calls you make.</text>
+    <g stroke="#245779" stroke-width="2" fill="#edf5fa">
+      <rect x="35" y="90" width="390" height="95" rx="10"/>
+      <rect x="475" y="90" width="390" height="95" rx="10"/>
+      <rect x="35" y="225" width="390" height="95" rx="10"/>
+      <rect x="475" y="225" width="390" height="95" rx="10"/>
+      <rect x="35" y="360" width="390" height="120" rx="10"/>
+      <rect x="475" y="360" width="390" height="120" rx="10"/>
+    </g>
+    <g font-size="18">
+      <text x="230" y="125" font-weight="bold">Find an ideal LED resistor</text>
+      <text x="230" y="156">led_resistor</text>
+      <text x="670" y="125" font-weight="bold">Choose RC filter parts</text>
+      <text x="670" y="156">rc_pair_for_cutoff</text>
+      <text x="230" y="260" font-weight="bold">Choose a standard resistor</text>
+      <text x="230" y="291">e_series_above</text>
+      <text x="670" y="260" font-weight="bold">Check the chosen cutoff</text>
+      <text x="670" y="291">rc_cutoff_hz</text>
+      <text x="230" y="395" font-weight="bold">Check the chosen resistance</text>
+      <text x="230" y="426">ohms_law_current</text>
+      <text x="230" y="455">power_from_voltage</text>
+      <text x="670" y="395" font-weight="bold">Check gain and phase</text>
+      <text x="670" y="426">rc_lowpass_gain</text>
+      <text x="670" y="455">rc_lowpass_phase_rad</text>
+    </g>
+    <text x="450" y="517" font-size="15">LED checks use the voltage drop across the resistor. Illustration, not to scale.</text>
+  </g>
+  <g stroke="#245779" stroke-width="3" fill="none">
+    <path d="M230 185 V215 M222 205 L230 215 L238 205"/>
+    <path d="M670 185 V215 M662 205 L670 215 L678 205"/>
+    <path d="M230 320 V350 M222 340 L230 350 L238 340"/>
+    <path d="M670 320 V350 M662 340 L670 350 L678 340"/>
+  </g>
+</svg>
