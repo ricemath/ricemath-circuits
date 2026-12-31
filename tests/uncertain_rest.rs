@@ -32,7 +32,7 @@ fn given_exact_special_values_when_identity_is_applied_then_value_bits_and_zero_
 #[test]
 fn given_the_six_functions_when_the_number_forms_are_read_then_each_has_a_form_or_a_reason() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("docs/number-forms").is_dir() {
+    if !root.join("tools").is_dir() {
         return; // The number-form index is a repository document.
     }
     for (module, name) in [
