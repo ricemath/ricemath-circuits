@@ -1809,8 +1809,8 @@ impl RmRatio {
             reason: "exact ratio does not fit in int64_t",
         };
         Ok(Self {
-            num: i64::try_from(value.numerator()).map_err(|_| overflow())?,
-            den: i64::try_from(value.denominator()).map_err(|_| overflow())?,
+            num: i64::try_from(value.numer()).map_err(|_| overflow())?,
+            den: i64::try_from(value.denom()).map_err(|_| overflow())?,
         })
     }
 }
