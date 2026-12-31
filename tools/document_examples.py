@@ -81,9 +81,12 @@ async def execute(text: str) -> None:
         binary = Path(folder) / "example"
         source.write_text(code["rust"], encoding="utf-8")
         library = ROOT / "target/debug/libricemath_circuits.rlib"
-        await run("rustc", "--edition=2024", str(source), "-o", str(binary),
-                  "--extern", f"ricemath_circuits={library}",
-                  "-L", f"dependency={ROOT / 'target/debug/deps'}")
+        # Cargo layouts can put dependencies in deps/ or build/<crate>/<hash>/out/.
+        search = {ROOT / "target/debug/deps"}
+        search.update(p.parent for p in ROOT.glob("target/debug/build/*/*/out/*.rlib"))
+        flags = [arg for directory in sorted(search) for arg in ("-L", f"dependency={directory}")]
+        await run("nice", "-n", "10", "rustc", "--edition=2024", str(source),
+                  "-o", str(binary), "--extern", f"ricemath_circuits={library}", *flags)
         compare("rust", await run(str(binary)), code["text"])
     env = dict(os.environ)
     lib = {"darwin": "libricemath_circuits_capi.dylib", "win32": "ricemath_circuits_capi.dll"}
