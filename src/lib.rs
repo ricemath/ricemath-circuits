@@ -3,6 +3,8 @@
 //! The plain functions take plain numbers. The `_u` forms take [`Measured`] numbers (a value and a standard
 //! deviation) and give an [`Uncertain`] result. The `_propagate` forms take slices of values and standard
 //! deviations and give the gradient too.
+//!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -11,6 +13,7 @@ mod error;
 mod led_timer;
 mod marks;
 mod network;
+mod number;
 mod pairs;
 mod propagate;
 mod reactance;
@@ -77,6 +80,7 @@ pub use network::{
     wheatstone_unknown_u, wheatstone_voltage, wheatstone_voltage_propagate, wheatstone_voltage_u,
     wye_to_delta, wye_to_delta_propagate, wye_to_delta_u,
 };
+pub use number::ExactNumber;
 pub use pairs::{PairKind, ResistorPair, divider_best_pair, resistor_best_pair};
 
 pub use reactance::{
