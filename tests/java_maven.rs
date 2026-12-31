@@ -82,6 +82,25 @@ fn gate_rejects_a_different_pom_version() {
     let wrong = run(&bad);
     assert!(!wrong.status.success(), "version drift must fail");
     assert!(String::from_utf8_lossy(&wrong.stderr).contains("POM/Cargo version mismatch"));
+    let commented = dir.join("commented.xml");
+    fs::write(
+        &commented,
+        pom.replace(
+            &format!("<version>{version}</version>"),
+            &format!("<!-- <version>{version}</version> -->\n<version>different</version>"),
+        ),
+    )
+    .expect("commented POM version");
+    assert!(!run(&commented).status.success(), "comments cannot hide drift");
+    let declared = dir.join("declared.xml");
+    fs::write(
+        &declared,
+        pom.replace("<project ", "<!DOCTYPE project []>\n<project "),
+    )
+    .expect("POM with DTD");
+    let declaration = run(&declared);
+    assert!(!declaration.status.success(), "DTD must fail");
+    assert!(String::from_utf8_lossy(&declaration.stderr).contains("must not declare a DTD"));
     fs::create_dir_all(dir.join("java")).expect("test Java directory");
     fs::create_dir_all(dir.join("tools")).expect("test tools directory");
     fs::copy(&bad, dir.join("java/pom.xml")).expect("mismatched gate POM");
