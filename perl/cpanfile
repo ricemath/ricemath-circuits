@@ -5,14 +5,25 @@ requires 'Math::BigRat';
 requires 'Scalar::Util';
 requires 'Exporter';
 requires 'parent';
+requires 'Carp';
+requires 'File::Basename';
+requires 'File::Spec';
 
 on 'test' => sub {
     requires 'Test::More', '0.98';
     requires 'File::Temp';
     requires 'FindBin';
+    requires 'File::Path';
+    requires 'File::Spec';
+    requires 'JSON::PP';
 };
 
 on 'develop' => sub {
     requires 'Perl::Critic';
     requires 'Pod::Checker';
+};
+
+on 'configure' => sub {
+    requires 'ExtUtils::MakeMaker', '6.64';
+    requires 'JSON::PP';
 };

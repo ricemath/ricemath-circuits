@@ -22,7 +22,7 @@ Repository = "https://github.com/ricemath/ricemath-circuits"
 packages = ["pyrmathcircuits"]
 
 [tool.setuptools.package-data]
-pyrmathcircuits = ["py.typed", "*.so", "*.dylib", "*.dll", "_lib/*"]
+pyrmathcircuits = ["py.typed", "assistant.json", "*.so", "*.dylib", "*.dll", "_lib/*"]
 
 [tool.ruff]
 line-length = 120

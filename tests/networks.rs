@@ -1,8 +1,4 @@
 //! Tests of the network, divider and best-pair functions against `tools/oracle/networks.py`.
-#![expect(clippy::cast_precision_loss, reason = "small counts convert exactly")]
-#![expect(clippy::cognitive_complexity, reason = "long table-driven function")]
-#![expect(clippy::too_many_lines, reason = "long table-driven function")]
-#![expect(clippy::unreachable, reason = "the branch cannot happen")]
 
 use ricemath_circuits::*;
 
@@ -219,7 +215,7 @@ fn resistor_best_pair_equals_the_search_over_all_pairs() {
             PairKind::Single => "single",
             PairKind::Series => "series",
             PairKind::Parallel => "parallel",
-            _ => unreachable!(),
+            _ => "other",
         };
         assert_eq!(kind, f[3], "{f:?}");
         assert_eq!(
@@ -272,9 +268,16 @@ fn names(r: Result<f64, Error>) -> &'static str {
 }
 
 #[test]
-fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
+fn each_non_finite_input_gives_an_error_that_names_it() {
     let bad = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
     for x in bad {
+        non_finite_laws(x);
+        non_finite_networks(x);
+    }
+}
+
+fn non_finite_laws(x: f64) {
+    {
         assert_eq!(names(ohms_law_voltage(x, 1.0)), "current");
         assert_eq!(names(ohms_law_voltage(1.0, x)), "resistance");
         assert_eq!(names(ohms_law_current(x, 1.0)), "voltage");
@@ -282,6 +285,11 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
         assert_eq!(names(ohms_law_resistance(1.0, x)), "current");
         assert_eq!(names(power_from_voltage(1.0, x)), "resistance");
         assert_eq!(names(power_from_current(x, 1.0)), "current");
+    }
+}
+
+fn non_finite_networks(x: f64) {
+    {
         assert_eq!(names(voltage_divider(x, 1.0, 1.0)), "v_in");
         assert_eq!(names(voltage_divider(1.0, x, 1.0)), "r_top");
         assert_eq!(names(voltage_divider(1.0, 1.0, x)), "r_bottom");
@@ -305,12 +313,19 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
         assert!(divider_best_pair(0.5, Series::E12, x, 2.0).is_err());
         assert!(divider_best_pair(0.5, Series::E12, 1.0, x).is_err());
     }
-    // Argument limits.
+}
+
+#[test]
+fn each_limit_of_the_network_functions_gives_an_error_that_names_it() {
     assert_eq!(names(ohms_law_voltage(1.0, -1.0)), "resistance");
     assert_eq!(names(ohms_law_current(1.0, 0.0)), "resistance");
     assert_eq!(names(ohms_law_resistance(1.0, 0.0)), "current");
     assert_eq!(names(power_from_voltage(1.0, 0.0)), "resistance");
     assert_eq!(names(power_from_current(1.0, -1.0)), "resistance");
+    each_divider_limit();
+}
+
+fn each_divider_limit() {
     assert_eq!(names(voltage_divider(1.0, -1.0, 1.0)), "r_top");
     assert_eq!(names(voltage_divider(1.0, 0.0, 0.0)), "r_bottom");
     assert_eq!(names(current_divider(1.0, 0.0, 0.0)), "r_other");
@@ -329,6 +344,10 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
     assert_eq!(names(capacitors_parallel(&[-1e-9])), "values");
     assert!(delta_to_wye(0.0, 1.0, 1.0).is_err());
     assert!(wye_to_delta(1.0, 1.0, -1.0).is_err());
+}
+
+#[test]
+fn each_limit_of_the_best_pair_functions_gives_an_error_that_names_it() {
     assert_eq!(
         names(resistor_best_pair(1e-13, Series::E12).map(|p| p.value)),
         "value"
@@ -434,7 +453,10 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        let bits = self.0 >> 11;
+        let high = u32::try_from(bits >> 21).unwrap();
+        let low = u32::try_from(bits & 0x1F_FFFF).unwrap();
+        (f64::from(high) * 2_097_152.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (u, v) = (self.uniform(), self.uniform());
@@ -443,7 +465,7 @@ impl Rng {
 }
 
 fn sd_of(samples: &[f64]) -> f64 {
-    let n = samples.len() as f64;
+    let n = f64::from(u32::try_from(samples.len()).unwrap());
     let mean = samples.iter().sum::<f64>() / n;
     (samples.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0)).sqrt()
 }

@@ -8,23 +8,33 @@ The package is `com.ricemath.circuits`. It needs Java 22 or newer. It uses the F
 
 ## Install
 
-The package calls the C library `ricemath_circuits_capi`. Build the library and the package from a copy of the repository:
+Add the Maven dependency:
 
-```sh
-cargo build --release --offline --locked -p ricemath-circuits-capi
-javac --release 22 -d classes $(find java/src/main -name '*.java')
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-circuits</artifactId>
+  <version>0.1.0</version>
+</dependency>
 ```
 
-Put the folder `classes` on the class path. Start Java with `--enable-native-access=ALL-UNNAMED`.
+Or use Gradle:
 
-The package looks for the C library in this order:
+```groovy
+implementation 'com.ricemath:ricemath-circuits:0.1.0'
+```
 
-1. the file named by the system property `ricemath.circuits.lib`;
-2. the file named by the environment variable `RICEMATH_CIRCUITS_LIB`;
-3. a library packed in the jar;
-4. the system library path (the file `libricemath_circuits_capi.so`, `libricemath_circuits_capi.dylib` or `ricemath_circuits_capi.dll`).
+The jar includes the native library. There is no C library to install. Start Java with
+`--enable-native-access=ALL-UNNAMED`.
 
-When none works, the error says which property and which file name to set.
+The jar supports Linux x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.
+It reads `native/<os>-<arch>/<file>` from the jar, extracts it to a private temporary
+folder, and removes it when Java exits.
+
+To use your own native library, set the system property `ricemath.circuits.lib` or the
+environment variable `RICEMATH_CIRCUITS_LIB` to its full path. The property takes
+precedence over the variable; both take precedence over the bundled library.
+If the jar has no library for your platform, the error names the platform and the property.
 
 ## Example
 

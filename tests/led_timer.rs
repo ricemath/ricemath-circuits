@@ -1,7 +1,4 @@
 //! Tests of the LED, timer, amplifier, decibel, converter and battery functions against `tools/oracle/led_timer.py`.
-#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
-#![expect(clippy::too_many_lines, reason = "long table-driven function")]
-#![expect(clippy::cognitive_complexity, reason = "long table-driven function")]
 
 use ricemath_circuits::*;
 
@@ -60,11 +57,12 @@ fn plain(name: &str, v: &[f64]) -> Result<Vec<f64>, Error> {
 }
 
 /// Outputs, standard deviations and the Jacobian (row by row) of the `_propagate` form.
-fn prop(
-    name: &str,
-    v: &[f64],
-    s: &[f64],
-) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>), UncertainError> {
+type PropRows = (Vec<f64>, Vec<f64>, Vec<f64>);
+
+/// One function: valid inputs, the argument names, and the values that each argument refuses.
+type LimitCase = (&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>);
+
+fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<PropRows, UncertainError> {
     macro_rules! one {
         ($f:ident) => {{
             let p = $f(&a(v), &a(s), None)?;
@@ -291,12 +289,10 @@ fn name(r: Result<impl core::fmt::Debug, Error>) -> &'static str {
     }
 }
 
-#[test]
-fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
-    // Each function: valid inputs, the argument names, and the values that each argument refuses.
+fn limit_table() -> Vec<LimitCase> {
     let pos = |i| vec![(i, 0.0), (i, -1.0)];
     let neg = |i| vec![(i, -1.0)];
-    let table: Vec<(&str, Vec<f64>, Vec<&str>, Vec<(usize, f64)>)> = vec![
+    let table: Vec<LimitCase> = vec![
         (
             "led_resistor",
             vec![5.0, 2.0, 0.02],
@@ -359,7 +355,18 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
         ),
     ];
     assert_eq!(table.len(), 15);
-    for (fname, base, names, refused) in table {
+    table
+}
+
+#[test]
+fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
+    for case in limit_table() {
+        check_limit_case(case);
+    }
+}
+
+fn check_limit_case((fname, base, names, refused): LimitCase) {
+    {
         plain(fname, &base).unwrap_or_else(|e| panic!("{fname}: base {e}"));
         let zeros = vec![0.0; base.len()];
         for (i, arg) in names.iter().enumerate() {
@@ -386,7 +393,7 @@ fn each_limit_and_non_finite_input_gives_an_error_that_names_it() {
 }
 
 #[test]
-fn converter_timer_parts_and_extreme_inputs_are_refused_without_a_panic() {
+fn converter_inputs_are_refused_without_a_panic() {
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
         assert_eq!(name(adc_code(bad, 5.0, 8)), "v_in");
         assert_eq!(name(adc_code(1.0, bad, 8)), "v_ref");
@@ -406,6 +413,10 @@ fn converter_timer_parts_and_extreme_inputs_are_refused_without_a_panic() {
     assert_eq!(name(adc_voltage(u32::MAX, 5.0, 8)), "code");
     assert_eq!(adc_code(5.0, 5.0, 8).unwrap(), 255);
     assert_eq!(adc_code(0.0, 5.0, 8).unwrap(), 0);
+}
+
+#[test]
+fn timer_parts_and_extreme_inputs_are_refused_without_a_panic() {
     for duty in [f64::NAN, 0.5, 0.2, 1.0, 1.5, f64::INFINITY] {
         assert_eq!(name(timer_555_parts(1e3, duty, Series::E12, 1e-7)), "duty");
     }

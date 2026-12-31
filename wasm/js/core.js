@@ -25,7 +25,7 @@ export class CircuitsError extends Error {
 
 let wasm = null;
 
-/** Starts the module. Give the bytes (or a compiled WebAssembly.Module) of ricemath_circuits.wasm. */
+/** Starts the adjacent module, or uses supplied bytes or a compiled WebAssembly.Module. */
 export async function init(source) {
   if (wasm) return;
   if (source === undefined) {
@@ -34,7 +34,9 @@ export async function init(source) {
       const { readFile } = await import("node:fs/promises");
       source = await readFile(url);
     } else {
-      source = await (await fetch(url)).arrayBuffer();
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Cannot load ${url}: HTTP ${response.status}`);
+      source = await response.arrayBuffer();
     }
   }
   const result = source instanceof WebAssembly.Module

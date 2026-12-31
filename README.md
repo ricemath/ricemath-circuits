@@ -62,6 +62,8 @@ The page [docs/pages/functions.md](docs/pages/functions.md) lists each function 
 
 ## More
 
+Find a task in the [how-to guides](docs/guide/index.md).
+
 - `docs/pages/examples.md` has worked examples.
 - `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty, exact numbers, warnings and linked inputs.
 - `docs/validation-report.json` shows the largest error of each function against independent reference values.

@@ -1,0 +1,1 @@
+- Add task guides for LED resistors, divider voltages, parallel resistors and RC cutoff frequency, with a question index and Rust and Python examples checked by the gate.

@@ -1,0 +1,1 @@
+- Add a Maven jar with native libraries for Linux and macOS on x86_64 and aarch64, and Windows on x86_64; load the library from the jar and replay it in the offline gate.

@@ -1,10 +1,4 @@
 //! Tests of the reactance, impedance, filter and resonance functions against `tools/oracle/reactance.py`.
-#![expect(clippy::type_complexity, reason = "tuple tables in the fixtures")]
-#![expect(
-    clippy::large_types_passed_by_value,
-    reason = "test helper takes small arrays"
-)]
-#![expect(clippy::too_many_lines, reason = "long table-driven function")]
 
 use ricemath_circuits::*;
 
@@ -78,7 +72,7 @@ fn one<const N: usize>(p: Propagated<f64, N>) -> (Vec<f64>, Vec<f64>, Vec<f64>) 
     )
 }
 
-fn set(p: PropagatedSet<4, 4>) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+fn set(p: &PropagatedSet<4, 4>) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
     (
         p.outputs.iter().map(|o| o.value).collect(),
         p.outputs.iter().map(|o| o.std_dev).collect(),
@@ -94,7 +88,7 @@ macro_rules! props {
     ($name:expr, $($f:ident),+; $($s:ident),+) => {
         match $name {
             $(stringify!($f) => |v, s| Ok(one($f(&a(v), &a(s), None)?)),)+
-            $(stringify!($s) => |v, s| Ok(set($s(&a(v), &a(s), None)?)),)+
+            $(stringify!($s) => |v, s| Ok(set(&$s(&a(v), &a(s), None)?)),)+
             _ => panic!("function {}", $name),
         }
     };
@@ -335,11 +329,19 @@ fn rc_pair_for_cutoff_refuses_bad_input() {
     assert!((rc_cutoff_hz(r, c).unwrap() / 1000.0 - 1.0).abs() < 0.05);
 }
 
-/// Each function: valid inputs, the argument names and values that each argument refuses.
-fn limits() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>)> {
+/// One function: valid inputs, the argument names and the values that each argument refuses.
+type LimitCase = (&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>);
+
+fn limits() -> Vec<LimitCase> {
+    let mut t = limits_basic();
+    limits_filters(&mut t);
+    t
+}
+
+fn limits_basic() -> Vec<LimitCase> {
     let pos = |i| vec![(i, 0.0), (i, -1.0)];
     let neg = |i| vec![(i, -1.0)];
-    let mut t = vec![
+    let t = vec![
         (
             "reactance_capacitor",
             vec![1e3, 1e-6],
@@ -413,6 +415,12 @@ fn limits() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>
             [pos(0), pos(1)].concat(),
         ),
     ];
+    t
+}
+
+fn limits_filters(t: &mut Vec<LimitCase>) {
+    let pos = |i| vec![(i, 0.0), (i, -1.0)];
+    let neg = |i| vec![(i, -1.0)];
     for name in [
         "rc_lowpass_gain",
         "rc_highpass_gain",
@@ -458,7 +466,6 @@ fn limits() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>, Vec<(usize, f64)>
         vec!["inductance_h", "current"],
         neg(0),
     ));
-    t
 }
 
 #[test]
