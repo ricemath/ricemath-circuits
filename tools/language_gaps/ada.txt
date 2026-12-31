@@ -23,8 +23,6 @@ dbm_from_watt_propagate
 dbm_from_watt_u
 delta_to_wye_propagate
 delta_to_wye_u
-divider_from_e_series
-identity
 impedance_rlc_parallel_propagate
 impedance_rlc_parallel_u
 impedance_rlc_series_propagate
@@ -33,7 +31,6 @@ inductor_energy_j_propagate
 inductor_energy_j_u
 lc_resonance_hz_propagate
 lc_resonance_hz_u
-led_resistor_from_e_series
 led_resistor_power_w_propagate
 led_resistor_power_w_u
 led_resistor_propagate
@@ -105,7 +102,5 @@ wheatstone_voltage_propagate
 wheatstone_voltage_u
 wire_resistance_propagate
 wire_resistance_u
-wire_voltage_drop
-wire_voltage_drop_u
 wye_to_delta_propagate
 wye_to_delta_u

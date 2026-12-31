@@ -73,6 +73,25 @@ await test("the fixtures of tests/data give the same results in Excel functions 
   }
 });
 
+await test("whole-circuit fixtures replay every field in the returned row", async () => {
+  const series = ["E3", "E6", "E12", "E24", "E48", "E96", "E192"];
+  const counts = {led: 0, divider_e: 0, wire: 0};
+  for (const line of readFileSync(`${root}tests/data/whole_task.tsv`, "utf8").split("\n")) {
+    const [kind, input, code, expected] = line.split("\t");
+    if (!(kind in counts)) continue;
+    const v = nums(input), c = Number(code);
+    const id = kind === "led" ? "LED_RESISTOR_FROM_E_SERIES" : kind === "divider_e" ? "DIVIDER_FROM_E_SERIES" : "WIRE_VOLTAGE_DROP";
+    const args = kind === "led" ? [...v, series[c]] : kind === "divider_e" ? [v[0], v[1], series[c], v[2], v[3]] : [...v, c];
+    const got = await call(id, ...args);
+    assert.equal(got.length, 1, `${id} must return one row`);
+    const want = nums(expected);
+    assert.equal(got[0].length, want.length);
+    got[0].forEach((x, i) => assert.ok(Math.abs(x - want[i]) <= 1e-9 * Math.max(Math.abs(want[i]), 1e-12), `${id} field ${i}`));
+    counts[kind] += 1;
+  }
+  for (const [kind, count] of Object.entries(counts)) assert.ok(count > 0, `no ${kind} fixtures`);
+});
+
 await test("a range gives an array and an array result is a row", async () => {
   assert.equal(await call("SERIES", [[100, 200], [300, 400]]), 1000);
   const row = (await call("E_SERIES_VALUES", "E3"));

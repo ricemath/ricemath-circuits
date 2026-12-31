@@ -19,7 +19,7 @@ procedure Circuits_Replay is
    use Ricemath_Circuits;
 
    Value_Tolerance : constant Long_Float := 1.0e-13;
-   Max_Values      : constant := 16;
+   Max_Values      : constant := 32;
    type Values is array (1 .. Max_Values) of Long_Float;
 
    function To_Real is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
@@ -400,6 +400,76 @@ procedure Circuits_Replay is
          end;
    end Check_Error;
 
+   --  Given oracle whole-task rows, replay every output and each wire derivative.
+   procedure Replay_Whole (Line, Kind : String) is
+      V, Want, Got, Jac : Values := [others => 0.0];
+      N, M : Natural;
+      Code : constant Natural := Natural'Value (Field (Line, 3));
+      procedure Whole_Equal (Label : String; Actual, Expected : Long_Float) is
+      begin
+         if abs (Actual - Expected) > 1.0e-9 * Long_Float'Max (abs Expected, 1.0e-12) then
+            Mismatch (Label);
+         end if;
+         Checked := Checked + 1;
+      end Whole_Equal;
+   begin
+      Split (Field (Line, 2), V, N);
+      Split (Field (Line, 4), Want, M);
+      for I in 1 .. N loop
+         Expect_Equal ("identity", Identity (V (I)), V (I));
+      end loop;
+      if Kind = "led" then
+         declare
+            C : constant Led_Choice := Led_Resistor_From_E_Series
+              (V (1), V (2), V (3), Natural (V (4)), Series_Kind'Val (Code));
+         begin
+            Got (1 .. 7) := [C.Exact_Ohm, C.Resistor_Ohm, C.Real_Current_A,
+                            C.Resistor_Power_W, C.Led_Power_W, C.Supply_Power_W, C.Efficiency];
+         end;
+      elsif Kind = "divider_e" then
+         declare
+            C : constant Divider_Choice := Divider_From_E_Series
+              (V (1), V (2), Series_Kind'Val (Code), V (3), V (4));
+         begin
+            Got (1 .. 8) := [C.R_Top, C.R_Bottom, C.Real_V_Out, C.Error_Percent,
+                            C.Current_A, C.Power_Top_W, C.Power_Bottom_W, C.Source_Resistance_Ohm];
+         end;
+      else
+         declare
+            Circuit : constant Wire_Circuit := Wire_Circuit'Val (Code);
+            Plain : constant Wire_Drop := Wire_Voltage_Drop
+              (V (1), V (2), V (3), V (4), V (5), Circuit);
+            type Input_Array is array (1 .. 5) of Measured;
+            Inputs : Input_Array;
+            U : Wire_Uncertain;
+         begin
+            for I in Plain'Range loop
+               Got (I) := Plain (I);
+               Inputs (I) := Exact (V (I));
+            end loop;
+            U := Wire_Voltage_Drop_U
+              (Inputs (1), Inputs (2), Inputs (3), Inputs (4), Inputs (5), Circuit);
+            for Row in U'Range loop
+               Whole_Equal ("wire exact", U (Row).Value, Plain (Row));
+               Expect_Equal ("wire exact deviation", U (Row).Std_Dev, 0.0);
+            end loop;
+            Split (Field (Line, 5), Jac, N);
+            for Col in Inputs'Range loop
+               Inputs (Col).Std_Dev := 1.0;
+               U := Wire_Voltage_Drop_U
+                 (Inputs (1), Inputs (2), Inputs (3), Inputs (4), Inputs (5), Circuit);
+               for Row in U'Range loop
+                  Whole_Equal ("wire derivative", U (Row).Std_Dev, abs Jac ((Row - 1) * 5 + Col));
+               end loop;
+               Inputs (Col).Std_Dev := 0.0;
+            end loop;
+         end;
+      end if;
+      for I in 1 .. M loop
+         Whole_Equal (Kind, Got (I), Want (I));
+      end loop;
+   end Replay_Whole;
+
    procedure Replay (Path : String) is
       File    : Ada.Text_IO.File_Type;
       Line_No : Natural := 0;
@@ -428,6 +498,8 @@ procedure Circuits_Replay is
                Got (1) := Call_Slice (Name, Inp, N);
                Split (Field (Line, 4), Want, M);
                Compare (Name, Got, Want, 1);
+            elsif Kind in "led" | "divider_e" | "wire" then
+               Replay_Whole (Line, Kind);
             elsif Replay_Series (Line, Kind) then
                null;
             elsif Kind = "adc" then
