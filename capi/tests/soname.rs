@@ -2,12 +2,13 @@
 //! with its full path needs only the short name at run time.
 #![cfg(target_os = "linux")]
 
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::Command;
 
 const LIB_NAME: &str = "libricemath_circuits_capi.so";
 
-/// The target folder: CARGO_TARGET_DIR, or the target folder of the workspace.
+/// The target folder: `CARGO_TARGET_DIR`, or the target folder of the workspace.
 fn target_dir() -> PathBuf {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     match std::env::var_os("CARGO_TARGET_DIR") {
@@ -45,17 +46,22 @@ fn built_library() -> Option<PathBuf> {
         .current_dir(&manifest)
         .status()
         .is_ok_and(|status| status.success());
-    if !built && !may_skip() {
-        panic!("cargo build -p ricemath-circuits-capi failed");
+    assert!(
+        built || may_skip(),
+        "cargo build -p ricemath-circuits-capi failed"
+    );
+    if let Some(lib) = candidates().into_iter().find(|p| p.exists()) {
+        return Some(lib);
     }
-    match candidates().into_iter().find(|p| p.exists()) {
-        Some(lib) => Some(lib),
-        None if may_skip() => {
-            println!("soname: no shared library on this system; test skipped");
-            None
-        }
-        None => panic!("the build did not write {LIB_NAME} in the target folder"),
-    }
+    assert!(
+        may_skip(),
+        "the build did not write {LIB_NAME} in the target folder"
+    );
+    let _ = writeln!(
+        std::io::stdout(),
+        "soname: no shared library on this system; test skipped"
+    );
+    None
 }
 
 fn readelf_dynamic(path: &PathBuf) -> String {
@@ -86,10 +92,7 @@ fn shared_library_has_short_soname() {
         .and_then(|l| l.split("Library soname: [").nth(1))
         .and_then(|rest| rest.split(']').next())
         .unwrap_or_default();
-    assert_eq!(
-        soname, LIB_NAME,
-        "the library must have a SONAME"
-    );
+    assert_eq!(soname, LIB_NAME, "the library must have a SONAME");
 }
 
 #[test]
