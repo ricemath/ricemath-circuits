@@ -1342,3 +1342,8 @@ pub fn rc_pair_for_cutoff(
     best.map(|(_, c, r)| (r, c))
         .ok_or_else(|| Error::invalid("c_min_f", "leaves no series value from c_min_f to c_max_f"))
 }
+
+#[rustfmt::skip]
+#[path = "generated/reactance.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+awg_diameter_mm	yes	rounded	-	-	-		36	no real parameter
+awg_area_mm2	yes	rounded	-	-	-		10	no real parameter
+awg_from_diameter_mm	yes	rounded	yes	rounded	yes		0.127	
+wire_resistance	yes	rounded	yes	rounded	yes		100.0, 1e-6, 1.7e-8	

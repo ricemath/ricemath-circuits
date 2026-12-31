@@ -486,3 +486,8 @@ pub fn e_series_above_propagate(
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     step_propagate(e_series_above, *values, *std_devs, correlation, series)
 }
+
+#[rustfmt::skip]
+#[path = "generated/series.rs"]
+mod forms;
+pub use forms::*;
