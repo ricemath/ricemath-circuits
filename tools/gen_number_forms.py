@@ -296,3 +296,85 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
     return (
    
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 16979 bytes)
+        head
+        + f"pub fn {f.name}_{form}(\n"
+        + "".join(f"    {p},\n" for p in params)
+        + f") -> {result} {{"
+    )
+
+
+def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
+    """Return the result type of the `_f32` form and the lines that make it from `value`."""
+    inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
+    checked = fallible or inner != f.result
+    if inner == "f64":
+        return (
+            ("Result<f32, Error>", "number::single(value)")
+            if checked
+            else ("f32", "number::rounded(value)")
+        )
+    if inner == "Option<f64>":
+        end = "value.map(number::rounded)"
+        return ("Result<Option<f32>, Error>", f"Ok({end})") if checked else ("Option<f32>", end)
+    if parts := re.fullmatch(r"\((f64(?:, f64)+)\)", inner):
+        n = len(split_top(parts[1]))
+        cast = "single" if checked else "rounded"
+        end = "(" + ", ".join(f"number::{cast}(value.{i}){'?' * checked}" for i in range(n)) + ")"
+        kind = f"({', '.join(['f32'] * n)})"
+        return (f"Result<{kind}, Error>", f"Ok({end})") if checked else (kind, end)
+    return (f"Result<{inner}, Error>", "Ok(value)") if checked else (inner, "value")
+
+
+def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
+    """Return the parameters of a form, its first lines, and the plain arguments."""
+    params, lines, args = [], [], []
+    single = form == "f32"
+    lists = [p for p in f.params if p.kind == "list" or (p.kind == "out" and single)]
+    work = "work_f64" if any(p.name == "work" for p in f.params) else "work"
+    for p in f.params:
+        if p in lists:
+            last = f"_{work}" if p is lists[-1] else work
+            call = f"widen({p.name}, {work})" if single else f'fill({p.name}, {work}, "{p.name}")'
+            lines.append(f"    let ({p.name}_f64, {last}) = number::{call}?;")
+            slot = "&mut " if p.kind == "out" else "&"
+            params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]")
+            args.append(f"{p.name}_f64")
+        elif p.kind == "real":
+            params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
+            exact = f'number::real({p.name}, "{p.name}")?'
+            args.append(f"f64::from({p.name})" if single else exact)
+        else:
+            params.append(f"{p.name}: {p.type}")
+            args.append(p.name)
+    if lists:
+        params.append(f"{work}: &mut [f64]")
+    return params, lines, args
+
+
+def f32_form(f: Function) -> str:
+    """Return the text of `name_f32`."""
+    params, lines, args = body_of(f, "f32")
+    lists = any(line for line in lines)
+    result, end = single_result(f, fallible=lists)
+    mark = "?" if f.result.startswith("Result") else ""
+    call = f"super::{f.name}({', '.join(args)}){mark}"
+    lines.append(
+        f"    {call};" if end == "Ok(value)" and "<(), " in result else f"    let value = {call};"
+    )
+    lines += [f"    number::narrow({p.name}_f64, {p.name})?;" for p in f.params if p.kind == "out"]
+    lines.append("    Ok(())" if "<(), " in result else f"    {end}")
+    text = "It calculates in `f64` and rounds the result one time."
+    docs = [f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. {text}"]
+    if "f32" not in result and re.search(r"\b(?!Result|Option|Error)[A-Z]\w+", result):
+        docs.append("/// The numbers in the result stay `f64`.")
+    if any(p.kind == "other" for p in f.params):
+        docs.append("/// An array or a structure in the inputs keeps `f64`.")
+    if lists:
+        docs.append("/// `work` has a place for each number of the lists.")
+    if result.startswith("Result"):
+        docs += [
+            "///",
+            "/// # Errors",
+            "/// As the plain form, and `NoResult` when the result is outside the range of `f32`.",
+        ]
+    return "\n".join([*docs, signature(f, "f32", params, result), *lines, "}\n"])
