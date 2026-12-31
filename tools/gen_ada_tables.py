@@ -34,18 +34,22 @@ def render():
            "package Replay_Table is",
            "",
            "   --  Name of the first argument of a function of f64 arguments; empty when unknown.",
+           '   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each function name in a generated table");',
            "   function First_Arg (Name : String) return String is"]
     for index, (name, args) in enumerate(table):
         word = "(if" if index == 0 else "elsif"
         out.append(f'     {word} Name = "{name}" then "{args[0]}"')
     out.append('     else "");')
+    out.append('   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");')
     out.append("")
     out.append("   --  Count of f64 arguments of a function; 0 when unknown.")
+    out.append('   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each function name in a generated table");')
     out.append("   function Arg_Count (Name : String) return Natural is")
     for index, (name, args) in enumerate(table):
         word = "(if" if index == 0 else "elsif"
         out.append(f'     {word} Name = "{name}" then {len(args)}')
     out.append("     else 0);")
+    out.append('   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");')
     out.append("")
     out.append("end Replay_Table;")
     return "\n".join(out) + "\n"

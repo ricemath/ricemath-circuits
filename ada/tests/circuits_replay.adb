@@ -25,6 +25,8 @@ procedure Circuits_Replay is
    function To_Real is new Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    Not_A_Number : constant Long_Float := To_Real (16#7FF8_0000_0000_0000#);
 
+   Replay_Error : exception;
+
    Failures : Natural := 0;
    Checked  : Natural := 0;
    Perturb  : Boolean := False;
@@ -84,6 +86,7 @@ procedure Circuits_Replay is
    end Split;
 
    --  Calls a function of the library by its Rust name; the results go to Out_V.
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each function name");
    procedure Call (Name : String; V : Values; Out_V : out Values; Count : out Natural) is
       procedure One (X : Long_Float) is
       begin
@@ -170,11 +173,12 @@ procedure Circuits_Replay is
          Count := 2;
       elsif Name = "awgfrom" then One (Awg_From_Diameter_Mm (V (1)));
       elsif Name = "res" then One (Wire_Resistance (V (1), V (2), V (3)));
-      elsif Name = "slice" then raise Program_Error with "slice goes through Call_Slice";
+      elsif Name = "slice" then raise Replay_Error with "slice goes through Call_Slice";
       else
-         raise Program_Error with "no Ada call for " & Name;
+         raise Replay_Error with "no Ada call for " & Name;
       end if;
    end Call;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Call_Slice (Name : String; V : Values; N : Natural) return Long_Float is
       A : constant Real_Array := Real_Array (V (1 .. N));
@@ -184,7 +188,7 @@ procedure Circuits_Replay is
       elsif Name = "capacitors_series" then return Capacitors_Series (A);
       elsif Name = "capacitors_parallel" then return Capacitors_Parallel (A);
       end if;
-      raise Program_Error with "no Ada call for " & Name;
+      raise Replay_Error with "no Ada call for " & Name;
    end Call_Slice;
 
    procedure Compare (Label : String; Got : Values; Want : Values; Count : Natural) is
@@ -217,7 +221,7 @@ procedure Circuits_Replay is
             return C;
          end if;
       end loop;
-      raise Program_Error with "unknown colour " & Text;
+      raise Replay_Error with "unknown colour " & Text;
    end To_Color;
 
    --  The colours of a comma separated field.
@@ -244,6 +248,7 @@ procedure Circuits_Replay is
    end Expect_Equal;
 
    --  Replays the rows of the series, pair, colour, mark and fraction kinds. Returns False for another kind.
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity", "one branch for each kind of fixture row");
    function Replay_Series (Line : String; Kind : String) return Boolean is
       Want : Values;
       M    : Natural;
@@ -366,6 +371,7 @@ procedure Circuits_Replay is
       end if;
       return True;
    end Replay_Series;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    --  A fixture function must refuse a non-finite first input and name the argument.
    procedure Check_Error (Name : String; V : Values) is
