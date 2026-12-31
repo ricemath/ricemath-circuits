@@ -159,19 +159,6 @@ To see the level of a processor: on Linux, run `grep -ow 'avx2\|bmi2\|fma\|avx51
 
 - 0.1.0: not released yet. First version.
 
-## Technical notes
-
-`tools/gen_capi.py` writes the header from `capi/src/lib.rs`; the gate fails when the committed header differs.
-
-The gate builds and runs this program and compares its output with the block after it.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Number types
 
 The plain calls take `double`. The `_f32` calls take `float` and give `float`;
@@ -221,3 +208,16 @@ All other indexed forms are available; the header gives their signatures.
 | `wire_voltage_drop` | f32, ratio, i64 | f32 and ratio: generator does not import the WireCircuit input type |
 | `awg_diameter_mm` | ratio, i64 | no real parameter |
 | `awg_area_mm2` | ratio, i64 | no real parameter |
+
+## Technical notes
+
+`tools/gen_capi.py` writes the header from `capi/src/lib.rs`; the gate fails when the committed header differs.
+
+The gate builds and runs this program and compares its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
