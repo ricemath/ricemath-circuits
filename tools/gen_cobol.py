@@ -251,6 +251,7 @@ def readme(funcs):
     plain = plain.split("\n---\n**[justanyone.com]", 1)[0].strip()
     plain = re.sub(r"(?m)^\*\*Languages:\*\*.*\n\n", "", plain)
     plain = plain.replace("](../guide/", "](../docs/guide/")  # the page sits in docs/pages; this README sits in cobol/
+    plain = plain.replace("](../images/", "](../docs/images/")
     rows = ["| Function | Arguments |", "| --- | --- |"]
     for name, params in funcs.items():
         if name in blocked:
