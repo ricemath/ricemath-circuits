@@ -3,6 +3,7 @@
 import asyncio
 import os
 import re
+import string
 import sys
 import tempfile
 from pathlib import Path
@@ -88,7 +89,7 @@ async def execute(text: str) -> None:
         await run("nice", "-n", "10", "rustc", "--edition=2024", str(source),
                   "-o", str(binary), "--extern", f"ricemath_circuits={library}", *flags)
         compare("rust", await run(str(binary)), code["text"])
-    env = dict(os.environ)
+    env = os.environ.copy()
     lib = {"darwin": "libricemath_circuits_capi.dylib", "win32": "ricemath_circuits_capi.dll"}
     env["RICEMATH_CIRCUITS_LIB"] = str(
         ROOT / "target/debug" / lib.get(sys.platform, "libricemath_circuits_capi.so"),
@@ -129,7 +130,9 @@ async def self_test() -> None:
 async def reject_changed_examples(text: str) -> None:
     """Prove that wrong numbers in either language fail the real execution check."""
     code = blocks(text)
-    wrong = code["text"].translate(str.maketrans("0123456789", "1234567890"))
+    wrong = code["text"].translate(
+        str.maketrans(string.digits, string.digits[1:] + string.digits[0]),
+    )
     mutations = (
         (text.replace("```text\n" + code["text"], "```text\n" + wrong), "rust"),
         (text.replace("{value:.3f}", "{value + 1:.3f}"), "python"),

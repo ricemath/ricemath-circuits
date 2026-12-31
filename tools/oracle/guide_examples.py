@@ -15,23 +15,23 @@ BEGIN = "<!-- example:begin (written by tools/oracle/guide_examples.py) -->"
 END = "<!-- example:end -->"
 
 
-def examples() -> list[tuple[str, str, list[float], str, mpmath.mpf]]:
+def examples() -> list[tuple[str, str, list[float], str, float]]:
     """Evaluate each example without calling the library."""
-    mpmath.mp.dps = 50
-    mp = mpmath.mpf
-    return [
-        ("choose-an-led-resistor", "led_resistor", [5.0, 2.0, 0.02], "ohm",
-         (mp(5) - mp(2)) / mp(0.02)),
-        ("calculate-a-divider-voltage", "voltage_divider", [5.0, 10000.0, 10000.0], "V",
-         mp(5) * mp(10000) / (mp(10000) + mp(10000))),
-        ("combine-parallel-resistors", "parallel", [1000.0, 2200.0], "ohm",
-         1 / (1 / mp(1000) + 1 / mp(2200))),
-        ("find-an-rc-cutoff-frequency", "rc_cutoff_hz", [1000.0, 0.000001], "Hz",
-         1 / (2 * mpmath.pi * mp(1000) * mp(0.000001))),
-    ]
+    with mpmath.workdps(50):
+        mp = mpmath.mpf
+        return [
+            ("choose-an-led-resistor", "led_resistor", [5.0, 2.0, 0.02], "ohm",
+             float((mp(5) - mp(2)) / mp(0.02))),
+            ("calculate-a-divider-voltage", "voltage_divider", [5.0, 10000.0, 10000.0], "V",
+             float(mp(5) * mp(10000) / (mp(10000) + mp(10000)))),
+            ("combine-parallel-resistors", "parallel", [1000.0, 2200.0], "ohm",
+             float(1 / (1 / mp(1000) + 1 / mp(2200)))),
+            ("find-an-rc-cutoff-frequency", "rc_cutoff_hz", [1000.0, 0.000001], "Hz",
+             float(1 / (2 * mpmath.pi * mp(1000) * mp(0.000001)))),
+        ]
 
 
-def example(name: str, values: list[float], unit: str, result: mpmath.mpf) -> str:
+def example(name: str, values: list[float], unit: str, result: float) -> str:
     """Render complete Rust and Python programs with the same expected output."""
     args = ", ".join(map(repr, values))
     rust_args = f"&[{args}]" if name == "parallel" else args
@@ -60,7 +60,7 @@ print(f"{{value:.3f}} {unit}")
 Both programs print:
 
 ```text
-{float(result):.3f} {unit}
+{result:.3f} {unit}
 ```
 {END}"""
 
