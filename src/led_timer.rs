@@ -1069,8 +1069,3 @@ single!(
     BW_L,
     ["2.0", "0.5"]
 );
-
-#[rustfmt::skip]
-#[path = "generated/led_timer.rs"]
-mod forms;
-pub use forms::*;

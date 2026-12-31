@@ -158,3 +158,35 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixture_rows_with_derivatives_are_evaluated() {
+        // Given generated rows with derivative columns, when evaluated, then every numeric row is checked.
+        let mut cases = 0;
+        for line in LED.lines().chain(REACT.lines()) {
+            let fields: Vec<_> = line.split('\t').collect();
+            let ["fn", name, inputs, expected, ..] = fields.as_slice() else {
+                continue;
+            };
+            let got = eval(name, &nums(inputs).unwrap()).unwrap();
+            let want = nums(expected).unwrap();
+            assert_eq!(got.len(), want.len());
+            for (got, want) in got.into_iter().zip(want) {
+                assert!(rel(got, want) < 1e-12, "{name}: {got} != {want}");
+            }
+            cases += 1;
+        }
+        assert!(cases > 100);
+    }
+
+    #[test]
+    fn invalid_fixture_arguments_are_reported() {
+        // Given missing inputs or an unknown function, when evaluated, then an error is returned.
+        assert!(eval("led_resistor", &[]).is_err());
+        assert!(eval("unknown", &[]).is_err());
+    }
+}
