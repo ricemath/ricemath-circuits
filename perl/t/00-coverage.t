@@ -10,6 +10,7 @@ use Math::RiceMath::Circuits qw(:all);
 # and a POD section of the same name.
 my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 my $header = File::Spec->catfile( $root, 'capi', 'include', 'ricemath_circuits.h' );
+plan skip_all => 'C header coverage needs the repository capi folder' if !-d File::Spec->catdir( $root, 'capi' );
 open my $in, '<', $header or die "cannot read $header: $!";
 my @symbols = map { /\Aint32_t rm_circuits_(\w+)\(/ ? $1 : () } <$in>;
 close $in or die "cannot close $header: $!";

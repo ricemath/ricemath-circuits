@@ -34,6 +34,7 @@ fn own_workflows_exist() {
         "release-ci.yml",
         "wheels.yml",
         "c-release.yml",
+        "cpan.yml",
         "nuget.yml",
         "maven.yml",
     ] {
