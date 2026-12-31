@@ -19,9 +19,9 @@ WriteMakefile(
     CONFIGURE_REQUIRES => { 'ExtUtils::MakeMaker' => '6.64', 'JSON::PP' => 0 },
     TEST_REQUIRES    => $meta->{prereqs}{test}{requires},
     LICENSE          => 'mit',
+    META_ADD         => { license => [qw(mit apache_2_0)] },
     META_MERGE       => {
         'meta-spec' => { version => 2 },
-        license => [qw(mit apache_2_0)],
         resources => $meta->{resources},
         provides => $meta->{provides},
     },

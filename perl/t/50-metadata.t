@@ -4,6 +4,7 @@ use Test::More;
 use FindBin qw($Bin);
 use File::Spec;
 use JSON::PP qw(decode_json);
+use version ();
 use Math::RiceMath::Circuits ();
 
 # Given a source or unpacked archive, when metadata is read, then it describes this package and optional loader.
@@ -12,9 +13,10 @@ open my $in, '<', $file or die "cannot read $file: $!";
 my $meta = decode_json( do { local $/ = undef; <$in> } );
 close $in or die "cannot close $file: $!";
 is( $meta->{name}, 'Math-RiceMath-Circuits', 'distribution name' );
-is( $meta->{version}, $Math::RiceMath::Circuits::VERSION, 'metadata agrees with module version' );
+is( version->parse( $meta->{version} )->normal, version->parse($Math::RiceMath::Circuits::VERSION)->normal,
+    'metadata agrees with module version' );
 is_deeply( $meta->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'author and contact' );
-is_deeply( $meta->{license}, [qw(mit apache_2_0)], 'both licenses' );
+is_deeply( [ sort @{ $meta->{license} } ], [qw(apache_2_0 mit)], 'both licenses, once each' );
 is( $meta->{'meta-spec'}{version}, 2, 'metadata spec 2' );
 is( $meta->{resources}{homepage}, 'https://ricemath.com', 'home page' );
 is( $meta->{resources}{repository}{web}, 'https://github.com/ricemath/ricemath-circuits', 'repository' );
