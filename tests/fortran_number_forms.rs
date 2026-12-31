@@ -53,3 +53,31 @@ fn fortran_keeps_plain_ratio_names_and_defers_new_forms() {
         assert!(page.contains(&format!("| fortran | *_{suffix} |")));
     }
 }
+
+#[test]
+fn c_number_forms_keep_python_coverage_current() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("python").is_dir() {
+        return;
+    }
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "python/tests",
+            "-k",
+            "test_every_c_function_has_a_typed_documented_python_function",
+        ])
+        .current_dir(root)
+        .output()
+        .expect("run Python coverage against the C header");
+    assert!(
+        output.status.success(),
+        "Python coverage must accept deferred C number forms: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
