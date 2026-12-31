@@ -13,6 +13,7 @@ cp -R perl "$cpan_tmp/build"
 cd "$cpan_tmp/build"
 perl Makefile.PL
 make distcheck
+perl -MExtUtils::Manifest=fullcheck -e 'my ($missing, $extra) = fullcheck(); exit(@{$missing} || @{$extra} ? 1 : 0)'
 make dist
 mkdir "$cpan_tmp/unpacked"
 tar -xzf Math-RiceMath-Circuits-*.tar.gz -C "$cpan_tmp/unpacked"

@@ -66,8 +66,11 @@ fn cpan_tag_verification_rejects_wrong_missing_and_multiple_archives() {
         .expect("script")
         .1
         .lines()
-        .map(|line| format!("{}\n", line.trim_start()))
-        .collect();
+        .fold(String::new(), |mut text, line| {
+            text.push_str(line.trim_start());
+            text.push('\n');
+            text
+        });
     let dir = std::env::temp_dir().join(format!("cpan-version-{}", std::process::id()));
     let run = |files: &[&str], tag: &str| {
         if dir.exists() {
