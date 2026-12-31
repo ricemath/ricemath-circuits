@@ -378,3 +378,138 @@ def f32_form(f: Function) -> str:
             "/// As the plain form, and `NoResult` when the result is outside the range of `f32`.",
         ]
     return "\n".join([*docs, signature(f, "f32", params, result), *lines, "}\n"])
+
+
+def ratio_form(f: Function, formula: str) -> str:
+    """Return the text of `name_ratio`."""
+    params, lines, args = body_of(f, "ratio")
+    inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
+    mark = "?" if inner != f.result else ""
+    if formula:
+        reals = [p.name for p in f.params if p.kind == "real"]
+        lines = [f'    let {n} = number::ratio({n}, "{n}")?;' for n in reals]
+        args = [f"number::nearest({p.name})" if p.kind == "real" else p.name for p in f.params]
+        lines += [
+            "    // The plain form checks the range of the inputs.",
+            f"    super::{f.name}({', '.join(args)}){mark};",
+        ]
+        lines += [*Formula(f).text(formula), "    number::exact(value())"]
+        inner = "Fraction"
+        text = "gives the exact ratio. No number is rounded"
+        error = "`NoResult` when an integer of the calculation does not fit in 128 bits"
+    else:
+        call = f"super::{f.name}({', '.join(args)})"
+        lines.append(f"    {call}" if mark else f"    Ok({call})")
+        text = "rounds each ratio one time to `f64` and gives the result of the plain form"
+        error = "`Invalid` for an integer that `f64` cannot hold (it is not rounded)"
+    docs = [
+        f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. It {text}.",
+    ]
+    if any(p.kind == "list" for p in f.params):
+        docs.append("/// `work` has a place for each number of the lists.")
+    docs += [
+        "///",
+        "/// # Errors",
+        f"/// As the plain form, `Invalid` for a ratio with the denominator 0, and {error}.",
+    ]
+    return "\n".join(
+        [*docs, signature(f, "ratio", params, f"Result<{inner}, Error>"), *lines, "}\n"]
+    )
+
+
+def literal(value: Fraction) -> str:
+    """Return the Rust text of the nearest `f64`."""
+    text, _, power = repr(float(value)).partition("e")
+    head, _, tail = text.partition(".")
+    sign, head = ("-", head[1:]) if head.startswith("-") else ("", head)
+    tail = "_".join(re.findall(r"\d{1,3}", tail or "0"))
+    return f"{sign}{int(head):_}.{tail}" + (f"e{int(power)}" if power else "")
+
+
+def exact_literal(value: Fraction, *, pair: bool = False) -> str:
+    """Return the Rust text of an exact number."""
+    if max(abs(value.numerator), value.denominator) >= LIMIT:
+        message = f"gen_number_forms: use an example with fewer digits than {value}"
+        raise SystemExit(message)
+    if value.denominator == 1 and not pair:
+        return f"{value.numerator:_}_i64"
+    return f"({value.numerator:_}, {value.denominator:_})"
+
+
+def call_args(f: Function, args: list[str], form: str, big: str) -> str:
+    """Return the arguments of a form for the test; `big` names the parameter with 2^53 + 1."""
+    out = []
+    for p, arg in zip(f.params, args, strict=True):
+        values = (
+            [number(x) or Fraction(0) for x in items_of(arg)] if p.kind in ("real", "list") else []
+        )
+        pair = p.kind == "list" and any(v.denominator > 1 for v in values)
+        texts = {
+            "f64": [literal(v) for v in values],
+            "wide": [f"f64::from(number::rounded({literal(v)}))" for v in values],
+            "f32": [f"number::rounded({literal(v)})" for v in values],
+            "ratio": [exact_literal(v, pair=pair) for v in values],
+        }[form]
+        if big == p.name and texts:
+            texts[0] = texts[0] if pair else BIG
+        if p.kind == "out":
+            out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
+        elif p.kind == "list":
+            out.append(f"&[{', '.join(texts)}]")
+        else:
+            whole = p.kind == "whole" and arg.isdecimal()
+            out.append(texts[0] if texts else f"{int(arg):_}" if whole else arg)
+    if any(p.kind == "list" or (p.kind == "out" and form == "f32") for p in f.params) and form in (
+        "f32",
+        "ratio",
+    ):
+        out.append("&mut [0.0; 64]")
+    return ", ".join(out)
+
+
+def f32_test(f: Function, args: list[str]) -> list[str]:
+    """Return the test lines of `name_f32`: it has the bits of the plain form, rounded one time."""
+    plain = f"super::super::{f.name}({call_args(f, args, 'wide', '')})"
+    lines = [f"        let single = {f.name}_f32({call_args(f, args, 'f32', '')});"]
+    result, _ = single_result(f, fallible=any(p.kind in ("list", "out") for p in f.params))
+    if "f32" not in result:
+        wrap = (
+            plain
+            if f.result.startswith("Result") or not result.startswith("Result")
+            else f"Ok({plain})"
+        )
+        lines.append(f"        assert_eq!(single, {wrap});")
+    elif result == "Option<f32>":
+        lines.append(f"        assert_eq!(single, {plain}.map(number::rounded));")
+    elif "(" in result or "Option" in result:
+        lines.append(
+            "        assert!(single.is_ok());"
+            if result.startswith("Result")
+            else "        let _ = single;"
+        )
+    else:
+        plain = f"{plain}.unwrap()" if f.result.startswith("Result") else plain
+        single = "single.unwrap()" if result.startswith("Result") else "single"
+        lines.append(f"        assert_eq!({single}.to_bits(), number::rounded({plain}).to_bits());")
+    outs = [p.name for p in f.params if p.kind == "out"]
+    return lines + [f"        assert_eq!({p}_f32, {p}_f64.map(number::rounded));" for p in outs]
+
+
+def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
+    """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
+    call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
+    plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
+    checked = f.result.startswith("Result")
+    if formula:
+        plain += ".unwrap()" * checked
+        return [f"        number::agrees({call}, {plain});"]
+    first = f.reals()[0].name
+    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    big = call_args(f, args, "ratio", first)
+    if BIG not in big:
+        return lines
+    return [
+        *lines,
+        f"        let big = {f.name}_ratio({big});",
+        f'        assert_eq!(big.err(), Some(number::refused("{first}")));',
+    ]
