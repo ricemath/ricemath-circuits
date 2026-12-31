@@ -5,7 +5,7 @@ use ricemath_circuits_capi::{
     RmCircuitsAstable555, RmCircuitsAstable555F32, RmCircuitsDividerChoice,
     RmCircuitsDividerChoiceF32, RmCircuitsImpedance, RmCircuitsImpedanceF32,
     RmCircuitsLedResistorChoice, RmCircuitsLedResistorChoiceF32, RmCircuitsMeasured,
-    RmCircuitsMeasuredF32, RmCircuitsPair, RmCircuitsPairF32, RmRatio, STATUS_OK,
+    RmCircuitsMeasuredF32, RmCircuitsPair, RmCircuitsPairF32, RmRatio, STATUS_INVALID, STATUS_OK,
     rm_circuits_adc_code, rm_circuits_adc_code_f32, rm_circuits_adc_code_i64,
     rm_circuits_adc_code_ratio, rm_circuits_adc_voltage, rm_circuits_adc_voltage_f32,
     rm_circuits_adc_voltage_i64, rm_circuits_adc_voltage_ratio,
@@ -191,12 +191,84 @@ fn resistor_color_code_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_color_code(4_700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_color_code(
+            f64::from_bits(4_661_889_719_351_640_064),
+            f64::from_bits(4_617_315_517_961_601_024),
+            4,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn resistor_color_code_ratio_value_zero_denominator() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 5, den: 1 },
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn resistor_color_code_ratio_value_large_integer() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 5, den: 1 },
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn resistor_color_code_ratio_tolerance_percent_zero_denominator() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_ratio(
+            RmRatio { num: 4_700, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn resistor_color_code_ratio_tolerance_percent_large_integer() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_ratio(
+            RmRatio { num: 4_700, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn resistor_color_code_i64_example() {
@@ -214,12 +286,48 @@ fn resistor_color_code_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_color_code(4_700.0, 5.0, 4, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_color_code(
+            f64::from_bits(4_661_889_719_351_640_064),
+            f64::from_bits(4_617_315_517_961_601_024),
+            4,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn resistor_color_code_i64_value_large_integer() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_i64(
+            (1_i64 << 53) + 1,
+            5_i64,
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn resistor_color_code_i64_tolerance_percent_large_integer() {
+    let mut out_actual = [0; 5];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_color_code_i64(
+            4_700_i64,
+            (1_i64 << 53) + 1,
+            4,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn led_resistor_f32_example() {
@@ -269,7 +377,13 @@ fn led_resistor_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_led_resistor(5.0, 2.0, 0.02, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_led_resistor(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_581_421_828_931_458_171),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -278,6 +392,51 @@ fn led_resistor_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn led_resistor_ratio_v_supply_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 50 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_ratio_v_forward_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 50 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_ratio_current_a_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn led_resistor_i64_example() {
@@ -294,8 +453,15 @@ fn led_resistor_i64_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_led_resistor(5.0, 2.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_led_resistor(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -352,7 +518,13 @@ fn led_resistor_power_w_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_led_resistor_power_w(5.0, 2.0, 0.02, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_led_resistor_power_w(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_581_421_828_931_458_171),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -361,6 +533,51 @@ fn led_resistor_power_w_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn led_resistor_power_w_ratio_v_supply_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_power_w_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 50 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_power_w_ratio_v_forward_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_power_w_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 50 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_power_w_ratio_current_a_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_power_w_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn led_resistor_power_w_i64_example() {
@@ -378,7 +595,13 @@ fn led_resistor_power_w_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_led_resistor_power_w(5.0, 2.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_led_resistor_power_w(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -470,9 +693,9 @@ fn timer_555_astable_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_astable(
-            1_000.0,
-            10_000.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -487,6 +710,165 @@ fn timer_555_astable_ratio_example() {
             assert_close(a.duty, b.duty);
         }
     }
+}
+#[test]
+fn timer_555_astable_ratio_ra_zero_denominator() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_ratio_ra_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_ratio_rb_zero_denominator() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_ratio_rb_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_ratio_c_zero_denominator() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_ratio_c_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn timer_555_astable_i64_example() {
@@ -517,9 +899,9 @@ fn timer_555_astable_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_astable(
-            1_000.0,
-            10_000.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -534,6 +916,69 @@ fn timer_555_astable_i64_example() {
             assert_close(a.duty, b.duty);
         }
     }
+}
+#[test]
+fn timer_555_astable_i64_ra_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_i64(
+            (1_i64 << 53) + 1,
+            10_000_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_i64_rb_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_astable_i64_c_large_integer() {
+    let mut out_actual = [RmCircuitsAstable555 {
+        time_high_s: 0.0,
+        time_low_s: 0.0,
+        period_s: 0.0,
+        frequency_hz: 0.0,
+        duty: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_astable_i64(
+            1_000_i64,
+            10_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn timer_555_monostable_f32_example() {
@@ -586,7 +1031,12 @@ fn timer_555_monostable_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_timer_555_monostable(10_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_timer_555_monostable(
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_517_329_193_108_106_637),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -595,6 +1045,80 @@ fn timer_555_monostable_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn timer_555_monostable_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_monostable_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_monostable_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_ratio(
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_monostable_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_ratio(
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn timer_555_monostable_i64_example() {
@@ -611,7 +1135,12 @@ fn timer_555_monostable_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_timer_555_monostable(10_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_timer_555_monostable(
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -620,6 +1149,34 @@ fn timer_555_monostable_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn timer_555_monostable_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_monostable_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_monostable_i64(
+            10_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn timer_555_parts_f32_example() {
@@ -687,10 +1244,10 @@ fn timer_555_parts_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_parts(
-            1_000.0,
-            0.6,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_603_579_539_098_121_011),
             2,
-            1e-07,
+            f64::from_bits(4_502_148_214_488_346_440),
             first_plain.as_mut_ptr(),
             second_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -707,6 +1264,135 @@ fn timer_555_parts_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn timer_555_parts_ratio_frequency_hz_zero_denominator() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 3, den: 5 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_ratio_frequency_hz_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 3, den: 5 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_ratio_duty_zero_denominator() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_ratio_duty_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_ratio_c_zero_denominator() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 3, den: 5 },
+            2,
+            RmRatio { num: 1, den: 0 },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_ratio_c_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 3, den: 5 },
+            2,
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn timer_555_parts_i64_example() {
@@ -729,10 +1415,10 @@ fn timer_555_parts_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_timer_555_parts(
-            1_000.0,
-            3.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_613_937_818_241_073_152),
             2,
-            1.0,
+            f64::from_bits(4_607_182_418_800_017_408),
             first_plain.as_mut_ptr(),
             second_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -749,6 +1435,60 @@ fn timer_555_parts_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn timer_555_parts_i64_frequency_hz_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_i64(
+            (1_i64 << 53) + 1,
+            3_i64,
+            2,
+            1_i64,
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_i64_duty_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            2,
+            1_i64,
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn timer_555_parts_i64_c_large_integer() {
+    let mut first_actual = [0.0; 1];
+    let mut second_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_timer_555_parts_i64(
+            1_000_i64,
+            3_i64,
+            2,
+            (1_i64 << 53) + 1,
+            first_actual.as_mut_ptr(),
+            second_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn opamp_gain_inverting_f32_example() {
@@ -798,7 +1538,12 @@ fn opamp_gain_inverting_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_inverting(10_000.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_inverting(
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -807,6 +1552,37 @@ fn opamp_gain_inverting_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn opamp_gain_inverting_ratio_r_f_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_gain_inverting_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn opamp_gain_inverting_ratio_r_in_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_gain_inverting_ratio(
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn opamp_gain_inverting_i64_example() {
@@ -823,7 +1599,12 @@ fn opamp_gain_inverting_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_gain_inverting(10_000.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_gain_inverting(
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -879,8 +1660,8 @@ fn opamp_gain_noninverting_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_gain_noninverting(
-            9_000.0,
-            1_000.0,
+            f64::from_bits(4_666_173_416_653_455_360),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -892,6 +1673,34 @@ fn opamp_gain_noninverting_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn opamp_gain_noninverting_ratio_r_f_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_gain_noninverting_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn opamp_gain_noninverting_ratio_r_g_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_gain_noninverting_ratio(
+            RmRatio { num: 9_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn opamp_gain_noninverting_i64_example() {
@@ -909,8 +1718,8 @@ fn opamp_gain_noninverting_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_gain_noninverting(
-            9_000.0,
-            1_000.0,
+            f64::from_bits(4_666_173_416_653_455_360),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -972,9 +1781,9 @@ fn opamp_output_difference_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_opamp_output_difference(
-            10.0,
-            0.5,
-            0.25,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_602_678_819_172_646_912),
+            f64::from_bits(4_598_175_219_545_276_416),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -986,6 +1795,51 @@ fn opamp_output_difference_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn opamp_output_difference_ratio_gain_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_output_difference_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 1, den: 4 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn opamp_output_difference_ratio_v_plus_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_output_difference_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 4 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn opamp_output_difference_ratio_v_minus_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_output_difference_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn opamp_output_difference_i64_example() {
@@ -1003,7 +1857,13 @@ fn opamp_output_difference_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_output_difference(10.0, 1.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_output_difference(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1061,7 +1921,12 @@ fn opamp_bandwidth_hz_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_bandwidth_hz(1_000_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_bandwidth_hz(
+            f64::from_bits(4_696_837_146_684_686_336),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1070,6 +1935,37 @@ fn opamp_bandwidth_hz_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn opamp_bandwidth_hz_ratio_gain_bandwidth_hz_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_bandwidth_hz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn opamp_bandwidth_hz_ratio_noise_gain_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_opamp_bandwidth_hz_ratio(
+            RmRatio {
+                num: 1_000_000,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn opamp_bandwidth_hz_i64_example() {
@@ -1086,7 +1982,12 @@ fn opamp_bandwidth_hz_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_opamp_bandwidth_hz(1_000_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_opamp_bandwidth_hz(
+            f64::from_bits(4_696_837_146_684_686_336),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1137,8 +2038,13 @@ fn db_from_power_ratio_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_db_from_power_ratio(100.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_db_from_power_ratio(
+            f64::from_bits(4_636_737_291_354_636_288),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1146,6 +2052,35 @@ fn db_from_power_ratio_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn db_from_power_ratio_ratio_ratio_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_power_ratio_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn db_from_power_ratio_ratio_ratio_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_power_ratio_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn db_from_power_ratio_i64_example() {
@@ -1156,8 +2091,13 @@ fn db_from_power_ratio_i64_example() {
         rm_circuits_db_from_power_ratio_i64(100_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_db_from_power_ratio(100.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_db_from_power_ratio(
+            f64::from_bits(4_636_737_291_354_636_288),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1165,6 +2105,19 @@ fn db_from_power_ratio_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn db_from_power_ratio_i64_ratio_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_power_ratio_i64(
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn db_from_amplitude_ratio_f32_example() {
@@ -1208,7 +2161,11 @@ fn db_from_amplitude_ratio_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_db_from_amplitude_ratio(10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_db_from_amplitude_ratio(
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1217,6 +2174,35 @@ fn db_from_amplitude_ratio_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn db_from_amplitude_ratio_ratio_ratio_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_amplitude_ratio_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn db_from_amplitude_ratio_ratio_ratio_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_amplitude_ratio_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn db_from_amplitude_ratio_i64_example() {
@@ -1228,7 +2214,11 @@ fn db_from_amplitude_ratio_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_db_from_amplitude_ratio(10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_db_from_amplitude_ratio(
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1237,6 +2227,19 @@ fn db_from_amplitude_ratio_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn db_from_amplitude_ratio_i64_ratio_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_db_from_amplitude_ratio_i64(
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn power_ratio_from_db_f32_example() {
@@ -1279,8 +2282,13 @@ fn power_ratio_from_db_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_power_ratio_from_db(20.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_power_ratio_from_db(
+            f64::from_bits(4_626_322_717_216_342_016),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1288,6 +2296,35 @@ fn power_ratio_from_db_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn power_ratio_from_db_ratio_db_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_ratio_from_db_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn power_ratio_from_db_ratio_db_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_ratio_from_db_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn power_ratio_from_db_i64_example() {
@@ -1298,8 +2335,13 @@ fn power_ratio_from_db_i64_example() {
         rm_circuits_power_ratio_from_db_i64(20_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_power_ratio_from_db(20.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_power_ratio_from_db(
+            f64::from_bits(4_626_322_717_216_342_016),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1307,6 +2349,19 @@ fn power_ratio_from_db_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn power_ratio_from_db_i64_db_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_ratio_from_db_i64(
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn amplitude_ratio_from_db_f32_example() {
@@ -1350,7 +2405,11 @@ fn amplitude_ratio_from_db_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_amplitude_ratio_from_db(20.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_amplitude_ratio_from_db(
+            f64::from_bits(4_626_322_717_216_342_016),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1359,6 +2418,35 @@ fn amplitude_ratio_from_db_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn amplitude_ratio_from_db_ratio_db_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_amplitude_ratio_from_db_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn amplitude_ratio_from_db_ratio_db_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_amplitude_ratio_from_db_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn amplitude_ratio_from_db_i64_example() {
@@ -1370,7 +2458,11 @@ fn amplitude_ratio_from_db_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_amplitude_ratio_from_db(20.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_amplitude_ratio_from_db(
+            f64::from_bits(4_626_322_717_216_342_016),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1379,6 +2471,19 @@ fn amplitude_ratio_from_db_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn amplitude_ratio_from_db_i64_db_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_amplitude_ratio_from_db_i64(
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn dbm_from_watt_f32_example() {
@@ -1421,8 +2526,13 @@ fn dbm_from_watt_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_dbm_from_watt(1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_dbm_from_watt(
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1432,6 +2542,35 @@ fn dbm_from_watt_ratio_example() {
     }
 }
 #[test]
+fn dbm_from_watt_ratio_watt_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_dbm_from_watt_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn dbm_from_watt_ratio_watt_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_dbm_from_watt_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn dbm_from_watt_i64_example() {
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -1439,8 +2578,13 @@ fn dbm_from_watt_i64_example() {
     let actual =
         unsafe { rm_circuits_dbm_from_watt_i64(1_i64, out_actual.as_mut_ptr(), ptr::null_mut()) };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_dbm_from_watt(1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_dbm_from_watt(
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1448,6 +2592,15 @@ fn dbm_from_watt_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn dbm_from_watt_i64_watt_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_dbm_from_watt_i64((1_i64 << 53) + 1, out_actual.as_mut_ptr(), ptr::null_mut())
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn watt_from_dbm_f32_example() {
@@ -1490,8 +2643,13 @@ fn watt_from_dbm_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_watt_from_dbm(30.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_watt_from_dbm(
+            f64::from_bits(4_629_137_466_983_448_576),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1501,6 +2659,35 @@ fn watt_from_dbm_ratio_example() {
     }
 }
 #[test]
+fn watt_from_dbm_ratio_dbm_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_watt_from_dbm_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn watt_from_dbm_ratio_dbm_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_watt_from_dbm_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn watt_from_dbm_i64_example() {
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -1508,8 +2695,13 @@ fn watt_from_dbm_i64_example() {
     let actual =
         unsafe { rm_circuits_watt_from_dbm_i64(30_i64, out_actual.as_mut_ptr(), ptr::null_mut()) };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_watt_from_dbm(30.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_watt_from_dbm(
+            f64::from_bits(4_629_137_466_983_448_576),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1517,6 +2709,15 @@ fn watt_from_dbm_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn watt_from_dbm_i64_dbm_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_watt_from_dbm_i64((1_i64 << 53) + 1, out_actual.as_mut_ptr(), ptr::null_mut())
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn adc_code_f32_example() {
@@ -1562,12 +2763,85 @@ fn adc_code_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_adc_code(2.5, 5.0, 10, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_adc_code(
+            f64::from_bits(4_612_811_918_334_230_528),
+            f64::from_bits(4_617_315_517_961_601_024),
+            10,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn adc_code_ratio_v_in_zero_denominator() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 5, den: 1 },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn adc_code_ratio_v_in_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 5, den: 1 },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn adc_code_ratio_v_ref_zero_denominator() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_ratio(
+            RmRatio { num: 5, den: 2 },
+            RmRatio { num: 1, den: 0 },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn adc_code_ratio_v_ref_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_ratio(
+            RmRatio { num: 5, den: 2 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn adc_code_i64_example() {
@@ -1578,12 +2852,49 @@ fn adc_code_i64_example() {
         rm_circuits_adc_code_i64(5_i64, 5_i64, 10, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_adc_code(5.0, 5.0, 10, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_adc_code(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_617_315_517_961_601_024),
+            10,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn adc_code_i64_v_in_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_i64(
+            (1_i64 << 53) + 1,
+            5_i64,
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn adc_code_i64_v_ref_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_code_i64(
+            5_i64,
+            (1_i64 << 53) + 1,
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn adc_voltage_f32_example() {
@@ -1632,8 +2943,15 @@ fn adc_voltage_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_adc_voltage(512, 5.0, 10, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_adc_voltage(
+            512,
+            f64::from_bits(4_617_315_517_961_601_024),
+            10,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1641,6 +2959,39 @@ fn adc_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn adc_voltage_ratio_v_ref_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_voltage_ratio(
+            512,
+            RmRatio { num: 1, den: 0 },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn adc_voltage_ratio_v_ref_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_voltage_ratio(
+            512,
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn adc_voltage_i64_example() {
@@ -1651,8 +3002,15 @@ fn adc_voltage_i64_example() {
         rm_circuits_adc_voltage_i64(512, 5_i64, 10, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_adc_voltage(512, 5.0, 10, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_adc_voltage(
+            512,
+            f64::from_bits(4_617_315_517_961_601_024),
+            10,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1660,6 +3018,21 @@ fn adc_voltage_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn adc_voltage_i64_v_ref_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_adc_voltage_i64(
+            512,
+            (1_i64 << 53) + 1,
+            10,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn battery_life_h_f32_example() {
@@ -1705,8 +3078,14 @@ fn battery_life_h_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_battery_life_h(2.0, 0.5, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_battery_life_h(
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_602_678_819_172_646_912),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1714,6 +3093,34 @@ fn battery_life_h_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn battery_life_h_ratio_capacity_ah_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_battery_life_h_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 2 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn battery_life_h_ratio_current_a_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_battery_life_h_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn battery_life_h_i64_example() {
@@ -1724,8 +3131,14 @@ fn battery_life_h_i64_example() {
         rm_circuits_battery_life_h_i64(2_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_battery_life_h(2.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_battery_life_h(
+            f64::from_bits(4_611_686_018_427_387_904),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -1841,7 +3254,12 @@ fn ohms_law_voltage_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_voltage(0.002, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_voltage(
+            f64::from_bits(4_566_758_108_544_739_836),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1850,6 +3268,34 @@ fn ohms_law_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn ohms_law_voltage_ratio_current_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn ohms_law_voltage_ratio_resistance_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_voltage_ratio(
+            RmRatio { num: 1, den: 500 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn ohms_law_voltage_i64_example() {
@@ -1861,7 +3307,12 @@ fn ohms_law_voltage_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_voltage(1.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_voltage(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1916,7 +3367,12 @@ fn ohms_law_current_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_current(5.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_current(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1925,6 +3381,34 @@ fn ohms_law_current_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn ohms_law_current_ratio_voltage_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_current_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn ohms_law_current_ratio_resistance_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_current_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn ohms_law_current_i64_example() {
@@ -1936,7 +3420,12 @@ fn ohms_law_current_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_current(5.0, 1_000.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_current(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -1991,7 +3480,12 @@ fn ohms_law_resistance_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_resistance(5.0, 0.005, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_resistance(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_572_414_629_676_717_179),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2000,6 +3494,34 @@ fn ohms_law_resistance_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn ohms_law_resistance_ratio_voltage_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_resistance_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 200 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn ohms_law_resistance_ratio_current_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_ohms_law_resistance_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn ohms_law_resistance_i64_example() {
@@ -2011,7 +3533,12 @@ fn ohms_law_resistance_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_ohms_law_resistance(5.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_ohms_law_resistance(
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2066,7 +3593,12 @@ fn power_from_voltage_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_power_from_voltage(10.0, 100.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_power_from_voltage(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_636_737_291_354_636_288),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2075,6 +3607,34 @@ fn power_from_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn power_from_voltage_ratio_voltage_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_from_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn power_from_voltage_ratio_resistance_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_from_voltage_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn power_from_voltage_i64_example() {
@@ -2091,7 +3651,12 @@ fn power_from_voltage_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_power_from_voltage(10.0, 100.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_power_from_voltage(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_636_737_291_354_636_288),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2146,7 +3711,12 @@ fn power_from_current_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_power_from_current(0.5, 8.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_power_from_current(
+            f64::from_bits(4_602_678_819_172_646_912),
+            f64::from_bits(4_620_693_217_682_128_896),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2155,6 +3725,34 @@ fn power_from_current_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn power_from_current_ratio_current_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_from_current_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 8, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn power_from_current_ratio_resistance_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_power_from_current_ratio(
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn power_from_current_i64_example() {
@@ -2166,7 +3764,12 @@ fn power_from_current_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_power_from_current(1.0, 8.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_power_from_current(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_620_693_217_682_128_896),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2214,7 +3817,10 @@ fn series_f32_example() {
 #[test]
 fn series_ratio_example() {
     let values = [RmRatio { num: 100, den: 1 }, RmRatio { num: 220, den: 1 }];
-    let values_plain = [100.0, 220.0];
+    let values_plain = [
+        f64::from_bits(4_636_737_291_354_636_288),
+        f64::from_bits(4_641_944_578_423_783_424),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2244,9 +3850,44 @@ fn series_ratio_example() {
     }
 }
 #[test]
+fn series_ratio_values_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_series_ratio(
+            [RmRatio { num: 1, den: 0 }].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn series_ratio_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_series_ratio(
+            [RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            }]
+            .as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn series_i64_example() {
     let values = [100_i64, 220_i64];
-    let values_plain = [100.0, 220.0];
+    let values_plain = [
+        f64::from_bits(4_636_737_291_354_636_288),
+        f64::from_bits(4_641_944_578_423_783_424),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2274,6 +3915,20 @@ fn series_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn series_i64_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_series_i64(
+            [(1_i64 << 53) + 1].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn parallel_f32_example() {
@@ -2313,7 +3968,10 @@ fn parallel_f32_example() {
 #[test]
 fn parallel_ratio_example() {
     let values = [RmRatio { num: 100, den: 1 }, RmRatio { num: 100, den: 1 }];
-    let values_plain = [100.0, 100.0];
+    let values_plain = [
+        f64::from_bits(4_636_737_291_354_636_288),
+        f64::from_bits(4_636_737_291_354_636_288),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2343,9 +4001,44 @@ fn parallel_ratio_example() {
     }
 }
 #[test]
+fn parallel_ratio_values_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_parallel_ratio(
+            [RmRatio { num: 1, den: 0 }].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn parallel_ratio_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_parallel_ratio(
+            [RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            }]
+            .as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn parallel_i64_example() {
     let values = [100_i64, 100_i64];
-    let values_plain = [100.0, 100.0];
+    let values_plain = [
+        f64::from_bits(4_636_737_291_354_636_288),
+        f64::from_bits(4_636_737_291_354_636_288),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2373,6 +4066,20 @@ fn parallel_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn parallel_i64_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_parallel_i64(
+            [(1_i64 << 53) + 1].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn capacitors_series_f32_example() {
@@ -2421,7 +4128,10 @@ fn capacitors_series_ratio_example() {
             den: 500_000,
         },
     ];
-    let values_plain = [2e-06, 2e-06];
+    let values_plain = [
+        f64::from_bits(4_521_832_792_735_477_133),
+        f64::from_bits(4_521_832_792_735_477_133),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2451,9 +4161,44 @@ fn capacitors_series_ratio_example() {
     }
 }
 #[test]
+fn capacitors_series_ratio_values_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_series_ratio(
+            [RmRatio { num: 1, den: 0 }].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn capacitors_series_ratio_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_series_ratio(
+            [RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            }]
+            .as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn capacitors_series_i64_example() {
     let values = [1_i64, 1_i64];
-    let values_plain = [1.0, 1.0];
+    let values_plain = [
+        f64::from_bits(4_607_182_418_800_017_408),
+        f64::from_bits(4_607_182_418_800_017_408),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2481,6 +4226,20 @@ fn capacitors_series_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn capacitors_series_i64_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_series_i64(
+            [(1_i64 << 53) + 1].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn capacitors_parallel_f32_example() {
@@ -2529,7 +4288,10 @@ fn capacitors_parallel_ratio_example() {
             den: 500_000,
         },
     ];
-    let values_plain = [1e-06, 2e-06];
+    let values_plain = [
+        f64::from_bits(4_517_329_193_108_106_637),
+        f64::from_bits(4_521_832_792_735_477_133),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2559,9 +4321,44 @@ fn capacitors_parallel_ratio_example() {
     }
 }
 #[test]
+fn capacitors_parallel_ratio_values_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_parallel_ratio(
+            [RmRatio { num: 1, den: 0 }].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn capacitors_parallel_ratio_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_parallel_ratio(
+            [RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            }]
+            .as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn capacitors_parallel_i64_example() {
     let values = [1_i64, 1_i64];
-    let values_plain = [1.0, 1.0];
+    let values_plain = [
+        f64::from_bits(4_607_182_418_800_017_408),
+        f64::from_bits(4_607_182_418_800_017_408),
+    ];
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
     // SAFETY: inputs and outputs point to live local buffers of the required lengths.
@@ -2589,6 +4386,20 @@ fn capacitors_parallel_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn capacitors_parallel_i64_values_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitors_parallel_i64(
+            [(1_i64 << 53) + 1].as_ptr(),
+            1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn voltage_divider_f32_example() {
@@ -2639,9 +4450,9 @@ fn voltage_divider_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider(
-            10.0,
-            1_000.0,
-            1_000.0,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2653,6 +4464,51 @@ fn voltage_divider_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn voltage_divider_ratio_v_in_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn voltage_divider_ratio_r_top_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn voltage_divider_ratio_r_bottom_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn voltage_divider_i64_example() {
@@ -2671,9 +4527,9 @@ fn voltage_divider_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider(
-            10.0,
-            1_000.0,
-            1_000.0,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2734,7 +4590,13 @@ fn current_divider_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_current_divider(3.0, 100.0, 200.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_current_divider(
+            f64::from_bits(4_613_937_818_241_073_152),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_641_240_890_982_006_784),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2743,6 +4605,51 @@ fn current_divider_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn current_divider_ratio_i_in_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_current_divider_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 200, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn current_divider_ratio_r_branch_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_current_divider_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 200, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn current_divider_ratio_r_other_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_current_divider_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn current_divider_i64_example() {
@@ -2760,7 +4667,13 @@ fn current_divider_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_current_divider(3.0, 100.0, 200.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_current_divider(
+            f64::from_bits(4_613_937_818_241_073_152),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_641_240_890_982_006_784),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -2822,10 +4735,10 @@ fn voltage_divider_loaded_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider_loaded(
-            9.0,
-            1_000.0,
-            1_000.0,
-            1_000.0,
+            f64::from_bits(4_621_256_167_635_550_208),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2837,6 +4750,70 @@ fn voltage_divider_loaded_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn voltage_divider_loaded_ratio_v_in_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_loaded_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn voltage_divider_loaded_ratio_r_top_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_loaded_ratio(
+            RmRatio { num: 9, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn voltage_divider_loaded_ratio_r_bottom_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_loaded_ratio(
+            RmRatio { num: 9, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn voltage_divider_loaded_ratio_r_load_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_voltage_divider_loaded_ratio(
+            RmRatio { num: 9, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn voltage_divider_loaded_i64_example() {
@@ -2856,10 +4833,10 @@ fn voltage_divider_loaded_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_voltage_divider_loaded(
-            9.0,
-            1_000.0,
-            1_000.0,
-            1_000.0,
+            f64::from_bits(4_621_256_167_635_550_208),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2927,11 +4904,11 @@ fn wheatstone_voltage_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wheatstone_voltage(
-            10.0,
-            100.0,
-            100.0,
-            100.0,
-            100.0,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -2943,6 +4920,91 @@ fn wheatstone_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn wheatstone_voltage_ratio_v_in_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_voltage_ratio_r1_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_voltage_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_voltage_ratio_r2_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_voltage_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_voltage_ratio_r3_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_voltage_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_voltage_ratio_r4_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_voltage_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wheatstone_voltage_i64_example() {
@@ -2963,11 +5025,11 @@ fn wheatstone_voltage_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wheatstone_voltage(
-            10.0,
-            100.0,
-            100.0,
-            100.0,
-            100.0,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_636_737_291_354_636_288),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3028,7 +5090,13 @@ fn wheatstone_unknown_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_wheatstone_unknown(100.0, 200.0, 300.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_wheatstone_unknown(
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_641_240_890_982_006_784),
+            f64::from_bits(4_643_985_272_004_935_680),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3037,6 +5105,51 @@ fn wheatstone_unknown_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn wheatstone_unknown_ratio_r1_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_unknown_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 200, den: 1 },
+            RmRatio { num: 300, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_unknown_ratio_r2_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_unknown_ratio(
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 300, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wheatstone_unknown_ratio_r3_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wheatstone_unknown_ratio(
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 200, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wheatstone_unknown_i64_example() {
@@ -3054,7 +5167,13 @@ fn wheatstone_unknown_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_wheatstone_unknown(100.0, 200.0, 300.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_wheatstone_unknown(
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_641_240_890_982_006_784),
+            f64::from_bits(4_643_985_272_004_935_680),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3112,7 +5231,13 @@ fn delta_to_wye_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_delta_to_wye(30.0, 30.0, 30.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_delta_to_wye(
+            f64::from_bits(4_629_137_466_983_448_576),
+            f64::from_bits(4_629_137_466_983_448_576),
+            f64::from_bits(4_629_137_466_983_448_576),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3121,6 +5246,105 @@ fn delta_to_wye_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn delta_to_wye_ratio_r_ab_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 30, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_ratio_r_ab_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 30, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_ratio_r_bc_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 30, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_ratio_r_bc_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio { num: 30, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 30, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_ratio_r_ca_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_ratio_r_ca_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_ratio(
+            RmRatio { num: 30, den: 1 },
+            RmRatio { num: 30, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn delta_to_wye_i64_example() {
@@ -3138,7 +5362,13 @@ fn delta_to_wye_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_delta_to_wye(30.0, 30.0, 30.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_delta_to_wye(
+            f64::from_bits(4_629_137_466_983_448_576),
+            f64::from_bits(4_629_137_466_983_448_576),
+            f64::from_bits(4_629_137_466_983_448_576),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3147,6 +5377,51 @@ fn delta_to_wye_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn delta_to_wye_i64_r_ab_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_i64(
+            (1_i64 << 53) + 1,
+            30_i64,
+            30_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_i64_r_bc_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_i64(
+            30_i64,
+            (1_i64 << 53) + 1,
+            30_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn delta_to_wye_i64_r_ca_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_delta_to_wye_i64(
+            30_i64,
+            30_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wye_to_delta_f32_example() {
@@ -3196,7 +5471,13 @@ fn wye_to_delta_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_wye_to_delta(10.0, 10.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_wye_to_delta(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3205,6 +5486,105 @@ fn wye_to_delta_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn wye_to_delta_ratio_r_a_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_ratio_r_a_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_ratio_r_b_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_ratio_r_b_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_ratio_r_c_zero_denominator() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_ratio_r_c_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wye_to_delta_i64_example() {
@@ -3222,7 +5602,13 @@ fn wye_to_delta_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_wye_to_delta(10.0, 10.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_wye_to_delta(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3231,6 +5617,51 @@ fn wye_to_delta_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn wye_to_delta_i64_r_a_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_i64(
+            (1_i64 << 53) + 1,
+            10_i64,
+            10_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_i64_r_b_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_i64(
+            10_i64,
+            (1_i64 << 53) + 1,
+            10_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wye_to_delta_i64_r_c_large_integer() {
+    let mut out_actual = [0.0; 3];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wye_to_delta_i64(
+            10_i64,
+            10_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn divider_best_pair_f32_example() {
@@ -3298,10 +5729,10 @@ fn divider_best_pair_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_best_pair(
-            0.5,
+            f64::from_bits(4_602_678_819_172_646_912),
             2,
-            1_000.0,
-            30_000.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_673_975_551_164_153_856),
             top_plain.as_mut_ptr(),
             bottom_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3318,6 +5749,135 @@ fn divider_best_pair_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn divider_best_pair_ratio_ratio_zero_denominator() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 30_000,
+                den: 1,
+            },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_ratio_ratio_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 30_000,
+                den: 1,
+            },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_ratio_total_min_zero_denominator() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio { num: 1, den: 2 },
+            2,
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 30_000,
+                den: 1,
+            },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_ratio_total_min_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio { num: 1, den: 2 },
+            2,
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 30_000,
+                den: 1,
+            },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_ratio_total_max_zero_denominator() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio { num: 1, den: 2 },
+            2,
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_ratio_total_max_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_ratio(
+            RmRatio { num: 1, den: 2 },
+            2,
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn divider_best_pair_i64_example() {
@@ -3340,10 +5900,10 @@ fn divider_best_pair_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_best_pair(
-            1.0,
+            f64::from_bits(4_607_182_418_800_017_408),
             2,
-            1_000.0,
-            30_000.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_673_975_551_164_153_856),
             top_plain.as_mut_ptr(),
             bottom_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -3360,6 +5920,60 @@ fn divider_best_pair_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn divider_best_pair_i64_ratio_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_i64(
+            (1_i64 << 53) + 1,
+            2,
+            1_000_i64,
+            30_000_i64,
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_i64_total_min_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_i64(
+            1_i64,
+            2,
+            (1_i64 << 53) + 1,
+            30_000_i64,
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_best_pair_i64_total_max_large_integer() {
+    let mut top_actual = [0.0; 1];
+    let mut bottom_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_best_pair_i64(
+            1_i64,
+            2,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            top_actual.as_mut_ptr(),
+            bottom_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn resistor_best_pair_f32_example() {
@@ -3427,7 +6041,12 @@ fn resistor_best_pair_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_best_pair(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_best_pair(
+            f64::from_bits(4_661_889_719_351_640_064),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3437,6 +6056,47 @@ fn resistor_best_pair_ratio_example() {
             assert_close(a.value, b.value);
         }
     }
+}
+#[test]
+fn resistor_best_pair_ratio_value_zero_denominator() {
+    let mut out_actual = [RmCircuitsPair {
+        kind: 0,
+        first: 0.0,
+        second: 0.0,
+        value: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_best_pair_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn resistor_best_pair_ratio_value_large_integer() {
+    let mut out_actual = [RmCircuitsPair {
+        kind: 0,
+        first: 0.0,
+        second: 0.0,
+        value: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_best_pair_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn resistor_best_pair_i64_example() {
@@ -3458,7 +6118,12 @@ fn resistor_best_pair_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_resistor_best_pair(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_resistor_best_pair(
+            f64::from_bits(4_661_889_719_351_640_064),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3468,6 +6133,25 @@ fn resistor_best_pair_i64_example() {
             assert_close(a.value, b.value);
         }
     }
+}
+#[test]
+fn resistor_best_pair_i64_value_large_integer() {
+    let mut out_actual = [RmCircuitsPair {
+        kind: 0,
+        first: 0.0,
+        second: 0.0,
+        value: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_resistor_best_pair_i64(
+            (1_i64 << 53) + 1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn reactance_capacitor_f32_example() {
@@ -3517,7 +6201,12 @@ fn reactance_capacitor_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_capacitor(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_capacitor(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3526,6 +6215,74 @@ fn reactance_capacitor_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn reactance_capacitor_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_capacitor_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_capacitor_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_capacitor_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn reactance_capacitor_i64_example() {
@@ -3542,7 +6299,12 @@ fn reactance_capacitor_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_capacitor(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_capacitor(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3551,6 +6313,34 @@ fn reactance_capacitor_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn reactance_capacitor_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_capacitor_i64_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_capacitor_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn reactance_inductor_f32_example() {
@@ -3597,7 +6387,12 @@ fn reactance_inductor_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_inductor(1_000.0, 0.01, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_inductor(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_576_918_229_304_087_675),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3606,6 +6401,68 @@ fn reactance_inductor_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn reactance_inductor_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 100 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_inductor_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 100 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_inductor_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_inductor_ratio_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn reactance_inductor_i64_example() {
@@ -3622,7 +6479,12 @@ fn reactance_inductor_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_reactance_inductor(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_reactance_inductor(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3631,6 +6493,34 @@ fn reactance_inductor_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn reactance_inductor_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn reactance_inductor_i64_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_reactance_inductor_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn impedance_rlc_series_f32_example() {
@@ -3709,10 +6599,10 @@ fn impedance_rlc_series_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_series(
-            1_000.0,
-            10.0,
-            0.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(0),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3726,6 +6616,204 @@ fn impedance_rlc_series_ratio_example() {
             assert_close(a.phase_rad, b.phase_rad);
         }
     }
+}
+#[test]
+fn impedance_rlc_series_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_r_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_r_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_inductance_h_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 0, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn impedance_rlc_series_i64_example() {
@@ -3755,10 +6843,10 @@ fn impedance_rlc_series_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_series(
-            1_000.0,
-            10.0,
-            0.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(0),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3772,6 +6860,90 @@ fn impedance_rlc_series_i64_example() {
             assert_close(a.phase_rad, b.phase_rad);
         }
     }
+}
+#[test]
+fn impedance_rlc_series_i64_frequency_hz_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_i64(
+            (1_i64 << 53) + 1,
+            10_i64,
+            0_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_i64_r_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            0_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_i64_inductance_h_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_i64(
+            1_000_i64,
+            10_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_series_i64_capacitance_f_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_series_i64(
+            1_000_i64,
+            10_i64,
+            0_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn impedance_rlc_parallel_f32_example() {
@@ -3850,10 +7022,10 @@ fn impedance_rlc_parallel_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_parallel(
-            1_000.0,
-            100.0,
-            0.01,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3867,6 +7039,204 @@ fn impedance_rlc_parallel_ratio_example() {
             assert_close(a.phase_rad, b.phase_rad);
         }
     }
+}
+#[test]
+fn impedance_rlc_parallel_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_r_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_r_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_inductance_h_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn impedance_rlc_parallel_i64_example() {
@@ -3896,10 +7266,10 @@ fn impedance_rlc_parallel_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_impedance_rlc_parallel(
-            1_000.0,
-            100.0,
-            1.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -3913,6 +7283,90 @@ fn impedance_rlc_parallel_i64_example() {
             assert_close(a.phase_rad, b.phase_rad);
         }
     }
+}
+#[test]
+fn impedance_rlc_parallel_i64_frequency_hz_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_i64(
+            (1_i64 << 53) + 1,
+            100_i64,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_i64_r_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_i64_inductance_h_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_i64(
+            1_000_i64,
+            100_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn impedance_rlc_parallel_i64_capacitance_f_large_integer() {
+    let mut out_actual = [RmCircuitsImpedance {
+        real: 0.0,
+        imag: 0.0,
+        magnitude: 0.0,
+        phase_rad: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_impedance_rlc_parallel_i64(
+            1_000_i64,
+            100_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_time_constant_f32_example() {
@@ -3962,7 +7416,12 @@ fn rc_time_constant_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_time_constant(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_time_constant(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -3971,6 +7430,37 @@ fn rc_time_constant_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_time_constant_ratio_r_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_constant_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_constant_ratio_c_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_constant_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_time_constant_i64_example() {
@@ -3982,7 +7472,12 @@ fn rc_time_constant_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_time_constant(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_time_constant(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -4037,7 +7532,12 @@ fn rl_time_constant_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rl_time_constant(0.01, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rl_time_constant(
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -4048,6 +7548,34 @@ fn rl_time_constant_ratio_example() {
     }
 }
 #[test]
+fn rl_time_constant_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_time_constant_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rl_time_constant_ratio_r_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_time_constant_ratio(
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn rl_time_constant_i64_example() {
     let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
     let mut out_plain = [0.0; 1];
@@ -4056,8 +7584,14 @@ fn rl_time_constant_i64_example() {
         rm_circuits_rl_time_constant_i64(1_i64, 10_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_rl_time_constant(1.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_rl_time_constant(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -4121,10 +7655,10 @@ fn rc_charge_voltage_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_charge_voltage(
-            5.0,
-            1_000.0,
-            1e-06,
-            0.001,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            f64::from_bits(4_562_254_508_917_369_340),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4136,6 +7670,164 @@ fn rc_charge_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_charge_voltage_ratio_v_in_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_v_in_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_time_s_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_ratio_time_s_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_charge_voltage_i64_example() {
@@ -4155,10 +7847,10 @@ fn rc_charge_voltage_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_charge_voltage(
-            5.0,
-            1_000.0,
-            1.0,
-            1.0,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4170,6 +7862,70 @@ fn rc_charge_voltage_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_charge_voltage_i64_v_in_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_i64(
+            5_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_i64(
+            5_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_charge_voltage_i64_time_s_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_charge_voltage_i64(
+            5_i64,
+            1_000_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_discharge_voltage_f32_example() {
@@ -4226,10 +7982,10 @@ fn rc_discharge_voltage_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_discharge_voltage(
-            5.0,
-            1_000.0,
-            1e-06,
-            0.001,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            f64::from_bits(4_562_254_508_917_369_340),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4241,6 +7997,164 @@ fn rc_discharge_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_discharge_voltage_ratio_v_start_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_v_start_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 1_000 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_time_s_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_ratio_time_s_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_discharge_voltage_i64_example() {
@@ -4260,10 +8174,10 @@ fn rc_discharge_voltage_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_discharge_voltage(
-            5.0,
-            1_000.0,
-            1.0,
-            1.0,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4275,6 +8189,70 @@ fn rc_discharge_voltage_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_discharge_voltage_i64_v_start_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_i64(
+            5_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_i64(
+            5_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_discharge_voltage_i64_time_s_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_discharge_voltage_i64(
+            5_i64,
+            1_000_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_time_to_voltage_f32_example() {
@@ -4334,10 +8312,10 @@ fn rc_time_to_voltage_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_time_to_voltage(
-            5.0,
-            1_000.0,
-            1e-06,
-            3.160602794142788,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            f64::from_bits(4_614_299_463_583_001_212),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4349,6 +8327,182 @@ fn rc_time_to_voltage_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_time_to_voltage_ratio_v_in_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_v_in_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 790_150_698_535_697,
+                den: 250_000_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_v_target_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_ratio_v_target_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_ratio(
+            RmRatio { num: 5, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_time_to_voltage_i64_example() {
@@ -4368,10 +8522,10 @@ fn rc_time_to_voltage_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_time_to_voltage(
-            5.0,
-            1_000.0,
-            1.0,
-            790_150_698_535_697.0,
+            f64::from_bits(4_617_315_517_961_601_024),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_829_676_406_502_086_792),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4383,6 +8537,70 @@ fn rc_time_to_voltage_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_time_to_voltage_i64_v_in_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            790_150_698_535_697_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_i64(
+            5_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            790_150_698_535_697_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_i64(
+            5_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            790_150_698_535_697_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_time_to_voltage_i64_v_target_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_time_to_voltage_i64(
+            5_i64,
+            1_000_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_cutoff_hz_f32_example() {
@@ -4432,7 +8650,12 @@ fn rc_cutoff_hz_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_rc_cutoff_hz(1_000.0, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_rc_cutoff_hz(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -4443,6 +8666,74 @@ fn rc_cutoff_hz_ratio_example() {
     }
 }
 #[test]
+fn rc_cutoff_hz_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_cutoff_hz_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_cutoff_hz_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_cutoff_hz_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn rc_cutoff_hz_i64_example() {
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -4451,8 +8742,14 @@ fn rc_cutoff_hz_i64_example() {
         rm_circuits_rc_cutoff_hz_i64(1_000_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_rc_cutoff_hz(1_000.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_rc_cutoff_hz(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -4460,6 +8757,34 @@ fn rc_cutoff_hz_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_cutoff_hz_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_cutoff_hz_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_cutoff_hz_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rl_cutoff_hz_f32_example() {
@@ -4505,8 +8830,14 @@ fn rl_cutoff_hz_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_rl_cutoff_hz(10.0, 0.01, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_rl_cutoff_hz(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_576_918_229_304_087_675),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -4514,6 +8845,68 @@ fn rl_cutoff_hz_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rl_cutoff_hz_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 100 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rl_cutoff_hz_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 100 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rl_cutoff_hz_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rl_cutoff_hz_ratio_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rl_cutoff_hz_i64_example() {
@@ -4524,8 +8917,14 @@ fn rl_cutoff_hz_i64_example() {
         rm_circuits_rl_cutoff_hz_i64(10_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_rl_cutoff_hz(10.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_rl_cutoff_hz(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -4533,6 +8932,34 @@ fn rl_cutoff_hz_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rl_cutoff_hz_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rl_cutoff_hz_i64_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rl_cutoff_hz_i64(
+            10_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_lowpass_gain_f32_example() {
@@ -4586,9 +9013,9 @@ fn rc_lowpass_gain_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_gain(
-            1_000.0,
-            1_000.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4600,6 +9027,117 @@ fn rc_lowpass_gain_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_lowpass_gain_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_lowpass_gain_i64_example() {
@@ -4618,9 +9156,9 @@ fn rc_lowpass_gain_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_gain(
-            1_000.0,
-            1_000.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4632,6 +9170,51 @@ fn rc_lowpass_gain_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_lowpass_gain_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_gain_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_gain_i64(
+            1_000_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_highpass_gain_f32_example() {
@@ -4685,9 +9268,9 @@ fn rc_highpass_gain_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_gain(
-            1_000.0,
-            1_000.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4699,6 +9282,117 @@ fn rc_highpass_gain_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_highpass_gain_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_highpass_gain_i64_example() {
@@ -4717,9 +9411,9 @@ fn rc_highpass_gain_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_gain(
-            1_000.0,
-            1_000.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4731,6 +9425,51 @@ fn rc_highpass_gain_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_highpass_gain_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_gain_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_gain_i64(
+            1_000_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_lowpass_phase_rad_f32_example() {
@@ -4784,9 +9523,9 @@ fn rc_lowpass_phase_rad_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_phase_rad(
-            1_000.0,
-            1_000.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4798,6 +9537,117 @@ fn rc_lowpass_phase_rad_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_lowpass_phase_rad_i64_example() {
@@ -4816,9 +9666,9 @@ fn rc_lowpass_phase_rad_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_lowpass_phase_rad(
-            1_000.0,
-            1_000.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4830,6 +9680,51 @@ fn rc_lowpass_phase_rad_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_lowpass_phase_rad_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_lowpass_phase_rad_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_lowpass_phase_rad_i64(
+            1_000_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_highpass_phase_rad_f32_example() {
@@ -4883,9 +9778,9 @@ fn rc_highpass_phase_rad_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_phase_rad(
-            1_000.0,
-            1_000.0,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4897,6 +9792,117 @@ fn rc_highpass_phase_rad_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_frequency_hz_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_c_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_ratio_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_highpass_phase_rad_i64_example() {
@@ -4915,9 +9921,9 @@ fn rc_highpass_phase_rad_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_highpass_phase_rad(
-            1_000.0,
-            1_000.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -4929,6 +9935,51 @@ fn rc_highpass_phase_rad_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_highpass_phase_rad_i64_frequency_hz_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_i64(
+            (1_i64 << 53) + 1,
+            1_000_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_highpass_phase_rad_i64_c_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_highpass_phase_rad_i64(
+            1_000_i64,
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn lc_resonance_hz_f32_example() {
@@ -4978,7 +10029,12 @@ fn lc_resonance_hz_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_lc_resonance_hz(0.01, 1e-06, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_lc_resonance_hz(
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_517_329_193_108_106_637),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -4989,6 +10045,74 @@ fn lc_resonance_hz_ratio_example() {
     }
 }
 #[test]
+fn lc_resonance_hz_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn lc_resonance_hz_ratio_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn lc_resonance_hz_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_ratio(
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn lc_resonance_hz_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_ratio(
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn lc_resonance_hz_i64_example() {
     let mut out_actual = [0.0; 1];
     let mut out_plain = [0.0; 1];
@@ -4997,8 +10121,14 @@ fn lc_resonance_hz_i64_example() {
         rm_circuits_lc_resonance_hz_i64(1_i64, 1_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_lc_resonance_hz(1.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_lc_resonance_hz(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5006,6 +10136,34 @@ fn lc_resonance_hz_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn lc_resonance_hz_i64_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn lc_resonance_hz_i64_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_lc_resonance_hz_i64(
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn quality_factor_series_f32_example() {
@@ -5059,9 +10217,9 @@ fn quality_factor_series_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_series(
-            10.0,
-            0.01,
-            1e-06,
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5073,6 +10231,117 @@ fn quality_factor_series_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn quality_factor_series_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_ratio_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_ratio(
+            RmRatio { num: 10, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn quality_factor_series_i64_example() {
@@ -5090,7 +10359,13 @@ fn quality_factor_series_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_quality_factor_series(10.0, 1.0, 1.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_quality_factor_series(
+            f64::from_bits(4_621_819_117_588_971_520),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5099,6 +10374,51 @@ fn quality_factor_series_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn quality_factor_series_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_i64_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_i64(
+            10_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_series_i64_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_series_i64(
+            10_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn quality_factor_parallel_f32_example() {
@@ -5152,9 +10472,9 @@ fn quality_factor_parallel_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_parallel(
-            1_000.0,
-            0.01,
-            1e-06,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_517_329_193_108_106_637),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5166,6 +10486,117 @@ fn quality_factor_parallel_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn quality_factor_parallel_ratio_r_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_ratio_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_ratio_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_ratio_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 100 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn quality_factor_parallel_i64_example() {
@@ -5184,9 +10615,9 @@ fn quality_factor_parallel_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_quality_factor_parallel(
-            1_000.0,
-            1.0,
-            1.0,
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -5198,6 +10629,51 @@ fn quality_factor_parallel_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn quality_factor_parallel_i64_r_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_i64(
+            (1_i64 << 53) + 1,
+            1_i64,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_i64_inductance_h_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn quality_factor_parallel_i64_capacitance_f_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_quality_factor_parallel_i64(
+            1_000_i64,
+            1_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn bandwidth_hz_f32_example() {
@@ -5243,8 +10719,14 @@ fn bandwidth_hz_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_bandwidth_hz(1_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_bandwidth_hz(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5252,6 +10734,34 @@ fn bandwidth_hz_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn bandwidth_hz_ratio_center_hz_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_bandwidth_hz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn bandwidth_hz_ratio_q_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_bandwidth_hz_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn bandwidth_hz_i64_example() {
@@ -5262,8 +10772,14 @@ fn bandwidth_hz_i64_example() {
         rm_circuits_bandwidth_hz_i64(1_000_i64, 10_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_bandwidth_hz(1_000.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_bandwidth_hz(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5317,7 +10833,12 @@ fn capacitor_energy_j_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_capacitor_energy_j(0.001, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_capacitor_energy_j(
+            f64::from_bits(4_562_254_508_917_369_340),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5326,6 +10847,34 @@ fn capacitor_energy_j_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn capacitor_energy_j_ratio_capacitance_f_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitor_energy_j_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 10, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn capacitor_energy_j_ratio_voltage_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_capacitor_energy_j_ratio(
+            RmRatio { num: 1, den: 1_000 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn capacitor_energy_j_i64_example() {
@@ -5337,7 +10886,12 @@ fn capacitor_energy_j_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_capacitor_energy_j(1.0, 10.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_capacitor_energy_j(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_621_819_117_588_971_520),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5392,7 +10946,12 @@ fn inductor_energy_j_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_inductor_energy_j(0.01, 2.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_inductor_energy_j(
+            f64::from_bits(4_576_918_229_304_087_675),
+            f64::from_bits(4_611_686_018_427_387_904),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5403,6 +10962,34 @@ fn inductor_energy_j_ratio_example() {
     }
 }
 #[test]
+fn inductor_energy_j_ratio_inductance_h_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_inductor_energy_j_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn inductor_energy_j_ratio_current_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_inductor_energy_j_ratio(
+            RmRatio { num: 1, den: 100 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
 fn inductor_energy_j_i64_example() {
     let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
     let mut out_plain = [0.0; 1];
@@ -5411,8 +10998,14 @@ fn inductor_energy_j_i64_example() {
         rm_circuits_inductor_energy_j_i64(1_i64, 2_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_inductor_energy_j(1.0, 2.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_inductor_energy_j(
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_611_686_018_427_387_904),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5490,10 +11083,10 @@ fn rc_pair_for_cutoff_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_pair_for_cutoff(
-            1_000.0,
+            f64::from_bits(4_652_007_308_841_189_376),
             2,
-            1e-07,
-            1e-06,
+            f64::from_bits(4_502_148_214_488_346_440),
+            f64::from_bits(4_517_329_193_108_106_637),
             r_plain.as_mut_ptr(),
             c_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5510,6 +11103,147 @@ fn rc_pair_for_cutoff_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_frequency_hz_zero_denominator() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_frequency_hz_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_c_min_f_zero_denominator() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            2,
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_c_min_f_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            2,
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_c_max_f_zero_denominator() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_ratio_c_max_f_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            2,
+            RmRatio {
+                num: 1,
+                den: 10_000_000,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn rc_pair_for_cutoff_i64_example() {
@@ -5532,10 +11266,10 @@ fn rc_pair_for_cutoff_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_rc_pair_for_cutoff(
-            1_000.0,
+            f64::from_bits(4_652_007_308_841_189_376),
             2,
-            1.0,
-            1.0,
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_607_182_418_800_017_408),
             r_plain.as_mut_ptr(),
             c_plain.as_mut_ptr(),
             ptr::null_mut(),
@@ -5552,6 +11286,60 @@ fn rc_pair_for_cutoff_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn rc_pair_for_cutoff_i64_frequency_hz_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_i64(
+            (1_i64 << 53) + 1,
+            2,
+            1_i64,
+            1_i64,
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_i64_c_min_f_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_i64(
+            1_000_i64,
+            2,
+            (1_i64 << 53) + 1,
+            1_i64,
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn rc_pair_for_cutoff_i64_c_max_f_large_integer() {
+    let mut r_actual = [0.0; 1];
+    let mut c_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_rc_pair_for_cutoff_i64(
+            1_000_i64,
+            2,
+            1_i64,
+            (1_i64 << 53) + 1,
+            r_actual.as_mut_ptr(),
+            c_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn e_series_below_f32_example() {
@@ -5597,8 +11385,14 @@ fn e_series_below_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_e_series_below(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_e_series_below(
+            f64::from_bits(4_662_219_572_839_972_864),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5606,6 +11400,37 @@ fn e_series_below_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn e_series_below_ratio_value_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_below_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn e_series_below_ratio_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_below_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn e_series_below_i64_example() {
@@ -5616,8 +11441,14 @@ fn e_series_below_i64_example() {
         rm_circuits_e_series_below_i64(5_000_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_e_series_below(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_e_series_below(
+            f64::from_bits(4_662_219_572_839_972_864),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5625,6 +11456,20 @@ fn e_series_below_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn e_series_below_i64_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_below_i64(
+            (1_i64 << 53) + 1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn e_series_above_f32_example() {
@@ -5670,8 +11515,14 @@ fn e_series_above_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_e_series_above(4_800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_e_series_above(
+            f64::from_bits(4_661_999_670_514_417_664),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5679,6 +11530,37 @@ fn e_series_above_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn e_series_above_ratio_value_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_above_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn e_series_above_ratio_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_above_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn e_series_above_i64_example() {
@@ -5689,8 +11571,14 @@ fn e_series_above_i64_example() {
         rm_circuits_e_series_above_i64(4_800_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_e_series_above(4_800.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_e_series_above(
+            f64::from_bits(4_661_999_670_514_417_664),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5698,6 +11586,20 @@ fn e_series_above_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn e_series_above_i64_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_e_series_above_i64(
+            (1_i64 << 53) + 1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn nearest_e_series_f32_example() {
@@ -5744,7 +11646,12 @@ fn nearest_e_series_ratio_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_nearest_e_series(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_nearest_e_series(
+            f64::from_bits(4_662_219_572_839_972_864),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5753,6 +11660,37 @@ fn nearest_e_series_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn nearest_e_series_ratio_value_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_nearest_e_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn nearest_e_series_ratio_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_nearest_e_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn nearest_e_series_i64_example() {
@@ -5764,7 +11702,12 @@ fn nearest_e_series_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_nearest_e_series(5_000.0, 2, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_nearest_e_series(
+            f64::from_bits(4_662_219_572_839_972_864),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
@@ -5773,6 +11716,20 @@ fn nearest_e_series_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn nearest_e_series_i64_value_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_nearest_e_series_i64(
+            (1_i64 << 53) + 1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn is_e_series_ratio_example() {
@@ -5788,12 +11745,49 @@ fn is_e_series_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_is_e_series(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_is_e_series(
+            f64::from_bits(4_661_889_719_351_640_064),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn is_e_series_ratio_value_zero_denominator() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_is_e_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn is_e_series_ratio_value_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_is_e_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn is_e_series_i64_example() {
@@ -5804,12 +11798,32 @@ fn is_e_series_i64_example() {
         rm_circuits_is_e_series_i64(4_700_i64, 2, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_is_e_series(4_700.0, 2, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_is_e_series(
+            f64::from_bits(4_661_889_719_351_640_064),
+            2,
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         assert_eq!(out_actual, out_plain);
     }
+}
+#[test]
+fn is_e_series_i64_value_large_integer() {
+    let mut out_actual = [0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_is_e_series_i64(
+            (1_i64 << 53) + 1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn series_tolerance_percent_f32_example() {
@@ -5886,8 +11900,14 @@ fn tolerance_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_tolerance(1_000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_tolerance(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_617_315_517_961_601_024),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5895,6 +11915,80 @@ fn tolerance_ratio_example() {
             assert_close(a.std_dev, b.std_dev);
         }
     }
+}
+#[test]
+fn tolerance_ratio_value_zero_denominator() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 5, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn tolerance_ratio_value_large_integer() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 5, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn tolerance_ratio_percent_zero_denominator() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn tolerance_ratio_percent_large_integer() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_ratio(
+            RmRatio { num: 1_000, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn tolerance_i64_example() {
@@ -5911,8 +12005,14 @@ fn tolerance_i64_example() {
         rm_circuits_tolerance_i64(1_000_i64, 5_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_tolerance(1_000.0, 5.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_tolerance(
+            f64::from_bits(4_652_007_308_841_189_376),
+            f64::from_bits(4_617_315_517_961_601_024),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -5920,6 +12020,40 @@ fn tolerance_i64_example() {
             assert_close(a.std_dev, b.std_dev);
         }
     }
+}
+#[test]
+fn tolerance_i64_value_large_integer() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_i64(
+            (1_i64 << 53) + 1,
+            5_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn tolerance_i64_percent_large_integer() {
+    let mut out_actual = [RmCircuitsMeasured {
+        value: 0.0,
+        std_dev: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_tolerance_i64(
+            1_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn led_resistor_from_e_series_f32_example() {
@@ -6013,9 +12147,9 @@ fn led_resistor_from_e_series_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_led_resistor_from_e_series(
-            12.0,
-            3.2,
-            0.02,
+            f64::from_bits(4_622_945_017_495_814_144),
+            f64::from_bits(4_614_388_178_203_810_202),
+            f64::from_bits(4_581_421_828_931_458_171),
             1,
             2,
             out_plain.as_mut_ptr(),
@@ -6034,6 +12168,165 @@ fn led_resistor_from_e_series_ratio_example() {
             assert_close(a.efficiency, b.efficiency);
         }
     }
+}
+#[test]
+fn led_resistor_from_e_series_ratio_v_supply_zero_denominator() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 16, den: 5 },
+            RmRatio { num: 1, den: 50 },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_ratio_v_supply_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 16, den: 5 },
+            RmRatio { num: 1, den: 50 },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_ratio_v_forward_zero_denominator() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 50 },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_ratio_v_forward_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 50 },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_ratio_current_a_zero_denominator() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 16, den: 5 },
+            RmRatio { num: 1, den: 0 },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_ratio_current_a_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 16, den: 5 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn led_resistor_from_e_series_i64_example() {
@@ -6070,9 +12363,9 @@ fn led_resistor_from_e_series_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_led_resistor_from_e_series(
-            12.0,
-            16.0,
-            1.0,
+            f64::from_bits(4_622_945_017_495_814_144),
+            f64::from_bits(4_625_196_817_309_499_392),
+            f64::from_bits(4_607_182_418_800_017_408),
             1,
             2,
             out_plain.as_mut_ptr(),
@@ -6091,6 +12384,81 @@ fn led_resistor_from_e_series_i64_example() {
             assert_close(a.efficiency, b.efficiency);
         }
     }
+}
+#[test]
+fn led_resistor_from_e_series_i64_v_supply_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_i64(
+            (1_i64 << 53) + 1,
+            16_i64,
+            1_i64,
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_i64_v_forward_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_i64(
+            12_i64,
+            (1_i64 << 53) + 1,
+            1_i64,
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn led_resistor_from_e_series_i64_current_a_large_integer() {
+    let mut out_actual = [RmCircuitsLedResistorChoice {
+        exact_ohm: 0.0,
+        resistor_ohm: 0.0,
+        real_current_a: 0.0,
+        resistor_power_w: 0.0,
+        led_power_w: 0.0,
+        supply_power_w: 0.0,
+        efficiency: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_led_resistor_from_e_series_i64(
+            12_i64,
+            16_i64,
+            (1_i64 << 53) + 1,
+            1,
+            2,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn divider_from_e_series_f32_example() {
@@ -6195,11 +12563,11 @@ fn divider_from_e_series_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_from_e_series(
-            12.0,
-            5.0,
+            f64::from_bits(4_622_945_017_495_814_144),
+            f64::from_bits(4_617_315_517_961_601_024),
             2,
-            10_000.0,
-            50_000.0,
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_677_104_761_256_804_352),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6217,6 +12585,262 @@ fn divider_from_e_series_ratio_example() {
             assert_close(a.source_resistance_ohm, b.source_resistance_ohm);
         }
     }
+}
+#[test]
+fn divider_from_e_series_ratio_v_in_zero_denominator() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_v_in_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_v_out_zero_denominator() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_v_out_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_total_min_zero_denominator() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_total_min_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            RmRatio {
+                num: 50_000,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_total_max_zero_denominator() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_ratio_total_max_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_ratio(
+            RmRatio { num: 12, den: 1 },
+            RmRatio { num: 5, den: 1 },
+            2,
+            RmRatio {
+                num: 10_000,
+                den: 1,
+            },
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn divider_from_e_series_i64_example() {
@@ -6255,11 +12879,11 @@ fn divider_from_e_series_i64_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_divider_from_e_series(
-            12.0,
-            5.0,
+            f64::from_bits(4_622_945_017_495_814_144),
+            f64::from_bits(4_617_315_517_961_601_024),
             2,
-            10_000.0,
-            50_000.0,
+            f64::from_bits(4_666_723_172_467_343_360),
+            f64::from_bits(4_677_104_761_256_804_352),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6277,6 +12901,110 @@ fn divider_from_e_series_i64_example() {
             assert_close(a.source_resistance_ohm, b.source_resistance_ohm);
         }
     }
+}
+#[test]
+fn divider_from_e_series_i64_v_in_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_i64(
+            (1_i64 << 53) + 1,
+            5_i64,
+            2,
+            10_000_i64,
+            50_000_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_i64_v_out_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_i64(
+            12_i64,
+            (1_i64 << 53) + 1,
+            2,
+            10_000_i64,
+            50_000_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_i64_total_min_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_i64(
+            12_i64,
+            5_i64,
+            2,
+            (1_i64 << 53) + 1,
+            50_000_i64,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn divider_from_e_series_i64_total_max_large_integer() {
+    let mut out_actual = [RmCircuitsDividerChoice {
+        r_top: 0.0,
+        r_bottom: 0.0,
+        real_v_out: 0.0,
+        error_percent: 0.0,
+        current_a: 0.0,
+        power_top_w: 0.0,
+        power_bottom_w: 0.0,
+        source_resistance_ohm: 0.0,
+    }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_divider_from_e_series_i64(
+            12_i64,
+            5_i64,
+            2,
+            10_000_i64,
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn awg_diameter_mm_f32_example() {
@@ -6357,8 +13085,13 @@ fn awg_from_diameter_mm_ratio_example() {
         )
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_awg_from_diameter_mm(0.127, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_awg_from_diameter_mm(
+            f64::from_bits(4_593_743_677_511_943_848),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -6366,6 +13099,35 @@ fn awg_from_diameter_mm_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn awg_from_diameter_mm_ratio_diameter_mm_zero_denominator() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_awg_from_diameter_mm_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn awg_from_diameter_mm_ratio_diameter_mm_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_awg_from_diameter_mm_ratio(
+            RmRatio {
+                num: (1_i64 << 53) + 1,
+                den: 1,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn awg_from_diameter_mm_i64_example() {
@@ -6376,8 +13138,13 @@ fn awg_from_diameter_mm_i64_example() {
         rm_circuits_awg_from_diameter_mm_i64(127_i64, out_actual.as_mut_ptr(), ptr::null_mut())
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
-    let expected =
-        unsafe { rm_circuits_awg_from_diameter_mm(127.0, out_plain.as_mut_ptr(), ptr::null_mut()) };
+    let expected = unsafe {
+        rm_circuits_awg_from_diameter_mm(
+            f64::from_bits(4_638_637_247_447_433_216),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
         for (a, b) in out_actual.iter().zip(out_plain) {
@@ -6385,6 +13152,19 @@ fn awg_from_diameter_mm_i64_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn awg_from_diameter_mm_i64_diameter_mm_large_integer() {
+    let mut out_actual = [0.0; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_awg_from_diameter_mm_i64(
+            (1_i64 << 53) + 1,
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wire_resistance_f32_example() {
@@ -6441,9 +13221,9 @@ fn wire_resistance_ratio_example() {
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
         rm_circuits_wire_resistance(
-            100.0,
-            1e-06,
-            1.7e-08,
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_517_329_193_108_106_637),
+            f64::from_bits(4_490_723_163_594_376_190),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )
@@ -6455,6 +13235,63 @@ fn wire_resistance_ratio_example() {
             assert_close(a, b);
         }
     }
+}
+#[test]
+fn wire_resistance_ratio_length_m_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wire_resistance_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio {
+                num: 17,
+                den: 1_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wire_resistance_ratio_area_m2_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wire_resistance_ratio(
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 17,
+                den: 1_000_000_000,
+            },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn wire_resistance_ratio_resistivity_ohm_m_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_wire_resistance_ratio(
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 1,
+                den: 1_000_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
 }
 #[test]
 fn wire_resistance_i64_example() {
@@ -6472,7 +13309,13 @@ fn wire_resistance_i64_example() {
     };
     // SAFETY: the same valid buffers and lengths are supplied to the plain call.
     let expected = unsafe {
-        rm_circuits_wire_resistance(100.0, 1.0, 17.0, out_plain.as_mut_ptr(), ptr::null_mut())
+        rm_circuits_wire_resistance(
+            f64::from_bits(4_636_737_291_354_636_288),
+            f64::from_bits(4_607_182_418_800_017_408),
+            f64::from_bits(4_625_478_292_286_210_048),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(actual, expected);
     if actual == STATUS_OK {
