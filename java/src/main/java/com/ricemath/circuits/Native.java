@@ -45,16 +45,29 @@ final class Native {
 
     private Native() { }
 
-    private static String fileName() {
-        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
-        if (os.contains("win")) {
+    static String platform(String osName, String archName) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("linux") ? "linux" : os;
+        String arch = archName.toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static String fileName(String platform) {
+        if (platform.startsWith("windows-")) {
             return "ricemath_circuits_capi.dll";
         }
-        return os.contains("mac") ? "libricemath_circuits_capi.dylib" : "libricemath_circuits_capi.so";
+        return platform.startsWith("macos-") ? "libricemath_circuits_capi.dylib" : "libricemath_circuits_capi.so";
     }
 
     private static SymbolLookup load() {
-        String file = fileName();
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        String file = fileName(platform);
         String named = System.getProperty(PROPERTY);
         if (named == null || named.isEmpty()) {
             named = System.getenv(ENVIRONMENT);
@@ -63,19 +76,40 @@ final class Native {
             if (named != null && !named.isEmpty()) {
                 return SymbolLookup.libraryLookup(Path.of(named), Arena.global());
             }
-            try (InputStream packed = Native.class.getResourceAsStream("native/" + file)) {
-                if (packed != null) {
-                    Path temporary = Files.createTempFile("ricemath-circuits-", "-" + file);
-                    temporary.toFile().deleteOnExit();
-                    Files.copy(packed, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                    return SymbolLookup.libraryLookup(temporary, Arena.global());
+            String resource = "/native/" + platform + "/" + file;
+            try (InputStream packed = Native.class.getResourceAsStream(resource)) {
+                if (packed == null) {
+                    throw new IOException("jar has no " + resource);
+                }
+                Path directory = Files.createTempDirectory("ricemath-circuits-");
+                // Register the directory first: deleteOnExit removes entries in reverse order.
+                directory.toFile().deleteOnExit();
+                Path temporary = directory.resolve(file);
+                temporary.toFile().deleteOnExit();
+                Files.copy(packed, temporary);
+                Arena library = Arena.ofShared();
+                try {
+                    SymbolLookup loaded = SymbolLookup.libraryLookup(temporary, library);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        library.close();
+                        try {
+                            Files.deleteIfExists(temporary);
+                            Files.deleteIfExists(directory);
+                        } catch (IOException ignored) {
+                            // deleteOnExit also retries after shutdown hooks have finished.
+                        }
+                    }, "ricemath-circuits-cleanup"));
+                    return loaded;
+                } catch (RuntimeException | Error error) {
+                    library.close();
+                    throw error;
                 }
             }
-            return SymbolLookup.libraryLookup(file, Arena.global());
-        } catch (IllegalArgumentException | IOException error) {
+        } catch (IllegalArgumentException | UnsatisfiedLinkError | IOException error) {
             throw new CircuitsException(CircuitsException.Kind.LIBRARY, "library", "cannot load " + file
-                    + ": set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
-                    + " to the path of the file " + file + " (" + error.getMessage() + ")");
+                    + " for platform " + platform + ": set the system property " + PROPERTY
+                    + " or the environment variable " + ENVIRONMENT + " to the path of the file " + file
+                    + " (" + error.getMessage() + ")");
         }
     }
 

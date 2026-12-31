@@ -8,7 +8,17 @@ The assembly calls the C library `ricemath_circuits_capi`. It has no other depen
 
 ## Install
 
-The assembly targets `net10.0`. Add `RiceMath.Circuits.dll` as a reference. Put the C library next to your program (`libricemath_circuits_capi.so`, `libricemath_circuits_capi.dylib` or `ricemath_circuits_capi.dll`). To use a library in another place, set the environment variable `RICEMATH_CIRCUITS_LIB` to its full path. When the library is not found, the error names the variable and the file name.
+```text
+dotnet add package RiceMath.Circuits
+```
+
+The package targets `net10.0`, has no package dependency and holds the C library for each platform. The loader finds it with no setting. Platforms:
+
+- Linux x64 (`linux-x64`) and Linux arm64 (`linux-arm64`)
+- macOS x64 (`osx-x64`) and macOS arm64 (`osx-arm64`)
+- Windows x64 (`win-x64`)
+
+To use a library in another place, set the environment variable `RICEMATH_CIRCUITS_LIB` to its full path. When the library is not found, the error names the variable and the file name.
 
 ## Example
 

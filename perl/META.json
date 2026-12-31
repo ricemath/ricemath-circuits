@@ -1,18 +1,46 @@
 {
+   "version" : "0.1.0",
    "abstract" : "Everyday electronics formulas over the ricemath circuits C library",
-   "author" : [ "Kevin J. Rice" ],
-   "dynamic_config" : 0,
+   "author" : [
+      "Kevin J. Rice <info@ricemath.com>"
+   ],
+   "dynamic_config" : 1,
    "generated_by" : "written by hand",
-   "license" : [ "mit", "apache_2_0" ],
-   "meta-spec" : { "version" : 2, "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec" },
+   "license" : [
+      "mit",
+      "apache_2_0"
+   ],
+   "meta-spec" : {
+      "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
+      "version" : 2
+   },
    "name" : "Math-RiceMath-Circuits",
-   "no_index" : { "directory" : [ "t" ] },
+   "no_index" : {
+      "directory" : [
+         "t"
+      ]
+   },
    "prereqs" : {
+      "configure" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "6.64",
+            "JSON::PP" : "0"
+         }
+      },
+      "develop" : {
+         "requires" : {
+            "Perl::Critic" : "0",
+            "Pod::Checker" : "0"
+         }
+      },
       "runtime" : {
          "requires" : {
+            "Carp" : "0",
             "Exporter" : "0",
             "FFI::CheckLib" : "0",
             "FFI::Platypus" : "2.00",
+            "File::Basename" : "0",
+            "File::Spec" : "0",
             "Math::BigRat" : "0",
             "Scalar::Util" : "0",
             "parent" : "0",
@@ -20,20 +48,52 @@
          }
       },
       "test" : {
-         "requires" : { "File::Temp" : "0", "FindBin" : "0", "Test::More" : "0.98" }
-      },
-      "develop" : {
-         "requires" : { "Perl::Critic" : "0", "Pod::Checker" : "0" }
+         "requires" : {
+            "File::Path" : "0",
+            "File::Spec" : "0",
+            "File::Temp" : "0",
+            "FindBin" : "0",
+            "Test::More" : "0.98",
+            "JSON::PP" : "0"
+         }
       }
    },
    "provides" : {
-      "Math::RiceMath::Circuits" : { "file" : "lib/Math/RiceMath/Circuits.pm", "version" : "0.1.0" },
-      "Math::RiceMath::Circuits::Error" : { "file" : "lib/Math/RiceMath/Circuits/Error.pm", "version" : "0.1.0" },
-      "Math::RiceMath::Circuits::Functions" : { "file" : "lib/Math/RiceMath/Circuits/Functions.pm", "version" : "0.1.0" },
-      "Math::RiceMath::Circuits::Measured" : { "file" : "lib/Math/RiceMath/Circuits/Measured.pm", "version" : "0.1.0" },
-      "Math::RiceMath::Circuits::Signatures" : { "file" : "lib/Math/RiceMath/Circuits/Signatures.pm", "version" : "0.1.0" }
+      "Math::RiceMath::Circuits" : {
+         "file" : "lib/Math/RiceMath/Circuits.pm",
+         "version" : "0.1.0"
+      },
+      "Math::RiceMath::Circuits::Error" : {
+         "file" : "lib/Math/RiceMath/Circuits/Error.pm",
+         "version" : "0.1.0"
+      },
+      "Math::RiceMath::Circuits::Functions" : {
+         "file" : "lib/Math/RiceMath/Circuits/Functions.pm",
+         "version" : "0.1.0"
+      },
+      "Math::RiceMath::Circuits::Measured" : {
+         "file" : "lib/Math/RiceMath/Circuits/Measured.pm",
+         "version" : "0.1.0"
+      },
+      "Math::RiceMath::Circuits::Signatures" : {
+         "file" : "lib/Math/RiceMath/Circuits/Signatures.pm",
+         "version" : "0.1.0"
+      }
    },
    "release_status" : "unstable",
-   "resources" : { "license" : [ "https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0" ] },
-   "version" : "0.1.0"
+   "resources" : {
+      "bugtracker" : {
+         "web" : "https://github.com/ricemath/ricemath-circuits/issues"
+      },
+      "homepage" : "https://ricemath.com",
+      "license" : [
+         "https://opensource.org/licenses/MIT",
+         "https://www.apache.org/licenses/LICENSE-2.0"
+      ],
+      "repository" : {
+         "type" : "git",
+         "url" : "https://github.com/ricemath/ricemath-circuits.git",
+         "web" : "https://github.com/ricemath/ricemath-circuits"
+      }
+   }
 }

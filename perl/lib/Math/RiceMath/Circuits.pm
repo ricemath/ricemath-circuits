@@ -4,6 +4,8 @@ use strict;
 use warnings;
 use Carp ();
 use Exporter ();
+use File::Basename qw(dirname);
+use File::Spec;
 use FFI::CheckLib ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
@@ -48,6 +50,8 @@ my %OUT_SIZE = (
 );
 
 my ( $ffi, %function );
+my $REPOSITORY_ROOT = File::Spec->rel2abs(
+    File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 4 ) );
 
 sub import {
     my ( $class, @names ) = @_;
@@ -59,14 +63,42 @@ sub _fail {
     return Math::RiceMath::Circuits::Error->throw( kind => $kind, name => $name, reason => $reason );
 }
 
-sub _platypus {
-    return $ffi if $ffi;
+sub _alien_library {
+    return if !eval { require Alien::RiceMath; 1 };
+    my @paths = eval { Alien::RiceMath->dynamic_libs() };
+    return scalar FFI::CheckLib::find_lib( lib => 'ricemath_circuits_capi', libpath => \@paths )
+        if @paths && -d $paths[0];
+    return ( grep { defined $_ && -f $_ && /ricemath_circuits_capi/ } @paths )[0];
+}
+
+sub _repository_library {
+    my ($root) = @_;
+    $root //= $REPOSITORY_ROOT;
+    return if !-f File::Spec->catfile( $root, 'Cargo.toml' ) || !-d File::Spec->catdir( $root, 'capi' );
+    for my $profile (qw(release debug)) {
+        for my $name (qw(libricemath_circuits_capi.so libricemath_circuits_capi.dylib ricemath_circuits_capi.dll)) {
+            my $path = File::Spec->catfile( $root, 'target', $profile, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _library_path {
     my $path = $ENV{RICEMATH_CIRCUITS_LIB};
     if ( !defined $path || $path eq q{} ) {
-        $path = FFI::CheckLib::find_lib( lib => 'ricemath_circuits_capi' );
+        $path = _alien_library() || FFI::CheckLib::find_lib( lib => 'ricemath_circuits_capi' )
+            || _repository_library();
     }
-    _fail( 'internal', 'library', 'cannot find the library ricemath_circuits_capi' ) if !$path;
-    my $new = FFI::Platypus->new( api => 2, lib => $path );
+    return $path if defined $path && -f $path;
+    return _fail( 'internal', 'library',
+        'Install the ricemath-circuits C library (ricemath_circuits_capi) or Alien::RiceMath; '
+        . 'set RICEMATH_CIRCUITS_LIB to its shared library file (.so, .dylib or .dll)' );
+}
+
+sub _platypus {
+    return $ffi if $ffi;
+    my $new = FFI::Platypus->new( api => 2, lib => _library_path() );
     $ffi = $new;
     return $ffi;
 }

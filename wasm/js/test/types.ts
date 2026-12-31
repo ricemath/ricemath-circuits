@@ -1,5 +1,5 @@
 // Type check of the declared API: this file must compile with `tsc -p wasm/js`.
-import { CircuitsError, init, liveBytes, rcCutoffHz, bandwidthHzU, parallelExact, resistorBestPair,
+import { CircuitsError, init, load, liveBytes, rcCutoffHz, bandwidthHzU, parallelExact, resistorBestPair,
   resistorColorCode, timer555Astable, adcVoltagePropagate, eSeriesValues, isESeries } from "../index.js";
 import type { Series, Uncertain } from "../index.js";
 
@@ -16,6 +16,8 @@ const values: number[] = eSeriesValues("E6");
 const flag: boolean = isESeries(4700, series);
 const bytes: number = liveBytes();
 const ready: Promise<void> = init();
+const loaded: Promise<void> = load();
+const fromBytes: Promise<void> = load(new Uint8Array());
 // @ts-expect-error a series is a name, not a number
 resistorBestPair(1234, 12);
 // @ts-expect-error an integer above 2^53 is a bigint
