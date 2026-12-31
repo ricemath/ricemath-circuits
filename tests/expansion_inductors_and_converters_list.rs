@@ -159,7 +159,7 @@ fn sample() -> String {
 #[test]
 fn missing_worked_value_fails_and_names_the_function() {
     let good = sample();
-    assert!(validate(&good, &BTreeSet::new()).is_empty());
+    assert_eq!(validate(&good, &BTreeSet::new()), Vec::<String>::new());
     let bad = good.replacen("- Worked: x=one -> one H; check: identity\n", "", 1);
     let errors = validate(&bad, &BTreeSet::new());
     assert_eq!(

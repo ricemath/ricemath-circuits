@@ -73,7 +73,7 @@ Result: H.
 
 Formula: L = first + second (two uncoupled ideal inductors).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: first=.001, second=.002 -> 3/1000 H; check: exact Fraction arithmetic gives 3/1000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: first=.004, second=.006 -> 1/100 H; check: exact Fraction arithmetic gives 1/100; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -90,7 +90,7 @@ Result: H.
 
 Formula: L = first*second/(first+second) (two uncoupled ideal inductors).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: first=.002, second=.002 -> 1/1000 H; check: exact Fraction arithmetic gives 1/1000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: first=.003, second=.006 -> 1/500 H; check: exact Fraction arithmetic gives 1/500; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -109,7 +109,7 @@ Result: H.
 
 Formula: L = permeability*turns^2*area/length.
 
-Errors: the common finite-number and representability errors below; noninteger or zero turns; invalid permeability, area or length; a finite real coil has model error outside the long-solenoid limit.
+Errors: the common finite-number and representability errors above; noninteger or zero turns; invalid permeability, area or length; a finite real coil has model error outside the long-solenoid limit.
 
 - Worked: permeability=.000001, turns=100, area=.0001, length=.1 -> 1/100000 H; check: exact Fraction arithmetic gives 1/100000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: permeability=.000002, turns=200, area=.0002, length=.2 -> 1/12500 H; check: exact Fraction arithmetic gives 1/12500; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -126,7 +126,7 @@ Result: Wb turn.
 
 Formula: linkage = inductance*current.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: inductance=.002, current=3 -> 3/500 Wb turn; check: exact Fraction arithmetic gives 3/500; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: inductance=.01, current=-2 -> -1/50 Wb turn; check: exact Fraction arithmetic gives -1/50; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -143,7 +143,7 @@ Result: V.
 
 Formula: voltage = inductance*current_slope, passive sign convention.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: inductance=.002, current_slope=1000 -> 2 V; check: exact Fraction arithmetic gives 2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: inductance=.005, current_slope=-200 -> -1 V; check: exact Fraction arithmetic gives -1; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -161,7 +161,7 @@ Result: A.
 
 Formula: change = voltage*duration/inductance, constant applied voltage.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: inductance=.001, voltage=5, duration=.0001 -> 1/2 A; check: exact Fraction arithmetic gives 1/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: inductance=.002, voltage=-4, duration=.0005 -> -1 A; check: exact Fraction arithmetic gives -1; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -174,11 +174,11 @@ Derivation: Integrate di/dt = voltage/inductance over duration. This is a signed
 - Input: input_voltage [V]; range: input_voltage > output_voltage > 0.
 - Input: output_voltage [V]; range: output_voltage > 0.
 
-Result: 1.
+Result: dimensionless duty fraction [1].
 
 Formula: duty = output_voltage/input_voltage.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=12, output_voltage=3 -> 1/4 1; check: exact Fraction arithmetic gives 1/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=10, output_voltage=5 -> 1/2 1; check: exact Fraction arithmetic gives 1/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -195,7 +195,7 @@ Result: V.
 
 Formula: output_voltage = duty*input_voltage.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=12, duty=.25 -> 3 V; check: exact Fraction arithmetic gives 3; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=10, duty=.5 -> 5 V; check: exact Fraction arithmetic gives 5; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -214,7 +214,7 @@ Result: A peak-to-peak.
 
 Formula: duty = output_voltage/input_voltage; ripple = (input_voltage-output_voltage)*duty/(inductance*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=12, output_voltage=3, inductance=.0001, frequency=100000 -> 9/40 A peak-to-peak; check: exact Fraction arithmetic gives 9/40; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=10, output_voltage=5, inductance=.0001, frequency=100000 -> 1/4 A peak-to-peak; check: exact Fraction arithmetic gives 1/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -233,7 +233,7 @@ Result: H.
 
 Formula: duty = output_voltage/input_voltage; inductance = (input_voltage-output_voltage)*duty/(ripple*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=12, output_voltage=3, ripple=.5, frequency=100000 -> 9/200000 H; check: exact Fraction arithmetic gives 9/200000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=10, output_voltage=5, ripple=.5, frequency=100000 -> 1/20000 H; check: exact Fraction arithmetic gives 1/20000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -251,7 +251,7 @@ Result: H.
 
 Formula: critical_inductance = (1-duty)*load_resistance/(2*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, load_resistance=10, frequency=100000 -> 3/80000 H; check: exact Fraction arithmetic gives 3/80000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, load_resistance=10, frequency=100000 -> 1/40000 H; check: exact Fraction arithmetic gives 1/40000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -268,7 +268,7 @@ Result: A.
 
 Formula: peak = output_current + ripple/2.
 
-Errors: the common finite-number and representability errors below; ripple < 0 or ripple >= 2*output_current (zero valley is the boundary, negative valley is outside this model).
+Errors: the common finite-number and representability errors above; ripple < 0 or ripple >= 2*output_current (zero valley is the boundary, negative valley is outside this model).
 
 - Worked: output_current=2, ripple=.5 -> 9/4 A; check: exact Fraction arithmetic gives 9/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: output_current=1, ripple=1 -> 3/2 A; check: exact Fraction arithmetic gives 3/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -287,7 +287,7 @@ Result: A.
 
 Formula: valley = output_current - ripple/2.
 
-Errors: the common finite-number and representability errors below; ripple < 0 or ripple >= 2*output_current.
+Errors: the common finite-number and representability errors above; ripple < 0 or ripple >= 2*output_current.
 
 - Worked: output_current=2, ripple=.5 -> 7/4 A; check: exact Fraction arithmetic gives 7/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: output_current=1, ripple=1 -> 1/2 A; check: exact Fraction arithmetic gives 1/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -304,7 +304,7 @@ Result: A.
 
 Formula: input_current = duty*output_current.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, output_current=2 -> 1/2 A; check: exact Fraction arithmetic gives 1/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2 -> 1 A; check: exact Fraction arithmetic gives 1; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -321,7 +321,7 @@ Result: A.
 
 Formula: diode_current = (1-duty)*output_current.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, output_current=2 -> 3/2 A; check: exact Fraction arithmetic gives 3/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2 -> 1 A; check: exact Fraction arithmetic gives 1; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -339,7 +339,7 @@ Result: V peak-to-peak.
 
 Formula: voltage_ripple = ripple/(8*capacitance*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: ripple=.5, capacitance=.0001, frequency=100000 -> 1/160 V peak-to-peak; check: exact Fraction arithmetic gives 1/160; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: ripple=1, capacitance=.0001, frequency=100000 -> 1/80 V peak-to-peak; check: exact Fraction arithmetic gives 1/80; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -357,7 +357,7 @@ Result: F.
 
 Formula: capacitance = ripple/(8*frequency*voltage_ripple).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: ripple=.5, voltage_ripple=.01, frequency=100000 -> 1/16000 F; check: exact Fraction arithmetic gives 1/16000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: ripple=1, voltage_ripple=.01, frequency=100000 -> 1/8000 F; check: exact Fraction arithmetic gives 1/8000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -374,7 +374,7 @@ Result: V peak-to-peak.
 
 Formula: resistive_ripple = ripple*capacitor_resistance.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: ripple=.5, capacitor_resistance=.02 -> 1/100 V peak-to-peak; check: exact Fraction arithmetic gives 1/100; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: ripple=1, capacitor_resistance=.05 -> 1/20 V peak-to-peak; check: exact Fraction arithmetic gives 1/20; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -387,11 +387,11 @@ Derivation: The capacitor equivalent series resistance (ESR) carries the triangu
 - Input: input_voltage [V]; range: input_voltage > 0.
 - Input: output_voltage [V]; range: output_voltage > input_voltage > 0.
 
-Result: 1.
+Result: dimensionless duty fraction [1].
 
 Formula: duty = 1-input_voltage/output_voltage.
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=3, output_voltage=12 -> 3/4 1; check: exact Fraction arithmetic gives 3/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=5, output_voltage=10 -> 1/2 1; check: exact Fraction arithmetic gives 1/2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -408,7 +408,7 @@ Result: V.
 
 Formula: output_voltage = input_voltage/(1-duty).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=3, duty=.75 -> 12 V; check: exact Fraction arithmetic gives 12; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=5, duty=.5 -> 10 V; check: exact Fraction arithmetic gives 10; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -427,7 +427,7 @@ Result: A peak-to-peak.
 
 Formula: ripple = input_voltage*duty/(inductance*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=3, duty=.75, inductance=.0001, frequency=100000 -> 9/40 A peak-to-peak; check: exact Fraction arithmetic gives 9/40; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=5, duty=.5, inductance=.0001, frequency=100000 -> 1/4 A peak-to-peak; check: exact Fraction arithmetic gives 1/4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -446,7 +446,7 @@ Result: H.
 
 Formula: inductance = input_voltage*duty/(ripple*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: input_voltage=3, duty=.75, ripple=.5, frequency=100000 -> 9/200000 H; check: exact Fraction arithmetic gives 9/200000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: input_voltage=5, duty=.5, ripple=.5, frequency=100000 -> 1/20000 H; check: exact Fraction arithmetic gives 1/20000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -464,7 +464,7 @@ Result: H.
 
 Formula: critical_inductance = duty*(1-duty)^2*load_resistance/(2*frequency).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, load_resistance=10, frequency=100000 -> 9/1280000 H; check: exact Fraction arithmetic gives 9/1280000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, load_resistance=10, frequency=100000 -> 1/160000 H; check: exact Fraction arithmetic gives 1/160000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -481,7 +481,7 @@ Result: A.
 
 Formula: average = output_current/(1-duty).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, output_current=2 -> 8/3 A; check: exact Fraction arithmetic gives 8/3; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2 -> 4 A; check: exact Fraction arithmetic gives 4; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -501,7 +501,7 @@ Result: A.
 
 Formula: peak = output_current/(1-duty) + ripple/2.
 
-Errors: the common finite-number and representability errors below; ripple < 0 or ripple >= 2*output_current/(1-duty).
+Errors: the common finite-number and representability errors above; ripple < 0 or ripple >= 2*output_current/(1-duty).
 
 - Worked: duty=.25, output_current=2, ripple=1 -> 19/6 A; check: exact Fraction arithmetic gives 19/6; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=1, ripple=2 -> 3 A; check: exact Fraction arithmetic gives 3; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -519,7 +519,7 @@ Result: A.
 
 Formula: valley = output_current/(1-duty) - ripple/2.
 
-Errors: the common finite-number and representability errors below; ripple < 0 or ripple >= 2*output_current/(1-duty).
+Errors: the common finite-number and representability errors above; ripple < 0 or ripple >= 2*output_current/(1-duty).
 
 - Worked: duty=.25, output_current=2, ripple=1 -> 13/6 A; check: exact Fraction arithmetic gives 13/6; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=1, ripple=2 -> 1 A; check: exact Fraction arithmetic gives 1; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -536,7 +536,7 @@ Result: A.
 
 Formula: switch_current = duty*output_current/(1-duty).
 
-Errors: the common finite-number and representability errors below; any input outside its stated range.
+Errors: the common finite-number and representability errors above; any input outside its stated range.
 
 - Worked: duty=.25, output_current=2 -> 2/3 A; check: exact Fraction arithmetic gives 2/3; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2 -> 2 A; check: exact Fraction arithmetic gives 2; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -554,7 +554,7 @@ Result: A.
 
 Formula: diode_peak = output_current/(1-duty) + ripple/2.
 
-Errors: the common finite-number and representability errors below; ripple < 0 or ripple >= 2*output_current/(1-duty).
+Errors: the common finite-number and representability errors above; ripple < 0 or ripple >= 2*output_current/(1-duty).
 
 - Worked: duty=.25, output_current=2, ripple=1 -> 19/6 A; check: exact Fraction arithmetic gives 19/6; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=1, ripple=2 -> 3 A; check: exact Fraction arithmetic gives 3; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -573,7 +573,7 @@ Result: V peak-to-peak.
 
 Formula: voltage_ripple = output_current*duty/(capacitance*frequency), on-time discharge estimate.
 
-Errors: the common finite-number and representability errors below; invalid duty, current, capacitance or frequency; caller must establish inductor valley >= output_current and small output ripple (the signature cannot check them).
+Errors: the common finite-number and representability errors above; invalid duty, current, capacitance or frequency; caller must establish inductor valley >= output_current and small output ripple (the signature cannot check them).
 
 - Worked: duty=.25, output_current=2, capacitance=.0001, frequency=100000 -> 1/20 V peak-to-peak; check: exact Fraction arithmetic gives 1/20; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2, capacitance=.0001, frequency=100000 -> 1/10 V peak-to-peak; check: exact Fraction arithmetic gives 1/10; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -592,7 +592,7 @@ Result: F.
 
 Formula: capacitance = output_current*duty/(frequency*voltage_ripple), on-time discharge budget.
 
-Errors: the common finite-number and representability errors below; invalid duty, current, ripple budget or frequency; caller must establish inductor valley >= output_current and a small ripple budget.
+Errors: the common finite-number and representability errors above; invalid duty, current, ripple budget or frequency; caller must establish inductor valley >= output_current and a small ripple budget.
 
 - Worked: duty=.25, output_current=2, voltage_ripple=.05, frequency=100000 -> 1/10000 F; check: exact Fraction arithmetic gives 1/10000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
 - Worked: duty=.5, output_current=2, voltage_ripple=.05, frequency=100000 -> 1/5000 F; check: exact Fraction arithmetic gives 1/5000; independent 60-digit Decimal evaluation agrees (absolute difference <= max(1, abs(result))/10^55).
@@ -675,7 +675,7 @@ user-page function list. The observed paths and generators are:
 | Kotlin `kotlin/` | `kotlin/src/` and `kotlin/README.md` function list | `tools/gen_kotlin.py` |
 | PHP `php/` | `php/src/Native.php`, wrappers; `php/README.md` | `tools/gen_php.py` |
 | Swift `swift/` | `swift/Sources/RiceMathCircuits/Functions.swift`; `swift/README.md` | `tools/gen_swift.py` |
-| Visual Basic `vb/` | `vb/` functions and `vb/README.md` function list | extend the folder's generator and tests |
+| Visual Basic `vb/` | consumes `csharp/src/RiceMath.Circuits.csproj`; `vb/README.md` function list | no separate wrapper or generator; extend `vb/tests/Program.vb` against the generated C# assembly |
 
 Use `tools/check_language_functions.py --write` for the language being changed;
 change only that language's `tools/language_gaps/<language>.txt` when relevant.
