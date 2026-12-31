@@ -2,8 +2,8 @@
 
 Usage: python3 -I tools/gen_fortran.py [--check]   (--check fails when a committed file differs)
 Number forms belong to the Fortran task; this module binds the existing C functions.
-For each plain function (only `double`
-inputs and one `double` result) a short routine `circuits_<name>(inputs, result, status)`.
+For each plain function (only `double` inputs and one `double` result), it also writes
+a short routine `circuits_<name>(inputs, result, status)`.
 """
 import re
 import sys
