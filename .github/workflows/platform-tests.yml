@@ -59,6 +59,8 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: cargo fetch --locked
+      - name: Build C library before the tests
+        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: Test the other crates of the workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
@@ -73,11 +75,11 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
-          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
-          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release -j 2 --config "$PATCH_CONFIG" "${extra[@]}")
-      - name: Build C library
-        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          set -- "$pkg_dir"/"$CRATE_NAME"-*/
+          if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked folder"; exit 1; fi
+          mkdir -p "$1/vendor/generated"
+          cp -R vendor/generated/num-core "$1/vendor/generated/"
+          (cd "$1" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release -j 2 --config "$PATCH_CONFIG" "${extra[@]}")
       - name: C smoke on Linux and macOS
         if: runner.os != 'Windows'
         run: |
@@ -126,6 +128,7 @@ jobs:
             rust:1.100.1-alpine sh -eu -c '
               apk add --no-cache build-base
               cargo fetch --locked
+              cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
@@ -137,11 +140,11 @@ jobs:
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
-              set -- /tmp/unpacked/"$CRATE_NAME"-*
+              set -- /tmp/unpacked/"$CRATE_NAME"-*/
+              if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked folder"; exit 1; fi
               mkdir -p "$1/vendor/generated"
               cp -R vendor/generated/num-core "$1/vendor/generated/"
               (cd "$1" && CARGO_TARGET_DIR=/tmp/package-test cargo test --release -j 2 --config "$PATCH_CONFIG")
-              cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
               target/capi-smoke
@@ -175,7 +178,10 @@ jobs:
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          mkdir -p "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated
-          cp -R vendor/generated/num-core "$pkg_dir"/"$CRATE_NAME"-*/vendor/generated/
+          set -- "$pkg_dir"/"$CRATE_NAME"-*/
+          if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then echo "expected exactly one unpacked folder"; exit 1; fi
+          mkdir -p "$1/vendor/generated"
+          cp -R vendor/generated/num-core "$1/vendor/generated/"
           # Cross shows only the unpacked folder to the container, so its target folder stays inside it.
-          (cd "$pkg_dir"/"$CRATE_NAME"-* && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release -j 2 --config "$PATCH_CONFIG" --target "$TARGET" "${extra[@]}")
+          (cd "$1" && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross build --release -j 2 --config "$PATCH_CONFIG" --target "$TARGET" -p "$C_LIBRARY_PACKAGE")
+          (cd "$1" && CARGO_BUILD_TARGET="$TARGET" CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release -j 2 --config "$PATCH_CONFIG" --target "$TARGET" "${extra[@]}")

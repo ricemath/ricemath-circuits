@@ -1,0 +1,1 @@
+- Platform tests: the soname test and the bibliography test skip with one printed line where no shared library or no tools/ folder is expected (musl, cross targets, unpacked crate); the unpacked package folder is found once and quoted in the Windows, Alpine and emulated jobs.

@@ -40,6 +40,15 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
 
 /// A good sample with its generated files written. The folder is removed by the caller's drop of the test name.
 fn sample(name: &str) -> Option<PathBuf> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !manifest.join("tools").is_dir() {
+        println!("bibliography: no tools/ folder in this package; test skipped");
+        return None;
+    }
+    assert!(
+        script().is_file(),
+        "tools/ is present but tools/bibliography.py is missing"
+    );
     if !tool_present::tool_present("python3", "--version") {
         return None;
     }
