@@ -81,3 +81,7 @@ task whose text names the file changes it, and two such tasks never run at the s
 before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+
+## Lint script
+
+`tools/lint.sh` lints the languages other than Rust and Python (`--all` in the gate; with no argument it takes the languages that the branch changed). A missing tool is an error. `tests/lint_script.sh` tests it with false linters. Ada metric findings in old code are exempt with `pragma Annotate (Gnatcheck, Exempt_On, ...)` and a reason; the rules are in `ada/gnatcheck.rules`.
