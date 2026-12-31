@@ -1,0 +1,138 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+adc_code: excel-xll
+adc_voltage: excel-xll
+adc_voltage_propagate: ada excel excel-xll matlab
+adc_voltage_u: ada excel excel-xll matlab
+amplitude_ratio_from_db_propagate: ada excel excel-xll matlab
+amplitude_ratio_from_db_u: ada excel excel-xll matlab
+awg_from_diameter_mm_propagate: ada excel excel-xll matlab
+awg_from_diameter_mm_u: ada excel excel-xll matlab
+bandwidth_hz_propagate: ada excel excel-xll matlab
+bandwidth_hz_u: ada excel excel-xll matlab
+battery_life_h_propagate: ada excel excel-xll matlab
+battery_life_h_u: ada excel excel-xll matlab
+capacitor_energy_j_propagate: ada excel excel-xll matlab
+capacitor_energy_j_u: ada excel excel-xll matlab
+capacitors_parallel: excel-xll
+capacitors_parallel_u: ada excel excel-xll matlab
+capacitors_series: excel-xll
+capacitors_series_u: ada excel excel-xll matlab
+current_divider_propagate: ada excel excel-xll matlab
+current_divider_u: ada excel excel-xll matlab
+db_from_amplitude_ratio_propagate: ada excel excel-xll matlab
+db_from_amplitude_ratio_u: ada excel excel-xll matlab
+db_from_power_ratio_propagate: ada excel excel-xll matlab
+db_from_power_ratio_u: ada excel excel-xll matlab
+dbm_from_watt_propagate: ada excel excel-xll matlab
+dbm_from_watt_u: ada excel excel-xll matlab
+delta_to_wye: excel-xll
+delta_to_wye_propagate: ada excel excel-xll matlab
+delta_to_wye_u: ada excel excel-xll matlab
+divider_best_pair: excel-xll
+divider_from_e_series: ada excel excel-xll go
+e_series_above_propagate: excel excel-xll matlab
+e_series_above_u: excel excel-xll matlab
+e_series_below_propagate: excel excel-xll matlab
+e_series_below_u: excel excel-xll matlab
+e_series_values: excel-xll
+identity: ada excel-xll
+impedance_rlc_parallel: excel-xll
+impedance_rlc_parallel_propagate: ada excel excel-xll matlab
+impedance_rlc_parallel_u: ada excel excel-xll matlab
+impedance_rlc_series: excel-xll
+impedance_rlc_series_propagate: ada excel excel-xll matlab
+impedance_rlc_series_u: ada excel excel-xll matlab
+inductor_energy_j_propagate: ada excel excel-xll matlab
+inductor_energy_j_u: ada excel excel-xll matlab
+is_e_series: excel-xll
+lc_resonance_hz_propagate: ada excel excel-xll matlab
+lc_resonance_hz_u: ada excel excel-xll matlab
+led_resistor_from_e_series: ada excel excel-xll go
+led_resistor_power_w_propagate: ada excel excel-xll matlab
+led_resistor_power_w_u: ada excel excel-xll matlab
+led_resistor_propagate: ada excel excel-xll matlab
+led_resistor_u: ada excel excel-xll matlab
+nearest_e_series_propagate: excel excel-xll matlab
+nearest_e_series_u: excel excel-xll matlab
+ohms_law_current_propagate: ada excel excel-xll matlab
+ohms_law_current_u: ada excel excel-xll matlab
+ohms_law_resistance_propagate: ada excel excel-xll matlab
+ohms_law_resistance_u: ada excel excel-xll matlab
+ohms_law_voltage_propagate: ada excel excel-xll matlab
+ohms_law_voltage_u: ada excel excel-xll matlab
+opamp_bandwidth_hz_propagate: ada excel excel-xll matlab
+opamp_bandwidth_hz_u: ada excel excel-xll matlab
+opamp_gain_inverting_propagate: ada excel excel-xll matlab
+opamp_gain_inverting_u: ada excel excel-xll matlab
+opamp_gain_noninverting_propagate: ada excel excel-xll matlab
+opamp_gain_noninverting_u: ada excel excel-xll matlab
+opamp_output_difference_propagate: ada excel excel-xll matlab
+opamp_output_difference_u: ada excel excel-xll matlab
+parallel_exact: excel excel-xll
+parallel_u: ada excel excel-xll matlab
+power_from_current_propagate: ada excel excel-xll matlab
+power_from_current_u: ada excel excel-xll matlab
+power_from_voltage_propagate: ada excel excel-xll matlab
+power_from_voltage_u: ada excel excel-xll matlab
+power_ratio_from_db_propagate: ada excel excel-xll matlab
+power_ratio_from_db_u: ada excel excel-xll matlab
+quality_factor_parallel_propagate: ada excel excel-xll matlab
+quality_factor_parallel_u: ada excel excel-xll matlab
+quality_factor_series_propagate: ada excel excel-xll matlab
+quality_factor_series_u: ada excel excel-xll matlab
+rc_charge_voltage_propagate: ada excel excel-xll matlab
+rc_charge_voltage_u: ada excel excel-xll matlab
+rc_cutoff_hz_propagate: ada excel excel-xll matlab
+rc_cutoff_hz_u: ada excel excel-xll matlab
+rc_discharge_voltage_propagate: ada excel excel-xll matlab
+rc_discharge_voltage_u: ada excel excel-xll matlab
+rc_highpass_gain_propagate: ada excel excel-xll matlab
+rc_highpass_gain_u: ada excel excel-xll matlab
+rc_highpass_phase_rad_propagate: ada excel excel-xll matlab
+rc_highpass_phase_rad_u: ada excel excel-xll matlab
+rc_lowpass_gain_propagate: ada excel excel-xll matlab
+rc_lowpass_gain_u: ada excel excel-xll matlab
+rc_lowpass_phase_rad_propagate: ada excel excel-xll matlab
+rc_lowpass_phase_rad_u: ada excel excel-xll matlab
+rc_pair_for_cutoff: excel-xll
+rc_time_constant_propagate: ada excel excel-xll matlab
+rc_time_constant_u: ada excel excel-xll matlab
+rc_time_to_voltage_propagate: ada excel excel-xll matlab
+rc_time_to_voltage_u: ada excel excel-xll matlab
+reactance_capacitor_propagate: ada excel excel-xll matlab
+reactance_capacitor_u: ada excel excel-xll matlab
+reactance_inductor_propagate: ada excel excel-xll matlab
+reactance_inductor_u: ada excel excel-xll matlab
+resistor_best_pair: excel-xll
+resistor_color_code: excel-xll
+resistor_color_code_propagate: excel excel-xll matlab
+resistor_color_code_u: excel excel-xll matlab
+resistor_from_colors: excel-xll
+rl_cutoff_hz_propagate: ada excel excel-xll matlab
+rl_cutoff_hz_u: ada excel excel-xll matlab
+rl_time_constant_propagate: ada excel excel-xll matlab
+rl_time_constant_u: ada excel excel-xll matlab
+series_u: excel excel-xll matlab
+timer_555_astable: excel-xll
+timer_555_astable_propagate: ada excel excel-xll matlab
+timer_555_astable_u: ada excel excel-xll matlab
+timer_555_monostable_propagate: ada excel excel-xll matlab
+timer_555_monostable_u: ada excel excel-xll matlab
+timer_555_parts: excel-xll
+voltage_divider_loaded_propagate: ada excel excel-xll matlab
+voltage_divider_loaded_u: ada excel excel-xll matlab
+voltage_divider_propagate: ada excel excel-xll matlab
+voltage_divider_u: ada excel excel-xll matlab
+watt_from_dbm_propagate: ada excel excel-xll matlab
+watt_from_dbm_u: ada excel excel-xll matlab
+wheatstone_unknown_propagate: ada excel excel-xll matlab
+wheatstone_unknown_u: ada excel excel-xll matlab
+wheatstone_voltage_propagate: ada excel excel-xll matlab
+wheatstone_voltage_u: ada excel excel-xll matlab
+wire_resistance_propagate: ada excel excel-xll matlab
+wire_resistance_u: ada excel excel-xll matlab
+wire_voltage_drop: ada excel excel-xll go
+wire_voltage_drop_u: ada excel excel-xll matlab
+wye_to_delta: excel-xll
+wye_to_delta_propagate: ada excel excel-xll matlab
+wye_to_delta_u: ada excel excel-xll matlab
