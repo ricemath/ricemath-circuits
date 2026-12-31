@@ -134,4 +134,3 @@ fn assigned_lists_have_examples_and_reasons_for_missing_forms() {
         }
     }
 }
-
