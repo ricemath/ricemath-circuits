@@ -5,12 +5,26 @@ use std::process::Command;
 
 #[test]
 fn python_double_buffers() -> Result<(), Box<dyn Error>> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().ok_or("repository")?;
-    let filename = format!("{}ricemath_circuits_capi{}", std::env::consts::DLL_PREFIX, std::env::consts::DLL_SUFFIX);
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .ok_or("repository")?;
+    let filename = format!(
+        "{}ricemath_circuits_capi{}",
+        std::env::consts::DLL_PREFIX,
+        std::env::consts::DLL_SUFFIX
+    );
     let executable = std::env::current_exe()?;
     let beside = executable.parent().ok_or("test directory")?.join(&filename);
-    let library = if beside.is_file() { beside } else { root.join("target/debug").join(filename) };
-    let result = Command::new("python3").arg("-I").arg("-c").arg(r#"
+    let library = if beside.is_file() {
+        beside
+    } else {
+        root.join("target/debug").join(filename)
+    };
+    let result = Command::new("python3")
+        .arg("-I")
+        .arg("-c")
+        .arg(
+            r"
 import array, ctypes, math, pathlib, struct, sys
 sys.path.insert(0, str(pathlib.Path.cwd() / 'python'))
 import pyrmathcircuits as api
@@ -85,7 +99,16 @@ for batch_name in names:
         except TypeError: pass
         else: raise AssertionError('read-only output accepted')
 print('six Python batches: buffers, bits, row errors and length errors passed')
-"#).current_dir(root).env("RICEMATH_CIRCUITS_LIB", library).output()?;
-    assert!(result.status.success(), "{}{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
+",
+        )
+        .current_dir(root)
+        .env("RICEMATH_CIRCUITS_LIB", library)
+        .output()?;
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
     Ok(())
 }

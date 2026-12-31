@@ -77,9 +77,45 @@ macro_rules! check {
         }
     };
 }
-check!(voltage, ohms_law_voltage, rm_circuits_ohms_law_voltage_batch, [a,b], 2);
-check!(divider, voltage_divider, rm_circuits_voltage_divider_batch, [a,b,c], 3);
-check!(cutoff, rc_cutoff_hz, rm_circuits_rc_cutoff_hz_batch, [a,b], 2);
-check!(resonance, lc_resonance_hz, rm_circuits_lc_resonance_hz_batch, [a,b], 2);
-check!(led, led_resistor, rm_circuits_led_resistor_batch, [a,b,c], 3);
-check!(decibels, db_from_power_ratio, rm_circuits_db_from_power_ratio_batch, [a], 1);
+check!(
+    voltage,
+    ohms_law_voltage,
+    rm_circuits_ohms_law_voltage_batch,
+    [a, b],
+    2
+);
+check!(
+    divider,
+    voltage_divider,
+    rm_circuits_voltage_divider_batch,
+    [a, b, c],
+    3
+);
+check!(
+    cutoff,
+    rc_cutoff_hz,
+    rm_circuits_rc_cutoff_hz_batch,
+    [a, b],
+    2
+);
+check!(
+    resonance,
+    lc_resonance_hz,
+    rm_circuits_lc_resonance_hz_batch,
+    [a, b],
+    2
+);
+check!(
+    led,
+    led_resistor,
+    rm_circuits_led_resistor_batch,
+    [a, b, c],
+    3
+);
+check!(
+    decibels,
+    db_from_power_ratio,
+    rm_circuits_db_from_power_ratio_batch,
+    [a],
+    1
+);
