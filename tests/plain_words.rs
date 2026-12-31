@@ -28,7 +28,13 @@ fn named_pages_have_short_distinct_descriptions() {
         .expect("the named function descriptions exist");
     assert_eq!(page.matches("\n### ").count(), 40);
     assert!(page.contains("[functions.md](../functions.md)"));
-    for section in page.split("\n### ").skip(1) {
+    let forms = std::fs::read_to_string(root.join("docs/pages/plain-words/number-forms.md"))
+        .expect("the additional function descriptions exist");
+    for section in page
+        .split("\n### ")
+        .skip(1)
+        .chain(forms.split("\n### ").skip(1))
+    {
         let (_, text) = section
             .split_once("**In plain words:** ")
             .expect("each named function has a labelled paragraph");
@@ -36,7 +42,7 @@ fn named_pages_have_short_distinct_descriptions() {
         assert!(text.split_whitespace().count() <= 45, "{section}");
         assert!((2..=3).contains(&text.matches('.').count()), "{section}");
         assert!(
-            ["Tells ", "Gives ", "Finds ", "Estimates "]
+            ["Tells ", "Gives ", "Finds ", "Estimates ", "Describes "]
                 .iter()
                 .any(|verb| text.starts_with(verb)),
             "{section}"
