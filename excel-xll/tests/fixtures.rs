@@ -1,6 +1,8 @@
 //! Replays the fixtures of `tests/data` through the registered worksheet functions, checks the error values and the
 //! coverage of the C header, and checks the user page.
 
+#[cfg(test)]
+mod fixtures {
 use ricemath_circuits_xll::{
     ArgInfo, Failure, Func, XLERR_NUM, XLERR_VALUE, Xloper12, all, argument_text, guard, type_text,
     xlAutoFree12,
@@ -244,4 +246,6 @@ fn the_page_describes_each_registered_function() {
             );
         }
     }
+}
+
 }

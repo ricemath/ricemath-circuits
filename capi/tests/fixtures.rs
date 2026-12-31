@@ -1,5 +1,7 @@
 //! Replays the fixtures of `tests/data` through the C exports and compares the bits with the Rust results.
 
+#[cfg(test)]
+mod fixtures {
 use capi::{RmCircuitsDetail, RmCircuitsMeasured, RmCircuitsUncertain};
 use core::ptr;
 use ricemath_circuits::Measured;
@@ -1772,4 +1774,6 @@ fn has_export(src: &str, name: &str) -> bool {
         || flat.contains(&format!("( {c},"))
         || flat.contains(&format!("{c}, "))
         || flat.contains(&format!(", {c}"))
+}
+
 }

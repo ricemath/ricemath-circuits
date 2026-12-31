@@ -103,7 +103,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut map = BTreeMap::new();
     for line in LED.lines().chain(REACT.lines()) {
         let f: Vec<&str> = line.split('\t').collect();
-        let [kind, name, inputs, expected] = f.as_slice() else { continue };
+        let [kind, name, inputs, expected, ..] = f.as_slice() else { continue };
         if *kind != "fn" {
             continue;
         }

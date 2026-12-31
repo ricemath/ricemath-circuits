@@ -30,7 +30,7 @@ macro_rules! functions {
             /// # Safety
             /// Each argument is null or points to a valid `Xloper12` that Excel owns.
             #[unsafe(no_mangle)]
-            pub unsafe extern "system" fn $sym($($a: *const Xloper12),+) -> *mut Xloper12 {
+            pub(crate) unsafe extern "system" fn $sym($($a: *const Xloper12),+) -> *mut Xloper12 {
                 guard(|| {
                     $(let $a = <$t as Arg>::get($a, stringify!($a))?;)+
                     let mut out = 0.0_f64;
@@ -199,7 +199,7 @@ functions! {
         "Gain of a non-inverting amplifier (no unit)."
         [(r_f f64 "Feedback resistance in ohm"), (r_g f64 "Resistance to ground in ohm")];
     xll_opamp_output_difference "RM.CIRCUITS.OPAMP_OUTPUT_DIFFERENCE" rm_circuits_opamp_output_difference
-        "Output of an amplifier in volt: gain (v_plus - v_minus), not clipped to the supply."
+        "Output of an amplifier in volt: gain (`v_plus` - `v_minus`), not clipped to the supply."
         [(gain f64 "Open-loop gain"), (v_plus f64 "Voltage at + input in volt"), (v_minus f64 "Voltage at - input in volt")];
     xll_opamp_bandwidth_hz "RM.CIRCUITS.OPAMP_BANDWIDTH_HZ" rm_circuits_opamp_bandwidth_hz
         "Bandwidth of an amplifier stage in hertz."
