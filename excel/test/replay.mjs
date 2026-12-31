@@ -87,6 +87,15 @@ await test("whole-circuit fixtures replay every field in the returned row", asyn
     const want = nums(expected);
     assert.equal(got[0].length, want.length);
     got[0].forEach((x, i) => assert.ok(Math.abs(x - want[i]) <= 1e-9 * Math.max(Math.abs(want[i]), 1e-12), `${id} field ${i}`));
+    if (counts[kind] === 0) {
+      const bad = [...args];
+      if (kind === "led") bad[3] = 0;
+      else if (kind === "divider_e") bad[1] = bad[0];
+      else bad[2] = 0;
+      await assert.rejects(call(id, ...bad), (e) => e instanceof ExcelError && e.code === "#NUM!");
+      bad[0] = Number.NaN;
+      await assert.rejects(call(id, ...bad), (e) => e instanceof ExcelError);
+    }
     counts[kind] += 1;
   }
   for (const [kind, count] of Object.entries(counts)) assert.ok(count > 0, `no ${kind} fixtures`);

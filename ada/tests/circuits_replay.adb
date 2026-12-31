@@ -400,6 +400,48 @@ procedure Circuits_Replay is
          end;
    end Check_Error;
 
+   --  Generated wire inputs exercise exact zero, closed limits and bad deviations.
+   procedure Check_Wire_Edges (V : Values; Circuit : Wire_Circuit) is
+      P : Wire_Drop;
+      U : Wire_Uncertain;
+   begin
+      P := Wire_Voltage_Drop (0.0, V (2), V (3), V (4), V (5), Circuit);
+      Expect_Equal ("wire zero drop", P (2), 0.0);
+      Expect_Equal ("wire zero loss", P (5), 0.0);
+      U := Wire_Voltage_Drop_U
+        (Measure (V (1), V (1) / 2.0), Exact (V (2)), Exact (V (3)),
+         Exact (V (4)), Exact (V (5)), Circuit);
+      if U (1).Warning /= No_Warning then
+         Mismatch ("closed current limit must allow equality");
+      end if;
+      U := Wire_Voltage_Drop_U
+        (Exact (V (1)), Exact (V (2)), Exact (V (3)), Exact (V (4)),
+         Measure (V (5), V (5) / 2.0), Circuit);
+      if U (1).Warning /= Near_Limit then
+         Mismatch ("open supply limit must warn at equality");
+      end if;
+      begin
+         U := Wire_Voltage_Drop_U
+           ((V (1), -1.0), Exact (V (2)), Exact (V (3)), Exact (V (4)),
+            Exact (V (5)), Circuit);
+         Mismatch ("negative deviation accepted");
+      exception
+         when Circuits_Error => null;
+      end;
+      begin
+         P := Wire_Voltage_Drop (V (1), V (2), 0.0, V (4), V (5), Circuit);
+         Mismatch ("zero wire area accepted");
+      exception
+         when Circuits_Error => null;
+      end;
+      begin
+         P := Wire_Voltage_Drop (V (1), V (2), V (3), V (4), 0.0, Circuit);
+         Mismatch ("zero supply accepted");
+      exception
+         when Circuits_Error => null;
+      end;
+   end Check_Wire_Edges;
+
    --  Given oracle whole-task rows, replay every output and each wire derivative.
    procedure Replay_Whole (Line, Kind : String) is
       V, Want, Got, Jac : Values := [others => 0.0];
@@ -423,6 +465,17 @@ procedure Circuits_Replay is
             C : constant Led_Choice := Led_Resistor_From_E_Series
               (V (1), V (2), V (3), Natural (V (4)), Series_Kind'Val (Code));
          begin
+            begin
+               declare
+                  Bad : constant Led_Choice := Led_Resistor_From_E_Series
+                    (V (1), V (2), V (3), 0, Series_Kind'Val (Code));
+               begin
+                  Expect_Equal ("invalid LED count", Bad.Resistor_Ohm, C.Resistor_Ohm);
+                  Mismatch ("zero LED count accepted");
+               end;
+            exception
+               when Circuits_Error => null;
+            end;
             Got (1 .. 7) := [C.Exact_Ohm, C.Resistor_Ohm, C.Real_Current_A,
                             C.Resistor_Power_W, C.Led_Power_W, C.Supply_Power_W, C.Efficiency];
          end;
@@ -431,6 +484,17 @@ procedure Circuits_Replay is
             C : constant Divider_Choice := Divider_From_E_Series
               (V (1), V (2), Series_Kind'Val (Code), V (3), V (4));
          begin
+            begin
+               declare
+                  Bad : constant Divider_Choice := Divider_From_E_Series
+                    (V (1), V (1), Series_Kind'Val (Code), V (3), V (4));
+               begin
+                  Expect_Equal ("invalid output", Bad.R_Top, C.R_Top);
+                  Mismatch ("output at supply accepted");
+               end;
+            exception
+               when Circuits_Error => null;
+            end;
             Got (1 .. 8) := [C.R_Top, C.R_Bottom, C.Real_V_Out, C.Error_Percent,
                             C.Current_A, C.Power_Top_W, C.Power_Bottom_W, C.Source_Resistance_Ohm];
          end;
@@ -443,6 +507,7 @@ procedure Circuits_Replay is
             Inputs : Input_Array;
             U : Wire_Uncertain;
          begin
+            Check_Wire_Edges (V, Circuit);
             for I in Plain'Range loop
                Got (I) := Plain (I);
                Inputs (I) := Exact (V (I));
