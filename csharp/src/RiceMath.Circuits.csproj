@@ -3,8 +3,24 @@
     <AssemblyName>RiceMath.Circuits</AssemblyName>
     <RootNamespace>RiceMath.Circuits</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>Everyday electronics formulas: E series, colour codes, dividers, filters, 555 timers, wire gauges.</Description>
+    <PackageId>RiceMath.Circuits</PackageId>
+    <Description>Everyday electronics formulas: E series, colour codes, dividers, filters, 555 timers, wire gauges. The package holds the native library for each platform.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <Copyright>Copyright (c) 2026 Kevin J. Rice</Copyright>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <IsPackable>false</IsPackable>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-circuits</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>electronics;circuits;resistor;e-series;filter;555;uncertainty;ricemath</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>false</IncludeSymbols>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)**/native/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
 </Project>
