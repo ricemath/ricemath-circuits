@@ -372,10 +372,8 @@ fn corr_matrix<const N: usize>(p: *const f64) -> Result<Option<[[f64; N]; N]>, F
     }
     let flat = input(p, N * N, "correlation")?;
     let mut m = [[0.0; N]; N];
-    for (i, row) in m.iter_mut().enumerate() {
-        for (j, cell) in row.iter_mut().enumerate() {
-            *cell = flat[i * N + j];
-        }
+    for (cell, value) in m.iter_mut().flatten().zip(flat) {
+        *cell = *value;
     }
     Ok(Some(m))
 }
