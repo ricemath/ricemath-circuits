@@ -87,6 +87,49 @@ mod fixtures {
     }
 
     #[test]
+    fn given_generated_adc_cases_when_called_then_code_and_voltage_replay() {
+        let mut count = 0;
+        for line in FILES[2].lines().filter(|l| l.starts_with("adc\t")) {
+            let cells: Vec<&str> = line.split('\t').collect();
+            let values: Vec<f64> = cells[1..].iter().map(|v| v.parse().unwrap()).collect();
+            assert_eq!(
+                call(find("adc_code"), &[
+                    Xloper12::num(values[0]), Xloper12::num(values[1]),
+                    Xloper12::num(values[2]),
+                ]),
+                Ok(values[3]),
+            );
+            let got = call(find("adc_voltage"), &[
+                Xloper12::num(values[3]), Xloper12::num(values[1]),
+                Xloper12::num(values[2]),
+            ]).unwrap();
+            assert!((got - values[4]).abs() <= 1e-12 * values[4].abs());
+            count += 1;
+        }
+        assert!(count > 0);
+    }
+
+    #[test]
+    fn given_generated_series_cases_when_called_then_membership_and_identity_replay() {
+        let series = ["E3", "E6", "E12", "E24", "E48", "E96", "E192"];
+        let mut count = 0;
+        for line in include_str!("../../tests/data/e_series.tsv")
+            .lines().filter(|l| l.starts_with("case\t"))
+        {
+            let cells: Vec<&str> = line.split('\t').collect();
+            let code = series.iter().position(|s| *s == cells[1]).unwrap();
+            let value = cells[2].parse().unwrap();
+            assert_eq!(call(find("is_e_series"), &[
+                Xloper12::num(value), Xloper12::num(f64::from(u32::try_from(code).unwrap())),
+            ]), Ok(cells[6].parse().unwrap()));
+            let got = call(find("identity"), &[Xloper12::num(value)]).unwrap();
+            assert_eq!(got.to_bits(), value.to_bits());
+            count += 1;
+        }
+        assert!(count > 0);
+    }
+
+    #[test]
     fn rejected_input_gives_num_and_the_kind_and_argument_name() {
         let f = find("led_resistor");
         let args = [Xloper12::num(1.0), Xloper12::num(2.0), Xloper12::num(0.02)];
