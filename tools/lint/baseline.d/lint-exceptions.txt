@@ -3,3 +3,4 @@
 -tests/networks.rs
 -tests/led_timer.rs
 -tests/reactance.rs
+-tests/color_wire.rs

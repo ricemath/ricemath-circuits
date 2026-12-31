@@ -70,7 +70,7 @@ fn value_goes_to_colours_and_back() {
             let mut out = [Color::None; 6];
             let v = f(r[2]);
             let t = f(r[3]);
-            if (nb == 3 && t != 20.0) || r[1].starts_with("black") {
+            if (nb == 3 && t.to_bits() != 20.0_f64.to_bits()) || r[1].starts_with("black") {
                 continue; // a leading zero digit is not a canonical reading
             }
             resistor_color_code(v, t, nb, &mut out).unwrap();
