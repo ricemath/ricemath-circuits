@@ -3,3 +3,4 @@ The retained review points to missing repository files in package tests and a Py
 I will preserve the task scope and repair focused evidence for the five criteria.
 I will run focused tests only; the full gate belongs to merge testing.
 The existing files are complete; the retained failure is caused by repository-only tests running in the crate archive. Focused test runner needs --full to avoid its Python collection path; next I will add an archive guard and direct regression coverage.
+The five focused Rust tests pass, including guards for archives and broken checkouts. The plain-word checker covers 252 pages without faults. I am checking the same Rust tests in the actual unpacked crate next.
