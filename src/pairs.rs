@@ -229,3 +229,8 @@ pub fn resistor_best_pair(value: f64, series: Series) -> Result<ResistorPair, Er
     best.map(|(_, p)| p)
         .ok_or_else(|| Error::invalid("value", "has no pair of series values"))
 }
+
+#[rustfmt::skip]
+#[path = "generated/pairs.rs"]
+mod forms;
+pub use forms::*;

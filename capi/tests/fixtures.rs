@@ -1758,13 +1758,13 @@ fn null_pointer_and_rejected_input_give_status_and_detail() {
 fn every_rust_function_has_a_c_export() {
     let lib = include_str!("../../src/lib.rs");
     let capi_src = include_str!("../src/lib.rs");
+    let generated = generated_number_forms();
     let mut missing = Vec::new();
     for block in lib.split("pub use ").skip(1) {
         let list = block.split(';').next().unwrap();
         let Some(open) = list.find('{') else { continue };
         for item in list[open + 1..].split([',', '}']).map(str::trim) {
-            let first = item.chars().next();
-            if item.is_empty() || first.is_some_and(char::is_uppercase) {
+            if !requires_c_export(item, &generated) {
                 continue;
             }
             if !has_export(capi_src, item) {
@@ -1775,6 +1775,44 @@ fn every_rust_function_has_a_c_export() {
     // `identity` is declared in lib.rs itself.
     assert!(has_export(capi_src, "identity"));
     assert!(missing.is_empty(), "no C export for: {missing:?}");
+}
+
+fn generated_number_forms() -> Vec<String> {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/generated");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "rs") {
+            let source = std::fs::read_to_string(path).unwrap();
+            for line in source.lines() {
+                if let Some(signature) = line.strip_prefix("pub fn ") {
+                    let name = signature.split(['(', '<']).next().unwrap();
+                    if name.ends_with("_f32") || name.ends_with("_ratio") {
+                        names.push(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    names
+}
+
+fn requires_c_export(name: &str, generated: &[String]) -> bool {
+    !name.is_empty()
+        && !name.chars().next().is_some_and(char::is_uppercase)
+        && !generated.iter().any(|generated| generated == name)
+}
+
+#[test]
+fn c_export_coverage_excludes_only_generated_number_forms() {
+    let generated = vec!["example_f32".to_string(), "example_ratio".to_string()];
+    assert!(!requires_c_export("example_f32", &generated));
+    assert!(!requires_c_export("example_ratio", &generated));
+    for name in ["example", "handwritten_f32", "handwritten_ratio"] {
+        assert!(requires_c_export(name, &generated), "{name}");
+    }
+    assert!(!requires_c_export("", &generated));
+    assert!(!requires_c_export("Example", &generated));
 }
 
 fn has_export(src: &str, name: &str) -> bool {

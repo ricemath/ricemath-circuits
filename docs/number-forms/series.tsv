@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+e_series_values	-	-	-	-	-			no real number
+e_series_below	yes	rounded	yes	rounded	yes		5000.0, Series::E12	
+e_series_above	yes	rounded	yes	rounded	yes		4800.0, Series::E12	
+nearest_e_series	yes	rounded	yes	rounded	yes		5000.0, Series::E12	
+is_e_series	yes	-	-	rounded	yes		4700.0, Series::E12	uncertain: the result is not a real number; f32: generated boolean wrapper fails clippy let_and_return
+series_tolerance_percent	yes	rounded	-	-	-		Series::E24	no real parameter

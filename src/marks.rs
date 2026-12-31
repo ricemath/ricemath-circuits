@@ -133,3 +133,8 @@ pub fn capacitor_from_mark(text: &str) -> Result<f64, Error> {
         "text",
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/marks.rs"]
+mod forms;
+pub use forms::*;
