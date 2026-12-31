@@ -158,6 +158,7 @@
    "function": "amplitude_ratio_from_db",
    "summary": "Voltage ratio that a number of decibels stands for",
    "other_names": [
+    "decibels to voltage ratio",
     "db to voltage gain",
     "decibel to ratio",
     "10^(db/20)"
@@ -3577,14 +3578,14 @@
     {
      "name": "circuit",
      "unit": "1",
-     "meaning": "circuit type, 0 for two-wire, 1 for three-phase"
+     "meaning": "circuit type: 0 for two-wire, 1 for three-phase"
     }
    ],
    "outputs": [
     {
      "name": "resistance_ohm",
      "unit": "ohm",
-     "meaning": "resistance of the wires"
+     "meaning": "resistance of one conductor"
     },
     {
      "name": "drop_v",
