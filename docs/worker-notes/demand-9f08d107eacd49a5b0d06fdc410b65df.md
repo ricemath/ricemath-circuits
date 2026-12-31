@@ -1,0 +1,4 @@
+Continue the existing C number forms implementation without changing its plan.
+Read the repository contracts and inspect the Fortran generator failure caused by float declarations.
+Add a focused regression test, repair affected binding generation, and run available focused checks.
+Full gate execution is reserved for merge tests by this work packet.
