@@ -112,7 +112,7 @@ The existing function entries below give the formulas, limits and sources.
 - **Plan a filter:** choose parts with [`rc_pair_for_cutoff`](#rc_pair_for_cutoff), check [`rc_cutoff_hz`](#rc_cutoff_hz), then calculate [`rc_lowpass_gain`](#rc_lowpass_gain) and [`rc_lowpass_phase_rad`](#rc_lowpass_phase_rad).
 - **Check resonance:** find [`lc_resonance_hz`](#lc_resonance_hz), calculate the appropriate [`quality_factor_series`](#quality_factor_series) or [`quality_factor_parallel`](#quality_factor_parallel), then pass frequency and quality factor to [`bandwidth_hz`](#bandwidth_hz).
 - **Plan pulses:** choose resistors with [`timer_555_parts`](#timer_555_parts), then check them with [`timer_555_astable`](#timer_555_astable); use [`timer_555_monostable`](#timer_555_monostable) for a single pulse.
-- **Measure signals:** pass [`opamp_gain_noninverting`](#opamp_gain_noninverting) to [`opamp_output_difference`](#opamp_output_difference); use [`db_from_amplitude_ratio`](#db_from_amplitude_ratio) to express a gain's magnitude in decibels.
+- **Measure signals:** choose [`opamp_gain_noninverting`](#opamp_gain_noninverting) or [`opamp_gain_inverting`](#opamp_gain_inverting) for a resistor-set gain; use [`db_from_amplitude_ratio`](#db_from_amplitude_ratio) to express a gain's magnitude in decibels.
 - **Convert and estimate:** use [`adc_code`](#adc_code) to model a converter and [`adc_voltage`](#adc_voltage) to read the lower edge of a code; use [`battery_life_h`](#battery_life_h) for an ideal duration from capacity and current.
 
 ![Call map: choose resistor or filter parts, check their circuit values, then calculate power or filter response](../images/circuits-call-map.svg)
@@ -418,7 +418,7 @@ comment has a tested example.
 
 - `opamp_gain_inverting(r_f, r_in)`: -r_f / r_in. `opamp_gain_noninverting(r_f, r_g)`: 1 + r_f / r_g. `opamp_output_difference(gain, v_plus, v_minus)`: gain (v_plus - v_minus), not clipped to the supply. `opamp_bandwidth_hz(gain_bandwidth_hz, noise_gain)`: gain_bandwidth_hz / noise_gain.
 
-**How it fits:** Pass a calculated gain to `opamp_output_difference`, with input signs matching the circuit convention. Use `opamp_bandwidth_hz` with the circuit's noise gain to estimate bandwidth, and [`db_from_amplitude_ratio`](#db_from_amplitude_ratio) to express a gain magnitude in [decibels](https://en.wikipedia.org/wiki/Decibel).
+**How it fits:** Choose the inverting or noninverting form for a resistor-set gain. Use `opamp_output_difference` when the supplied gain relates differential input voltage to output voltage. Use `opamp_bandwidth_hz` with the circuit's noise gain, or [`db_from_amplitude_ratio`](#db_from_amplitude_ratio) to express a gain magnitude in [decibels](https://en.wikipedia.org/wiki/Decibel).
 
 ### `db_from_power_ratio`
 

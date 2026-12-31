@@ -3,7 +3,12 @@ use std::fs;
 use std::path::Path;
 
 fn page() -> Option<String> {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md")).ok()
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // User packages omit repository documentation.
+    if !root.join("docs").exists() {
+        return None;
+    }
+    Some(fs::read_to_string(root.join("docs/pages/functions.md")).unwrap())
 }
 
 #[test]
@@ -51,13 +56,18 @@ fn drawing_is_linked_accessible_and_self_contained() {
     let mut drawings = 0;
     for image in text.split("![").skip(1) {
         let (alt, rest) = image.split_once("](").unwrap();
-        assert!(!alt.trim().is_empty());
+        assert_ne!(alt.trim(), "");
         let target = rest.split(')').next().unwrap();
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("docs/pages")
             .join(target);
         let svg = fs::read_to_string(path).unwrap();
-        assert!(target.starts_with("../images/") && target.ends_with(".svg"));
+        assert!(
+            target.starts_with("../images/")
+                && Path::new(target)
+                    .extension()
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("svg"))
+        );
         assert!(svg.len() <= 40 * 1024);
         assert!(svg.contains("<title") && svg.contains("<desc"));
         for forbidden in [
