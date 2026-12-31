@@ -55,13 +55,6 @@ pub fn nearest_e_series_ratio(value: impl ExactNumber, series: Series) -> Result
     super::nearest_e_series(number::real(value, "value")?, series)
 }
 
-/// [`is_e_series`](super::is_e_series) with `f32` numbers. It calculates in `f64` and rounds the result one time.
-#[must_use]
-pub fn is_e_series_f32(value: f32, series: Series) -> bool {
-    let value = super::is_e_series(f64::from(value), series);
-    value
-}
-
 /// [`is_e_series`](super::is_e_series) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -112,8 +105,6 @@ mod tests {
 
     #[test]
     fn is_e_series_forms() {
-        let single = is_e_series_f32(number::rounded(4_700.0), Series::E12);
-        assert_eq!(single, super::super::is_e_series(f64::from(number::rounded(4_700.0)), Series::E12));
         assert_eq!(is_e_series_ratio(4_700_i64, Series::E12), Ok(super::super::is_e_series(4_700.0, Series::E12)));
         let big = is_e_series_ratio(9_007_199_254_740_993_i64, Series::E12);
         assert_eq!(big.err(), Some(number::refused("value")));

@@ -177,8 +177,7 @@ pub use reactance::{
 
 pub use series::{
     e_series_above_f32, e_series_above_ratio, e_series_below_f32, e_series_below_ratio,
-    is_e_series_f32, is_e_series_ratio, nearest_e_series_f32, nearest_e_series_ratio,
-    series_tolerance_percent_f32,
+    is_e_series_ratio, nearest_e_series_f32, nearest_e_series_ratio, series_tolerance_percent_f32,
 };
 
 pub use uncertain::{tolerance_f32, tolerance_ratio};
