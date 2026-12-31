@@ -2,6 +2,7 @@
 use std::path::Path;
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 #[test]
