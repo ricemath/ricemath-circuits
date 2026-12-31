@@ -9,15 +9,6 @@ excel-xll/src/lib.rs 7
 excel-xll/src/table.rs 2
 excel-xll/tests/fixtures.rs 5
 src/color.rs 3
-src/led_timer.rs 4
-src/marks.rs 1
-src/network.rs 1
-src/propagate.rs 1
-src/reactance.rs 1
-src/series.rs 1
-tests/color_wire.rs 1
-tests/led_timer.rs 3
-tests/networks.rs 4
-tests/reactance.rs 3
-tests/wasm_bits.rs 1
+src/led_timer.rs 2
+src/number.rs 1
 wasm/src/lib.rs 2
