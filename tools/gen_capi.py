@@ -429,12 +429,13 @@ def example_tests():
         plain.append("ptr::null_mut()")
         prelude = lines[first_line:]
         lines += ["// SAFETY: inputs and outputs point to live local buffers of the required lengths.", f"let actual = unsafe {{ {name}_{form}({', '.join(args)}) }};", "// SAFETY: the same valid buffers and lengths are supplied to the plain call.", f"let expected = unsafe {{ {name}({', '.join(plain)}) }};", "assert_eq!(actual, expected);", "if actual == STATUS_OK {", *checks, "}", "}"]
-        lines += rejection_tests(row, name, params, form, args, prelude)
+        lines += rejection_tests((row, name, params, form), args, prelude)
     return subprocess.run([shutil.which("rustfmt"), "--edition", "2024"], input=test_imports("\n".join(lines)), text=True, capture_output=True, check=True).stdout  # noqa: S603 -- fixed formatter, trusted generated Rust only
 
 
-def rejection_tests(row, name, params, form, args, prelude):
+def rejection_tests(choice, args, prelude):
     """Check zero denominators and unrepresentable integers at each real input."""
+    row, name, params, form = choice
     lines = []
     if form == "f32":
         return lines
