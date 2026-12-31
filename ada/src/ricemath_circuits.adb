@@ -1525,7 +1525,7 @@ package body Ricemath_Circuits is
       begin
          return (P (1), P (2), V, Ok (100.0 * (V / V_Out - 1.0)), I,
                  Power_From_Current (I, P (1)), Power_From_Current (I, P (2)),
-                 Parallel (P));
+                 Parallel (Real_Array (P)));
       end;
    end Divider_From_E_Series;
 
@@ -1546,15 +1546,15 @@ package body Ricemath_Circuits is
       if not Is_Finite (Drop) or else Drop >= V_Supply then
          Fail ("length_m", "gives a voltage drop not below v_supply");
       end if;
-      return (R, Drop, Ok (100.0 * Drop / V_Supply), Ok (V_Supply - Drop),
-              Ok (Loss * Current_A * Current_A * R));
+      return [R, Drop, Ok (100.0 * Drop / V_Supply), Ok (V_Supply - Drop),
+              Ok (Loss * Current_A * Current_A * R)];
    end Wire_Voltage_Drop;
 
    function Wire_Voltage_Drop_U
      (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply : Measured;
       Circuit : Wire_Circuit) return Wire_Uncertain is
       type Inputs is array (1 .. 5) of Measured;
-      M : constant Inputs := (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply);
+      M : constant Inputs := [Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply];
       V, S : Wire_Drop;
       type Jacobian is array (1 .. 5) of Wire_Drop;
       J : Jacobian := [others => [others => 0.0]];
@@ -1589,7 +1589,10 @@ package body Ricemath_Circuits is
          J (3) (5) := -100.0 * Nominal (2) / (V (5) * V (5));
          J (4) (5) := 1.0;
          for I in V'Range loop
-            if S (I) > 0.0 and then V (I) - 2.0 * S (I) <= 0.0 then
+            if S (I) > 0.0 and then
+              (if I <= 2 then V (I) - 2.0 * S (I) < 0.0
+               else V (I) - 2.0 * S (I) <= 0.0)
+            then
                W := Near_Limit;
             end if;
          end loop;
