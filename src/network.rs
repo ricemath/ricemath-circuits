@@ -1,8 +1,4 @@
 //! Ohm's law, series and parallel parts, dividers, the Wheatstone bridge and the delta and wye change.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::propagate;
 use crate::{Error, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
@@ -39,8 +35,8 @@ pub(crate) fn check_all<const N: usize>(
     names: &[&'static str; N],
     limits: &[Limit; N],
 ) -> Result<(), Error> {
-    for i in 0..N {
-        finite(names[i], values[i], limits[i])?;
+    for ((name, value), limit) in names.iter().zip(values).zip(limits) {
+        finite(name, *value, *limit)?;
     }
     Ok(())
 }
@@ -59,13 +55,13 @@ pub(crate) fn warning<const N: usize>(
     names: &[&'static str; N],
     limits: &[Limit; N],
 ) -> Option<Warning> {
-    for i in 0..N {
-        let low = values[i] - 2.0 * std_devs[i];
-        let (lo, open) = limits[i];
-        if std_devs[i] > 0.0 && (if open { low <= lo } else { low < lo }) {
+    for (((name, value), sd), limit) in names.iter().zip(values).zip(std_devs).zip(limits) {
+        let low = value - 2.0 * sd;
+        let (lo, open) = *limit;
+        if *sd > 0.0 && (if open { low <= lo } else { low < lo }) {
             return Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
         }
     }
@@ -975,9 +971,9 @@ fn multi(
         std_dev: 0.0,
         warning: w,
     }; 3];
-    for k in 0..3 {
-        outputs[k].value = out[k];
-        outputs[k].std_dev = propagate::std_dev(&jacobian[k], std_devs, correlation)?;
+    for ((o, v), row) in outputs.iter_mut().zip(out).zip(&jacobian) {
+        o.value = v;
+        o.std_dev = propagate::std_dev(row, std_devs, correlation)?;
     }
     Ok(PropagatedSet { outputs, jacobian })
 }
