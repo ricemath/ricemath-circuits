@@ -1,1 +1,2 @@
 - Add `identity_u`, preserving the input value bits and standard deviation; document why standard-part selectors and the tolerance constructor need no uncertainty form.
+- Include crate-root `identity` in the number-form index, with generated `identity_f32` and exact `identity_ratio` forms.

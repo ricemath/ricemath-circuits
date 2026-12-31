@@ -114,6 +114,9 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
 #[test]
 fn crate_root_functions_join_the_index_and_exact_forms_consume_must_use_results() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        return; // Repository generators are not included in the crate archive.
+    }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("root-number-forms");
     for folder in ["src", "tools"] {
         fs::create_dir_all(root.join(folder)).unwrap();

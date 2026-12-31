@@ -76,7 +76,6 @@ pub const fn identity(value: f64) -> f64 {
 ///
 /// Same method and sources as `identity`.
 /// <!-- bib:end -->
-#[must_use]
 pub fn identity_u(value: Measured<f64>) -> Uncertain<f64> {
     Uncertain {
         value: identity(value.value()),
