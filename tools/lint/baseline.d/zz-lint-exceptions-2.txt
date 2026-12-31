@@ -7,6 +7,6 @@ src/led_timer.rs 1
 -examples/guide_warnings.rs
 -examples/pages_demo.rs
 -capi/src/lib.rs
--excel-xll/src/lib.rs
+excel-xll/src/lib.rs 1
 -excel-xll/src/table.rs
 wasm/src/lib.rs 1

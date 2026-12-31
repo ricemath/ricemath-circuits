@@ -1,6 +1,17 @@
 //! Prints one line per function: name, number of cases, largest relative error against the fixtures.
 //! Run by `tools/validation_report.py`, which writes `docs/validation-report.json`.
-use ricemath_circuits::{Astable555, Error, Impedance, Series, amplitude_ratio_from_db, bandwidth_hz, battery_life_h, capacitor_energy_j, db_from_amplitude_ratio, db_from_power_ratio, dbm_from_watt, e_series_above, e_series_below, impedance_rlc_parallel, impedance_rlc_series, inductor_energy_j, lc_resonance_hz, led_resistor, led_resistor_power_w, nearest_e_series, opamp_bandwidth_hz, opamp_gain_inverting, opamp_gain_noninverting, opamp_output_difference, power_ratio_from_db, quality_factor_parallel, quality_factor_series, rc_charge_voltage, rc_cutoff_hz, rc_discharge_voltage, rc_highpass_gain, rc_highpass_phase_rad, rc_lowpass_gain, rc_lowpass_phase_rad, rc_time_constant, rc_time_to_voltage, reactance_capacitor, reactance_inductor, rl_cutoff_hz, rl_time_constant, timer_555_astable, timer_555_monostable, watt_from_dbm};
+use ricemath_circuits::{
+    Astable555, Error, Impedance, Series, amplitude_ratio_from_db, bandwidth_hz, battery_life_h,
+    capacitor_energy_j, db_from_amplitude_ratio, db_from_power_ratio, dbm_from_watt,
+    e_series_above, e_series_below, impedance_rlc_parallel, impedance_rlc_series,
+    inductor_energy_j, lc_resonance_hz, led_resistor, led_resistor_power_w, nearest_e_series,
+    opamp_bandwidth_hz, opamp_gain_inverting, opamp_gain_noninverting, opamp_output_difference,
+    power_ratio_from_db, quality_factor_parallel, quality_factor_series, rc_charge_voltage,
+    rc_cutoff_hz, rc_discharge_voltage, rc_highpass_gain, rc_highpass_phase_rad, rc_lowpass_gain,
+    rc_lowpass_phase_rad, rc_time_constant, rc_time_to_voltage, reactance_capacitor,
+    reactance_inductor, rl_cutoff_hz, rl_time_constant, timer_555_astable, timer_555_monostable,
+    watt_from_dbm,
+};
 use std::collections::BTreeMap;
 
 const LED: &str = include_str!("../tests/data/led_timer.tsv");
@@ -24,46 +35,167 @@ fn astable(t: Astable555) -> Vec<f64> {
 }
 
 fn eval(name: &str, v: &[f64]) -> Out {
-    let [a, b, c, d] = [v.first().copied(), v.get(1).copied(), v.get(2).copied(), v.get(3).copied()];
-    let missing = || Error::NoValue { input: "fixture arguments" };
+    let [a, b, c, d] = [
+        v.first().copied(),
+        v.get(1).copied(),
+        v.get(2).copied(),
+        v.get(3).copied(),
+    ];
+    let missing = || Error::NoValue {
+        input: "fixture arguments",
+    };
     Ok(match name {
-        "led_resistor" => vec![led_resistor(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "led_resistor_power_w" => vec![led_resistor_power_w(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "timer_555_astable" => astable(timer_555_astable(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?),
-        "timer_555_monostable" => vec![timer_555_monostable(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "opamp_gain_inverting" => vec![opamp_gain_inverting(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "opamp_gain_noninverting" => vec![opamp_gain_noninverting(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "opamp_output_difference" => vec![opamp_output_difference(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "opamp_bandwidth_hz" => vec![opamp_bandwidth_hz(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
+        "led_resistor" => vec![led_resistor(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "led_resistor_power_w" => vec![led_resistor_power_w(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "timer_555_astable" => astable(timer_555_astable(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?),
+        "timer_555_monostable" => vec![timer_555_monostable(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "opamp_gain_inverting" => vec![opamp_gain_inverting(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "opamp_gain_noninverting" => vec![opamp_gain_noninverting(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "opamp_output_difference" => vec![opamp_output_difference(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "opamp_bandwidth_hz" => vec![opamp_bandwidth_hz(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
         "db_from_power_ratio" => vec![db_from_power_ratio(a.ok_or_else(missing)?)?],
         "db_from_amplitude_ratio" => vec![db_from_amplitude_ratio(a.ok_or_else(missing)?)?],
         "power_ratio_from_db" => vec![power_ratio_from_db(a.ok_or_else(missing)?)?],
         "amplitude_ratio_from_db" => vec![amplitude_ratio_from_db(a.ok_or_else(missing)?)?],
         "dbm_from_watt" => vec![dbm_from_watt(a.ok_or_else(missing)?)?],
         "watt_from_dbm" => vec![watt_from_dbm(a.ok_or_else(missing)?)?],
-        "battery_life_h" => vec![battery_life_h(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "reactance_capacitor" => vec![reactance_capacitor(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "reactance_inductor" => vec![reactance_inductor(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "impedance_rlc_series" => z(impedance_rlc_series(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?, d.ok_or_else(missing)?)?),
-        "impedance_rlc_parallel" => z(impedance_rlc_parallel(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?, d.ok_or_else(missing)?)?),
-        "rc_time_constant" => vec![rc_time_constant(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "rl_time_constant" => vec![rl_time_constant(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "rc_charge_voltage" => vec![rc_charge_voltage(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?, d.ok_or_else(missing)?)?],
-        "rc_discharge_voltage" => vec![rc_discharge_voltage(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?, d.ok_or_else(missing)?)?],
-        "rc_time_to_voltage" => vec![rc_time_to_voltage(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?, d.ok_or_else(missing)?)?],
-        "rc_cutoff_hz" => vec![rc_cutoff_hz(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "rl_cutoff_hz" => vec![rl_cutoff_hz(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "rc_lowpass_gain" => vec![rc_lowpass_gain(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "rc_highpass_gain" => vec![rc_highpass_gain(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "rc_lowpass_phase_rad" => vec![rc_lowpass_phase_rad(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "rc_highpass_phase_rad" => vec![rc_highpass_phase_rad(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "lc_resonance_hz" => vec![lc_resonance_hz(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "quality_factor_series" => vec![quality_factor_series(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "quality_factor_parallel" => vec![quality_factor_parallel(a.ok_or_else(missing)?, b.ok_or_else(missing)?, c.ok_or_else(missing)?)?],
-        "bandwidth_hz" => vec![bandwidth_hz(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "capacitor_energy_j" => vec![capacitor_energy_j(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        "inductor_energy_j" => vec![inductor_energy_j(a.ok_or_else(missing)?, b.ok_or_else(missing)?)?],
-        _ => return Err(Error::NoValue { input: "fixture function" }),
+        "battery_life_h" => vec![battery_life_h(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "reactance_capacitor" => vec![reactance_capacitor(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "reactance_inductor" => vec![reactance_inductor(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "impedance_rlc_series" => z(impedance_rlc_series(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+            d.ok_or_else(missing)?,
+        )?),
+        "impedance_rlc_parallel" => z(impedance_rlc_parallel(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+            d.ok_or_else(missing)?,
+        )?),
+        "rc_time_constant" => vec![rc_time_constant(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "rl_time_constant" => vec![rl_time_constant(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "rc_charge_voltage" => vec![rc_charge_voltage(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+            d.ok_or_else(missing)?,
+        )?],
+        "rc_discharge_voltage" => vec![rc_discharge_voltage(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+            d.ok_or_else(missing)?,
+        )?],
+        "rc_time_to_voltage" => vec![rc_time_to_voltage(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+            d.ok_or_else(missing)?,
+        )?],
+        "rc_cutoff_hz" => vec![rc_cutoff_hz(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "rl_cutoff_hz" => vec![rl_cutoff_hz(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "rc_lowpass_gain" => vec![rc_lowpass_gain(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "rc_highpass_gain" => vec![rc_highpass_gain(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "rc_lowpass_phase_rad" => vec![rc_lowpass_phase_rad(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "rc_highpass_phase_rad" => vec![rc_highpass_phase_rad(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "lc_resonance_hz" => vec![lc_resonance_hz(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "quality_factor_series" => vec![quality_factor_series(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "quality_factor_parallel" => vec![quality_factor_parallel(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+            c.ok_or_else(missing)?,
+        )?],
+        "bandwidth_hz" => vec![bandwidth_hz(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "capacitor_energy_j" => vec![capacitor_energy_j(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        "inductor_energy_j" => vec![inductor_energy_j(
+            a.ok_or_else(missing)?,
+            b.ok_or_else(missing)?,
+        )?],
+        _ => {
+            return Err(Error::NoValue {
+                input: "fixture function",
+            });
+        }
     })
 }
 
@@ -103,7 +235,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut map = BTreeMap::new();
     for line in LED.lines().chain(REACT.lines()) {
         let f: Vec<&str> = line.split('\t').collect();
-        let [kind, name, inputs, expected, ..] = f.as_slice() else { continue };
+        let [kind, name, inputs, expected, ..] = f.as_slice() else {
+            continue;
+        };
         if *kind != "fn" {
             continue;
         }
@@ -118,7 +252,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     for line in ESERIES.lines().filter(|l| l.starts_with("case\t")) {
         let f: Vec<&str> = line.split('\t').collect();
-        let [_, name, value, below, above, nearest] = f.as_slice() else { return Err("invalid series fixture".into()) };
+        let [_, name, value, below, above, nearest] = f.as_slice() else {
+            return Err("invalid series fixture".into());
+        };
         let (s, v) = (series_of(name), value.parse::<f64>()?);
         let pairs = [
             ("e_series_below", e_series_below(v, s)?, *below),

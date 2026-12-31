@@ -1063,7 +1063,9 @@ fn fold_u(s: &[RmCircuitsMeasured], f: SliceU) -> Result<rc::Uncertain<f64>, Fai
     for (slot, m) in buf.iter_mut().zip(s) {
         *slot = meas(*m)?;
     }
-    Ok(f(buf.get(..s.len()).ok_or(Fail::invalid("values", "invalid length"))?)?)
+    Ok(f(buf
+        .get(..s.len())
+        .ok_or(Fail::invalid("values", "invalid length"))?)?)
 }
 
 slice_fn!(rm_circuits_series, series, rm_circuits_series_u, series_u);
@@ -1658,7 +1660,10 @@ pub unsafe extern "C" fn rm_circuits_resistor_from_colors(
         for (slot, c) in buf.iter_mut().zip(s) {
             *slot = color_of(*c)?;
         }
-        let r = rc::resistor_from_colors(buf.get(..s.len()).ok_or(Fail::invalid("values", "invalid length"))?)?;
+        let r = rc::resistor_from_colors(
+            buf.get(..s.len())
+                .ok_or(Fail::invalid("values", "invalid length"))?,
+        )?;
         put(
             out,
             RmCircuitsResistorColors {
@@ -1696,7 +1701,13 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code(
             .into());
         }
         let mut buf = [rc::Color::None; 5];
-        rc::resistor_color_code(value, tolerance_percent, bands, buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?)?;
+        rc::resistor_color_code(
+            value,
+            tolerance_percent,
+            bands,
+            buf.get_mut(..bands)
+                .ok_or(Fail::invalid("bands", "invalid count"))?,
+        )?;
         for (i, c) in buf.iter().take(bands).enumerate() {
             // SAFETY: `out` is not null and the caller promises room for `bands` items.
             unsafe { out.wrapping_add(i).write(color_code(*c)) };
@@ -1943,8 +1954,13 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_u(
             .into());
         }
         let mut buf = [rc::Color::None; 5];
-        let r =
-            rc::resistor_color_code_u(meas(value)?, tolerance_percent, bands, buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?)?;
+        let r = rc::resistor_color_code_u(
+            meas(value)?,
+            tolerance_percent,
+            bands,
+            buf.get_mut(..bands)
+                .ok_or(Fail::invalid("bands", "invalid count"))?,
+        )?;
         put(out, unc(r), "out")?;
         for (i, c) in buf.iter().take(bands).enumerate() {
             // SAFETY: `colors` is not null and the caller promises room for `bands` items.
@@ -1992,7 +2008,8 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_propagate(
             c.as_ref(),
             tolerance_percent,
             bands,
-            buf.get_mut(..bands).ok_or(Fail::invalid("bands", "invalid count"))?,
+            buf.get_mut(..bands)
+                .ok_or(Fail::invalid("bands", "invalid count"))?,
         )?;
         put(out, unc(p.output), "out")?;
         put(gradient, p.gradient[0], "gradient")?;

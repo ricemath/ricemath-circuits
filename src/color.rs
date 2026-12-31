@@ -199,10 +199,13 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
         ))?;
         n = n * 10 + u32::from(d);
     }
-    let exp = remaining.next().and_then(|c| c.multiplier_exp()).ok_or(Error::invalid(
-        "bands",
-        "has a multiplier band that is not a digit colour, gold or silver",
-    ))?;
+    let exp = remaining
+        .next()
+        .and_then(|c| c.multiplier_exp())
+        .ok_or(Error::invalid(
+            "bands",
+            "has a multiplier band that is not a digit colour, gold or silver",
+        ))?;
     let tolerance_percent = match bands.get(n_digits + 1) {
         None => 20.0,
         Some(c) => c.tolerance_percent().ok_or(Error::invalid(
@@ -242,7 +245,13 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
 const MIN_VALUE: f64 = 1.0 / 10.0;
 const MAX_VALUE: f64 = 1e12;
 
-const TOLERANCE_COLORS: [Color; 5] = [Color::Brown, Color::Red, Color::Green, Color::Blue, Color::Violet];
+const TOLERANCE_COLORS: [Color; 5] = [
+    Color::Brown,
+    Color::Red,
+    Color::Green,
+    Color::Blue,
+    Color::Violet,
+];
 
 const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 
@@ -326,7 +335,9 @@ pub fn resistor_color_code(
         if d < f64::from(low) || d >= f64::from(high) {
             continue;
         }
-        let Some(digits) = (low..high).find(|&candidate| f64::from(candidate).to_bits() == d.to_bits()) else {
+        let Some(digits) =
+            (low..high).find(|&candidate| f64::from(candidate).to_bits() == d.to_bits())
+        else {
             continue;
         };
         if scaled(digits, exp).to_bits() != value.to_bits() {

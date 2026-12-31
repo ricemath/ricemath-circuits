@@ -8,10 +8,10 @@
 
 mod table;
 
-use core::ptr;
-use ricemath_circuits_capi as capi;
 use core::cell::RefCell;
 use core::panic::AssertUnwindSafe;
+use core::ptr;
+use ricemath_circuits_capi as capi;
 use std::panic::catch_unwind;
 
 pub use table::NUMERIC;
@@ -96,7 +96,9 @@ impl Xloper12 {
         buffer.push(0);
         buffer.extend(s.encode_utf16().take(usize::from(u16::MAX)));
         let len = u16::try_from(buffer.len() - 1).unwrap_or(u16::MAX);
-        if let Some(first) = buffer.first_mut() { *first = len; }
+        if let Some(first) = buffer.first_mut() {
+            *first = len;
+        }
         Self {
             val: Val {
                 str_: buffer.as_mut_ptr(),
@@ -225,7 +227,9 @@ pub(crate) fn string(p: *const Xloper12, name: &'static str) -> Result<String, F
     }
     // SAFETY: the checked type tag selects the string pointer field.
     let text = unsafe { x.val.str_ };
-    let units = if text.is_null() { &[] } else {
+    let units = if text.is_null() {
+        &[]
+    } else {
         // SAFETY: a non-null Excel text pointer starts with its length.
         let len = usize::from(unsafe { *text });
         // SAFETY: the text pointer contains len UTF-16 units after its length.
@@ -307,7 +311,9 @@ fn give_text(s: &str) -> *mut Xloper12 {
     let mut units: Vec<u16> = vec![0];
     units.extend(s.encode_utf16().take(usize::from(u16::MAX)));
     let len = u16::try_from(units.len() - 1).unwrap_or(u16::MAX);
-    if let Some(first) = units.first_mut() { *first = len; }
+    if let Some(first) = units.first_mut() {
+        *first = len;
+    }
     let raw = Box::into_raw(units.into_boxed_slice()).cast::<u16>();
     give(Xloper12 {
         val: Val { str_: raw },
@@ -431,7 +437,6 @@ pub unsafe extern "system" fn xlAutoFree12(p: *mut Xloper12) {
         let len = usize::from(unsafe { *text }) + 1;
         // SAFETY: the pointer and length reconstruct the boxed allocation made by give_text.
         unsafe { drop(Box::from_raw(ptr::slice_from_raw_parts_mut(text, len))) };
-
     }
 }
 

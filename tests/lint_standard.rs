@@ -62,6 +62,9 @@ fn avoidable_lint_exceptions_are_removed() {
         "src/color.rs",
     ] {
         let text = fs::read_to_string(root().join(name)).unwrap();
-        assert!(!text.contains("#![expect("), "{name} retains a file-wide exception");
+        assert!(
+            !text.contains("#![expect("),
+            "{name} retains a file-wide exception"
+        );
     }
 }
