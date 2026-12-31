@@ -1,0 +1,30 @@
+how long does a 2 Ah battery last with a steady load	battery_life_h
+what resistor do I need for a red LED on 5 volts	led_resistor
+how hot does the resistor of an LED get	led_resistor_power_w
+combined value of resistors wired side by side	parallel
+add up resistors that are in a chain	series
+cutoff frequency of a low pass made from a resistor and a capacitor	rc_cutoff_hz
+how fast does a capacitor charge through a resistor	rc_charge_voltage
+what voltage is left on a capacitor after some time	rc_discharge_voltage
+read the colour bands of a resistor	resistor_from_colors
+what colour bands should I paint on a resistor	resistor_color_code
+decode the number printed on a ceramic capacitor like 104	capacitor_from_mark
+nearest preferred value of a resistor	nearest_e_series
+voltage divider output with two resistors	voltage_divider
+output of a divider when a load is connected	voltage_divider_loaded
+convert watts to dBm	dbm_from_watt
+voltage ratio for a gain given in decibels	amplitude_ratio_from_db
+resonant frequency of a coil and a capacitor	lc_resonance_hz
+how much energy does a capacitor store	capacitor_energy_j
+frequency of a 555 blinking circuit	timer_555_astable
+how long is the pulse of a one shot 555	timer_555_monostable
+gain of an inverting amplifier with an op amp	opamp_gain_inverting
+voltage lost in a long cable	wire_voltage_drop
+what size is 10 gauge wire in millimetres	awg_diameter_mm
+resistance of a copper wire of a given length	wire_resistance
+current through a resistor from the voltage	ohms_law_current
+watts burned in a resistor from volts	power_from_voltage
+convert a star of resistors into a triangle	wye_to_delta
+how accurate are E24 resistors	series_tolerance_percent
+digital number from an analog voltage	adc_code
+reactance of a coil at a given frequency	reactance_inductor
