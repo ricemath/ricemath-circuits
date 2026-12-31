@@ -33,6 +33,9 @@ It also carries the spread in measured inputs, called [uncertainty](https://en.w
 - [Timer circuits](https://en.wikipedia.org/wiki/555_timer_IC): choose parts for repeated pulses or a single pulse.
 - [Amplifiers](https://en.wikipedia.org/wiki/Operational_amplifier): calculate signal gain and bandwidth.
 - [Signal measurement](https://en.wikipedia.org/wiki/Decibel): convert ratios and power levels for comparison.
+- [Wire sizes](https://en.wikipedia.org/wiki/American_wire_gauge): convert gauge to wire dimensions and calculate resistance.
+- [Analog-to-digital conversion](https://en.wikipedia.org/wiki/Analog-to-digital_converter): relate input voltage to a converter code.
+- [Batteries](https://en.wikipedia.org/wiki/Electric_battery): estimate ideal duration from charge capacity and current.
 - [Measurement uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty): track the spread in results from uncertain inputs.
 
 ## Words to know
@@ -98,6 +101,17 @@ The existing function entries below give the formulas, limits and sources.
 - [Step function](https://en.wikipedia.org/wiki/Step_function): an output jumps between discrete values.
 - [Logarithm](https://en.wikipedia.org/wiki/Logarithm): an inverse of exponentiation describes ratios on an additive scale.
 - [Exponential function](https://en.wikipedia.org/wiki/Exponential_function): a quantity changes at a rate proportional to its current value.
+- [Period](https://en.wikipedia.org/wiki/Periodic_function): a time interval separates successive repetitions of a signal.
+- [Forward voltage](https://en.wikipedia.org/wiki/Diode): a conducting diode has a voltage drop across it.
+- [Noise gain](https://en.wikipedia.org/wiki/Operational_amplifier): an amplifier circuit's gain for input voltage noise sets the bandwidth estimate used here.
+- [Inverting amplifier](https://en.wikipedia.org/wiki/Operational_amplifier): an amplifier reverses the sign of a signal in the inverting connection and preserves it in the noninverting connection.
+- [SI prefixes](https://en.wikipedia.org/wiki/Metric_prefix): prefixes such as pico, nano, micro and milli scale a unit by powers of ten.
+- [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): input spreads and derivatives determine an output spread.
+- [Independent inputs](https://en.wikipedia.org/wiki/Independence_(probability_theory)): knowing one input does not change the probability distribution of another.
+- [Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow): a calculation exceeds the number range its representation can hold.
+- [Clipping](https://en.wikipedia.org/wiki/Clipping_(signal_processing)): an output stops following its calculated value when it reaches a limit.
+- [Square root](https://en.wikipedia.org/wiki/Square_root): `sqrt` finds a nonnegative value whose square gives its nonnegative argument.
+- [Pi](https://en.wikipedia.org/wiki/Pi): the circle constant relates a circumference to its diameter.
 - [Fraction](https://en.wikipedia.org/wiki/Fraction): a numerator divided by a denominator represents a ratio exactly.
 - [Reciprocal](https://en.wikipedia.org/wiki/Multiplicative_inverse): the inverse of a nonzero value multiplies it to give unity.
 - [Relative error](https://en.wikipedia.org/wiki/Approximation_error): an error is compared with the size of the target value.
