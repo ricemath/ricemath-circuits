@@ -147,7 +147,7 @@ Every function of the library is listed, with its `U` and `Propagate` forms.
 | `ESeriesBelowPropagate` | `ESeries series, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain Result, double[] Gradient)` | Form of `ESeriesBelow` with uncertainty. |
 | `ESeriesBelowU` | `Measured value, ESeries series` | `Uncertain` | Form of `ESeriesBelow` with uncertainty. |
 | `ESeriesValues` | `ESeries series` | `ushort[]` | the digits (mantissa times 100) of E3, E6, E12, E24, E48, E96 or E192. |
-| `Identity` | `double value` | `double` | Calls `rm_circuits_identity` of the C library. |
+| `Identity` | `double value` | `double` | returns the input unchanged, including signed zero and non-finite values. `identity_u(value)` returns the measured input with the same standard deviation (derivative 1), with no warning or error. Its Rust documentation has a tested example. |
 | `ImpedanceRlcParallel` | `double frequencyHz, double r, double inductanceH, double capacitanceF` | `Impedance` | Units: Hz, ohm, H, F -> ohm (real, imag, magnitude), rad (phase). |
 | `ImpedanceRlcParallelPropagate` | `ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default` | `(Uncertain[] Result, double[] Jacobian)` | Form of `ImpedanceRlcParallel` with uncertainty. |
 | `ImpedanceRlcParallelU` | `Measured frequencyHz, Measured r, Measured inductanceH, Measured capacitanceF` | `Uncertain[]` | Form of `ImpedanceRlcParallel` with uncertainty. |
