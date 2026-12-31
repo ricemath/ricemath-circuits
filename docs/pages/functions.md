@@ -406,7 +406,7 @@ comment has a tested example.
 
 - `timer_555_astable(ra, rb, c)`: `Astable555` with `time_high_s` ln 2 (ra + rb) c, `time_low_s` ln 2 rb c, `period_s` (the sum), `frequency_hz` and `duty` (above 1/2). `_u` and `_propagate` give five results. `timer_555_monostable(r, c)`: ln 3 r c. `timer_555_parts(frequency_hz, duty, series, c)`: `(ra, rb)` of the series nearest to the ideal values, for a duty above 1/2 and below 1; no `_u` form (a step function).
 
-**How it fits:** Pass the resistors from `timer_555_parts` to `timer_555_astable` to check the resulting pulses. Use `timer_555_monostable` instead for a single pulse from a [555 timer](https://en.wikipedia.org/wiki/555_timer_IC).
+**How it fits:** Pass the resistors from [`timer_555_parts`](#timer_555_parts) to [`timer_555_astable`](#timer_555_astable) to check the resulting pulses. Use [`timer_555_monostable`](#timer_555_monostable) instead for a single pulse from a [555 timer](https://en.wikipedia.org/wiki/555_timer_IC).
 
 ### `opamp_gain_inverting`
 
