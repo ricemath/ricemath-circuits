@@ -140,7 +140,9 @@ fn crate_root_functions_join_the_index_and_exact_forms_consume_must_use_results(
     rows[1][8] = "uncertain: test input has no uncertainty form".into();
     fs::write(
         &list,
-        rows.iter().map(|row| row.join("\t") + "\n").collect::<String>(),
+        rows.iter()
+            .map(|row| row.join("\t") + "\n")
+            .collect::<String>(),
     )
     .unwrap();
     assert!(tool(&root, &["--write", "lib"]).0);

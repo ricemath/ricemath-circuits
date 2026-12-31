@@ -40,10 +40,17 @@ fn given_the_six_functions_when_the_number_forms_are_read_then_each_has_a_form_o
         ("pairs", "resistor_best_pair"),
         ("uncertain", "tolerance"),
     ] {
-        let list = std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv")))
+        let list =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        let row = list
+            .lines()
+            .find(|line| line.split('\t').next() == Some(name))
             .unwrap();
-        let row = list.lines().find(|line| line.split('\t').next() == Some(name)).unwrap();
         let cells: Vec<_> = row.split('\t').collect();
-        assert!(cells[3] == "yes" || (cells[8].starts_with("uncertain: ") && !cells[8].contains("to do")), "{name}: {row}");
+        assert!(
+            cells[3] == "yes"
+                || (cells[8].starts_with("uncertain: ") && !cells[8].contains("to do")),
+            "{name}: {row}"
+        );
     }
 }
