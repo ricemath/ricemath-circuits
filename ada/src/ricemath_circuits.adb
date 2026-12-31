@@ -1560,7 +1560,7 @@ package body Ricemath_Circuits is
       J : Jacobian := [others => [others => 0.0]];
       K : constant Real := (if Circuit = Two_Wire then 2.0 else Fn.Sqrt (3.0));
       Loss : constant Real := (if Circuit = Two_Wire then 2.0 else 3.0);
-      Area, R, Variance : Real;
+      Area, R, Deviation : Real;
       W : Warning_Kind := No_Warning;
       Output : Wire_Uncertain;
    begin
@@ -1597,11 +1597,11 @@ package body Ricemath_Circuits is
             end if;
          end loop;
          for Row in J'Range loop
-            Variance := 0.0;
+            Deviation := 0.0;
             for Col in V'Range loop
-               Variance := Variance + (Ok (J (Row) (Col)) * S (Col)) ** 2;
+               Deviation := Hypot (Deviation, Ok (J (Row) (Col)) * S (Col));
             end loop;
-            Output (Row) := (Nominal (Row), Ok (Fn.Sqrt (Variance)), W);
+            Output (Row) := (Nominal (Row), Ok (Deviation), W);
          end loop;
       end;
       return Output;
