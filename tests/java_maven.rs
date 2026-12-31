@@ -91,7 +91,10 @@ fn gate_rejects_a_different_pom_version() {
         ),
     )
     .expect("commented POM version");
-    assert!(!run(&commented).status.success(), "comments cannot hide drift");
+    assert!(
+        !run(&commented).status.success(),
+        "comments cannot hide drift"
+    );
     let declared = dir.join("declared.xml");
     fs::write(
         &declared,
