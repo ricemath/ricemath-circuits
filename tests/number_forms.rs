@@ -5,9 +5,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[path = "tool_present/mod.rs"]
-mod tool_present;
-
 #[test]
 fn public_exact_forms_accept_32_and_64_bit_integers() {
     // Inputs are the LED documentation example, expressed as integers and a ratio.
@@ -69,7 +66,12 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    let python_present = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !python_present || !here.join("tools").is_dir() {
+        eprintln!("SKIP: repository tools are not in this crate archive");
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
