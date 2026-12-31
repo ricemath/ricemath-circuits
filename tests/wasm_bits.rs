@@ -3,8 +3,8 @@
 //! file and compares the bits as text, with no tolerance. Columns: file, row (line number), function,
 //! status (`ok` or `error`), and the bits of each output (16 hex digits per f64, `NaN` for a NaN).
 
-use ricemath_circuits::*;
 use core::fmt::Write as _;
+use ricemath_circuits::*;
 use std::path::PathBuf;
 
 /// The reference files whose `fn` rows are dumped. replay.mjs requires the same list.
