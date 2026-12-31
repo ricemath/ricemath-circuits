@@ -91,9 +91,11 @@ fn build_and_check() -> &'static (bool, String, bool, String) {
 #[test]
 fn manifest_names_the_crate_and_no_c_source_exists() {
     let manifest = fs::read_to_string(root().join("ada/alire.toml")).unwrap();
-    assert!(manifest
-        .lines()
-        .any(|l| l.trim() == "name = \"ricemath_circuits\""));
+    assert!(
+        manifest
+            .lines()
+            .any(|l| l.trim() == "name = \"ricemath_circuits\"")
+    );
     for path in ada_files() {
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         assert!(
