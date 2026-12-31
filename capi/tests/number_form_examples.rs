@@ -40,7 +40,8 @@ use ricemath_circuits_capi::{
     rm_circuits_divider_from_e_series_ratio, rm_circuits_e_series_above,
     rm_circuits_e_series_above_f32, rm_circuits_e_series_above_i64,
     rm_circuits_e_series_above_ratio, rm_circuits_e_series_below, rm_circuits_e_series_below_f32,
-    rm_circuits_e_series_below_i64, rm_circuits_e_series_below_ratio,
+    rm_circuits_e_series_below_i64, rm_circuits_e_series_below_ratio, rm_circuits_identity,
+    rm_circuits_identity_f32, rm_circuits_identity_i64, rm_circuits_identity_ratio,
     rm_circuits_impedance_rlc_parallel, rm_circuits_impedance_rlc_parallel_f32,
     rm_circuits_impedance_rlc_parallel_i64, rm_circuits_impedance_rlc_parallel_ratio,
     rm_circuits_impedance_rlc_series, rm_circuits_impedance_rlc_series_f32,
@@ -3135,6 +3136,98 @@ fn battery_life_h_i64_example() {
         rm_circuits_battery_life_h(
             f64::from_bits(4_611_686_018_427_387_904),
             f64::from_bits(4_607_182_418_800_017_408),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(actual, expected);
+    if actual == STATUS_OK {
+        for (a, b) in out_actual.iter().zip(out_plain) {
+            let a = ratio_value(*a);
+            assert_close(a, b);
+        }
+    }
+}
+#[test]
+fn identity_f32_example() {
+    let mut out_actual = [0.0; 1];
+    let mut out_plain = [0.0; 1];
+    // SAFETY: inputs and outputs point to live local buffers of the required lengths.
+    let actual = unsafe {
+        rm_circuits_identity_f32(
+            f32::from_bits(1_073_741_824),
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    // SAFETY: the same valid buffers and lengths are supplied to the plain call.
+    let expected = unsafe {
+        rm_circuits_identity(
+            f64::from(f32::from_bits(1_073_741_824)),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(actual, expected);
+    if actual == STATUS_OK {
+        for (a, b) in out_actual.iter().zip(out_plain) {
+            let a = f64::from(*a);
+            assert_close(a, b);
+        }
+    }
+}
+#[test]
+fn identity_ratio_example() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    let mut out_plain = [0.0; 1];
+    // SAFETY: inputs and outputs point to live local buffers of the required lengths.
+    let actual = unsafe {
+        rm_circuits_identity_ratio(
+            RmRatio { num: 2, den: 1 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    // SAFETY: the same valid buffers and lengths are supplied to the plain call.
+    let expected = unsafe {
+        rm_circuits_identity(
+            f64::from_bits(4_611_686_018_427_387_904),
+            out_plain.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(actual, expected);
+    if actual == STATUS_OK {
+        for (a, b) in out_actual.iter().zip(out_plain) {
+            let a = ratio_value(*a);
+            assert_close(a, b);
+        }
+    }
+}
+#[test]
+fn identity_ratio_value_zero_denominator() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    // SAFETY: local buffers have sufficient capacity; invalid numbers are values, not pointers.
+    let status = unsafe {
+        rm_circuits_identity_ratio(
+            RmRatio { num: 1, den: 0 },
+            out_actual.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, STATUS_INVALID);
+}
+#[test]
+fn identity_i64_example() {
+    let mut out_actual = [RmRatio { num: 0, den: 1 }; 1];
+    let mut out_plain = [0.0; 1];
+    // SAFETY: inputs and outputs point to live local buffers of the required lengths.
+    let actual =
+        unsafe { rm_circuits_identity_i64(2_i64, out_actual.as_mut_ptr(), ptr::null_mut()) };
+    // SAFETY: the same valid buffers and lengths are supplied to the plain call.
+    let expected = unsafe {
+        rm_circuits_identity(
+            f64::from_bits(4_611_686_018_427_387_904),
             out_plain.as_mut_ptr(),
             ptr::null_mut(),
         )

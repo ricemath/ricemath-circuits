@@ -10,7 +10,7 @@ use super::{
     rm_circuits_db_from_amplitude_ratio, rm_circuits_db_from_power_ratio,
     rm_circuits_dbm_from_watt, rm_circuits_delta_to_wye, rm_circuits_divider_best_pair,
     rm_circuits_divider_from_e_series, rm_circuits_e_series_above, rm_circuits_e_series_below,
-    rm_circuits_impedance_rlc_parallel, rm_circuits_impedance_rlc_series,
+    rm_circuits_identity, rm_circuits_impedance_rlc_parallel, rm_circuits_impedance_rlc_series,
     rm_circuits_inductor_energy_j, rm_circuits_is_e_series, rm_circuits_lc_resonance_hz,
     rm_circuits_led_resistor, rm_circuits_led_resistor_from_e_series,
     rm_circuits_led_resistor_power_w, rm_circuits_nearest_e_series, rm_circuits_ohms_law_current,
@@ -1812,6 +1812,62 @@ pub unsafe extern "C" fn rm_circuits_battery_life_h_i64(
     guard(detail, || {
         nn(out.cast_const(), "out")?;
         let value = rc::battery_life_h_ratio(capacity_ah, current_a)?;
+        let value = RmRatio::from_fraction(value)?;
+        put(out, value, "out")
+    })
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_identity_f32(
+    value: f32,
+    out: *mut f32,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let mut out_value = [0.0; 1];
+        // SAFETY: inputs were checked; outputs point to local storage; detail follows the C contract.
+        let status =
+            unsafe { rm_circuits_identity(f64::from(value), out_value.as_mut_ptr(), detail) };
+        if status != STATUS_OK {
+            return Err(Fail {
+                kind: status,
+                argument: "input",
+                reason: "plain function rejected the input",
+            });
+        }
+        let mut out_single = [0.0_f32; 1];
+        for (to, from) in out_single.iter_mut().zip(out_value) {
+            *to = single(from)?;
+        }
+        // SAFETY: the caller supplies enough writable output elements, as in the plain call.
+        unsafe {
+            core::ptr::copy_nonoverlapping(out_single.as_ptr(), out, out_single.len());
+        }
+        Ok(())
+    })
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_identity_ratio(
+    value: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let value = rc::identity_ratio(value.pair("value")?)?;
+        let value = RmRatio::from_fraction(value)?;
+        put(out, value, "out")
+    })
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_circuits_identity_i64(
+    value: i64,
+    out: *mut RmRatio,
+    detail: *mut RmCircuitsDetail,
+) -> i32 {
+    guard(detail, || {
+        nn(out.cast_const(), "out")?;
+        let value = rc::identity_ratio(value)?;
         let value = RmRatio::from_fraction(value)?;
         put(out, value, "out")
     })
