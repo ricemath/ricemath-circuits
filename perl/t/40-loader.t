@@ -74,4 +74,22 @@ for my $name (qw(libricemath_circuits_capi.so libricemath_circuits_capi.dylib ri
         File::Spec->catfile( $root, 'target', 'debug', $name ), "repository finds $name" );
 }
 
+# Given an optional Alien provider, when it returns a shared file, then only the circuits library is used.
+{
+    my $root = tempdir( CLEANUP => 1 );
+    my $alien_library = File::Spec->catfile( $root, 'libricemath_circuits_capi.so' );
+    open my $out, '>', $alien_library or die "cannot write $alien_library: $!";
+    close $out or die "cannot close $alien_library: $!";
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return $alien_library; };
+    is( Math::RiceMath::Circuits::_alien_library(), $alien_library, 'Alien provides the circuits file' );
+}
+
+# Given an unusable optional Alien provider, when it fails, then discovery can continue.
+{
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { die 'optional provider failed'; };
+    ok( !Math::RiceMath::Circuits::_alien_library(), 'a broken optional provider is ignored' );
+}
+
 done_testing;

@@ -44,3 +44,58 @@ fn cpan_workflow_keeps_publication_behind_test_and_tag_checks() {
         assert!(publish.contains(required), "publish job lacks {required}");
     }
 }
+
+#[test]
+fn cpan_tag_verification_rejects_wrong_missing_and_multiple_archives() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join(".github").is_dir() {
+        eprintln!("SKIP: workflows are absent from the crate package");
+        return;
+    }
+    let workflow =
+        fs::read_to_string(root.join(".github/workflows/cpan.yml")).expect("CPAN workflow");
+    let start = workflow
+        .find("      - name: Verify tag version")
+        .expect("version step");
+    let step = workflow[start..]
+        .split("      - name: Skip")
+        .next()
+        .expect("step");
+    let script: String = step
+        .split_once("        run: |\n")
+        .expect("script")
+        .1
+        .lines()
+        .map(|line| format!("{}\n", line.trim_start()))
+        .collect();
+    let dir = std::env::temp_dir().join(format!("cpan-version-{}", std::process::id()));
+    let run = |files: &[&str], tag: &str| {
+        if dir.exists() {
+            fs::remove_dir_all(&dir).expect("remove own previous test tree");
+        }
+        fs::create_dir_all(dir.join("dist")).expect("dist folder");
+        for file in files {
+            fs::write(dir.join("dist").join(file), b"").expect("archive placeholder");
+        }
+        std::process::Command::new("bash")
+            .args(["-eu", "-c", &script])
+            .env("GITHUB_REF_NAME", tag)
+            .current_dir(&dir)
+            .status()
+            .expect("bash")
+            .success()
+    };
+    for tag in ["v0.1.0", "perl-v0.1.0"] {
+        assert!(run(&["Math-RiceMath-Circuits-0.1.0.tar.gz"], tag));
+    }
+    assert!(!run(&["Math-RiceMath-Circuits-0.2.0.tar.gz"], "v0.1.0"));
+    assert!(!run(&[], "v0.1.0"));
+    assert!(!run(
+        &[
+            "Math-RiceMath-Circuits-0.1.0.tar.gz",
+            "Math-RiceMath-Circuits-0.2.0.tar.gz"
+        ],
+        "v0.1.0"
+    ));
+    fs::remove_dir_all(dir).expect("remove own test tree");
+}
