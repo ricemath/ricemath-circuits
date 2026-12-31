@@ -195,6 +195,8 @@ def parse_header(text):
         structs[m.group(2)] = names
     funcs = []
     for m in re.finditer(r"int32_t rm_circuits_(\w+)\((.*?)\);", text):
+        if m.group(1).endswith(("_f32", "_ratio", "_i64")):
+            continue  # Number forms are supplied by the MATLAB task.
         params = []
         for part in m.group(2).split(","):
             part = part.strip()

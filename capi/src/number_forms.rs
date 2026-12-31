@@ -88,7 +88,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_f32(
 ) -> i32 {
     guard(detail, || {
         nn(out.cast_const(), "out")?;
-        let mut out_value = [0; 4];
+        let mut out_value = [0; 5];
         // SAFETY: inputs were checked; outputs point to local storage; detail follows the C contract.
         let status = unsafe {
             rm_circuits_resistor_color_code(
@@ -108,7 +108,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_f32(
         }
         // SAFETY: the caller supplies enough writable output elements, as in the plain call.
         unsafe {
-            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, out_value.len());
+            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, bands);
         }
         Ok(())
     })
@@ -123,7 +123,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_ratio(
 ) -> i32 {
     guard(detail, || {
         nn(out.cast_const(), "out")?;
-        let mut out_value = [0; 4];
+        let mut out_value = [0; 5];
         // SAFETY: inputs were checked; outputs point to local storage; detail follows the C contract.
         let status = unsafe {
             rm_circuits_resistor_color_code(
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_ratio(
         }
         // SAFETY: the caller supplies enough writable output elements, as in the plain call.
         unsafe {
-            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, out_value.len());
+            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, bands);
         }
         Ok(())
     })
@@ -158,7 +158,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_i64(
 ) -> i32 {
     guard(detail, || {
         nn(out.cast_const(), "out")?;
-        let mut out_value = [0; 4];
+        let mut out_value = [0; 5];
         // SAFETY: inputs were checked; outputs point to local storage; detail follows the C contract.
         let status = unsafe {
             rm_circuits_resistor_color_code(
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_i64(
         }
         // SAFETY: the caller supplies enough writable output elements, as in the plain call.
         unsafe {
-            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, out_value.len());
+            core::ptr::copy_nonoverlapping(out_value.as_ptr(), out, bands);
         }
         Ok(())
     })
