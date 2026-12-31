@@ -20,6 +20,7 @@ export const specs: Record<string, Spec> = {
   DBM_FROM_WATT: { call: "dbmFromWatt", args: [{"n":"watt","t":"f64"}], scalar: true },
   DELTA_TO_WYE: { call: "deltaToWye", args: [{"n":"r_ab","t":"f64"}, {"n":"r_bc","t":"f64"}, {"n":"r_ca","t":"f64"}], scalar: false },
   DIVIDER_BEST_PAIR: { call: "dividerBestPair", args: [{"n":"ratio","t":"f64"}, {"n":"series","t":"series"}, {"n":"total_min","t":"f64"}, {"n":"total_max","t":"f64"}], scalar: false },
+  DIVIDER_FROM_E_SERIES: { call: "dividerFromESeries", args: [{"n":"v_in","t":"f64"}, {"n":"v_out","t":"f64"}, {"n":"series","t":"series"}, {"n":"total_min","t":"f64"}, {"n":"total_max","t":"f64"}], scalar: false },
   E_SERIES_ABOVE: { call: "eSeriesAbove", args: [{"n":"value","t":"f64"}, {"n":"series","t":"series"}], scalar: true },
   E_SERIES_BELOW: { call: "eSeriesBelow", args: [{"n":"value","t":"f64"}, {"n":"series","t":"series"}], scalar: true },
   E_SERIES_VALUES: { call: "eSeriesValues", args: [{"n":"series","t":"series"}], scalar: false },
@@ -30,6 +31,7 @@ export const specs: Record<string, Spec> = {
   IS_E_SERIES: { call: "isESeries", args: [{"n":"value","t":"f64"}, {"n":"series","t":"series"}], scalar: true },
   LC_RESONANCE_HZ: { call: "lcResonanceHz", args: [{"n":"inductance_h","t":"f64"}, {"n":"capacitance_f","t":"f64"}], scalar: true },
   LED_RESISTOR: { call: "ledResistor", args: [{"n":"v_supply","t":"f64"}, {"n":"v_forward","t":"f64"}, {"n":"current_a","t":"f64"}], scalar: true },
+  LED_RESISTOR_FROM_E_SERIES: { call: "ledResistorFromESeries", args: [{"n":"v_supply","t":"f64"}, {"n":"v_forward","t":"f64"}, {"n":"current_a","t":"f64"}, {"n":"leds_in_series","t":"u32"}, {"n":"series","t":"series"}], scalar: false },
   LED_RESISTOR_POWER_W: { call: "ledResistorPowerW", args: [{"n":"v_supply","t":"f64"}, {"n":"v_forward","t":"f64"}, {"n":"current_a","t":"f64"}], scalar: true },
   NEAREST_E_SERIES: { call: "nearestESeries", args: [{"n":"value","t":"f64"}, {"n":"series","t":"series"}], scalar: true },
   OHMS_LAW_CURRENT: { call: "ohmsLawCurrent", args: [{"n":"voltage","t":"f64"}, {"n":"resistance","t":"f64"}], scalar: true },
@@ -75,6 +77,7 @@ export const specs: Record<string, Spec> = {
   WHEATSTONE_UNKNOWN: { call: "wheatstoneUnknown", args: [{"n":"r1","t":"f64"}, {"n":"r2","t":"f64"}, {"n":"r3","t":"f64"}], scalar: true },
   WHEATSTONE_VOLTAGE: { call: "wheatstoneVoltage", args: [{"n":"v_in","t":"f64"}, {"n":"r1","t":"f64"}, {"n":"r2","t":"f64"}, {"n":"r3","t":"f64"}, {"n":"r4","t":"f64"}], scalar: true },
   WIRE_RESISTANCE: { call: "wireResistance", args: [{"n":"length_m","t":"f64"}, {"n":"area_m2","t":"f64"}, {"n":"resistivity_ohm_m","t":"f64"}], scalar: true },
+  WIRE_VOLTAGE_DROP: { call: "wireVoltageDrop", args: [{"n":"current_a","t":"f64"}, {"n":"length_m","t":"f64"}, {"n":"area_mm2","t":"f64"}, {"n":"resistivity_ohm_m","t":"f64"}, {"n":"v_supply","t":"f64"}, {"n":"circuit","t":"i32"}], scalar: false },
   WYE_TO_DELTA: { call: "wyeToDelta", args: [{"n":"r_a","t":"f64"}, {"n":"r_b","t":"f64"}, {"n":"r_c","t":"f64"}], scalar: false },
 };
 

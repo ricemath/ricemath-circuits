@@ -4,3 +4,5 @@ Each language folder of this library offers the functions of the C header. A fun
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | parallel_exact | Excel numeric cells cannot preserve all u64 integers above 2^53; the wrapper has no exact integer range input. |
+| excel | wire_voltage_drop_u | The cell wrapper accepts numeric scalars and ranges, not Measured input records containing a value and standard deviation. |
