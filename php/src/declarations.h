@@ -269,6 +269,9 @@ int32_t rm_circuits_e_series_above_ratio(rm_ratio value, int32_t series, double 
 int32_t rm_circuits_e_series_below_f32(float value, int32_t series, float *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_below_i64(int64_t value, int32_t series, double *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_e_series_below_ratio(rm_ratio value, int32_t series, double *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_identity_f32(float value, float *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_identity_i64(int64_t value, rm_ratio *out, rm_circuits_detail_t *detail);
+int32_t rm_circuits_identity_ratio(rm_ratio value, rm_ratio *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_impedance_rlc_parallel_f32(float frequency_hz, float r, float inductance_h, float capacitance_f, rm_circuits_impedance_f32_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_impedance_rlc_parallel_i64(int64_t frequency_hz, int64_t r, int64_t inductance_h, int64_t capacitance_f, rm_circuits_impedance_t *out, rm_circuits_detail_t *detail);
 int32_t rm_circuits_impedance_rlc_parallel_ratio(rm_ratio frequency_hz, rm_ratio r, rm_ratio inductance_h, rm_ratio capacitance_f, rm_circuits_impedance_t *out, rm_circuits_detail_t *detail);

@@ -207,3 +207,6 @@ rm_circuits_awg_from_diameter_mm_i64	the forms of this language come with its ow
 rm_circuits_wire_resistance_f32	the forms of this language come with its own task
 rm_circuits_wire_resistance_ratio	the forms of this language come with its own task
 rm_circuits_wire_resistance_i64	the forms of this language come with its own task
+rm_circuits_identity_f32	the forms of this language come with its own task
+rm_circuits_identity_ratio	the forms of this language come with its own task
+rm_circuits_identity_i64	the forms of this language come with its own task

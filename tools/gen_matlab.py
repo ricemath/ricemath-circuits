@@ -573,6 +573,9 @@ def page(funcs, structs):
         lines.append(f"- result: {RESULT_TEXT.get(name, 'array of the size of the inputs')}")
         lines.append("")
     lines += ["## Release notes", "", "- 0.1.0: first release. One function for each plain function of the C interface.", ""]
+    lines += ["## Number types", "",
+              "The C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here:",
+              "the forms of this language come with its own task.", ""]
     lines += ["## Technical notes", "", "Run `tools/gate.sh` to build and test everything.", ""]
     lines += FOOTER.split("\n")
     return "\n".join(lines)
@@ -585,7 +588,7 @@ def main():
     missing = [n for n in table if n not in DESC]
     if missing:
         sys.exit("gen_matlab: no description for " + ", ".join(missing))
-    files = {GATEWAY: source, PAGE: page(funcs, structs) + '\n## Number types\n\nThe C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here: the forms of this language come with its own task.\n'}
+    files = {GATEWAY: source, PAGE: page(funcs, structs)}
     if check:
         for path, text in files.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:

@@ -718,6 +718,11 @@ Converts a wye network to the equivalent delta network.
 
 - 0.1.0: first release. One function for each plain function of the C interface.
 
+## Number types
+
+The C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here:
+the forms of this language come with its own task.
+
 ## Technical notes
 
 Run `tools/gate.sh` to build and test everything.
@@ -728,7 +733,3 @@ Run `tools/gate.sh` to build and test everything.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-circuits/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Number types
-
-The C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here: the forms of this language come with its own task.

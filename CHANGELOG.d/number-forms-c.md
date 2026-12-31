@@ -2,3 +2,5 @@
 - Keep Fortran generation current when the C header adds number forms; retain plain function names that end in ratio.
 - Keep the Fortran number-form regression test independent of helpers omitted from the crate archive.
 - Keep the C number-type examples before the technical notes and final user-page footer.
+- Generate the indexed C identity number forms and defer their other-language wrappers with the existing reason.
+- Keep MATLAB number-type omissions before the technical notes and footer in its generated page.
