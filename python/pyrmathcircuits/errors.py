@@ -32,3 +32,11 @@ def make_error(status: int, name: str, reason: str) -> CircuitsError:
     assert kind is not None
     cls = CircuitsOverflowError if kind == "overflow" else CircuitsError
     return cls(kind, name, reason)
+
+
+class CircuitsBatchError(CircuitsError):
+    """A batch error after writing all rows. `index` is the first invalid row, or None."""
+
+    def __init__(self, kind: str, name: str, reason: str, index: int | None) -> None:
+        super().__init__(kind, name, reason)
+        self.index = index
