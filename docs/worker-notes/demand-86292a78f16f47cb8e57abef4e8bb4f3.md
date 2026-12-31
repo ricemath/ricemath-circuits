@@ -1,3 +1,4 @@
 Plan: list public funcs, write functions.json+questions.tsv, check_assistant.py, gate.d step, pyproject, test.
 - 2026-12-31T05:40:13Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-86292a78f16f47cb8e57abef4e8bb4f3.md.
 - 2026-12-31T05:41:14Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-86292a78f16f47cb8e57abef4e8bb4f3.md.
+tried: gathered units/sources, wrote /tmp/gen/spec.txt (79 entries); next: gen json, check_assistant.py, questions, gate step
