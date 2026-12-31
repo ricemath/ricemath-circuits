@@ -1,14 +1,31 @@
 //! Batch results are defined by the scalar calls, using existing generated input rows.
-use ricemath_circuits::{self as rc, batch::{self, BatchError}};
+use ricemath_circuits::{
+    self as rc,
+    batch::{self, BatchError},
+};
 
 fn rows(name: &str) -> Vec<Vec<f64>> {
-    [include_str!("data/networks.tsv"), include_str!("data/reactance.tsv"), include_str!("data/led_timer.tsv")]
-        .iter().flat_map(|text| text.lines()).filter_map(|line| {
-            let columns: Vec<_> = line.split('\t').collect();
-            if columns.first() == Some(&"fn") && columns.get(1) == Some(&name) {
-                Some(columns[2].split_whitespace().map(|v| v.parse().unwrap()).collect())
-            } else { None }
-        }).collect()
+    [
+        include_str!("data/networks.tsv"),
+        include_str!("data/reactance.tsv"),
+        include_str!("data/led_timer.tsv"),
+    ]
+    .iter()
+    .flat_map(|text| text.lines())
+    .filter_map(|line| {
+        let columns: Vec<_> = line.split('\t').collect();
+        if columns.first() == Some(&"fn") && columns.get(1) == Some(&name) {
+            Some(
+                columns[2]
+                    .split_whitespace()
+                    .map(|v| v.parse().unwrap())
+                    .collect(),
+            )
+        } else {
+            None
+        }
+    })
+    .collect()
 }
 
 macro_rules! check {
@@ -74,8 +91,20 @@ macro_rules! check {
     };
 }
 check!(voltage, ohms_law_voltage, ohms_law_voltage_batch, [a, b], 2);
-check!(divider, voltage_divider, voltage_divider_batch, [a, b, c], 3);
+check!(
+    divider,
+    voltage_divider,
+    voltage_divider_batch,
+    [a, b, c],
+    3
+);
 check!(cutoff, rc_cutoff_hz, rc_cutoff_hz_batch, [a, b], 2);
 check!(resonance, lc_resonance_hz, lc_resonance_hz_batch, [a, b], 2);
 check!(led, led_resistor, led_resistor_batch, [a, b, c], 3);
-check!(decibels, db_from_power_ratio, db_from_power_ratio_batch, [a], 1);
+check!(
+    decibels,
+    db_from_power_ratio,
+    db_from_power_ratio_batch,
+    [a],
+    1
+);

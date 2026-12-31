@@ -42,9 +42,44 @@ macro_rules! batch {
     };
 }
 
-batch!(rm_circuits_ohms_law_voltage_batch, ohms_law_voltage_batch, [(current, current_len), (resistance, resistance_len)]);
-batch!(rm_circuits_voltage_divider_batch, voltage_divider_batch, [(v_in, v_in_len), (r_top, r_top_len), (r_bottom, r_bottom_len)]);
-batch!(rm_circuits_rc_cutoff_hz_batch, rc_cutoff_hz_batch, [(r, r_len), (c, c_len)]);
-batch!(rm_circuits_lc_resonance_hz_batch, lc_resonance_hz_batch, [(inductance_h, inductance_h_len), (capacitance_f, capacitance_f_len)]);
-batch!(rm_circuits_led_resistor_batch, led_resistor_batch, [(v_supply, v_supply_len), (v_forward, v_forward_len), (current_a, current_a_len)]);
-batch!(rm_circuits_db_from_power_ratio_batch, db_from_power_ratio_batch, [(ratio, ratio_len)]);
+batch!(
+    rm_circuits_ohms_law_voltage_batch,
+    ohms_law_voltage_batch,
+    [(current, current_len), (resistance, resistance_len)]
+);
+batch!(
+    rm_circuits_voltage_divider_batch,
+    voltage_divider_batch,
+    [
+        (v_in, v_in_len),
+        (r_top, r_top_len),
+        (r_bottom, r_bottom_len)
+    ]
+);
+batch!(
+    rm_circuits_rc_cutoff_hz_batch,
+    rc_cutoff_hz_batch,
+    [(r, r_len), (c, c_len)]
+);
+batch!(
+    rm_circuits_lc_resonance_hz_batch,
+    lc_resonance_hz_batch,
+    [
+        (inductance_h, inductance_h_len),
+        (capacitance_f, capacitance_f_len)
+    ]
+);
+batch!(
+    rm_circuits_led_resistor_batch,
+    led_resistor_batch,
+    [
+        (v_supply, v_supply_len),
+        (v_forward, v_forward_len),
+        (current_a, current_a_len)
+    ]
+);
+batch!(
+    rm_circuits_db_from_power_ratio_batch,
+    db_from_power_ratio_batch,
+    [(ratio, ratio_len)]
+);

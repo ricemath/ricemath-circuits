@@ -27,8 +27,11 @@ pub enum BatchError {
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Length { input, expected, actual } =>
-                write!(f, "`{input}` has length {actual}; expected {expected}"),
+            Self::Length {
+                input,
+                expected,
+                actual,
+            } => write!(f, "`{input}` has length {actual}; expected {expected}"),
             Self::Element { index, error } => write!(f, "row {index}: {error}"),
         }
     }
@@ -36,12 +39,18 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 fn run<const N: usize>(
-    inputs: [&[f64]; N], names: [&'static str; N], out: &mut [f64],
+    inputs: [&[f64]; N],
+    names: [&'static str; N],
+    out: &mut [f64],
     scalar: impl Fn([f64; N]) -> Result<f64, Error>,
 ) -> Result<(), BatchError> {
     for (input, name) in inputs.iter().zip(names) {
         if input.len() != out.len() {
-            return Err(BatchError::Length { input: name, expected: out.len(), actual: input.len() });
+            return Err(BatchError::Length {
+                input: name,
+                expected: out.len(),
+                actual: input.len(),
+            });
         }
     }
     let mut first = Ok(());
@@ -51,7 +60,9 @@ fn run<const N: usize>(
         *slot = match scalar(values) {
             Ok(value) => value,
             Err(error) => {
-                if first.is_ok() { first = Err(BatchError::Element { index, error }); }
+                if first.is_ok() {
+                    first = Err(BatchError::Element { index, error });
+                }
                 f64::NAN
             }
         };
@@ -70,8 +81,17 @@ fn run<const N: usize>(
 ///
 /// Same method and sources as `ohms_law_voltage`.
 /// <!-- bib:end -->
-pub fn ohms_law_voltage_batch(current: &[f64], resistance: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
-    run([current, resistance], ["current", "resistance"], out, |[current, resistance]| crate::ohms_law_voltage(current, resistance))
+pub fn ohms_law_voltage_batch(
+    current: &[f64],
+    resistance: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
+    run(
+        [current, resistance],
+        ["current", "resistance"],
+        out,
+        |[current, resistance]| crate::ohms_law_voltage(current, resistance),
+    )
 }
 
 /// Apply [`crate::voltage_divider`] to each row without changing its operations.
@@ -85,8 +105,18 @@ pub fn ohms_law_voltage_batch(current: &[f64], resistance: &[f64], out: &mut [f6
 ///
 /// Same method and sources as `voltage_divider`.
 /// <!-- bib:end -->
-pub fn voltage_divider_batch(v_in: &[f64], r_top: &[f64], r_bottom: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
-    run([v_in, r_top, r_bottom], ["v_in", "r_top", "r_bottom"], out, |[v_in, r_top, r_bottom]| crate::voltage_divider(v_in, r_top, r_bottom))
+pub fn voltage_divider_batch(
+    v_in: &[f64],
+    r_top: &[f64],
+    r_bottom: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
+    run(
+        [v_in, r_top, r_bottom],
+        ["v_in", "r_top", "r_bottom"],
+        out,
+        |[v_in, r_top, r_bottom]| crate::voltage_divider(v_in, r_top, r_bottom),
+    )
 }
 
 /// Apply [`crate::rc_cutoff_hz`] to each row without changing its operations.
@@ -115,8 +145,17 @@ pub fn rc_cutoff_hz_batch(r: &[f64], c: &[f64], out: &mut [f64]) -> Result<(), B
 ///
 /// Same method and sources as `lc_resonance_hz`.
 /// <!-- bib:end -->
-pub fn lc_resonance_hz_batch(inductance_h: &[f64], capacitance_f: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
-    run([inductance_h, capacitance_f], ["inductance_h", "capacitance_f"], out, |[inductance_h, capacitance_f]| crate::lc_resonance_hz(inductance_h, capacitance_f))
+pub fn lc_resonance_hz_batch(
+    inductance_h: &[f64],
+    capacitance_f: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
+    run(
+        [inductance_h, capacitance_f],
+        ["inductance_h", "capacitance_f"],
+        out,
+        |[inductance_h, capacitance_f]| crate::lc_resonance_hz(inductance_h, capacitance_f),
+    )
 }
 
 /// Apply [`crate::led_resistor`] to each row without changing its operations.
@@ -130,8 +169,18 @@ pub fn lc_resonance_hz_batch(inductance_h: &[f64], capacitance_f: &[f64], out: &
 ///
 /// Same method and sources as `led_resistor`.
 /// <!-- bib:end -->
-pub fn led_resistor_batch(v_supply: &[f64], v_forward: &[f64], current_a: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
-    run([v_supply, v_forward, current_a], ["v_supply", "v_forward", "current_a"], out, |[v_supply, v_forward, current_a]| crate::led_resistor(v_supply, v_forward, current_a))
+pub fn led_resistor_batch(
+    v_supply: &[f64],
+    v_forward: &[f64],
+    current_a: &[f64],
+    out: &mut [f64],
+) -> Result<(), BatchError> {
+    run(
+        [v_supply, v_forward, current_a],
+        ["v_supply", "v_forward", "current_a"],
+        out,
+        |[v_supply, v_forward, current_a]| crate::led_resistor(v_supply, v_forward, current_a),
+    )
 }
 
 /// Apply [`crate::db_from_power_ratio`] to each row without changing its operations.
@@ -146,6 +195,7 @@ pub fn led_resistor_batch(v_supply: &[f64], v_forward: &[f64], current_a: &[f64]
 /// Same method and sources as `db_from_power_ratio`.
 /// <!-- bib:end -->
 pub fn db_from_power_ratio_batch(ratio: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
-    run([ratio], ["ratio"], out, |[ratio]| crate::db_from_power_ratio(ratio))
+    run([ratio], ["ratio"], out, |[ratio]| {
+        crate::db_from_power_ratio(ratio)
+    })
 }
-

@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ohms_law_voltage_batch	yes	-	-	-	-			?
-voltage_divider_batch	yes	-	-	-	-			?
-rc_cutoff_hz_batch	yes	-	-	-	-			?
-lc_resonance_hz_batch	yes	-	-	-	-			?
-led_resistor_batch	yes	-	-	-	-			?
-db_from_power_ratio_batch	yes	-	-	-	-			?
+ohms_law_voltage_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
+voltage_divider_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
+rc_cutoff_hz_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
+lc_resonance_hz_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
+led_resistor_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
+db_from_power_ratio_batch	yes	-	-	-	-			Batch form uses f64 slices and caller-owned output; other number forms belong to the scalar call.
