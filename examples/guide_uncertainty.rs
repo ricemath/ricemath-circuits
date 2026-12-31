@@ -1,7 +1,7 @@
 //! The example of docs/guide/numbers-with-an-uncertainty.md: two 5 percent resistors in parallel.
 use ricemath_circuits::{parallel, parallel_u, tolerance};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     use std::io::Write;
     let mut stdout = std::io::stdout().lock();
     let r1 = tolerance(1000.0, 5.0)?;

@@ -229,7 +229,7 @@ fn series_of(name: &str) -> Series {
     }
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     use std::io::Write;
     let mut stdout = std::io::stdout().lock();
     let mut map = BTreeMap::new();
