@@ -259,7 +259,7 @@ The existing function entries below give the formulas, limits and sources.
 - **Measure signals:** choose [`opamp_gain_noninverting`](#opamp_gain_noninverting) or [`opamp_gain_inverting`](#opamp_gain_inverting) for a resistor-set gain; use [`db_from_amplitude_ratio`](#db_from_amplitude_ratio) to express a gain's magnitude in decibels.
 - **Convert and estimate:** use [`adc_code`](#adc_code) to model a converter and [`adc_voltage`](#adc_voltage) to read the lower edge of a code; use [`battery_life_h`](#battery_life_h) for an ideal duration from capacity and current.
 
-![Call map: choose resistor or filter parts, check their circuit values, then calculate power or filter response](../images/circuits-call-map.svg)
+![Call map: choose resistor or filter parts, check their circuit values, then calculate power or filter response](../docs/images/circuits-call-map.svg)
 
 ## Parts, markings and wire
 
