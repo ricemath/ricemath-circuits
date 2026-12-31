@@ -27,13 +27,13 @@ mod tests {
 
     #[test]
     fn resistor_from_mark_forms() {
-        let single = resistor_from_mark_f32(472);
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::resistor_from_mark(472).unwrap()).to_bits());
+        let single = resistor_from_mark_f32("472");
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::resistor_from_mark("472").unwrap()).to_bits());
     }
 
     #[test]
     fn capacitor_from_mark_forms() {
-        let single = capacitor_from_mark_f32(104);
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::capacitor_from_mark(104).unwrap()).to_bits());
+        let single = capacitor_from_mark_f32("104");
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::capacitor_from_mark("104").unwrap()).to_bits());
     }
 }

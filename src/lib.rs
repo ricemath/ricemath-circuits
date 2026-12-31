@@ -185,7 +185,7 @@ pub use uncertain::{tolerance_f32, tolerance_ratio};
 
 pub use whole_task::{
     divider_from_e_series_f32, divider_from_e_series_ratio, led_resistor_from_e_series_f32,
-    led_resistor_from_e_series_ratio, wire_voltage_drop_f32, wire_voltage_drop_ratio,
+    led_resistor_from_e_series_ratio,
 };
 
 pub use wire::{
