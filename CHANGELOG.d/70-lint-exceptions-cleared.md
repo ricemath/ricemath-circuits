@@ -1,0 +1,1 @@
+- Lint exceptions are cleared in `tests/` (wasm_bits, networks, led_timer, reactance, color_wire), `src/series.rs` and `src/marks.rs`. No result bit changes.

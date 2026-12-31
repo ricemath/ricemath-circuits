@@ -1,8 +1,4 @@
 //! Number marks of resistors and capacitors (4R7, 472, 4702, 4K7).
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::Error;
 use crate::color::scaled;
@@ -49,22 +45,20 @@ fn parse(
             let after = b.len() - i - 1;
             let mut digits = [0_u8; 4];
             let mut k = 0;
-            for (j, &c) in b.iter().enumerate() {
-                if j != i {
-                    digits[k] = c;
-                    k += 1;
-                }
+            let others = b.iter().enumerate().filter(|&(j, _)| j != i);
+            for (slot, (_, &c)) in digits.iter_mut().zip(others) {
+                *slot = c;
+                k += 1;
             }
             Ok(scaled(
-                number(&digits[..k]),
+                number(digits.get(..k).unwrap_or_default()),
                 m - i32::try_from(after).unwrap_or(0),
             ))
         }
-        None if b.len() >= 3 => Ok(scaled(
-            number(&b[..b.len() - 1]),
-            i32::from(b[b.len() - 1] - b'0'),
-        )),
-        None => Ok(scaled(number(b), 0)),
+        None => match b.split_last() {
+            Some((&last, rest)) if b.len() >= 3 => Ok(scaled(number(rest), i32::from(last - b'0'))),
+            _ => Ok(scaled(number(b), 0)),
+        },
     }
 }
 
