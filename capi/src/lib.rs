@@ -1782,3 +1782,59 @@ pub unsafe extern "C" fn rm_circuits_resistor_color_code_propagate(
         Ok(())
     })
 }
+
+mod number_forms;
+pub use number_forms::*;
+
+/// A signed exact ratio at the C boundary.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    pub num: i64,
+    pub den: i64,
+}
+
+impl RmRatio {
+    fn pair(self, name: &'static str) -> Result<(i64, i64), Fail> {
+        if self.den == 0 {
+            return Err(Fail::invalid(name, "denominator must be nonzero"));
+        }
+        Ok((self.num, self.den))
+    }
+
+    fn from_fraction(value: rc::Fraction) -> Result<Self, Fail> {
+        let overflow = || Fail {
+            kind: STATUS_OVERFLOW,
+            argument: "result",
+            reason: "exact ratio does not fit in int64_t",
+        };
+        Ok(Self {
+            num: i64::try_from(value.numerator()).map_err(|_| overflow())?,
+            den: i64::try_from(value.denominator()).map_err(|_| overflow())?,
+        })
+    }
+}
+
+fn ratio_real(value: RmRatio, name: &'static str) -> Result<f64, Fail> {
+    use rc::ExactNumber;
+    value.pair(name)?;
+    if value.den == 1 {
+        integer_real(value.num, name)
+    } else {
+        (value.num, value.den).to_f64().ok_or(Fail::invalid(name, "invalid ratio"))
+    }
+}
+
+fn integer_real(value: i64, name: &'static str) -> Result<f64, Fail> {
+    use rc::ExactNumber;
+    value.to_f64().ok_or(Fail::invalid(name, "integer cannot be represented by double"))
+}
+
+#[expect(clippy::cast_possible_truncation, reason = "checked single precision boundary rounding")]
+fn single(value: f64) -> Result<f32, Fail> {
+    let result = value as f32;
+    if !result.is_finite() {
+        return Err(Fail { kind: STATUS_OVERFLOW, argument: "result", reason: "result is outside float range" });
+    }
+    Ok(result)
+}
