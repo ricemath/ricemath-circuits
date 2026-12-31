@@ -1483,4 +1483,125 @@ package body Ricemath_Circuits is
      (Resistor_Color_Code_Propagate
         ([Value.Value], [Value.Std_Dev], Tolerance_Percent, Bands).Output);
 
+   function Identity (Value : Long_Float) return Long_Float is (Value);
+
+   function Led_Resistor_From_E_Series
+     (V_Supply, V_Forward, Current_A : Long_Float; Leds_In_Series : Natural;
+      Kind : Series_Kind) return Led_Choice is
+      Total, Ideal, R, Drop, Current : Real;
+   begin
+      if Leds_In_Series not in 1 .. 1000 then
+         Fail ("leds_in_series", "must be from 1 to 1000");
+      end if;
+      Check ("v_supply", V_Supply, Free);
+      Check ("v_forward", V_Forward, Not_Negative);
+      Check ("current_a", Current_A, Positive_Only);
+      Total := Real (Leds_In_Series) * V_Forward;
+      if Total >= V_Supply then
+         Fail ((if Leds_In_Series = 1 then "v_forward" else "leds_in_series"),
+               "gives a forward voltage not below v_supply");
+      end if;
+      Ideal := Led_Resistor (V_Supply, Total, Current_A);
+      R := E_Series_Above (Ideal * (1.0 - 1.0e-12), Kind);
+      Drop := V_Supply - Total;
+      Current := Ok (Drop / R);
+      return (Ideal, R, Current, Ok (Drop * Current), Ok (Total * Current),
+              Ok (V_Supply * Current), Ok (Total / V_Supply));
+   end Led_Resistor_From_E_Series;
+
+   function Divider_From_E_Series
+     (V_In, V_Out : Long_Float; Kind : Series_Kind; Total_Min, Total_Max : Long_Float)
+      return Divider_Choice is
+   begin
+      Check ("v_in", V_In, Positive_Only);
+      Check ("v_out", V_Out, Positive_Only);
+      if V_Out >= V_In then
+         Fail ("v_out", "must be below v_in");
+      end if;
+      declare
+         P : constant Real_Pair := Divider_Best_Pair (V_Out / V_In, Kind, Total_Min, Total_Max);
+         V : constant Real := Voltage_Divider (V_In, P (1), P (2));
+         I : constant Real := Ok (V_In / (P (1) + P (2)));
+      begin
+         return (P (1), P (2), V, Ok (100.0 * (V / V_Out - 1.0)), I,
+                 Power_From_Current (I, P (1)), Power_From_Current (I, P (2)),
+                 Parallel (P));
+      end;
+   end Divider_From_E_Series;
+
+   function Wire_Voltage_Drop
+     (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply : Long_Float;
+      Circuit : Wire_Circuit) return Wire_Drop is
+      K : constant Real := (if Circuit = Two_Wire then 2.0 else Fn.Sqrt (3.0));
+      Loss : constant Real := (if Circuit = Two_Wire then 2.0 else 3.0);
+      R, Drop : Real;
+   begin
+      Check ("current_a", Current_A, Not_Negative);
+      Check ("length_m", Length_M, Not_Negative);
+      Check ("area_mm2", Area_Mm2, Positive_Only);
+      Check ("resistivity_ohm_m", Resistivity_Ohm_M, Positive_Only);
+      Check ("v_supply", V_Supply, Positive_Only);
+      R := Wire_Resistance (Length_M, Area_Mm2 * 1.0e-6, Resistivity_Ohm_M);
+      Drop := K * Current_A * R;
+      if not Is_Finite (Drop) or else Drop >= V_Supply then
+         Fail ("length_m", "gives a voltage drop not below v_supply");
+      end if;
+      return (R, Drop, Ok (100.0 * Drop / V_Supply), Ok (V_Supply - Drop),
+              Ok (Loss * Current_A * Current_A * R));
+   end Wire_Voltage_Drop;
+
+   function Wire_Voltage_Drop_U
+     (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply : Measured;
+      Circuit : Wire_Circuit) return Wire_Uncertain is
+      type Inputs is array (1 .. 5) of Measured;
+      M : constant Inputs := (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply);
+      V, S : Wire_Drop;
+      type Jacobian is array (1 .. 5) of Wire_Drop;
+      J : Jacobian := [others => [others => 0.0]];
+      K : constant Real := (if Circuit = Two_Wire then 2.0 else Fn.Sqrt (3.0));
+      Loss : constant Real := (if Circuit = Two_Wire then 2.0 else 3.0);
+      Area, R, Variance : Real;
+      W : Warning_Kind := No_Warning;
+      Output : Wire_Uncertain;
+   begin
+      for I in M'Range loop
+         Check ("std_dev", M (I).Std_Dev, Not_Negative);
+         V (I) := M (I).Value;
+         S (I) := M (I).Std_Dev;
+      end loop;
+      declare
+         Nominal : constant Wire_Drop :=
+           Wire_Voltage_Drop (V (1), V (2), V (3), V (4), V (5), Circuit);
+      begin
+         Area := V (3) * 1.0e-6;
+         R := Nominal (1);
+         J (1) := [0.0, V (4) / Area, -R / V (3), V (2) / Area, 0.0];
+         for I in 2 .. 4 loop
+            J (2) (I) := K * V (1) * J (1) (I);
+            J (5) (I) := Loss * V (1) * V (1) * J (1) (I);
+         end loop;
+         J (2) (1) := K * R;
+         J (5) (1) := 2.0 * Loss * V (1) * R;
+         for I in 1 .. 4 loop
+            J (3) (I) := 100.0 * J (2) (I) / V (5);
+            J (4) (I) := -J (2) (I);
+         end loop;
+         J (3) (5) := -100.0 * Nominal (2) / (V (5) * V (5));
+         J (4) (5) := 1.0;
+         for I in V'Range loop
+            if S (I) > 0.0 and then V (I) - 2.0 * S (I) <= 0.0 then
+               W := Near_Limit;
+            end if;
+         end loop;
+         for Row in J'Range loop
+            Variance := 0.0;
+            for Col in V'Range loop
+               Variance := Variance + (Ok (J (Row) (Col)) * S (Col)) ** 2;
+            end loop;
+            Output (Row) := (Nominal (Row), Ok (Fn.Sqrt (Variance)), W);
+         end loop;
+      end;
+      return Output;
+   end Wire_Voltage_Drop_U;
+
 end Ricemath_Circuits;

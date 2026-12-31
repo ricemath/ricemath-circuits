@@ -167,15 +167,17 @@ Measured and uncertain numbers (`Measured` has `Value` and `Std_Dev`, `Std_Dev` 
 
 Version 0.1.0: the first release. It has the functions above on `Long_Float`.
 
-## Functions that this library does not have
+## Whole circuit results
 
-Each public function of the Rust crate is in this library, except the functions below.
+The following functions return a whole circuit result.
 
-- `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+- `Identity (Value)`: any value; returns it unchanged.
+- `Divider_From_E_Series (V_In, V_Out, Kind, Total_Min, Total_Max)`: supply and wanted volt, series and total ohm limits; a `Divider_Choice` with top and bottom ohm, output volt, error percent, ampere, top and bottom watt and source ohm.
+- `Led_Resistor_From_E_Series (V_Supply, V_Forward, Current_A, Leds_In_Series, Kind)`: supply and LED volt, wanted ampere, LED count and series; a `Led_Choice` with ideal and selected ohm, ampere, resistor, LED and supply watt and efficiency ratio.
+- `Wire_Voltage_Drop (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply, Circuit)`: ampere, one-way metre, square millimetre, ohm metre, volt and `Two_Wire` or `Three_Phase`; a `Wire_Drop` of conductor ohm, drop volt, drop percent, load volt and loss watt.
+- `Wire_Voltage_Drop_U (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply, Circuit)`: the same inputs as measured values; five `Uncertain` results in the same order with independent input errors.
 
-The `_u` and `_propagate` forms exist for the E series functions and `Resistor_Color_Code` only.
+The `_u` and `_propagate` forms exist for the E series functions and `Resistor_Color_Code` and `Wire_Voltage_Drop` (`_u`) only.
 The other functions have no `_u` or `_propagate` form in Ada yet.
 
 ---
