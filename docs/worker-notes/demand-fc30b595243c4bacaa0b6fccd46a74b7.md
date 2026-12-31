@@ -10,3 +10,4 @@ Focused color and timer fixture tests are running. C interface now has export sa
 C fixture dispatch now uses one typed case table instead of three long matches. Test-only helpers use the existing test lint policy. Color and timer tests passed (21 tests).
 C fixture tests passed (5), Excel fixture tests passed (8), baseline checker reports four exceptions. C header generation is unchanged. Resolving final Clippy findings in examples.
 The base diff includes retained core refactors and earlier baseline changes. Preserve those refactors; restore the protected baseline frame from the declared base and keep current counts in writer parts.
+Eleven focused Rust integration targets passed, including numerical properties and lint baseline checks. Clippy requires splitting the invalid-input C test after unsafe operations were separated; no exception will be added.

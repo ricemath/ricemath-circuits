@@ -351,6 +351,17 @@ mod fixtures {
                 },
                 1
             );
+        }
+    }
+
+    #[test]
+    fn exact_slice_rejections_preserve_outputs() {
+        let mut d = RmCircuitsDetail {
+            kind: -1,
+            argument: [0; 32],
+            reason: [0; 96],
+        };
+        {
             // overflow, length and null slices
             let (mut n, mut den) = (9_u64, 9_u64);
             let big = [u64::MAX, u64::MAX - 1, u64::MAX - 2];
@@ -406,6 +417,17 @@ mod fixtures {
                 },
                 1
             );
+        }
+    }
+
+    #[test]
+    fn e_series_buffers_and_codes_are_checked() {
+        let mut d = RmCircuitsDetail {
+            kind: -1,
+            argument: [0; 32],
+            reason: [0; 96],
+        };
+        {
             let mut cap = 0_usize;
             let mut buf = [0_u16; 6];
             // SAFETY: pointers refer to live local buffers or deliberate null inputs.
