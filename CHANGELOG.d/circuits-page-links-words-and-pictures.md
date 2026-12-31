@@ -1,0 +1,1 @@
+- Add plain-language circuit topics, linked terms, function call relationships and an accessible call-map drawing to the functions page.
