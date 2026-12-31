@@ -56,6 +56,8 @@ E12 value: 150 ohm
 
 Most functions come in three forms: `name` gives a number, `name_u` takes numbers with a standard deviation and gives a number with a standard deviation, and `name_propagate` also gives the derivatives.
 
+Each function `name` takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its calculation fits the exact fraction type. A 64-bit integer that `f64` cannot hold is an error. The number forms list is in `docs/number-forms.tsv`. For example, `led_resistor(5.0, 2.0, 0.02)` gives `150`, `led_resistor_f32(5.0, 2.0, 0.02)` gives `150`, `led_resistor_u(...)` gives an uncertain result, and `led_resistor_ratio(5, 2, (2, 100))` gives the exact fraction `150`.
+
 ## Functions
 
 The page [docs/pages/functions.md](docs/pages/functions.md) lists each function with its units, range and errors.
