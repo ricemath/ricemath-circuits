@@ -7,8 +7,8 @@ import test from "node:test";
 const libraryName = process.platform === "win32" ? "ricemath_circuits_capi.dll"
   : process.platform === "darwin" ? "libricemath_circuits_capi.dylib" : "libricemath_circuits_capi.so";
 
-test("Python number forms and existing fixture replay", { timeout: 60000 }, () => {
-  const result = spawnSync("python3", ["-I", "-m", "unittest", "discover", "-s", "python/tests", "-p", "test_circuits.py"], {
+test("Python number forms, fixture replay and packaging", { timeout: 60000 }, () => {
+  const result = spawnSync("python3", ["-I", "-m", "unittest", "discover", "-s", "python/tests"], {
     env: { ...process.env, RICEMATH_CIRCUITS_LIB: process.env.RICEMATH_CIRCUITS_LIB ?? resolve("target/debug", libraryName) },
     encoding: "utf8",
     timeout: 55000,

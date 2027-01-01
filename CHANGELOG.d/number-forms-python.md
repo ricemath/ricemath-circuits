@@ -1,2 +1,3 @@
 - Python functions select plain, f32 or ratio calls from their real input types; explicit form endings are also available.
 - Generate number forms from the shared index and test every indexed example, exact result, large integer and optional NumPy call.
+- Simplify Python number-form argument marshalling and generate f32 hints without redundant integer unions.
