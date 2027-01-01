@@ -43,6 +43,8 @@ Each language folder of this library offers the functions of the C header. A fun
 | excel-xll | *_f32 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
+| excel | parallel_exact | Excel numeric cells cannot preserve all u64 integers above 2^53; the wrapper has no exact integer range input. |
+| excel | wire_voltage_drop_u | The cell wrapper accepts numeric scalars and ranges, not Measured input records containing a value and standard deviation. |
 | excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
 | excel-xll | adc_voltage_u | Returns a value, standard deviation and warning record; this scalar XLL has no record result handling. |
 | excel-xll | capacitors_parallel | Takes a list of capacitances; this scalar XLL has no range input handling. |

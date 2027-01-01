@@ -293,11 +293,12 @@ integer `code` and `bits`. Units are volt, ampere, ohm, farad, second, hertz, wa
 
 ## Record results
 
-The three record forms below are available in Rust and C. Use their component functions in Go.
+Whole circuit results:
 
-- `divider_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `led_resistor_from_e_series`: It gives a record of several results; the single functions that it joins are in this language.
-- `wire_voltage_drop`: It gives a record of several results; the single functions that it joins are in this language.
+- `DividerFromESeries(vIn, vOut, series, totalMin, totalMax)` returns `DividerChoice`: top and bottom ohm, real output volt, error percent, current ampere, top and bottom watt and source ohm.
+- `LedResistorFromESeries(vSupply, vForward, currentA, ledsInSeries, series)` returns `LedResistorChoice`: ideal and selected ohm, real current ampere, resistor, LED and supply watt and efficiency ratio.
+- `WireVoltageDrop(currentA, lengthM, areaMm2, resistivityOhmM, vSupply, circuit)` returns `WireDrop`: conductor ohm, drop volt, drop percent, load volt and loss watt. Length is one way; `circuit` is `TwoWire` or `ThreePhase`.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
