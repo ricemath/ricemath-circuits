@@ -58,8 +58,9 @@ import tempfile
 
 ALLOWED = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
-           "CITATION.cff"}
-REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+           "CITATION.cff", "docs/benchmarks.md"}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+            "docs/benchmarks.md")
 LIMIT = 5000000
 try:
     run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
