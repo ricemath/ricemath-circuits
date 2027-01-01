@@ -8,23 +8,6 @@ use std::sync::OnceLock;
 mod tool_present;
 use tool_present::tool_present;
 
-<<<<<<< HEAD
-/// Rust functions that give a record of several results; the Ada port has the single functions that
-/// they join. No other Rust function may be missing.
-const NOT_YET_IN_ADA: [&str; 9] = [
-    "db_from_power_ratio_batch",
-    "lc_resonance_hz_batch",
-    "led_resistor_batch",
-    "ohms_law_voltage_batch",
-    "rc_cutoff_hz_batch",
-    "voltage_divider_batch",
-    "divider_from_e_series",
-    "led_resistor_from_e_series",
-    "wire_voltage_drop",
-];
-
-=======
->>>>>>> 1a08ef70ef8857bb5d3aa5fb65f9bd9c8b2af665
 /// Ada types that carry the reals or the whole numbers of the functions that have no `Long_Float` in
 /// their declaration (a list of digits, a record of reals, a fraction, a measured number).
 const CARRIER_TYPES: [&str; 4] = ["Real_Array", "Resistor_Colors", "Fraction", "Measured"];
@@ -150,6 +133,14 @@ fn each_rust_function_has_an_ada_function_on_long_float() {
             .unwrap()
             .to_string_lossy()
             .to_string();
+        // Batch calls use a separate caller-buffer ABI, documented in both language pages.
+        if name.ends_with("_batch") {
+            let page = fs::read_to_string(root().join("ada/README.md")).unwrap();
+            let coverage = fs::read_to_string(root().join("docs/language-coverage.md")).unwrap();
+            assert!(page.contains(&format!("`{name}`")), "undocumented Ada batch: {name}");
+            assert!(coverage.contains("| ada | `*_batch` |"));
+            continue;
+        }
         let head = format!("function {} ", camel(&name));
         let decl = flat
             .iter()
