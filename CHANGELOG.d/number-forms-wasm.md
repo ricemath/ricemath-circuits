@@ -1,1 +1,2 @@
 - Add generated JavaScript F32, Ratio and I64 forms with bigint validation, exact fractions and TypeScript declarations.
+- Keep the JavaScript coverage check compatible with the Rust crate archive without changing its package manifest.
