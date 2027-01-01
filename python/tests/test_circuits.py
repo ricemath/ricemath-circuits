@@ -6,11 +6,11 @@ import cmath
 import csv
 import ctypes
 import importlib.util
-import math
-import subprocess
 import inspect
 import itertools
+import math
 import re
+import subprocess
 import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -204,8 +204,6 @@ class Threads(unittest.TestCase):
             self.assertEqual(got, work(seed))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 # Reuse the number-form parser so example arguments come only from the index.
@@ -383,3 +381,7 @@ class NumberForms(unittest.TestCase):
                     self.assertEqual(called.call_args.args[0], NUMBER_FORMS[name]["f32"])
                 self.assertEqual(got, getattr(pm, name + "_f32")(*given))
         self.assertTrue(math.isfinite(pm.identity(np.float32(2))))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -131,6 +131,16 @@ def example(name, base, args, fx):
     return None
 
 
+def form_outputs(outs, suffix, ratio):
+    """Translate plain output kinds to the C layouts of a number form."""
+    if suffix != "f32":
+        return [dict(o, t="ratio" if ratio == "exact" else o["t"]) for o in outs]
+    kinds = {"f64": "f32", "f64sOut": "f32sOut"}
+    kinds.update({kind: kind + "_f32" for kind in
+                  ("measured", "astable", "ledchoice", "dividerchoice", "wiredrop", "impedance", "pair", "rcolors")})
+    return [dict(o, t=kinds.get(o["t"], o["t"])) for o in outs]
+
+
 def number_forms(sigs):
     """Read the authoritative index and derive each form from its plain binding."""
     forms = {}
@@ -146,18 +156,7 @@ def number_forms(sigs):
                 plain = sigs[name]
                 kinds = {"f64": suffix, "f64s": suffix + "s"}
                 args = [dict(a, t=kinds.get(a["t"], a["t"])) for a in plain["args"]]
-                outs = [dict(o) for o in plain["outs"]]
-                if suffix == "f32":
-                    for out in outs:
-                        if out["t"] == "f64":
-                            out["t"] = "f32"
-                        elif out["t"] == "f64sOut":
-                            out["t"] = "f32sOut"
-                        elif out["t"] in ("measured", "astable", "ledchoice", "dividerchoice",
-                                           "wiredrop", "impedance", "pair", "rcolors"):
-                            out["t"] += "_f32"
-                elif row["ratio"] == "exact":
-                    outs = [dict(o, t="ratio") for o in outs]
+                outs = form_outputs(plain["outs"], suffix, row["ratio"])
                 entry[suffix] = {"sym": plain["sym"] + "_" + suffix, "args": args, "outs": outs}
     return forms
 
@@ -177,7 +176,20 @@ def form_function(name, sig, suffix, form):
             f"({given}{',' if len(sig['args']) == 1 else ''})))")
 
 
-def build_function(name, sym, sig, fx, table, forms):
+def function_hints(name, sig, forms):
+    """Widen the real input and exact result hints only for available forms."""
+    ps = params(sig["args"])
+    if name in forms:
+        kinds = {"float": "_Real", "Sequence[float]": "Sequence[_Real]"}
+        ps = [(n, kinds.get(h, h), d) for n, h, d in ps]
+    result = ret_hint(sig["sym"], sig["outs"])
+    if forms.get(name, {}).get("ratio", {}).get("outs", [{}])[0].get("t") == "ratio":
+        result += " | Fraction"
+    return ps, result
+
+
+def build_function(name, sig, fx, table, forms):
+    sym = sig["sym"]
     base = name
     suffix = ""
     for tail in ("_u", "_propagate"):
@@ -186,13 +198,7 @@ def build_function(name, sym, sig, fx, table, forms):
             break
     fields = spec_fields(base)
     args, outs = sig["args"], sig["outs"]
-    ps = params(args)
-    if name in forms:
-        ps = [(n, "_Real" if h == "float" else "Sequence[_Real]" if h == "Sequence[float]" else h, d)
-              for n, h, d in ps]
-    result_hint = ret_hint(sym, outs)
-    if "ratio" in forms.get(name, {}) and forms[name]["ratio"]["outs"][0]["t"] == "ratio":
-        result_hint += " | Fraction"
+    ps, result_hint = function_hints(name, sig, forms)
     plain = ", ".join(f"{n}: {h}" + (" = None" if d else "") for n, h, d in ps)
     lines = [f"def {name}({plain}) -> {result_hint}:"]
     doc = []
@@ -251,7 +257,7 @@ def build():
     for name, sig in sigs.items():
         if name == "e_series_values":
             continue
-        body.append(build_function(name, sig["sym"], sig, fx, table, forms))
+        body.append(build_function(name, sig, fx, table, forms))
         body += ["", ""]
         names.append(name)
         for suffix in forms.get(name, {}):

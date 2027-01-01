@@ -8,3 +8,4 @@ Implemented shared ctypes layouts, checked integer conversion, ratio conversion,
 Exhaustive index-driven tests now cover generated forms, exact formulas, mixed float checks, NumPy dispatch and boundary errors; running them through the Rust test entry point.
 All indexed example calls passed; corrected the large rounded-integer test to accept the existing C invalid-input error. Added Number types documentation and the Python generator check to the number-form gate step.
 Focused tests passed, including the existing fixture replay and wheel smoke test. Kept the new index tests in the established Python test module and tightened the generated type hints for each explicit form.
+Strict Clippy passed. Ruff identified generator complexity and argument-count findings; extracted output-layout and type-hint helpers without adding lint exceptions.
