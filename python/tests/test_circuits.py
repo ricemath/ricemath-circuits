@@ -54,14 +54,14 @@ def close(got, want, tol, what):
     assert abs(got - want) <= tol * scale, f"{what}: got {got}, want {want}"
 
 
-class Coverage(unittest.TestCase):
+class TestCoverage(unittest.TestCase):
     def test_every_c_function_has_a_typed_documented_python_function(self):
         header = (ROOT / "capi" / "include" / "ricemath_circuits.h").read_text(encoding="utf-8")
         symbols = re.findall(r"^int32_t rm_circuits_(\w+)\(", header, re.MULTILINE)
         self.assertGreater(len(symbols), 150)
         for name in symbols:
             function = getattr(pm, name, None)
-            self.assertTrue(callable(function), f"no Python function {name}")
+            assert callable(function), f"no Python function {name}"
             self.assertTrue(function.__doc__ and "Example:" in function.__doc__, f"no docstring for {name}")
             signature = inspect.signature(function)
             self.assertIsNot(signature.return_annotation, inspect.Signature.empty, f"no return type for {name}")
@@ -88,7 +88,7 @@ class Coverage(unittest.TestCase):
             self.assertEqual(rust, python, path.stem)
 
 
-class Replay(unittest.TestCase):
+class TestReplay(unittest.TestCase):
     def test_fixtures_give_the_same_results_as_rust(self):
         replayed = 0
         for f in (r for r in rows() if r[0] == "fn"):
@@ -114,7 +114,7 @@ class Replay(unittest.TestCase):
             self.assertEqual(pm.resistor_best_pair(float(f[2]), f[1])[0], f[3])
 
 
-class Errors(unittest.TestCase):
+class TestErrors(unittest.TestCase):
     def test_rejected_input_has_kind_name_and_reason(self):
         with self.assertRaises(pm.CircuitsError) as raised:
             pm.rc_cutoff_hz(r=-1.0, c=1e-7)
@@ -142,7 +142,7 @@ class Errors(unittest.TestCase):
     def test_overflow_is_an_overflow_error(self):
         with self.assertRaises(OverflowError) as raised:
             pm.adc_voltage(code=2**40, v_ref=5.0, bits=8)
-        self.assertIsInstance(raised.exception, pm.CircuitsError)
+        assert isinstance(raised.exception, pm.CircuitsError)
         self.assertIsInstance(raised.exception, ValueError)
         self.assertEqual(raised.exception.kind, "overflow")
         self.assertEqual(raised.exception.name, "code")
@@ -153,7 +153,7 @@ class Errors(unittest.TestCase):
         self.assertEqual(raised.exception.kind, "length")
 
 
-class Values(unittest.TestCase):
+class TestValues(unittest.TestCase):
     def test_python_types(self):
         self.assertIsInstance(pm.rc_cutoff_hz(r=10000.0, c=1e-8), float)
         self.assertIsInstance(pm.adc_code(v_in=1.0, v_ref=5.0, bits=10), int)
@@ -187,7 +187,7 @@ class Values(unittest.TestCase):
         self.assertEqual(down, [470.0, 220.0, 100.0])
 
 
-class Threads(unittest.TestCase):
+class TestThreads(unittest.TestCase):
     def test_four_threads_call_the_library(self):
         def work(seed):
             out = []

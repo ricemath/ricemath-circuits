@@ -103,7 +103,7 @@ def decamel(name):
 def fix_names(items):
     out = []
     for item in items:
-        item = dict(item, n=decamel(item["n"]))
+        item = item | {"n": decamel(item["n"])}
         if isinstance(item.get("count"), str):
             item["count"] = decamel(item["count"])
         out.append(item)
@@ -117,11 +117,11 @@ def snake(sym):
 def example(name, base, args, fx):
     """One example line for the docstring. Inputs come from the generated fixture when there is one."""
     kinds = [a for a in args if a["t"] in ("f64", "u32", "i32", "usize", "u64", "series")]
-    if base in fx and len(fx[base][0]) == len(args) and len(kinds) == len(args):
+    if base in fx and len(fx[base][0]) == len(args) == len(kinds):
         ins = fx[base][0]
         pieces = []
         for a, v in zip(args, ins):
-            if a["t"] in ("f64",):
+            if a["t"] == "f64":
                 pieces.append(f"{a['n']}={float(v)!r}")
             elif a["t"] == "series":
                 pieces.append(f"{a['n']}={v!r}")
