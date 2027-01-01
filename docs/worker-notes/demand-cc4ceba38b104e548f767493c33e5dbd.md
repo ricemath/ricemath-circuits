@@ -4,3 +4,4 @@ I will complete generated dispatch and focused coverage tests, then run the perm
 The full gate is reserved for merge testing by the session instructions.
 Confirmed C forms and index exist; resolved coverage conflict and will generate shared form metadata and dispatch.
 Added the initial Rust-driven failing Python coverage test and extended the generator to derive form signatures from the index.
+Implemented shared ctypes layouts, checked integer conversion, ratio conversion, f32 range checks and argument-type dispatch. Focused mw-test needs --full to avoid its pytest collection probe for Rust.
