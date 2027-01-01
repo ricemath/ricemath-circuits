@@ -9,3 +9,4 @@
 - Keep C number-form generation compatible with batch-only index rows, retain both language coverage exclusions after merges, and refresh the Excel function page.
 - Include the batch benchmark page in the Rust crate archive so its batch tests compile from the package, and require the page in the package checks.
 - Keep the repository function-page tests in the checkout, alongside the other documentation tests excluded from the crate archive.
+- Recognize crate archives by their manifest marker when checking JavaScript number forms, including archives with benchmark docs; keep missing checkout tools as an error.

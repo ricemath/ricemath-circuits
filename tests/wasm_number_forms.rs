@@ -1,24 +1,32 @@
 //! The JavaScript forms must cover the shared number-form list.
 fn repository_files_available(root: &std::path::Path) -> bool {
-    root.join("wasm").is_dir() || root.join("docs").is_dir()
+    if root.join("tools").is_dir() {
+        return true;
+    }
+    assert!(
+        root.join("Cargo.toml.orig").is_file(),
+        "repository tools are missing outside an unpacked crate archive"
+    );
+    false
 }
 
 #[test]
 fn archive_with_benchmark_docs_needs_no_javascript_bindings() {
     // Given packaged benchmark docs, when classified, then the archive needs no JavaScript bindings.
-    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("wasm-forms-archive");
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("wasm-forms-archive");
     std::fs::create_dir_all(root.join("docs")).expect("the archive docs folder exists");
     std::fs::write(root.join("Cargo.toml.orig"), "").expect("the archive marker exists");
     assert!(!repository_files_available(&root));
+    let checkout = root.join("checkout");
+    std::fs::create_dir_all(checkout.join("tools")).expect("the checkout tools exist");
+    assert!(repository_files_available(&checkout));
 }
 
 #[test]
 #[should_panic(expected = "repository tools are missing outside an unpacked crate archive")]
 fn missing_checkout_tools_are_an_error() {
     // Given missing checkout tools, when classified, then the coverage check cannot silently skip.
-    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("wasm-forms-missing-tools");
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("wasm-forms-missing-tools");
     std::fs::create_dir_all(&root).expect("the missing-tools test folder exists");
     repository_files_available(&root);
 }
