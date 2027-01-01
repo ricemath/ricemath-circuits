@@ -1,2 +1,3 @@
 - Keep Kotlin deferred C number forms and their reasons on the generated user page.
 - Preserve XLL coverage omissions and text-input checks when joining C number forms.
+- Let the PHP page check defer C number forms only when the plain function exists.
