@@ -50,9 +50,11 @@ def multi_sizes():
     return sizes
 
 
-def parse_header():
+def parse_header(*, include_batch=False):
     funcs = {}
-    text = HEADER.read_text(encoding="utf-8") + "\n" + (HEADER.parent / "ricemath_circuits_batch.h").read_text(encoding="utf-8")
+    text = HEADER.read_text(encoding="utf-8")
+    if include_batch:
+        text += "\n" + (HEADER.parent / "ricemath_circuits_batch.h").read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
         params = []
         for part in m.group(2).split(", "):
@@ -223,7 +225,7 @@ def readme_functions(table):
 
 
 def build():
-    funcs = parse_header()
+    funcs = parse_header(include_batch=True)
     table = build_signatures(funcs, multi_sizes())
     js = ("// signatures.js: the call table of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.\n"
           "export const signatures = " + json.dumps(table, indent=1) + ";\n")
