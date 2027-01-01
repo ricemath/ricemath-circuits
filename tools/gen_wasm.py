@@ -5,9 +5,9 @@ It also writes the function list of wasm/js/README.md between the two marker lin
 """
 import csv
 import json
-from copy import deepcopy
 import re
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,7 +236,8 @@ def add_forms(table, funcs):
             suffix = {"f32": "f32", "ratio": "ratio", "integer": "i64"}[column]
             sym = "rm_circuits_" + row["function"] + "_" + suffix
             if sym not in header:
-                raise ValueError(f"no C form for {sym}")
+                msg = f"no C form for {sym}"
+                raise ValueError(msg)
             if column == "f32":
                 sig = deepcopy(table[base])
                 sig["plain"] = deepcopy(table[base])
