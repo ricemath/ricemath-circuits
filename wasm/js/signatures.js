@@ -7222,7 +7222,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ],
   "sym": "rm_circuits_delta_to_wye_ratio",
@@ -7247,7 +7248,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ],
   "sym": "rm_circuits_delta_to_wye_i64",
@@ -7322,7 +7324,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ],
   "sym": "rm_circuits_wye_to_delta_ratio",
@@ -7347,7 +7350,8 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "f64"
+    "t": "f64sOut",
+    "count": 3
    }
   ],
   "sym": "rm_circuits_wye_to_delta_i64",
@@ -9934,7 +9938,7 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "i32"
+    "t": "bool"
    }
   ],
   "sym": "rm_circuits_is_e_series_ratio",
@@ -9955,7 +9959,7 @@ export const signatures = {
   "outs": [
    {
     "n": "out",
-    "t": "i32"
+    "t": "bool"
    }
   ],
   "sym": "rm_circuits_is_e_series_i64",

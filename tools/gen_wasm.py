@@ -76,7 +76,7 @@ def parse_header(*, forms=False, include_batch=False):
 
 def output_signature(sym, name, ctype, n, sizes):
     """Return an output descriptor and the number of following ABI slots to skip."""
-    base = sym.removeprefix("rm_circuits_")
+    base = re.sub(r"_(f32|ratio|i64)$", "", sym.removeprefix("rm_circuits_"))
     kind = OUT[ctype]
     out = {"n": camel(name), "t": kind}
     if name == "colors" or (name == "out" and ctype == "int32_t" and "color_code" in base):

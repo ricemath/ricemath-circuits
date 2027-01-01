@@ -1,0 +1,1 @@
+- Preserve three output slots for WebAssembly network-transform number forms, preventing undersized result buffers during batch-package replay checks.
