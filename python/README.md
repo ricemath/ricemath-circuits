@@ -50,6 +50,62 @@ invalid r must be above 0
 - `e_series_above_iter` and `e_series_below_iter` give the values of a series one after the other (rising or falling) as iterators; use `itertools.islice` to stop.
 - The functions use no global state and can be called from several threads.
 
+## Number types
+
+Use the same function name for Python `float`, `int`, `fractions.Fraction` or
+NumPy `float32` arguments. Counts, series names and other choices keep their types.
+With all real arguments as `float`, the function gives the same result as the plain
+C call. With all real arguments as integers or fractions, it uses the ratio call.
+An exact result is a `Fraction`; other results keep their usual types.
+
+```python
+from fractions import Fraction
+from pyrmathcircuits import identity
+
+print(identity(2.0))                 # 2.0
+print(identity(2))                   # 2
+print(identity(Fraction(1, 2)))      # 1/2
+print(type(identity(2)).__name__)    # Fraction
+```
+
+If you have NumPy, use `float32` for every real argument to select the f32 call:
+
+```python
+import numpy as np
+from pyrmathcircuits import identity
+
+print(identity(np.float32(2)))       # 2.0
+```
+
+The package does not import NumPy. The f32 call returns Python numbers rounded to
+single precision. You can also select a form with the endings `_f32`, `_ratio`
+and `_i64`. These names help when a function takes text or a series name and has
+no real argument to select its f32 result.
+
+A `float` beside an integer or fraction selects the plain call. Each integer must
+fit that float exactly: `2**53 + 1` raises an error in a mixed call or a rounded
+ratio call. It stays exact in `identity(2**53 + 1)`. Booleans are refused. Ratios
+must have a numerator and positive denominator that fit signed 64 bits. Python
+refuses a zero denominator when you construct a `Fraction`. A finite value above
+the range of f32 raises an error in an explicit f32 call.
+
+Lists use the same rule for their elements. The C forms take at most 64 list
+items using fixed work memory; the library does not allocate memory. Records and
+fixed arrays keep their usual Python result shape in each form.
+
+Forms that are absent from the number-forms table are absent here:
+
+- `is_e_series` has no f32 form because its generated boolean wrapper fails the
+  Rust lint rule for a return binding.
+- `wire_voltage_drop` has no f32, ratio or integer form because the number-form
+  generator does not import its circuit-choice type.
+- `resistor_from_mark`, `capacitor_from_mark`, `series_tolerance_percent`,
+  `awg_diameter_mm` and `awg_area_mm2` have no ratio or integer form because they
+  have no real input. Use the `_f32` ending for their f32 result.
+- `resistor_from_colors`, `parallel_exact` and `e_series_values` have no added
+  number forms: they take colours, exact integers or a series name. Their present
+  bindings carry those inputs directly.
+
 ## Errors
 
 A rejected input raises a `CircuitsError`, which is also a `ValueError`. When a number does not fit, it raises a `CircuitsOverflowError`, which is also an `OverflowError`. Both have:
