@@ -173,3 +173,6 @@ test("divider_from_e_series gives the bits of the single functions and the worke
 });
 
 console.log(`${checks} checks passed`);
+
+// The shared-index forms are part of the normal JavaScript replay check.
+await import("./number-forms.mjs");
