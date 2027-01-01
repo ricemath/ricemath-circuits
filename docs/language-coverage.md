@@ -4,7 +4,6 @@ Each language folder of this library offers the functions of the C header. A fun
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | wasm | *_f32 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
@@ -44,7 +43,6 @@ Each language folder of this library offers the functions of the C header. A fun
 | excel-xll | *_f32 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
-=======
 | excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
 | excel-xll | adc_voltage_u | Returns a value, standard deviation and warning record; this scalar XLL has no record result handling. |
 | excel-xll | capacitors_parallel | Takes a list of capacitances; this scalar XLL has no range input handling. |
@@ -80,4 +78,3 @@ Each language folder of this library offers the functions of the C header. A fun
 | excel-xll | wye_to_delta | Returns three resistances; this scalar XLL has no array result handling. |
 | excel-xll | wye_to_delta_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling. |
 | excel-xll | wye_to_delta_u | Returns uncertainty records for three resistances; this scalar XLL has no array or record result handling. |
->>>>>>> 6c795fb057142c21cdc929b4ff8129f86eab75a6
