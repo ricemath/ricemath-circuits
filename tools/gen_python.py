@@ -163,7 +163,7 @@ def number_forms(sigs):
 
 def form_function(name, sig, suffix, form):
     """Write a typed wrapper without duplicating the shared marshalling code."""
-    real_hint = {"f32": "float | int | _Float32", "ratio": "int | Fraction", "i64": "int"}[suffix]
+    real_hint = {"f32": "float | _Float32", "ratio": "int | Fraction", "i64": "int"}[suffix]
     kinds = {"f64": real_hint, "f64s": f"Sequence[{real_hint}]"}
     ps = ", ".join(f"{a['n']}: {kinds.get(a['t'], HINT[a['t']])}" for a in sig["args"])
     result = ret_hint(sig["sym"], sig["outs"])

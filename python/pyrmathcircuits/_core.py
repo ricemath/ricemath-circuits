@@ -29,7 +29,7 @@ class _Float32(Protocol):
         """Return the corresponding Python scalar."""
 
 
-_Real: TypeAlias = float | int | Fraction | _Float32
+_Real: TypeAlias = float | Fraction | _Float32
 
 
 class _Ratio(ctypes.Structure):
@@ -196,14 +196,30 @@ def _ratio(value: Any, name: str) -> _Ratio:
     return _Ratio(fraction.numerator, fraction.denominator)
 
 
-def dispatch(sig: dict[str, Any], given: Sequence[Any], forms: dict[str, Any]) -> Any:
-    """Choose a number form from real arguments only; preserve the plain float path."""
+def _real_arguments(sig: dict[str, Any], given: Sequence[Any]) -> list[Any]:
     real = []
     for spec, value in zip(sig["args"], given):
         if spec["t"] == "f64":
             real.append(value)
         elif spec["t"] == "f64s":
             real.extend(_sequence(value, spec["n"]))
+    return real
+
+
+def _mixed_arguments(sig: dict[str, Any], given: Sequence[Any]) -> list[Any]:
+    converted = []
+    for spec, value in zip(sig["args"], given):
+        if spec["t"] == "f64":
+            value = _mixed_number(value, spec["n"])
+        elif spec["t"] == "f64s":
+            value = [_mixed_number(x, spec["n"]) for x in _sequence(value, spec["n"])]
+        converted.append(value)
+    return converted
+
+
+def dispatch(sig: dict[str, Any], given: Sequence[Any], forms: dict[str, Any]) -> Any:
+    """Choose a number form from real arguments only; preserve the plain float path."""
+    real = _real_arguments(sig, given)
     if any(isinstance(x, bool) for x in real):
         raise make_error(1, "input", "bool is not a real number")
     if real and all(_is_float32(x) for x in real) and "f32" in forms:
@@ -212,14 +228,7 @@ def dispatch(sig: dict[str, Any], given: Sequence[Any], forms: dict[str, Any]) -
         if all(isinstance(x, (int, Fraction)) for x in real) and "ratio" in forms:
             return call(forms["ratio"], given)
         # A float among exact arguments selects the plain form, after checked conversion.
-        converted = []
-        for spec, value in zip(sig["args"], given):
-            if spec["t"] == "f64":
-                value = _mixed_number(value, spec["n"])
-            elif spec["t"] == "f64s":
-                value = [_mixed_number(x, spec["n"]) for x in _sequence(value, spec["n"])]
-            converted.append(value)
-        return call(sig, converted)
+        return call(sig, _mixed_arguments(sig, given))
     return call(sig, given)
 
 
@@ -235,46 +244,48 @@ def _mixed_number(value: Any, name: str) -> float:
     return _number(value, name)
 
 
-def _put(spec: dict[str, Any], value: Any) -> list[Any]:
-    """Converts one Python argument to the C arguments."""
-    kind, name = spec["t"], spec["n"]
+def _put_numeric(kind: str, name: str, value: Any) -> list[Any] | None:
     if kind == "f64":
         return [ctypes.c_double(_number(value, name))]
     if kind == "f32":
         return [ctypes.c_float(_single(value, name))]
     if kind == "ratio":
         return [_ratio(value, name)]
-    if kind == "i64":
-        return [ctypes.c_int64(_integer(value, name, "i64"))]
-    if kind in ("f32s", "ratios", "i64s"):
-        convert: Callable[[Any, str], Any]
-        ctype: Any
-        convert, ctype = {"f32s": (_single, ctypes.c_float), "ratios": (_ratio, _Ratio),
-                          "i64s": (lambda x, n: _integer(x, n, "i64"), ctypes.c_int64)}[kind]
-        converted_items = [convert(x, name) for x in _sequence(value, name)]
-        return [(ctype * max(1, len(converted_items)))(*converted_items), ctypes.c_size_t(len(converted_items))]
-    if kind in ("i32", "u32", "u64"):
-        ctype = {"i32": ctypes.c_int32, "u32": ctypes.c_uint32, "u64": ctypes.c_uint64}[kind]
+    if kind in _RANGE:
+        ctype = {"i64": ctypes.c_int64, "i32": ctypes.c_int32, "u32": ctypes.c_uint32,
+                 "u64": ctypes.c_uint64, "usize": ctypes.c_size_t}[kind]
         return [ctype(_integer(value, name, kind))]
-    if kind == "usize":
-        return [ctypes.c_size_t(_integer(value, name, kind))]
+    return None
+
+
+def _put_array(kind: str, name: str, value: Any) -> list[Any]:
+    convert: Callable[[Any, str], Any]
+    ctype: Any
+    convert, ctype = {
+        "f64s": (_number, ctypes.c_double),
+        "f32s": (_single, ctypes.c_float),
+        "ratios": (_ratio, _Ratio),
+        "i64s": (lambda x, n: _integer(x, n, "i64"), ctypes.c_int64),
+        "u64s": (lambda x, n: _integer(x, n, "u64"), ctypes.c_uint64),
+        "colors": (_color, ctypes.c_int32),
+        "measureds": (lambda x, n: _Measured(*_pair_in(x, n)), _Measured),
+    }[kind]
+    items = [convert(x, name) for x in _sequence(value, name)]
+    return [(ctype * max(1, len(items)))(*items), ctypes.c_size_t(len(items))]
+
+
+def _put(spec: dict[str, Any], value: Any) -> list[Any]:
+    """Converts one Python argument to the C arguments."""
+    kind, name = spec["t"], spec["n"]
+    numeric = _put_numeric(kind, name, value)
+    if numeric is not None:
+        return numeric
+    if kind in ("f64s", "f32s", "ratios", "i64s", "u64s", "colors", "measureds"):
+        return _put_array(kind, name, value)
     if kind == "series":
         return [ctypes.c_int32(_series(value, name))]
     if kind == "measured":
-        a, b = _pair_in(value, name)
-        return [_Measured(a, b)]
-    if kind == "f64s":
-        array, n = _doubles(value, name)
-        return [array, ctypes.c_size_t(n)]
-    if kind == "u64s":
-        items = [_integer(x, name, "u64") for x in _sequence(value, name)]
-        return [(ctypes.c_uint64 * max(1, len(items)))(*items), ctypes.c_size_t(len(items))]
-    if kind == "colors":
-        items = [_color(x, name) for x in _sequence(value, name)]
-        return [(ctypes.c_int32 * max(1, len(items)))(*items), ctypes.c_size_t(len(items))]
-    if kind == "measureds":
-        pairs = [_pair_in(x, name) for x in _sequence(value, name)]
-        return [(_Measured * max(1, len(pairs)))(*[_Measured(a, b) for a, b in pairs]), ctypes.c_size_t(len(pairs))]
+        return [_Measured(*_pair_in(value, name))]
     if kind == "text":
         if not isinstance(value, str):
             raise make_error(1, name, "must be a string")
