@@ -101,19 +101,16 @@ pub(crate) fn std_dev<const N: usize>(
     let sd = if plain.is_finite() {
         libm::sqrt(plain.max(0.0))
     } else {
-        let m = gradient
-            .iter()
-            .zip(std_devs)
-            .fold(0.0_f64, |acc, (g, s)| {
-                let p = (g * s).abs();
-                if p.is_nan() || acc.is_nan() {
-                    f64::NAN
-                } else if p > acc {
-                    p
-                } else {
-                    acc
-                }
-            });
+        let m = gradient.iter().zip(std_devs).fold(0.0_f64, |acc, (g, s)| {
+            let p = (g * s).abs();
+            if p.is_nan() || acc.is_nan() {
+                f64::NAN
+            } else if p > acc {
+                p
+            } else {
+                acc
+            }
+        });
         if m.is_finite() && m > 0.0 {
             m * libm::sqrt(sum_scaled(gradient, std_devs, correlation, m).max(0.0))
         } else {
