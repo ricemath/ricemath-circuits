@@ -77,14 +77,14 @@ fn network_transform_number_forms_keep_three_output_slots() {
         .args([
             "--input-type=module",
             "-e",
-            r#"import assert from 'node:assert/strict';
+            r"import assert from 'node:assert/strict';
 import { signatures } from './wasm/js/signatures.js';
 for (const base of ['deltaToWye', 'wyeToDelta']) {
     for (const suffix of ['F32', 'Ratio', 'I64']) {
         assert.deepEqual(signatures[base + suffix].outs, signatures[base].outs,
             base + suffix + ' must reserve three output slots');
     }
-}"#,
+}",
         ])
         .current_dir(root)
         .output()
