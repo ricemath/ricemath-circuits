@@ -81,7 +81,7 @@ class _RColors(ctypes.Structure):
                 ("has_temp_coeff", ctypes.c_int32), ("temp_coeff_ppm", ctypes.c_double)]
 
 
-_SCALAR_OUT = {"f64": ctypes.c_double, "u32": ctypes.c_uint32, "i32": ctypes.c_int32, "bool": ctypes.c_int32,
+_SCALAR_OUT: dict[str, Any] = {"f64": ctypes.c_double, "u32": ctypes.c_uint32, "i32": ctypes.c_int32, "bool": ctypes.c_int32,
                "u64": ctypes.c_uint64, "measured": _Measured, "uncertain": _Uncertain, "astable": _Astable,
                "ledchoice": _LedChoice, "wiredrop": _WireDrop, "dividerchoice": _DividerChoice,
                "impedance": _Impedance, "pair": _Pair, "rcolors": _RColors}
@@ -177,7 +177,7 @@ def _is_float32(value: Any) -> bool:
     return scalar is not None and isinstance(value, scalar)
 
 
-def _single(value: Any, name: str) -> float:
+def _single(value: _Real, name: str) -> float:
     if _is_float32(value):
         value = float(value)
     result = _number(value, name)
@@ -247,10 +247,12 @@ def _put(spec: dict[str, Any], value: Any) -> list[Any]:
     if kind == "i64":
         return [ctypes.c_int64(_integer(value, name, "i64"))]
     if kind in ("f32s", "ratios", "i64s"):
+        convert: Callable[[Any, str], Any]
+        ctype: Any
         convert, ctype = {"f32s": (_single, ctypes.c_float), "ratios": (_ratio, _Ratio),
                           "i64s": (lambda x, n: _integer(x, n, "i64"), ctypes.c_int64)}[kind]
-        items = [convert(x, name) for x in _sequence(value, name)]
-        return [(ctype * max(1, len(items)))(*items), ctypes.c_size_t(len(items))]
+        converted_items = [convert(x, name) for x in _sequence(value, name)]
+        return [(ctype * max(1, len(converted_items)))(*converted_items), ctypes.c_size_t(len(converted_items))]
     if kind in ("i32", "u32", "u64"):
         ctype = {"i32": ctypes.c_int32, "u32": ctypes.c_uint32, "u64": ctypes.c_uint64}[kind]
         return [ctype(_integer(value, name, kind))]
