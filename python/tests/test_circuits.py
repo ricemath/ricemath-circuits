@@ -316,7 +316,7 @@ class NumberForms(unittest.TestCase):
                         self.assertEqual(len(actual), len(expected))
                         for got, want in zip(actual, expected):
                             self.assertEqual(got, want)
-                    if suffix == "ratio" and any(a["t"] in ("f64", "f64s") for a in sig["args"]):
+                    if suffix in ("ratio", "i64") and any(a["t"] in ("f64", "f64s") for a in sig["args"]):
                         self.assertEqual(getattr(pm, name)(*given), result)
                     seen.add((name, suffix))
         self.assertEqual(seen, {(n, f) for n, forms in NUMBER_FORMS.items() for f in forms})
