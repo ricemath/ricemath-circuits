@@ -262,6 +262,9 @@ def choices():
     """Select forms that the existing binding can carry."""
     plain = dict(exports(SRC.read_text(encoding="utf-8")))
     for row in index_rows():
+        # Batch and other non-scalar rows have no C number forms to generate.
+        if all(row[column] == "-" for column in ("f32", "ratio", "integer")):
+            continue
         name = "rm_circuits_" + row["function"]
         if name not in plain:
             sys.exit(f"no plain C export for {name}")
