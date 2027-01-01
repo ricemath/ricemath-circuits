@@ -1,0 +1,1 @@
+- List 30 derived inductor, coil, buck and boost functions for later implementation, with domains, checked exact examples and a cross-language checklist; add Rust validation of the list.

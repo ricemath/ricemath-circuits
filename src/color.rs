@@ -1,13 +1,4 @@
 //! Resistor colour codes (the data is in `spec/color_codes.tsv`).
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "values are checked and in range"
-)]
-#![expect(clippy::cast_sign_loss, reason = "values are checked and not negative")]
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::{
     Error, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
@@ -200,17 +191,21 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
         _ => return Err(Error::invalid("bands", "must have 3, 4, 5 or 6 colours")),
     };
     let mut n = 0_u32;
-    for &c in &bands[..n_digits] {
+    let mut remaining = bands.iter();
+    for &c in remaining.by_ref().take(n_digits) {
         let d = c.digit().ok_or(Error::invalid(
             "bands",
             "has a digit band that is not black to white",
         ))?;
         n = n * 10 + u32::from(d);
     }
-    let exp = bands[n_digits].multiplier_exp().ok_or(Error::invalid(
-        "bands",
-        "has a multiplier band that is not a digit colour, gold or silver",
-    ))?;
+    let exp = remaining
+        .next()
+        .and_then(|c| c.multiplier_exp())
+        .ok_or(Error::invalid(
+            "bands",
+            "has a multiplier band that is not a digit colour, gold or silver",
+        ))?;
     let tolerance_percent = match bands.get(n_digits + 1) {
         None => 20.0,
         Some(c) => c.tolerance_percent().ok_or(Error::invalid(
@@ -249,6 +244,14 @@ pub fn resistor_from_colors(bands: &[Color]) -> Result<ResistorColors, Error> {
 
 const MIN_VALUE: f64 = 1.0 / 10.0;
 const MAX_VALUE: f64 = 1e12;
+
+const TOLERANCE_COLORS: [Color; 5] = [
+    Color::Brown,
+    Color::Red,
+    Color::Green,
+    Color::Blue,
+    Color::Violet,
+];
 
 const BAND_COLORS: [Color; 3] = [Color::Gold, Color::Silver, Color::None];
 
@@ -290,7 +293,7 @@ pub fn resistor_color_code(
     out: &mut [Color],
 ) -> Result<(), Error> {
     let n_digits = match bands {
-        3 | 4 => 2_u32,
+        3 | 4 => 2_usize,
         5 => 3,
         _ => return Err(Error::invalid("bands", "must be 3, 4 or 5")),
     };
@@ -305,16 +308,7 @@ pub fn resistor_color_code(
     }
     let tol = BAND_COLORS
         .iter()
-        .chain(
-            [
-                Color::Brown,
-                Color::Red,
-                Color::Green,
-                Color::Blue,
-                Color::Violet,
-            ]
-            .iter(),
-        )
+        .chain(TOLERANCE_COLORS.iter())
         .find(|c| {
             c.tolerance_percent()
                 .is_some_and(|t| t.to_bits() == tolerance_percent.to_bits())
@@ -330,7 +324,7 @@ pub fn resistor_color_code(
             "must be 20 for 3 bands",
         ));
     }
-    let low = 10_u32.pow(n_digits - 1);
+    let low = if n_digits == 2 { 10_u32 } else { 100 };
     let high = low * 10;
     for exp in -2_i32..=9 {
         let d = libm::round(if exp >= 0 {
@@ -341,22 +335,31 @@ pub fn resistor_color_code(
         if d < f64::from(low) || d >= f64::from(high) {
             continue;
         }
-        let digits = d as u32; // d is an integer from 10 to 999
+        let Some(digits) =
+            (low..high).find(|&candidate| f64::from(candidate).to_bits() == d.to_bits())
+        else {
+            continue;
+        };
         if scaled(digits, exp).to_bits() != value.to_bits() {
             continue;
         }
         let mut rest = digits;
-        for k in (0..n_digits as usize).rev() {
-            out[k] = Color::from_digit((rest % 10) as u8).unwrap_or(Color::Black);
+        for band in out.iter_mut().take(n_digits).rev() {
+            *band = Color::from_digit(u8::try_from(rest % 10).unwrap_or(0)).unwrap_or(Color::Black);
             rest /= 10;
         }
-        out[n_digits as usize] = match exp {
+        let multiplier = match exp {
             -1 => Color::Gold,
             -2 => Color::Silver,
             e => Color::from_digit(u8::try_from(e).unwrap_or(0)).unwrap_or(Color::Black),
         };
+        if let Some(band) = out.get_mut(n_digits) {
+            *band = multiplier;
+        }
         if bands > 3 {
-            out[n_digits as usize + 1] = tol;
+            if let Some(band) = out.get_mut(n_digits + 1) {
+                *band = tol;
+            }
         }
         return Ok(());
     }
@@ -433,10 +436,12 @@ pub fn resistor_color_code_propagate(
     out: &mut [Color],
 ) -> Result<Propagated<f64, 1>, UncertainError> {
     crate::propagate::check(std_devs, correlation, &["value"])?;
+    let [value] = *values;
+    let [std_dev] = *std_devs;
     step(
         resistor_color_code,
-        values[0],
-        std_devs[0],
+        value,
+        std_dev,
         tolerance_percent,
         bands,
         out,

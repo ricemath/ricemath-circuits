@@ -1,0 +1,1 @@
+- Remove avoidable lint exceptions from the core, C fixtures, Excel interface and examples; document the four required conversion, callback and work-memory exceptions.

@@ -1,0 +1,1 @@
+- Excel XLL: add ADC code and voltage, E-series membership and identity worksheet functions with generated-data replay tests; document the scalar interface reasons for 35 list, record and uncertainty functions and remove all 39 requested language gaps.
