@@ -64,3 +64,24 @@ read-only or strided. Result buffers may be contiguous, or strided in native
 buffers may overlap. Shape errors leave results unchanged. An element error
 writes all results and raises `CircuitsBatchError`, whose `index`, `kind`, `name`
 and `reason` identify the first invalid row. Each call returns `None` on success.
+
+## JavaScript
+
+The WebAssembly package exports the same six calls with camel-case names, such
+as `ohmsLawVoltageBatch(currents, resistances, out)`. Inputs are numeric arrays
+or typed arrays; `out` must be a `Float64Array`. Each call returns `undefined`
+on success. Invalid rows receive NaN, and `CircuitsError.index` gives the first
+invalid row after all results are written. Length errors leave `out` unchanged
+and set the index to `null`. Inputs are copied first, so they may overlap `out`.
+Work memory is released on success and on errors.
+
+## Checks
+
+`tests/batch.rs` compares all six Rust batches against the scalar bits at lengths
+0, 1, 63, 64, 65 and 200, including invalid rows and length errors. Its
+`benchmark_page_explains_each_batch_and_simd_decision` test checks that each
+chosen batch has a selection reason, a SIMD decision and a reason for that
+decision in this page. `capi/tests/batch.rs`, `capi/tests/python_batch.rs` and
+`wasm/js/test/batch.mjs` check the language boundaries with generated scalar
+fixtures. The project gate runs these checks; a successful gate ends with
+`GATE GREEN`.

@@ -108,3 +108,26 @@ check!(
     [a],
     1
 );
+
+#[test]
+fn benchmark_page_explains_each_batch_and_simd_decision() {
+    let page = include_str!("../docs/benchmarks.md");
+    let mut count = 0;
+    for declaration in include_str!("../src/batch.rs").lines() {
+        let Some(rest) = declaration.strip_prefix("pub fn ") else {
+            continue;
+        };
+        let name = rest.split('(').next().unwrap();
+        let scalar = name.strip_suffix("_batch").unwrap();
+        let prefix = format!("| `{scalar}` |");
+        let row = page.lines().find(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("missing benchmark decision for {name}"));
+        let columns: Vec<_> = row.trim_matches('|').split('|').map(str::trim).collect();
+        assert_eq!(columns.len(), 4, "{name}: malformed decision row");
+        assert!(!columns[1].is_empty(), "{name}: no reason for selection");
+        assert!(matches!(columns[2], "Yes" | "No"), "{name}: no SIMD decision");
+        assert!(!columns[3].is_empty(), "{name}: no SIMD reason");
+        count += 1;
+    }
+    assert!((1..=12).contains(&count), "expected 1 to 12 selected batches");
+}

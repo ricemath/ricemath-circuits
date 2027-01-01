@@ -2,3 +2,6 @@
 - Preserve Python scalar and batch exports with module-qualified lists that static type checkers can resolve.
 - Locate the Python batch test library through Cargo artifact metadata and build it before testing, including custom target layouts.
 - Add plain-word descriptions for the RC cutoff and LC resonance batch calls.
+- Expose all six WebAssembly batch exports in JavaScript with caller-owned double results, first-row error indices, and tests for scalar bits and released work memory.
+- Keep the completed Ada circuit functions and document the distinct batch interface when checking scalar coverage.
+- Check that the benchmark page gives a selection reason and SIMD decision for every Rust batch.
