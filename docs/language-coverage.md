@@ -4,5 +4,43 @@ Each language folder of this library offers the functions of the C header. A fun
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | excel | parallel_exact | Excel numeric cells cannot preserve all u64 integers above 2^53; the wrapper has no exact integer range input. |
 | excel | wire_voltage_drop_u | The cell wrapper accepts numeric scalars and ranges, not Measured input records containing a value and standard deviation. |
+=======
+| excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
+| excel-xll | adc_voltage_u | Returns a value, standard deviation and warning record; this scalar XLL has no record result handling. |
+| excel-xll | capacitors_parallel | Takes a list of capacitances; this scalar XLL has no range input handling. |
+| excel-xll | capacitors_parallel_u | Takes a list of measured capacitances and returns uncertainty fields; this scalar XLL has no range or record handling. |
+| excel-xll | capacitors_series | Takes a list of capacitances; this scalar XLL has no range input handling. |
+| excel-xll | capacitors_series_u | Takes a list of measured capacitances and returns uncertainty fields; this scalar XLL has no range or record handling. |
+| excel-xll | delta_to_wye | Returns three resistances; this scalar XLL has no array result handling. |
+| excel-xll | delta_to_wye_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling. |
+| excel-xll | delta_to_wye_u | Returns uncertainty records for three resistances; this scalar XLL has no array or record result handling. |
+| excel-xll | divider_best_pair | Returns two resistor values; this scalar XLL has no pair result handling. |
+| excel-xll | divider_from_e_series | Returns a divider choice record with resistor, voltage, current and power fields; this scalar XLL has no record result handling. |
+| excel-xll | e_series_values | Returns a list of standard values; this scalar XLL has no array result handling. |
+| excel-xll | impedance_rlc_parallel | Returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling. |
+| excel-xll | impedance_rlc_parallel_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record handling. |
+| excel-xll | impedance_rlc_parallel_u | Returns uncertainty records for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record result handling. |
+| excel-xll | impedance_rlc_series | Returns real, imaginary, magnitude and phase fields; this scalar XLL has no record result handling. |
+| excel-xll | impedance_rlc_series_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record handling. |
+| excel-xll | impedance_rlc_series_u | Returns uncertainty records for real, imaginary, magnitude and phase fields; this scalar XLL has no array or record result handling. |
+| excel-xll | led_resistor_from_e_series | Returns an LED resistor choice record with resistor, current, power and efficiency fields; this scalar XLL has no record result handling. |
+| excel-xll | parallel_exact | Takes a list of uint64 resistances and returns a numerator and denominator; this scalar XLL has no range or fraction result handling, and Excel numbers cannot preserve all uint64 integers. |
+| excel-xll | rc_pair_for_cutoff | Returns a resistor and capacitor pair; this scalar XLL has no pair result handling. |
+| excel-xll | resistor_best_pair | Returns a record with the pair kind and three values; this scalar XLL has no record result handling. |
+| excel-xll | resistor_color_code | Returns a list of colour bands; this scalar XLL has no array result handling. |
+| excel-xll | resistor_color_code_propagate | Requires correlation arrays and returns colour bands, uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
+| excel-xll | resistor_color_code_u | Returns a list of colour bands and an uncertainty record; this scalar XLL has no array or record result handling. |
+| excel-xll | resistor_from_colors | Takes a list of colour bands and returns resistance, tolerance and temperature coefficient fields; this scalar XLL has no range or record handling. |
+| excel-xll | timer_555_astable | Returns five timing values; this scalar XLL has no record result handling. |
+| excel-xll | timer_555_astable_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for five timing values; this scalar XLL has no array or record handling. |
+| excel-xll | timer_555_astable_u | Returns uncertainty records for five timing values; this scalar XLL has no array or record result handling. |
+| excel-xll | timer_555_parts | Returns two resistor values; this scalar XLL has no pair result handling. |
+| excel-xll | wire_voltage_drop | Returns resistance, voltage drop, drop percent, load voltage and power loss fields; this scalar XLL has no record result handling. |
+| excel-xll | wire_voltage_drop_u | Returns five uncertainty records; this scalar XLL has no array or record result handling. |
+| excel-xll | wye_to_delta | Returns three resistances; this scalar XLL has no array result handling. |
+| excel-xll | wye_to_delta_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling. |
+| excel-xll | wye_to_delta_u | Returns uncertainty records for three resistances; this scalar XLL has no array or record result handling. |
+>>>>>>> 6c795fb057142c21cdc929b4ff8129f86eab75a6
