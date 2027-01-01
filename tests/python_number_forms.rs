@@ -1,0 +1,32 @@
+//! The Python binding must cover the indexed number forms without changing its plain calls.
+use std::{path::Path, process::Command};
+
+#[test]
+fn python_number_forms_cover_the_index() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("python").is_dir() {
+        return;
+    }
+    let result = Command::new("python3")
+        .args([
+            "-I",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "python/tests",
+            "-p",
+            "test_circuits.py",
+            "-k",
+            "test_index_has_generated_forms",
+        ])
+        .current_dir(root)
+        .output()
+        .expect("Python is required to test its number forms");
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
