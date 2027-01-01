@@ -214,4 +214,31 @@ package Ricemath_Circuits is
      (Values, Std_Devs : Real_Array; Tolerance_Percent : Long_Float; Bands : Positive)
       return Propagated;
 
+   --  Whole circuit results, in the same order as the C interface.
+   type Led_Choice is record
+      Exact_Ohm, Resistor_Ohm, Real_Current_A : Long_Float;
+      Resistor_Power_W, Led_Power_W, Supply_Power_W, Efficiency : Long_Float;
+   end record;
+   type Divider_Choice is record
+      R_Top, R_Bottom, Real_V_Out, Error_Percent : Long_Float;
+      Current_A, Power_Top_W, Power_Bottom_W, Source_Resistance_Ohm : Long_Float;
+   end record;
+   type Wire_Circuit is (Two_Wire, Three_Phase);
+   type Wire_Drop is array (1 .. 5) of Long_Float;
+   type Wire_Uncertain is array (1 .. 5) of Uncertain;
+
+   function Identity (Value : Long_Float) return Long_Float;
+   function Led_Resistor_From_E_Series
+     (V_Supply, V_Forward, Current_A : Long_Float; Leds_In_Series : Natural;
+      Kind : Series_Kind) return Led_Choice;
+   function Divider_From_E_Series
+     (V_In, V_Out : Long_Float; Kind : Series_Kind; Total_Min, Total_Max : Long_Float)
+      return Divider_Choice;
+   function Wire_Voltage_Drop
+     (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply : Long_Float;
+      Circuit : Wire_Circuit) return Wire_Drop;
+   function Wire_Voltage_Drop_U
+     (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply : Measured;
+      Circuit : Wire_Circuit) return Wire_Uncertain;
+
 end Ricemath_Circuits;
