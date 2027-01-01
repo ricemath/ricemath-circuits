@@ -37,7 +37,8 @@ opendir my $dh, $spec_dir or die "cannot read $spec_dir: $!";
 my @specs = map { /\A(\w+)\.yaml\z/ ? $1 : () } readdir $dh;
 closedir $dh;
 my %have = map { $_ => 1 } @symbols;
-for my $name (@specs) {
+# Batch calls use a caller-buffer ABI that this language does not expose (docs/language-coverage.md).
+for my $name ( grep { !/_batch\z/ } @specs ) {
     ok( $have{$name}, "spec function $name has a Perl function" );
 }
 
