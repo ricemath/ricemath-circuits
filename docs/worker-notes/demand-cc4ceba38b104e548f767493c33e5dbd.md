@@ -9,3 +9,5 @@ Exhaustive index-driven tests now cover generated forms, exact formulas, mixed f
 All indexed example calls passed; corrected the large rounded-integer test to accept the existing C invalid-input error. Added Number types documentation and the Python generator check to the number-form gate step.
 Focused tests passed, including the existing fixture replay and wheel smoke test. Kept the new index tests in the established Python test module and tightened the generated type hints for each explicit form.
 Strict Clippy passed. Ruff identified generator complexity and argument-count findings; extracted output-layout and type-hint helpers without adding lint exceptions.
+The merged language-coverage checks and focused Rust entry tests pass. Assistant descriptions expose exact Fraction outputs for existing integer examples, so I am adapting that validation to the new numeric result type.
+Assistant validation now normalizes Fraction results to JSON numbers, keeping existing example data unchanged. Assistant checks and self-tests pass; checking the focused Rust runner against gate build order before final validation.
