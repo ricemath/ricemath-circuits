@@ -2,14 +2,12 @@
 
 Each language folder of this library offers the functions of the C header. A function that a language does not have, and cannot have, is in the table below with its technical reason. A function that is not written yet is in `tools/language_gaps/LANGUAGE.txt` (one file for each language); these lists only becomes shorter.
 
-| language | function | reason |
-| --- | --- | --- |
-<<<<<<< HEAD
-
 Batch calls use a separate caller-buffer ABI. Rust, C and Python expose it.
 The scalar binding contracts below cannot express both output values and a
 row error in the same call. Their scalar functions remain available for loops.
 
+| language | function | reason |
+| --- | --- | --- |
 | wasm | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | ada | `*_batch` | The native scalar API returns a value or an error; caller-owned output with a row error requires a distinct slice interface. |
 | cobol | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
@@ -22,7 +20,6 @@ row error in the same call. Their scalar functions remain available for loops.
 | matlab | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | perl | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | r | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
-=======
 | excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
 | excel-xll | adc_voltage_u | Returns a value, standard deviation and warning record; this scalar XLL has no record result handling. |
 | excel-xll | capacitors_parallel | Takes a list of capacitances; this scalar XLL has no range input handling. |
@@ -58,4 +55,3 @@ row error in the same call. Their scalar functions remain available for loops.
 | excel-xll | wye_to_delta | Returns three resistances; this scalar XLL has no array result handling. |
 | excel-xll | wye_to_delta_propagate | Requires correlation arrays and returns uncertainty records and a Jacobian for three resistances; this scalar XLL has no array or record handling. |
 | excel-xll | wye_to_delta_u | Returns uncertainty records for three resistances; this scalar XLL has no array or record result handling. |
->>>>>>> 6c795fb057142c21cdc929b4ff8129f86eab75a6
