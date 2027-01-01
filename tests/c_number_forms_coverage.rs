@@ -12,11 +12,20 @@ fn kotlin_deferred_c_forms_have_page_reasons() {
     let omissions = std::fs::read_to_string(root.join("kotlin/not-in-this-package.tsv")).unwrap();
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_circuits.h")).unwrap();
     let mut count = 0;
-    for row in omissions.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+    for row in omissions
+        .lines()
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+    {
         let (symbol, reason) = row.split_once('\t').unwrap();
         let name = symbol.strip_prefix("rm_circuits_").unwrap();
-        assert!(header.contains(&format!("{symbol}(")), "stale omission: {symbol}");
-        assert!(page.contains(&format!("`{name}`")), "the page does not name {name}");
+        assert!(
+            header.contains(&format!("{symbol}(")),
+            "stale omission: {symbol}"
+        );
+        assert!(
+            page.contains(&format!("`{name}`")),
+            "the page does not name {name}"
+        );
         assert!(page.contains(reason), "the page does not explain {name}");
         count += 1;
     }

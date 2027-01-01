@@ -236,7 +236,21 @@ def page_text(funcs: list[Func]) -> str:
         msg = f"{PAGE.name}: the two marker comments of the function table are missing"
         raise ValueError(msg)
     tail = rest.partition(END)[2]
-    return f"{head}{BEGIN}\n{table(funcs)}\n{END}{tail}"
+    rows = [
+        "C functions without a Kotlin call:",
+        "",
+        "| C function | Reason |",
+        "| --- | --- |",
+    ]
+    omissions = (ROOT / "kotlin/not-in-this-package.tsv").read_text(encoding="utf-8")
+    for line in omissions.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, reason = line.split("\t", 1)
+        name = name.removeprefix("rm_circuits_")
+        rows.append(f"| `{name}` | {reason} |")
+    deferred = "\n\n" + "\n".join(rows) if len(rows) > 4 else ""
+    return f"{head}{BEGIN}\n{table(funcs)}{deferred}\n{END}{tail}"
 
 
 def main() -> None:

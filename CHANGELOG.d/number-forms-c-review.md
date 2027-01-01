@@ -1,0 +1,2 @@
+- Keep Kotlin deferred C number forms and their reasons on the generated user page.
+- Preserve XLL coverage omissions and text-input checks when joining C number forms.
