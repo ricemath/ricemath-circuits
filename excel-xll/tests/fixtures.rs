@@ -281,24 +281,6 @@ mod fixtures {
         );
     }
 
-    /// The plain C functions of the header (no `_u` and no `_propagate` form), without the `rm_circuits_` prefix.
-    fn plain_c_functions() -> Vec<&'static str> {
-        HEADER
-            .lines()
-            .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
-            .filter_map(|l| l.split('(').next())
-            .filter(|n| {
-                !["_u", "_propagate", "_f32", "_ratio", "_i64"]
-                    .iter()
-                    .any(|ending| {
-                        n.strip_suffix(ending).is_some_and(|base| {
-                            HEADER.contains(&format!("int32_t rm_circuits_{base}("))
-                        })
-                    })
-            })
-            .collect()
-    }
-
     #[test]
     fn text_functions_read_marks() {
         let mut buffer = Vec::new();
@@ -414,7 +396,15 @@ mod fixtures {
             .lines()
             .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
             .filter_map(|l| l.split('(').next())
-            .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
+            .filter(|n| {
+                !["_u", "_propagate", "_f32", "_ratio", "_i64"]
+                    .iter()
+                    .any(|ending| {
+                        n.strip_suffix(ending).is_some_and(|base| {
+                            HEADER.contains(&format!("int32_t rm_circuits_{base}("))
+                        })
+                    })
+            })
             .collect()
     }
 
