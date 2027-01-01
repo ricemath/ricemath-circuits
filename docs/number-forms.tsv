@@ -70,8 +70,8 @@ series	nearest_e_series	yes	rounded	yes	rounded	yes		5000.0, Series::E12
 series	is_e_series	yes	-	-	rounded	yes		4700.0, Series::E12	uncertain: the result is not a real number; f32: generated boolean wrapper fails clippy let_and_return
 series	series_tolerance_percent	yes	rounded	-	-	-		Series::E24	no real parameter
 uncertain	tolerance	yes	rounded	-	rounded	yes		1000.0, 5.0	uncertain: already constructs a measured number from a tolerance
-whole_task	led_resistor_from_e_series	yes	rounded	-	rounded	yes		12.0, 3.2, 0.02, 1, Series::E12	uncertain: to do
-whole_task	divider_from_e_series	yes	rounded	-	rounded	yes		12.0, 5.0, Series::E12, 10_000.0, 50_000.0	uncertain: to do
+whole_task	led_resistor_from_e_series	yes	rounded	-	rounded	yes		12.0, 3.2, 0.02, 1, Series::E12	uncertain: selects a discrete class of standard series values, not measured component values
+whole_task	divider_from_e_series	yes	rounded	-	rounded	yes		12.0, 5.0, Series::E12, 10_000.0, 50_000.0	uncertain: selects a discrete class of standard series values, not measured component values
 whole_task	wire_voltage_drop	yes	-	yes	-	-		10.0, 25.0, 2.5, 1.7e-8, 230.0, WireCircuit::TwoWire	f32 and ratio: generator does not import the WireCircuit input type
 wire	awg_diameter_mm	yes	rounded	-	-	-		36	no real parameter
 wire	awg_area_mm2	yes	rounded	-	-	-		10	no real parameter
