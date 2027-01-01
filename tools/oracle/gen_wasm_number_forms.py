@@ -42,7 +42,7 @@ def build() -> str:
     table = wasm["build_signatures"](wasm["parse_header"](), wasm["multi_sizes"]())
     examples = []
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
-        for row in csv.DictReader(source, delimiter="\t"):
+        for row in csv.DictReader(source, delimiter="\t", quoting=csv.QUOTE_NONE):
             if all(row[key] == "-" for key in ("f32", "ratio", "integer")):
                 continue
             name = wasm["camel"](row["function"])
@@ -66,7 +66,8 @@ def build() -> str:
                 else:
                     value = Fraction(arg.replace("_", ""))
                     plain.append(float(value))
-                    pairs.append([str(value.numerator), str(value.denominator)] if kind == "f64" else int(value))
+                    pair = [str(value.numerator), str(value.denominator)]
+                    pairs.append(pair if kind == "f64" else int(value))
                     values[re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", spec["n"]).lower()] = value
             exact = None
             if row["ratio"] == "exact":
@@ -81,7 +82,7 @@ def main() -> None:
     text = build()
     if "--check" in sys.argv:
         if not DEST.exists() or DEST.read_text(encoding="utf-8") != text:
-            sys.exit("JavaScript number-form examples differ; run tools/oracle/gen_wasm_number_forms.py")
+            sys.exit("JavaScript number-form examples differ; run the wasm number-form oracle")
     else:
         DEST.write_text(text, encoding="utf-8")
 

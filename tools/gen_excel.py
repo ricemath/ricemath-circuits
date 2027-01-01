@@ -71,6 +71,10 @@ def classify(table):
     funcs, excluded = [], {}
     for camel, sig in sorted(table.items(), key=lambda kv: kv[1]["sym"]):
         name = sig["sym"].removeprefix("rm_circuits_")
+        if "form" in sig:
+            excluded[name] = ("uses a JavaScript number form; worksheet cells use the plain double-precision function, "
+                              "and do not carry bigint or exact fraction records")
+            continue
         bad = [a["t"] for a in sig["args"] if a["t"] not in IN_TYPE]
         bad += [o["t"] for o in sig["outs"] if o["t"] not in OUT_OK]
         if bad:

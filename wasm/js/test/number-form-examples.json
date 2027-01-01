@@ -381,20 +381,20 @@
   {
     "name": "resistorFromMark",
     "plain": [
-      472
+      "472"
     ],
     "ratios": [
-      472
+      "472"
     ],
     "exact": null
   },
   {
     "name": "capacitorFromMark",
     "plain": [
-      104
+      "104"
     ],
     "ratios": [
-      104
+      "104"
     ],
     "exact": null
   },
