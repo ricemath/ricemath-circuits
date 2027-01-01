@@ -66,7 +66,7 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def part_owner(name: str) -> str | None:
     """Return the language in the file name of a gate part, a gap list or a lint file."""
-    stem = name.rsplit("/", 1)[-1].split(".")[0]
+    stem = name.rsplit("/", 1)[-1].partition(".")[0]
     words = set(re.split(r"[-_]", re.sub(r"^\d+-", "", stem)))
     found = {lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)}
     for lang, (_, _, stems) in LANGUAGES.items():
@@ -90,9 +90,8 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         return part_owner(name)
-    if name.startswith(NEUTRAL) or name in NEUTRAL_FILES:
-        return ""
-    if re.fullmatch(r"docs/.+\.md", name) and name not in READ_PAGES:
+    page = re.fullmatch(r"docs/.+\.md", name) and name not in READ_PAGES
+    if name.startswith(NEUTRAL) or name in NEUTRAL_FILES or page:
         return ""
     if name.startswith("tests/"):
         return "core"
