@@ -357,6 +357,41 @@ def _fail(status: int, detail: _Detail) -> Exception:
     return make_error(status, detail.argument.decode("utf-8", "replace"), detail.reason.decode("utf-8", "replace"))
 
 
+def _put_group(spec: dict[str, Any], value: Any) -> list[Any]:
+    values, n = _doubles(value[0], "values")
+    devs, m = _doubles(value[1], "std_devs")
+    size = spec["count"]
+    if n != size:
+        raise make_error(2, "values", f"must have {size} items")
+    if m != size:
+        raise make_error(2, "std_devs", f"must have {size} items")
+    corr: Any = None
+    if value[2] is not None:
+        corr, k = _doubles(_flat(value[2], "correlation"), "correlation")
+        if k != size * size:
+            raise make_error(2, "correlation", f"must have {size * size} items")
+    return [values, devs, corr]
+
+
+def _output_buffer(spec: dict[str, Any], named: dict[str, Any]) -> tuple[dict[str, Any], Any, int]:
+    count = spec.get("count", 0)
+    if isinstance(count, str):
+        count = named[count]
+        if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= 8:
+            raise make_error(1, "bands", "must be 3, 4 or 5")
+    kind = spec["t"]
+    if kind == "uncertains":
+        buffer = (_Uncertain * count)()
+    elif kind in ("f64sOut", "f32sOut"):
+        ctype = ctypes.c_float if kind == "f32sOut" else ctypes.c_double
+        buffer = (ctype * max(1, count))()
+    elif kind == "colors":
+        buffer = (ctypes.c_int32 * max(1, count))()
+    else:
+        buffer = _SCALAR_OUT[kind]()
+    return spec, buffer, count
+
+
 def call(sig: dict[str, Any], given: Sequence[Any]) -> Any:
     """Calls one C function. `sig` is an entry of the generated table; `given` are the Python arguments."""
     c_args: list[Any] = []
@@ -364,40 +399,10 @@ def call(sig: dict[str, Any], given: Sequence[Any]) -> Any:
     for spec, value in zip(sig["args"], given):
         named[spec["n"]] = value
         if spec["t"] == "group":
-            values, n = _doubles(value[0], "values")
-            devs, m = _doubles(value[1], "std_devs")
-            size = spec["count"]
-            if n != size:
-                raise make_error(2, "values", f"must have {size} items")
-            if m != size:
-                raise make_error(2, "std_devs", f"must have {size} items")
-            if value[2] is None:
-                corr: Any = None
-            else:
-                corr, k = _doubles(_flat(value[2], "correlation"), "correlation")
-                if k != size * size:
-                    raise make_error(2, "correlation", f"must have {size * size} items")
-            c_args += [values, devs, corr]
+            c_args += _put_group(spec, value)
         else:
             c_args += _put(spec, value)
-    outs: list[tuple[dict[str, Any], Any, int]] = []
-    for spec in sig["outs"]:
-        count = spec.get("count", 0)
-        if isinstance(count, str):
-            count = named[count]
-            if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= 8:
-                raise make_error(1, "bands", "must be 3, 4 or 5")
-        kind = spec["t"]
-        if kind == "uncertains":
-            buffer = (_Uncertain * count)()
-        elif kind in ("f64sOut", "f32sOut"):
-            ctype = ctypes.c_float if kind == "f32sOut" else ctypes.c_double
-            buffer = (ctype * max(1, count))()
-        elif kind == "colors":
-            buffer = (ctypes.c_int32 * max(1, count))()
-        else:
-            buffer = _SCALAR_OUT[kind]()
-        outs.append((spec, buffer, count))
+    outs = [_output_buffer(spec, named) for spec in sig["outs"]]
     detail = _Detail()
     function = getattr(library(), sig["sym"])
     function.restype = ctypes.c_int32
