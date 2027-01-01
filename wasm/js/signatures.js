@@ -615,6 +615,21 @@ export const signatures = {
    }
   ]
  },
+ "dbFromPowerRatioBatch": {
+  "sym": "rm_circuits_db_from_power_ratio_batch",
+  "args": [
+   {
+    "n": "ratio",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
+ },
  "dbFromPowerRatioPropagate": {
   "sym": "rm_circuits_db_from_power_ratio_propagate",
   "args": [
@@ -1241,6 +1256,25 @@ export const signatures = {
    }
   ]
  },
+ "lcResonanceHzBatch": {
+  "sym": "rm_circuits_lc_resonance_hz_batch",
+  "args": [
+   {
+    "n": "inductanceH",
+    "t": "f64s"
+   },
+   {
+    "n": "capacitanceF",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
+ },
  "lcResonanceHzPropagate": {
   "sym": "rm_circuits_lc_resonance_hz_propagate",
   "args": [
@@ -1303,6 +1337,29 @@ export const signatures = {
     "t": "f64"
    }
   ]
+ },
+ "ledResistorBatch": {
+  "sym": "rm_circuits_led_resistor_batch",
+  "args": [
+   {
+    "n": "vSupply",
+    "t": "f64s"
+   },
+   {
+    "n": "vForward",
+    "t": "f64s"
+   },
+   {
+    "n": "currentA",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
  },
  "ledResistorFromESeries": {
   "sym": "rm_circuits_led_resistor_from_e_series",
@@ -1645,6 +1702,25 @@ export const signatures = {
     "t": "f64"
    }
   ]
+ },
+ "ohmsLawVoltageBatch": {
+  "sym": "rm_circuits_ohms_law_voltage_batch",
+  "args": [
+   {
+    "n": "current",
+    "t": "f64s"
+   },
+   {
+    "n": "resistance",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
  },
  "ohmsLawVoltagePropagate": {
   "sym": "rm_circuits_ohms_law_voltage_propagate",
@@ -2375,6 +2451,25 @@ export const signatures = {
     "t": "f64"
    }
   ]
+ },
+ "rcCutoffHzBatch": {
+  "sym": "rm_circuits_rc_cutoff_hz_batch",
+  "args": [
+   {
+    "n": "r",
+    "t": "f64s"
+   },
+   {
+    "n": "c",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
  },
  "rcCutoffHzPropagate": {
   "sym": "rm_circuits_rc_cutoff_hz_propagate",
@@ -3540,6 +3635,29 @@ export const signatures = {
     "t": "f64"
    }
   ]
+ },
+ "voltageDividerBatch": {
+  "sym": "rm_circuits_voltage_divider_batch",
+  "args": [
+   {
+    "n": "vIn",
+    "t": "f64s"
+   },
+   {
+    "n": "rTop",
+    "t": "f64s"
+   },
+   {
+    "n": "rBottom",
+    "t": "f64s"
+   },
+   {
+    "n": "out",
+    "t": "batchOut"
+   }
+  ],
+  "outs": [],
+  "batch": true
  },
  "voltageDividerLoaded": {
   "sym": "rm_circuits_voltage_divider_loaded",

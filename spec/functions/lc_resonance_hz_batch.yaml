@@ -1,0 +1,8 @@
+name: lc_resonance_hz_batch
+signature: pub fn lc_resonance_hz_batch(inductance_h: &[f64], capacitance_f: &[f64], out: &mut [f64],) -> Result<(), BatchError>
+forms: [lc_resonance_hz_batch]
+units: same as lc_resonance_hz, one value per row
+valid_range: all input lengths equal out length; each row has the scalar range
+errors: BatchError::Length before any result write; otherwise all rows written, invalid rows NaN, first BatchError::Element returned
+method: docs/methods/batch.md#lc_resonance_hz_batch
+example: docs/benchmarks.md

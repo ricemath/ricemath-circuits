@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "capi" / "src" / "lib.rs"
 HEADER = ROOT / "capi" / "include" / "ricemath_circuits.h"
+BATCH_HEADER = HEADER.with_name("ricemath_circuits_batch.h")
 
 STRUCTS = {
     "RmRatio": "rm_ratio",
@@ -118,7 +119,7 @@ PROLOGUE = """/* @generated ricemath_circuits.h: C interface of ricemath-circuit
  * Written by tools/gen_capi.py from capi/src/lib.rs. Do not edit by hand.
  *
  * Every function returns a status: 0 on success, else one of the RM_CIRCUITS_* kinds.
- * The last argument is an optional detail (may be NULL). On an error the outputs are unchanged.
+ * The last argument is an optional detail (may be NULL). On an error the outputs are unchanged, except for batch calls (see batch header).
  */
 #ifndef RICEMATH_CIRCUITS_H
 #define RICEMATH_CIRCUITS_H
@@ -183,21 +184,45 @@ def build_calls():
     return "\n".join(lines) + "\n"
 
 
+
+def build_batch():
+    src = flat((ROOT / "capi/src/batch.rs").read_text(encoding="utf-8"))
+    lines = []
+    for match in re.finditer(r"^batch!\((rm_circuits_\w+), \w+, \[(.*?)\]\);", src, re.MULTILINE):
+        params = []
+        for name, length in re.findall(r"\((\w+), (\w+)\)", match[2]):
+            params += [(name, "*const f64"), (length, "usize")]
+        params += [("out", "*mut f64"), ("out_len", "usize"), ("first_error", "*mut usize"), DETAIL]
+        lines.append(decl(match[1], params))
+    return ("/* Written by tools/gen_capi.py. Do not edit by hand.\n"
+            " * All pointers must be aligned and valid, including empty arrays.\n"
+            " * Output, first_error and detail must be disjoint from each other and all inputs.\n"
+            " * Length errors leave output unchanged. Otherwise all rows are written; invalid rows get NaN.\n"
+            " * Return status/detail describe the first invalid row. first_error receives its index,\n"
+            " * or SIZE_MAX for success and length errors. Null/oversized arguments leave it unchanged.\n"
+            " */\n#ifndef RICEMATH_CIRCUITS_BATCH_H\n#define RICEMATH_CIRCUITS_BATCH_H\n"
+            '#include "ricemath_circuits.h"\n#ifdef __cplusplus\nextern "C" {\n#endif\n'
+            + "\n".join(lines) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
+
+
 def main():
     check = "--check" in sys.argv
     write_examples(check, ROOT / "capi/src/number_forms.rs", forms_text())
     write_examples(check, ROOT / "capi/tests/number_form_examples.rs", example_tests())
     text = build()
     calls = build_calls()
+    batch = build_batch()
     if "--check" in sys.argv:
         current = HEADER.read_text(encoding="utf-8") if HEADER.exists() else ""
         old = CALLS.read_text(encoding="utf-8") if CALLS.exists() else ""
-        if current != text or old != calls:
+        old_batch = BATCH_HEADER.read_text(encoding="utf-8") if BATCH_HEADER.exists() else ""
+        if current != text or old != calls or old_batch != batch:
             sys.exit("capi header differs from tools/gen_capi.py output: run python3 -I tools/gen_capi.py")
         print(f"capi header: up to date ({text.count(chr(10))} lines)")
         return
     HEADER.write_text(text, encoding="utf-8")
     CALLS.write_text(calls, encoding="utf-8")
+    BATCH_HEADER.write_text(batch, encoding="utf-8")
 
 
 
@@ -236,9 +261,14 @@ def form_params(params, form, exact):
 def choices():
     """Select forms that the existing binding can carry."""
     plain = dict(exports(SRC.read_text(encoding="utf-8")))
+    batch_header = build_batch()
     for row in index_rows():
         name = "rm_circuits_" + row["function"]
         if name not in plain:
+            # Validate batch-only rows against their own ABI before omitting number forms.
+            if (f"int32_t {name}(" in batch_header
+                    and all(row[column] == "-" for column in ("f32", "ratio", "integer"))):
+                continue
             sys.exit(f"no plain C export for {name}")
         for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
             if row[column] != "-":

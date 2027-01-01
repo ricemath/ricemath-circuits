@@ -133,6 +133,17 @@ fn each_rust_function_has_an_ada_function_on_long_float() {
             .unwrap()
             .to_string_lossy()
             .to_string();
+        // Batch calls use a separate caller-buffer ABI, documented in both language pages.
+        if name.ends_with("_batch") {
+            let page = fs::read_to_string(root().join("ada/README.md")).unwrap();
+            let coverage = fs::read_to_string(root().join("docs/language-coverage.md")).unwrap();
+            assert!(
+                page.contains(&format!("`{name}`")),
+                "undocumented Ada batch: {name}"
+            );
+            assert!(coverage.contains("| ada | `*_batch` |"));
+            continue;
+        }
         let head = format!("function {} ", camel(&name));
         let decl = flat
             .iter()

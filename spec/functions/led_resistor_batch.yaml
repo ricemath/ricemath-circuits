@@ -1,0 +1,8 @@
+name: led_resistor_batch
+signature: pub fn led_resistor_batch(v_supply: &[f64], v_forward: &[f64], current_a: &[f64], out: &mut [f64],) -> Result<(), BatchError>
+forms: [led_resistor_batch]
+units: same as led_resistor, one value per row
+valid_range: all input lengths equal out length; each row has the scalar range
+errors: BatchError::Length before any result write; otherwise all rows written, invalid rows NaN, first BatchError::Element returned
+method: docs/methods/batch.md#led_resistor_batch
+example: docs/benchmarks.md

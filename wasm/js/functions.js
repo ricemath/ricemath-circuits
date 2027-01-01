@@ -36,6 +36,7 @@ export const dbFromAmplitudeRatio = (...given) => call(signatures.dbFromAmplitud
 export const dbFromAmplitudeRatioPropagate = (...given) => call(signatures.dbFromAmplitudeRatioPropagate, given);
 export const dbFromAmplitudeRatioU = (...given) => call(signatures.dbFromAmplitudeRatioU, given);
 export const dbFromPowerRatio = (...given) => call(signatures.dbFromPowerRatio, given);
+export const dbFromPowerRatioBatch = (...given) => call(signatures.dbFromPowerRatioBatch, given);
 export const dbFromPowerRatioPropagate = (...given) => call(signatures.dbFromPowerRatioPropagate, given);
 export const dbFromPowerRatioU = (...given) => call(signatures.dbFromPowerRatioU, given);
 export const dbmFromWatt = (...given) => call(signatures.dbmFromWatt, given);
@@ -64,9 +65,11 @@ export const inductorEnergyJPropagate = (...given) => call(signatures.inductorEn
 export const inductorEnergyJU = (...given) => call(signatures.inductorEnergyJU, given);
 export const isESeries = (...given) => call(signatures.isESeries, given);
 export const lcResonanceHz = (...given) => call(signatures.lcResonanceHz, given);
+export const lcResonanceHzBatch = (...given) => call(signatures.lcResonanceHzBatch, given);
 export const lcResonanceHzPropagate = (...given) => call(signatures.lcResonanceHzPropagate, given);
 export const lcResonanceHzU = (...given) => call(signatures.lcResonanceHzU, given);
 export const ledResistor = (...given) => call(signatures.ledResistor, given);
+export const ledResistorBatch = (...given) => call(signatures.ledResistorBatch, given);
 export const ledResistorFromESeries = (...given) => call(signatures.ledResistorFromESeries, given);
 export const ledResistorPowerW = (...given) => call(signatures.ledResistorPowerW, given);
 export const ledResistorPowerWPropagate = (...given) => call(signatures.ledResistorPowerWPropagate, given);
@@ -83,6 +86,7 @@ export const ohmsLawResistance = (...given) => call(signatures.ohmsLawResistance
 export const ohmsLawResistancePropagate = (...given) => call(signatures.ohmsLawResistancePropagate, given);
 export const ohmsLawResistanceU = (...given) => call(signatures.ohmsLawResistanceU, given);
 export const ohmsLawVoltage = (...given) => call(signatures.ohmsLawVoltage, given);
+export const ohmsLawVoltageBatch = (...given) => call(signatures.ohmsLawVoltageBatch, given);
 export const ohmsLawVoltagePropagate = (...given) => call(signatures.ohmsLawVoltagePropagate, given);
 export const ohmsLawVoltageU = (...given) => call(signatures.ohmsLawVoltageU, given);
 export const opampBandwidthHz = (...given) => call(signatures.opampBandwidthHz, given);
@@ -119,6 +123,7 @@ export const rcChargeVoltage = (...given) => call(signatures.rcChargeVoltage, gi
 export const rcChargeVoltagePropagate = (...given) => call(signatures.rcChargeVoltagePropagate, given);
 export const rcChargeVoltageU = (...given) => call(signatures.rcChargeVoltageU, given);
 export const rcCutoffHz = (...given) => call(signatures.rcCutoffHz, given);
+export const rcCutoffHzBatch = (...given) => call(signatures.rcCutoffHzBatch, given);
 export const rcCutoffHzPropagate = (...given) => call(signatures.rcCutoffHzPropagate, given);
 export const rcCutoffHzU = (...given) => call(signatures.rcCutoffHzU, given);
 export const rcDischargeVoltage = (...given) => call(signatures.rcDischargeVoltage, given);
@@ -173,6 +178,7 @@ export const timer555MonostableU = (...given) => call(signatures.timer555Monosta
 export const timer555Parts = (...given) => call(signatures.timer555Parts, given);
 export const tolerance = (...given) => call(signatures.tolerance, given);
 export const voltageDivider = (...given) => call(signatures.voltageDivider, given);
+export const voltageDividerBatch = (...given) => call(signatures.voltageDividerBatch, given);
 export const voltageDividerLoaded = (...given) => call(signatures.voltageDividerLoaded, given);
 export const voltageDividerLoadedPropagate = (...given) => call(signatures.voltageDividerLoadedPropagate, given);
 export const voltageDividerLoadedU = (...given) => call(signatures.voltageDividerLoadedU, given);

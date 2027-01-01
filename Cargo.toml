@@ -12,10 +12,11 @@ categories = ["science", "mathematics", "no-std"]
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/docs/benchmarks.md",
     # Tests of the repository itself (documents, lint, generators, other languages) stay out.
     "!/tests/ada_port_*.rs", "!/tests/check_exact.rs", "!/tests/color_spec_table.rs",
     "!/tests/examples_pages.rs", "!/tests/guide_uncertainty.rs", "!/tests/lint_standard.rs",
+    "!/tests/page_links_words_pictures.rs",
     "!/tests/publish_guard.rs", "!/tests/release_versions.rs", "!/tests/user_pages.rs", "!/tests/workflows.rs", "!/tests/bibliography/**",
     "!/tests/tool_present/**",
 ]

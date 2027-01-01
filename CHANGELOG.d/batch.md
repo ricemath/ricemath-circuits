@@ -1,0 +1,12 @@
+- Add six caller-buffer batch calls in Rust, C and Python, with scalar-identical results, isolated row errors and SIMD suitability notes.
+- Preserve Python scalar and batch exports with module-qualified lists that static type checkers can resolve.
+- Locate the Python batch test library through Cargo artifact metadata and build it before testing, including custom target layouts.
+- Add plain-word descriptions for the RC cutoff and LC resonance batch calls.
+- Expose all six WebAssembly batch exports in JavaScript with caller-owned double results, first-row error indices, and tests for scalar bits and released work memory.
+- Keep the completed Ada circuit functions and document the distinct batch interface when checking scalar coverage.
+- Check that the benchmark page gives a selection reason and SIMD decision for every Rust batch.
+- Split WebAssembly output descriptors from signature assembly to keep generator complexity within the lint limit without changing generated bindings.
+- Keep C number-form generation compatible with batch-only index rows, retain both language coverage exclusions after merges, and refresh the Excel function page.
+- Include the batch benchmark page in the Rust crate archive so its batch tests compile from the package, and require the page in the package checks.
+- Keep the repository function-page tests in the checkout, alongside the other documentation tests excluded from the crate archive.
+- Recognize crate archives by their manifest marker when checking JavaScript number forms, including archives with benchmark docs; keep missing checkout tools as an error.

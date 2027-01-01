@@ -4,6 +4,9 @@
 //! `include/ricemath_circuits.h`, written by `tools/gen_capi.py` from this file. Unsafe code is only at the C
 //! boundary, and each use has a `// SAFETY:` comment.
 
+mod batch;
+pub use batch::*;
+
 use core::panic::AssertUnwindSafe;
 use core::slice;
 use ricemath_circuits as rc;

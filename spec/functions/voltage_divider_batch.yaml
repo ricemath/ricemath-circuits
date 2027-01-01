@@ -1,0 +1,8 @@
+name: voltage_divider_batch
+signature: pub fn voltage_divider_batch(v_in: &[f64], r_top: &[f64], r_bottom: &[f64], out: &mut [f64],) -> Result<(), BatchError>
+forms: [voltage_divider_batch]
+units: same as voltage_divider, one value per row
+valid_range: all input lengths equal out length; each row has the scalar range
+errors: BatchError::Length before any result write; otherwise all rows written, invalid rows NaN, first BatchError::Element returned
+method: docs/methods/batch.md#voltage_divider_batch
+example: docs/benchmarks.md

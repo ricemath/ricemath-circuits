@@ -2,7 +2,7 @@
  * Written by tools/gen_capi.py from capi/src/lib.rs. Do not edit by hand.
  *
  * Every function returns a status: 0 on success, else one of the RM_CIRCUITS_* kinds.
- * The last argument is an optional detail (may be NULL). On an error the outputs are unchanged.
+ * The last argument is an optional detail (may be NULL). On an error the outputs are unchanged, except for batch calls (see batch header).
  */
 #ifndef RICEMATH_CIRCUITS_H
 #define RICEMATH_CIRCUITS_H

@@ -1,0 +1,8 @@
+name: ohms_law_voltage_batch
+signature: pub fn ohms_law_voltage_batch(current: &[f64], resistance: &[f64], out: &mut [f64],) -> Result<(), BatchError>
+forms: [ohms_law_voltage_batch]
+units: same as ohms_law_voltage, one value per row
+valid_range: all input lengths equal out length; each row has the scalar range
+errors: BatchError::Length before any result write; otherwise all rows written, invalid rows NaN, first BatchError::Element returned
+method: docs/methods/batch.md#ohms_law_voltage_batch
+example: docs/benchmarks.md

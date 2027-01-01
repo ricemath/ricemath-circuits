@@ -1,0 +1,35 @@
+["ohms_law_voltage_batch"]
+kind = "same-as"
+of = "ohms_law_voltage"
+method = "docs/methods/batch.md#ohms_law_voltage_batch"
+refs = []
+
+["voltage_divider_batch"]
+kind = "same-as"
+of = "voltage_divider"
+method = "docs/methods/batch.md#voltage_divider_batch"
+refs = []
+
+["rc_cutoff_hz_batch"]
+kind = "same-as"
+of = "rc_cutoff_hz"
+method = "docs/methods/batch.md#rc_cutoff_hz_batch"
+refs = []
+
+["lc_resonance_hz_batch"]
+kind = "same-as"
+of = "lc_resonance_hz"
+method = "docs/methods/batch.md#lc_resonance_hz_batch"
+refs = []
+
+["led_resistor_batch"]
+kind = "same-as"
+of = "led_resistor"
+method = "docs/methods/batch.md#led_resistor_batch"
+refs = []
+
+["db_from_power_ratio_batch"]
+kind = "same-as"
+of = "db_from_power_ratio"
+method = "docs/methods/batch.md#db_from_power_ratio_batch"
+refs = []

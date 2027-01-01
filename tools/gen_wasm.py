@@ -34,7 +34,7 @@ TS = {"f64": "number", "i32": "number", "u32": "number", "usize": "number", "u64
       "bool": "boolean", "uncertain": "Uncertain", "astable": "Astable555", "impedance": "Impedance",
       "pair": "ResistorPair", "rcolors": "ResistorColors", "ledchoice": "LedResistorChoice",
       "wiredrop": "WireVoltageDrop", "dividerchoice": "DividerChoice", "u16s": "number[]",
-      "f64sOut": "number[]", "uncertains": "Uncertain[]",
+      "f64sOut": "number[]", "uncertains": "Uncertain[]", "batchOut": "Float64Array",
       "i64": "bigint", "i64s": "ArrayLike<bigint>", "ratio": "RatioInput",
       "ratios": "ArrayLike<RatioInput>"}
 
@@ -54,9 +54,11 @@ def multi_sizes():
     return sizes
 
 
-def parse_header(*, forms=False):
+def parse_header(*, forms=False, include_batch=False):
     funcs = {}
     text = HEADER.read_text(encoding="utf-8")
+    if include_batch:
+        text += "\n" + (HEADER.parent / "ricemath_circuits_batch.h").read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
         if not forms and m.group(1).endswith(("_f32", "_ratio", "_i64")) and (m.group(1)).rsplit("_", 1)[0] + "(" in text:
             continue  # Number forms are supplied by each language task.
@@ -72,10 +74,37 @@ def parse_header(*, forms=False):
     return funcs
 
 
+def output_signature(sym, name, ctype, n, sizes):
+    """Return an output descriptor and the number of following ABI slots to skip."""
+    base = re.sub(r"_(f32|ratio|i64)$", "", sym.removeprefix("rm_circuits_"))
+    kind = OUT[ctype]
+    out = {"n": camel(name), "t": kind}
+    if name == "colors" or (name == "out" and ctype == "int32_t" and "color_code" in base):
+        return {"n": "colors", "t": "colors", "count": "bands"}, 0
+    if name == "out" and base == "is_e_series":
+        out["t"] = "bool"
+    elif name == "out" and base in ("delta_to_wye", "wye_to_delta"):
+        out = {"n": "out", "t": "f64sOut", "count": 3}
+    elif name == "gradient":
+        out = {"n": "gradient", "t": "f64sOut", "count": n}
+    elif name == "jacobian":
+        out = {"n": "jacobian", "t": "f64sOut", "count": sizes[sym][0] * n}
+    elif kind == "uncertain" and sym in sizes:
+        out["count"] = sizes[sym][0]
+        out["t"] = "uncertains"
+    elif base == "e_series_values":
+        return {"n": "values", "t": "u16s"}, 2
+    return out, 0
+
+
 def signature(sym, params, funcs, sizes):
     """Returns (args, outs) for one export."""
     base = re.sub(r"_(f32|ratio|i64)$", "", sym.removeprefix("rm_circuits_"))
     args, outs = [], []
+    if base.endswith("_batch"):
+        args = [{"n": camel(name), "t": "f64s"}
+                for name, _ctype, ptr, const in params if ptr and const]
+        return [*args, {"n": "out", "t": "batchOut"}], []
     is_prop = sym.endswith("_propagate")
     n = 0
     if is_prop:
@@ -96,37 +125,14 @@ def signature(sym, params, funcs, sizes):
             kind = "series" if name == "series" else SCALAR[ctype]
             args.append({"n": js, "t": kind})
         else:
-            kind = OUT[ctype]
-            out = {"n": js, "t": kind}
-            if name == "colors" or (name == "out" and ctype == "int32_t" and "color_code" in base):
-                out = {"n": "colors", "t": "colors", "count": "bands"}
-            elif name == "out" and base == "is_e_series":
-                out["t"] = "bool"
-            elif name == "out" and base in ("delta_to_wye", "wye_to_delta"):
-                out = {"n": "out", "t": "f64sOut", "count": 3}
-            elif name in ("gradient",):
-                out = {"n": "gradient", "t": "f64sOut", "count": n}
-            elif name == "jacobian":
-                out = {"n": "jacobian", "t": "f64sOut", "count": sizes[sym][0] * n}
-            elif kind == "uncertain" and sym in sizes:
-                out["count"] = sizes[sym][0]
-                out["t"] = "uncertains"
-            elif base == "e_series_values":
-                outs.append({"n": "values", "t": "u16s"})
-                i += 3
-                continue
+            out, skip = output_signature(sym, name, ctype, n, sizes)
             outs.append(out)
+            i += skip
         i += 1
     group = [a for a in args if a["t"] == "group"]
     args = [a for a in args if a["t"] != "group"] + group
-    if is_prop:
-        for o in outs:
-            if o["n"] == "out":
-                o["n"] = "result"
-    elif len(outs) > 1:
-        for o in outs:
-            if o["n"] == "out":
-                o["n"] = "result"
+    if is_prop or len(outs) > 1:
+        outs = [{**o, "n": "result"} if o["n"] == "out" else o for o in outs]
     return args, outs
 
 
@@ -136,10 +142,14 @@ def build_signatures(funcs, sizes):
         name = camel(sym.removeprefix("rm_circuits_"))
         args, outs = signature(sym, params, funcs, sizes)
         table[name] = {"sym": sym, "args": args, "outs": outs}
+        if sym.endswith("_batch"):
+            table[name]["batch"] = True
     return table
 
 
 def ts_out(outs):
+    if not outs:
+        return "void"
     def one(o):
         t = o["t"]
         if o["t"] == "colors":
@@ -187,6 +197,8 @@ export class CircuitsError extends Error {
   readonly argument: string;
   readonly reason: string;
   readonly status: number;
+  /** First invalid row for a batch call, or null for a batch shape error. */
+  readonly index?: number | null;
 }
 
 /** The wasm file of the package, as bytes. */
@@ -249,7 +261,7 @@ def add_forms(table, funcs):
 
 
 def build():
-    funcs = parse_header()
+    funcs = parse_header(include_batch=True)
     table = build_signatures(funcs, multi_sizes())
     add_forms(table, funcs)
     js = ("// @generated signatures.js: the call table of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.\n"

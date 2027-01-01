@@ -22,7 +22,8 @@ The shared library is `target/release/libricemath_circuits_capi.so` (`.dylib` or
   fit), `4` null pointer, `5` internal error.
 - The last argument is an optional `rm_circuits_detail_t *`. It may be `NULL`. On an error it holds the kind, the name of
   the argument (`argument`) and the reason (`reason`), as text that ends with a zero byte. On success its kind is 0.
-- On an error, the outputs are unchanged. A null pointer is an error, also for an empty slice.
+- On an error, scalar outputs are unchanged. Batch calls write all rows on an element error (see below).
+  A null pointer is an error, also for an empty slice.
 - The library keeps no state between calls, uses no thread-local storage, does not allocate, and lets no panic cross
   the boundary (a panic gives status 5). Calls from several threads at the same time are safe.
 - A slice is a pointer and a length (`size_t`). Text is a pointer to UTF-8 bytes and a length (no zero byte needed).
@@ -32,6 +33,21 @@ The shared library is `target/release/libricemath_circuits_capi.so` (`.dylib` or
 - An E series is an `int32_t`: 0 E3, 1 E6, 2 E12, 3 E24, 4 E48, 5 E96, 6 E192.
 - A colour is an `int32_t`: 0 black, 1 brown, 2 red, 3 orange, 4 yellow, 5 green, 6 blue, 7 violet, 8 grey, 9 white,
   10 gold, 11 silver, 12 none.
+
+## Batch calls
+
+Include `ricemath_circuits_batch.h` for `ohms_law_voltage_batch`,
+`voltage_divider_batch`, `rc_cutoff_hz_batch`, `lc_resonance_hz_batch`,
+`led_resistor_batch` and `db_from_power_ratio_batch` (each with the
+`rm_circuits_` prefix). These calls take double columns and caller-owned output.
+Their other number forms belong to the scalar calls.
+
+All columns must have the output length. A length error leaves output unchanged.
+Otherwise every row is written: valid rows have the scalar bits and invalid rows
+receive NaN. The status and detail describe the first invalid row; `first_error`
+is its zero-based index, or `SIZE_MAX` on success or a length error. Pointer errors
+leave it unchanged. Writable ranges must be disjoint from each other and all
+inputs. See [batch calls and SIMD notes](benchmarks.md) for the full contract.
 
 ## The three forms of a function
 

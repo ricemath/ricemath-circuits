@@ -1,6 +1,8 @@
 // Type check of the declared API: this file must compile with `tsc -p wasm/js`.
 import { CircuitsError, init, load, liveBytes, rcCutoffHz, bandwidthHzU, parallelExact, resistorBestPair,
-  resistorColorCode, timer555Astable, adcVoltagePropagate, eSeriesValues, isESeries } from "../index.js";
+  resistorColorCode, timer555Astable, adcVoltagePropagate, eSeriesValues, isESeries,
+  ohmsLawVoltageBatch, voltageDividerBatch, rcCutoffHzBatch, lcResonanceHzBatch,
+  ledResistorBatch, dbFromPowerRatioBatch } from "../index.js";
 import type { Series, Uncertain } from "../index.js";
 
 const series: Series = "E12";
@@ -32,6 +34,18 @@ try {
 }
 void [cutoff, unc, exact, kind, colors, duty, grad, values, flag, bytes, ready];
 
+const column = new Float64Array();
+const batchResults: void[] = [
+  ohmsLawVoltageBatch(column, column, column),
+  voltageDividerBatch(column, column, column, column),
+  rcCutoffHzBatch(column, column, column),
+  lcResonanceHzBatch(column, column, column),
+  ledResistorBatch(column, column, column, column),
+  dbFromPowerRatioBatch(column, column),
+];
+// @ts-expect-error batch results need a writable double buffer
+rcCutoffHzBatch(column, column, []);
+void batchResults;
 // Number-form inputs and exact outputs retain their public types.
 import { identityF32, identityRatio, identityI64, rcCutoffHzRatio, seriesRatio,
   type Ratio, type RatioInput } from "../index.js";

@@ -20,6 +20,7 @@ export class CircuitsError extends Error {
     this.argument = argument;
     this.reason = reason;
     this.status = status;
+    this.index = undefined;
   }
 }
 
@@ -281,6 +282,32 @@ function fail(view, status, detailPtr) {
   return new CircuitsError(status, text(4, 36), text(36, 132));
 }
 
+/** Copy columns once, retain all row results, then report the first row error. */
+function callBatch(frame, sig, given) {
+  const output = given[given.length - 1];
+  if (!(output instanceof Float64Array)) {
+    throw new CircuitsError(1, "out", "must be a Float64Array");
+  }
+  const cargs = sig.args.slice(0, -1).flatMap((spec, i) => putArg(frame, spec, given[i]));
+  const out = frame.alloc(Math.max(1, output.length) * 8);
+  const first = frame.alloc(4);
+  const detail = frame.alloc(DETAIL_SIZE);
+  frame.view().setUint32(first, 0xffffffff, true);
+  const status = wasm[sig.sym](...cargs, out, output.length, first, detail);
+  const view = frame.view();
+  const index = view.getUint32(first, true);
+  if (status === 0 || index !== 0xffffffff) {
+    for (let i = 0; i < output.length; i += 1) {
+      output[i] = view.getFloat64(out + i * 8, true);
+    }
+  }
+  if (status !== 0) {
+    const error = fail(view, status, detail);
+    error.index = index === 0xffffffff ? null : index;
+    throw error;
+  }
+}
+
 export function call(sig, given) {
   if (!wasm) throw new CircuitsError(5, "init", "call init() before any function");
   if (given.length !== sig.args.length) {
@@ -297,6 +324,7 @@ export function call(sig, given) {
   }
   const frame = new Frame();
   try {
+    if (sig.batch) return callBatch(frame, sig, given);
     const cargs = [];
     const counts = {};
     sig.args.forEach((spec, i) => {

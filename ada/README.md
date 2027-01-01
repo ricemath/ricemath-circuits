@@ -177,6 +177,16 @@ The following functions return a whole circuit result.
 - `Wire_Voltage_Drop (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply, Circuit)`: ampere, one-way metre, square millimetre, ohm metre, volt and `Two_Wire` or `Three_Phase`; a `Wire_Drop` of conductor ohm, drop volt, drop percent, load volt and loss watt.
 - `Wire_Voltage_Drop_U (Current_A, Length_M, Area_Mm2, Resistivity_Ohm_M, V_Supply, Circuit)`: the same inputs as measured values; five `Uncertain` results in the same order with independent input errors.
 
+## Batch calls
+
+- `db_from_power_ratio_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `lc_resonance_hz_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `led_resistor_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `ohms_law_voltage_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `rc_cutoff_hz_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+- `voltage_divider_batch`: It writes into a buffer of the caller for a table; Ada code calls the single function in a loop.
+
+
 The `_u` and `_propagate` forms exist for the E series functions and `Resistor_Color_Code` and `Wire_Voltage_Drop` (`_u`) only.
 The other functions have no `_u` or `_propagate` form in Ada yet.
 

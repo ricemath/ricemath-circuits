@@ -9,6 +9,7 @@ A part has a tolerance. This library treats a tolerance as an uncertainty, so a 
 The library is `no_std`, so it needs no standard library. The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
 
 C programs can use the library through the `capi/` folder; see docs/c-api.md.
+For table columns, see the [batch calls and SIMD notes](docs/benchmarks.md).
 Go programs can use the Go port in the `go/` folder; see go/README.md.
 
 Excel users can use the functions as `RM.CIRCUITS.<NAME>` through the add-in in the `excel-xll/` folder; see excel-xll/README.md.
