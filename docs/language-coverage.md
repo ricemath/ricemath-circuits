@@ -8,7 +8,6 @@ row error in the same call. Their scalar functions remain available for loops.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | `*_batch` | The native scalar API returns a value or an error; caller-owned output with a row error requires a distinct slice interface. |
 | cobol | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | csharp | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
@@ -20,7 +19,6 @@ row error in the same call. Their scalar functions remain available for loops.
 | matlab | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | perl | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | r | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
-=======
 | wasm | *_f32 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
@@ -60,7 +58,6 @@ row error in the same call. Their scalar functions remain available for loops.
 | excel-xll | *_f32 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
->>>>>>> c609144d41544d1bb1556d9bca76d164feef0a8e
 | excel | parallel_exact | Excel numeric cells cannot preserve all u64 integers above 2^53; the wrapper has no exact integer range input. |
 | excel | wire_voltage_drop_u | The cell wrapper accepts numeric scalars and ranges, not Measured input records containing a value and standard deviation. |
 | excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |

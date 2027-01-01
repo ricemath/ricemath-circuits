@@ -157,14 +157,8 @@ typedef struct { double value; double tolerance_percent; int32_t has_temp_coeff;
 
 def build():
     src = SRC.read_text(encoding="utf-8")
-<<<<<<< HEAD
-    lines = list(starmap(decl, exports(src)))
-    return (PROLOGUE + "\n".join(lines)
-            + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n")
-=======
     lines = list(starmap(decl, exports(src) + exports(forms_text())))
     return PROLOGUE + single_header() + "\n".join(lines) + "\n\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
->>>>>>> c609144d41544d1bb1556d9bca76d164feef0a8e
 
 
 CALLS = ROOT / "capi" / "tests" / "smoke_calls.h"
