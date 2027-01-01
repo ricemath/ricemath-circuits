@@ -17,7 +17,7 @@ include = [
     "!/tests/ada_port_*.rs", "!/tests/check_exact.rs", "!/tests/color_spec_table.rs",
     "!/tests/examples_pages.rs", "!/tests/guide_uncertainty.rs", "!/tests/lint_standard.rs",
     "!/tests/publish_guard.rs", "!/tests/release_versions.rs", "!/tests/user_pages.rs", "!/tests/workflows.rs", "!/tests/bibliography/**",
-    "!/tests/tool_present/**",
+    "!/tests/tool_present/**", "!/tests/wasm_number_forms.rs",
 ]
 publish = false
 

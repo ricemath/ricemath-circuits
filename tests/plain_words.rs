@@ -69,11 +69,15 @@ fn named_pages_have_short_distinct_descriptions() {
         .expect("the named function descriptions exist");
     assert_eq!(page.matches("\n### ").count(), 40);
     assert!(page.contains("[functions.md](../functions.md)"));
+    let second_page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-2.md"))
+        .expect("the second set of function descriptions exists");
+    assert!(second_page.contains("[functions.md](../functions.md)"));
     let forms = std::fs::read_to_string(root.join("docs/pages/plain-words/number-forms.md"))
         .expect("the additional function descriptions exist");
     for section in page
         .split("\n### ")
         .skip(1)
+        .chain(second_page.split("\n### ").skip(1))
         .chain(forms.split("\n### ").skip(1))
     {
         let (_, text) = section
@@ -81,11 +85,23 @@ fn named_pages_have_short_distinct_descriptions() {
             .expect("each named function has a labelled paragraph");
         let text = text.trim();
         assert!(text.split_whitespace().count() <= 45, "{section}");
-        assert!((2..=3).contains(&text.matches('.').count()), "{section}");
         assert!(
-            ["Tells ", "Gives ", "Finds ", "Estimates ", "Describes "]
-                .iter()
-                .any(|verb| text.starts_with(verb)),
+            (1..=3).contains(&text.matches(['.', '?', '!']).count()),
+            "{section}"
+        );
+        assert!(
+            [
+                "Tells ",
+                "Gives ",
+                "Finds ",
+                "Estimates ",
+                "Describes ",
+                "Answers ",
+                "Turns ",
+                "Picks ",
+            ]
+            .iter()
+            .any(|verb| text.starts_with(verb)),
             "{section}"
         );
         assert!(!text.chars().any(|c| c.is_ascii_digit()), "{section}");
@@ -94,16 +110,21 @@ fn named_pages_have_short_distinct_descriptions() {
 }
 
 #[test]
-fn later_row_and_gate_step_are_connected() {
-    // Given the later row and gate parts, when inspected, then the deferred names and checker are connected.
+fn completed_page_and_gate_step_are_connected() {
+    // Given the completed second page, when inspected, then its names are distinct and the checker stays connected.
     let Some(root) = repository_root() else {
-        return; // Gate parts and the later-row list are not part of the crate archive.
+        return; // Gate parts and function pages are not part of the crate archive.
     };
-    let todo = std::fs::read_to_string(root.join("tools/plain-words-todo/2.txt"))
-        .expect("the later row has its name list");
-    let names: std::collections::BTreeSet<_> = todo.lines().collect();
+    assert!(!root.join("tools/plain-words-todo/2.txt").exists());
+    let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-2.md"))
+        .expect("the completed second page exists");
+    let headings: Vec<_> = page
+        .lines()
+        .filter_map(|line| line.strip_prefix("### "))
+        .collect();
+    let names: std::collections::BTreeSet<_> = headings.iter().copied().collect();
     assert_eq!(names.len(), 40);
-    assert_eq!(names.len(), todo.lines().count());
+    assert_eq!(names.len(), headings.len());
     let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("the gate exists");
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));

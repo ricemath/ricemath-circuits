@@ -1,0 +1,1 @@
+- An overflow in the variance sum of an uncertainty no longer gives a standard deviation of 0: a zero term adds nothing, and a sum that overflows is taken on scaled terms, so the result is the true value or an error (Rust and Go).
