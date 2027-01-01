@@ -65,3 +65,34 @@ fn javascript_forms_cover_the_number_form_list() {
         }
     }
 }
+
+#[test]
+fn network_transform_number_forms_keep_three_output_slots() {
+    // Given network number forms, when marshalled, then their output buffers retain all three values.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !repository_files_available(root) {
+        return;
+    }
+    let output = std::process::Command::new("node")
+        .args([
+            "--input-type=module",
+            "-e",
+            r#"import assert from 'node:assert/strict';
+import { signatures } from './wasm/js/signatures.js';
+for (const base of ['deltaToWye', 'wyeToDelta']) {
+    for (const suffix of ['F32', 'Ratio', 'I64']) {
+        assert.deepEqual(signatures[base + suffix].outs, signatures[base].outs,
+            base + suffix + ' must reserve three output slots');
+    }
+}"#,
+        ])
+        .current_dir(root)
+        .output()
+        .expect("Node checks the generated output descriptors");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
