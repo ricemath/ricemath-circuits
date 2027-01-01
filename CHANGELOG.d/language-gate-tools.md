@@ -1,0 +1,1 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts stop with status 1 and name the missing tool (`MISSING TOOL: NAME`) instead of printing a skipped check when the tool is not installed. A new gate step checks this.
