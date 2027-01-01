@@ -4,7 +4,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Any, Sequence, cast
 
-from ._core import _Real, call, dispatch, e_series_values as _e_series_values
+from ._core import _Float32, _Real, call, dispatch, e_series_values as _e_series_values
 from ._signatures import SIGNATURES as _SIGNATURES, NUMBER_FORMS as _NUMBER_FORMS
 
 
@@ -24,19 +24,19 @@ def adc_code(v_in: _Real, v_ref: _Real, bits: int) -> int:
     return cast('int', dispatch(_SIGNATURES['adc_code'], (v_in, v_ref, bits), _NUMBER_FORMS['adc_code']))
 
 
-def adc_code_f32(v_in: _Real, v_ref: _Real, bits: int) -> int:
+def adc_code_f32(v_in: float | int | _Float32, v_ref: float | int | _Float32, bits: int) -> int:
     """The f32 form of `adc_code`. Example: `adc_code_f32` uses the same arguments."""
     return cast('int', call(_NUMBER_FORMS['adc_code']['f32'], (v_in, v_ref, bits)))
 
 
-def adc_code_ratio(v_in: _Real, v_ref: _Real, bits: int) -> int | Fraction:
+def adc_code_ratio(v_in: int | Fraction, v_ref: int | Fraction, bits: int) -> int:
     """The ratio form of `adc_code`. Example: `adc_code_ratio` uses the same arguments."""
-    return cast('int | Fraction', call(_NUMBER_FORMS['adc_code']['ratio'], (v_in, v_ref, bits)))
+    return cast('int', call(_NUMBER_FORMS['adc_code']['ratio'], (v_in, v_ref, bits)))
 
 
-def adc_code_i64(v_in: _Real, v_ref: _Real, bits: int) -> int | Fraction:
+def adc_code_i64(v_in: int, v_ref: int, bits: int) -> int:
     """The i64 form of `adc_code`. Example: `adc_code_i64` uses the same arguments."""
-    return cast('int | Fraction', call(_NUMBER_FORMS['adc_code']['i64'], (v_in, v_ref, bits)))
+    return cast('int', call(_NUMBER_FORMS['adc_code']['i64'], (v_in, v_ref, bits)))
 
 
 def adc_voltage(code: int, v_ref: _Real, bits: int) -> float:
@@ -55,19 +55,19 @@ def adc_voltage(code: int, v_ref: _Real, bits: int) -> float:
     return cast('float', dispatch(_SIGNATURES['adc_voltage'], (code, v_ref, bits), _NUMBER_FORMS['adc_voltage']))
 
 
-def adc_voltage_f32(code: int, v_ref: _Real, bits: int) -> float:
+def adc_voltage_f32(code: int, v_ref: float | int | _Float32, bits: int) -> float:
     """The f32 form of `adc_voltage`. Example: `adc_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['adc_voltage']['f32'], (code, v_ref, bits)))
 
 
-def adc_voltage_ratio(code: int, v_ref: _Real, bits: int) -> float | Fraction:
+def adc_voltage_ratio(code: int, v_ref: int | Fraction, bits: int) -> float:
     """The ratio form of `adc_voltage`. Example: `adc_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['adc_voltage']['ratio'], (code, v_ref, bits)))
+    return cast('float', call(_NUMBER_FORMS['adc_voltage']['ratio'], (code, v_ref, bits)))
 
 
-def adc_voltage_i64(code: int, v_ref: _Real, bits: int) -> float | Fraction:
+def adc_voltage_i64(code: int, v_ref: int, bits: int) -> float:
     """The i64 form of `adc_voltage`. Example: `adc_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['adc_voltage']['i64'], (code, v_ref, bits)))
+    return cast('float', call(_NUMBER_FORMS['adc_voltage']['i64'], (code, v_ref, bits)))
 
 
 def adc_voltage_propagate(code: int, bits: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -120,19 +120,19 @@ def amplitude_ratio_from_db(db: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['amplitude_ratio_from_db'], (db,), _NUMBER_FORMS['amplitude_ratio_from_db']))
 
 
-def amplitude_ratio_from_db_f32(db: _Real) -> float:
+def amplitude_ratio_from_db_f32(db: float | int | _Float32) -> float:
     """The f32 form of `amplitude_ratio_from_db`. Example: `amplitude_ratio_from_db_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['amplitude_ratio_from_db']['f32'], (db,)))
 
 
-def amplitude_ratio_from_db_ratio(db: _Real) -> float | Fraction:
+def amplitude_ratio_from_db_ratio(db: int | Fraction) -> float:
     """The ratio form of `amplitude_ratio_from_db`. Example: `amplitude_ratio_from_db_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['amplitude_ratio_from_db']['ratio'], (db,)))
+    return cast('float', call(_NUMBER_FORMS['amplitude_ratio_from_db']['ratio'], (db,)))
 
 
-def amplitude_ratio_from_db_i64(db: _Real) -> float | Fraction:
+def amplitude_ratio_from_db_i64(db: int) -> float:
     """The i64 form of `amplitude_ratio_from_db`. Example: `amplitude_ratio_from_db_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['amplitude_ratio_from_db']['i64'], (db,)))
+    return cast('float', call(_NUMBER_FORMS['amplitude_ratio_from_db']['i64'], (db,)))
 
 
 def amplitude_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -226,19 +226,19 @@ def awg_from_diameter_mm(diameter_mm: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['awg_from_diameter_mm'], (diameter_mm,), _NUMBER_FORMS['awg_from_diameter_mm']))
 
 
-def awg_from_diameter_mm_f32(diameter_mm: _Real) -> float:
+def awg_from_diameter_mm_f32(diameter_mm: float | int | _Float32) -> float:
     """The f32 form of `awg_from_diameter_mm`. Example: `awg_from_diameter_mm_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['awg_from_diameter_mm']['f32'], (diameter_mm,)))
 
 
-def awg_from_diameter_mm_ratio(diameter_mm: _Real) -> float | Fraction:
+def awg_from_diameter_mm_ratio(diameter_mm: int | Fraction) -> float:
     """The ratio form of `awg_from_diameter_mm`. Example: `awg_from_diameter_mm_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['awg_from_diameter_mm']['ratio'], (diameter_mm,)))
+    return cast('float', call(_NUMBER_FORMS['awg_from_diameter_mm']['ratio'], (diameter_mm,)))
 
 
-def awg_from_diameter_mm_i64(diameter_mm: _Real) -> float | Fraction:
+def awg_from_diameter_mm_i64(diameter_mm: int) -> float:
     """The i64 form of `awg_from_diameter_mm`. Example: `awg_from_diameter_mm_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['awg_from_diameter_mm']['i64'], (diameter_mm,)))
+    return cast('float', call(_NUMBER_FORMS['awg_from_diameter_mm']['i64'], (diameter_mm,)))
 
 
 def awg_from_diameter_mm_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -291,19 +291,19 @@ def bandwidth_hz(center_hz: _Real, q: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['bandwidth_hz'], (center_hz, q), _NUMBER_FORMS['bandwidth_hz']))
 
 
-def bandwidth_hz_f32(center_hz: _Real, q: _Real) -> float:
+def bandwidth_hz_f32(center_hz: float | int | _Float32, q: float | int | _Float32) -> float:
     """The f32 form of `bandwidth_hz`. Example: `bandwidth_hz_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['bandwidth_hz']['f32'], (center_hz, q)))
 
 
-def bandwidth_hz_ratio(center_hz: _Real, q: _Real) -> float | Fraction:
+def bandwidth_hz_ratio(center_hz: int | Fraction, q: int | Fraction) -> Fraction:
     """The ratio form of `bandwidth_hz`. Example: `bandwidth_hz_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['bandwidth_hz']['ratio'], (center_hz, q)))
+    return cast('Fraction', call(_NUMBER_FORMS['bandwidth_hz']['ratio'], (center_hz, q)))
 
 
-def bandwidth_hz_i64(center_hz: _Real, q: _Real) -> float | Fraction:
+def bandwidth_hz_i64(center_hz: int, q: int) -> Fraction:
     """The i64 form of `bandwidth_hz`. Example: `bandwidth_hz_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['bandwidth_hz']['i64'], (center_hz, q)))
+    return cast('Fraction', call(_NUMBER_FORMS['bandwidth_hz']['i64'], (center_hz, q)))
 
 
 def bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -356,19 +356,19 @@ def battery_life_h(capacity_ah: _Real, current_a: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['battery_life_h'], (capacity_ah, current_a), _NUMBER_FORMS['battery_life_h']))
 
 
-def battery_life_h_f32(capacity_ah: _Real, current_a: _Real) -> float:
+def battery_life_h_f32(capacity_ah: float | int | _Float32, current_a: float | int | _Float32) -> float:
     """The f32 form of `battery_life_h`. Example: `battery_life_h_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['battery_life_h']['f32'], (capacity_ah, current_a)))
 
 
-def battery_life_h_ratio(capacity_ah: _Real, current_a: _Real) -> float | Fraction:
+def battery_life_h_ratio(capacity_ah: int | Fraction, current_a: int | Fraction) -> Fraction:
     """The ratio form of `battery_life_h`. Example: `battery_life_h_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['battery_life_h']['ratio'], (capacity_ah, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['battery_life_h']['ratio'], (capacity_ah, current_a)))
 
 
-def battery_life_h_i64(capacity_ah: _Real, current_a: _Real) -> float | Fraction:
+def battery_life_h_i64(capacity_ah: int, current_a: int) -> Fraction:
     """The i64 form of `battery_life_h`. Example: `battery_life_h_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['battery_life_h']['i64'], (capacity_ah, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['battery_life_h']['i64'], (capacity_ah, current_a)))
 
 
 def battery_life_h_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -421,19 +421,19 @@ def capacitor_energy_j(capacitance_f: _Real, voltage: _Real) -> float | Fraction
     return cast('float | Fraction', dispatch(_SIGNATURES['capacitor_energy_j'], (capacitance_f, voltage), _NUMBER_FORMS['capacitor_energy_j']))
 
 
-def capacitor_energy_j_f32(capacitance_f: _Real, voltage: _Real) -> float:
+def capacitor_energy_j_f32(capacitance_f: float | int | _Float32, voltage: float | int | _Float32) -> float:
     """The f32 form of `capacitor_energy_j`. Example: `capacitor_energy_j_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['capacitor_energy_j']['f32'], (capacitance_f, voltage)))
 
 
-def capacitor_energy_j_ratio(capacitance_f: _Real, voltage: _Real) -> float | Fraction:
+def capacitor_energy_j_ratio(capacitance_f: int | Fraction, voltage: int | Fraction) -> Fraction:
     """The ratio form of `capacitor_energy_j`. Example: `capacitor_energy_j_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitor_energy_j']['ratio'], (capacitance_f, voltage)))
+    return cast('Fraction', call(_NUMBER_FORMS['capacitor_energy_j']['ratio'], (capacitance_f, voltage)))
 
 
-def capacitor_energy_j_i64(capacitance_f: _Real, voltage: _Real) -> float | Fraction:
+def capacitor_energy_j_i64(capacitance_f: int, voltage: int) -> Fraction:
     """The i64 form of `capacitor_energy_j`. Example: `capacitor_energy_j_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitor_energy_j']['i64'], (capacitance_f, voltage)))
+    return cast('Fraction', call(_NUMBER_FORMS['capacitor_energy_j']['i64'], (capacitance_f, voltage)))
 
 
 def capacitor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -506,19 +506,19 @@ def capacitors_parallel(values: Sequence[_Real]) -> float:
     return cast('float', dispatch(_SIGNATURES['capacitors_parallel'], (values,), _NUMBER_FORMS['capacitors_parallel']))
 
 
-def capacitors_parallel_f32(values: Sequence[_Real]) -> float:
+def capacitors_parallel_f32(values: Sequence[float | int | _Float32]) -> float:
     """The f32 form of `capacitors_parallel`. Example: `capacitors_parallel_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['capacitors_parallel']['f32'], (values,)))
 
 
-def capacitors_parallel_ratio(values: Sequence[_Real]) -> float | Fraction:
+def capacitors_parallel_ratio(values: Sequence[int | Fraction]) -> float:
     """The ratio form of `capacitors_parallel`. Example: `capacitors_parallel_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitors_parallel']['ratio'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['capacitors_parallel']['ratio'], (values,)))
 
 
-def capacitors_parallel_i64(values: Sequence[_Real]) -> float | Fraction:
+def capacitors_parallel_i64(values: Sequence[int]) -> float:
     """The i64 form of `capacitors_parallel`. Example: `capacitors_parallel_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitors_parallel']['i64'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['capacitors_parallel']['i64'], (values,)))
 
 
 def capacitors_parallel_u(values: Sequence[tuple[float, float]]) -> list[Any]:
@@ -553,19 +553,19 @@ def capacitors_series(values: Sequence[_Real]) -> float:
     return cast('float', dispatch(_SIGNATURES['capacitors_series'], (values,), _NUMBER_FORMS['capacitors_series']))
 
 
-def capacitors_series_f32(values: Sequence[_Real]) -> float:
+def capacitors_series_f32(values: Sequence[float | int | _Float32]) -> float:
     """The f32 form of `capacitors_series`. Example: `capacitors_series_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['capacitors_series']['f32'], (values,)))
 
 
-def capacitors_series_ratio(values: Sequence[_Real]) -> float | Fraction:
+def capacitors_series_ratio(values: Sequence[int | Fraction]) -> float:
     """The ratio form of `capacitors_series`. Example: `capacitors_series_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitors_series']['ratio'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['capacitors_series']['ratio'], (values,)))
 
 
-def capacitors_series_i64(values: Sequence[_Real]) -> float | Fraction:
+def capacitors_series_i64(values: Sequence[int]) -> float:
     """The i64 form of `capacitors_series`. Example: `capacitors_series_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['capacitors_series']['i64'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['capacitors_series']['i64'], (values,)))
 
 
 def capacitors_series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
@@ -601,19 +601,19 @@ def current_divider(i_in: _Real, r_branch: _Real, r_other: _Real) -> float | Fra
     return cast('float | Fraction', dispatch(_SIGNATURES['current_divider'], (i_in, r_branch, r_other), _NUMBER_FORMS['current_divider']))
 
 
-def current_divider_f32(i_in: _Real, r_branch: _Real, r_other: _Real) -> float:
+def current_divider_f32(i_in: float | int | _Float32, r_branch: float | int | _Float32, r_other: float | int | _Float32) -> float:
     """The f32 form of `current_divider`. Example: `current_divider_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['current_divider']['f32'], (i_in, r_branch, r_other)))
 
 
-def current_divider_ratio(i_in: _Real, r_branch: _Real, r_other: _Real) -> float | Fraction:
+def current_divider_ratio(i_in: int | Fraction, r_branch: int | Fraction, r_other: int | Fraction) -> Fraction:
     """The ratio form of `current_divider`. Example: `current_divider_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['current_divider']['ratio'], (i_in, r_branch, r_other)))
+    return cast('Fraction', call(_NUMBER_FORMS['current_divider']['ratio'], (i_in, r_branch, r_other)))
 
 
-def current_divider_i64(i_in: _Real, r_branch: _Real, r_other: _Real) -> float | Fraction:
+def current_divider_i64(i_in: int, r_branch: int, r_other: int) -> Fraction:
     """The i64 form of `current_divider`. Example: `current_divider_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['current_divider']['i64'], (i_in, r_branch, r_other)))
+    return cast('Fraction', call(_NUMBER_FORMS['current_divider']['i64'], (i_in, r_branch, r_other)))
 
 
 def current_divider_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -666,19 +666,19 @@ def db_from_amplitude_ratio(ratio: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['db_from_amplitude_ratio'], (ratio,), _NUMBER_FORMS['db_from_amplitude_ratio']))
 
 
-def db_from_amplitude_ratio_f32(ratio: _Real) -> float:
+def db_from_amplitude_ratio_f32(ratio: float | int | _Float32) -> float:
     """The f32 form of `db_from_amplitude_ratio`. Example: `db_from_amplitude_ratio_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['db_from_amplitude_ratio']['f32'], (ratio,)))
 
 
-def db_from_amplitude_ratio_ratio(ratio: _Real) -> float | Fraction:
+def db_from_amplitude_ratio_ratio(ratio: int | Fraction) -> float:
     """The ratio form of `db_from_amplitude_ratio`. Example: `db_from_amplitude_ratio_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['db_from_amplitude_ratio']['ratio'], (ratio,)))
+    return cast('float', call(_NUMBER_FORMS['db_from_amplitude_ratio']['ratio'], (ratio,)))
 
 
-def db_from_amplitude_ratio_i64(ratio: _Real) -> float | Fraction:
+def db_from_amplitude_ratio_i64(ratio: int) -> float:
     """The i64 form of `db_from_amplitude_ratio`. Example: `db_from_amplitude_ratio_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['db_from_amplitude_ratio']['i64'], (ratio,)))
+    return cast('float', call(_NUMBER_FORMS['db_from_amplitude_ratio']['i64'], (ratio,)))
 
 
 def db_from_amplitude_ratio_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -731,19 +731,19 @@ def db_from_power_ratio(ratio: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['db_from_power_ratio'], (ratio,), _NUMBER_FORMS['db_from_power_ratio']))
 
 
-def db_from_power_ratio_f32(ratio: _Real) -> float:
+def db_from_power_ratio_f32(ratio: float | int | _Float32) -> float:
     """The f32 form of `db_from_power_ratio`. Example: `db_from_power_ratio_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['db_from_power_ratio']['f32'], (ratio,)))
 
 
-def db_from_power_ratio_ratio(ratio: _Real) -> float | Fraction:
+def db_from_power_ratio_ratio(ratio: int | Fraction) -> float:
     """The ratio form of `db_from_power_ratio`. Example: `db_from_power_ratio_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['db_from_power_ratio']['ratio'], (ratio,)))
+    return cast('float', call(_NUMBER_FORMS['db_from_power_ratio']['ratio'], (ratio,)))
 
 
-def db_from_power_ratio_i64(ratio: _Real) -> float | Fraction:
+def db_from_power_ratio_i64(ratio: int) -> float:
     """The i64 form of `db_from_power_ratio`. Example: `db_from_power_ratio_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['db_from_power_ratio']['i64'], (ratio,)))
+    return cast('float', call(_NUMBER_FORMS['db_from_power_ratio']['i64'], (ratio,)))
 
 
 def db_from_power_ratio_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -796,19 +796,19 @@ def dbm_from_watt(watt: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['dbm_from_watt'], (watt,), _NUMBER_FORMS['dbm_from_watt']))
 
 
-def dbm_from_watt_f32(watt: _Real) -> float:
+def dbm_from_watt_f32(watt: float | int | _Float32) -> float:
     """The f32 form of `dbm_from_watt`. Example: `dbm_from_watt_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['dbm_from_watt']['f32'], (watt,)))
 
 
-def dbm_from_watt_ratio(watt: _Real) -> float | Fraction:
+def dbm_from_watt_ratio(watt: int | Fraction) -> float:
     """The ratio form of `dbm_from_watt`. Example: `dbm_from_watt_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['dbm_from_watt']['ratio'], (watt,)))
+    return cast('float', call(_NUMBER_FORMS['dbm_from_watt']['ratio'], (watt,)))
 
 
-def dbm_from_watt_i64(watt: _Real) -> float | Fraction:
+def dbm_from_watt_i64(watt: int) -> float:
     """The i64 form of `dbm_from_watt`. Example: `dbm_from_watt_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['dbm_from_watt']['i64'], (watt,)))
+    return cast('float', call(_NUMBER_FORMS['dbm_from_watt']['i64'], (watt,)))
 
 
 def dbm_from_watt_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -860,19 +860,19 @@ def delta_to_wye(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float]:
     return cast('list[float]', dispatch(_SIGNATURES['delta_to_wye'], (r_ab, r_bc, r_ca), _NUMBER_FORMS['delta_to_wye']))
 
 
-def delta_to_wye_f32(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float]:
+def delta_to_wye_f32(r_ab: float | int | _Float32, r_bc: float | int | _Float32, r_ca: float | int | _Float32) -> list[float]:
     """The f32 form of `delta_to_wye`. Example: `delta_to_wye_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['delta_to_wye']['f32'], (r_ab, r_bc, r_ca)))
 
 
-def delta_to_wye_ratio(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float] | Fraction:
+def delta_to_wye_ratio(r_ab: int | Fraction, r_bc: int | Fraction, r_ca: int | Fraction) -> list[float]:
     """The ratio form of `delta_to_wye`. Example: `delta_to_wye_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['delta_to_wye']['ratio'], (r_ab, r_bc, r_ca)))
+    return cast('list[float]', call(_NUMBER_FORMS['delta_to_wye']['ratio'], (r_ab, r_bc, r_ca)))
 
 
-def delta_to_wye_i64(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float] | Fraction:
+def delta_to_wye_i64(r_ab: int, r_bc: int, r_ca: int) -> list[float]:
     """The i64 form of `delta_to_wye`. Example: `delta_to_wye_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['delta_to_wye']['i64'], (r_ab, r_bc, r_ca)))
+    return cast('list[float]', call(_NUMBER_FORMS['delta_to_wye']['i64'], (r_ab, r_bc, r_ca)))
 
 
 def delta_to_wye_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -924,19 +924,19 @@ def divider_best_pair(ratio: _Real, series: str, total_min: _Real, total_max: _R
     return cast('list[Any]', dispatch(_SIGNATURES['divider_best_pair'], (ratio, series, total_min, total_max), _NUMBER_FORMS['divider_best_pair']))
 
 
-def divider_best_pair_f32(ratio: _Real, series: str, total_min: _Real, total_max: _Real) -> list[Any]:
+def divider_best_pair_f32(ratio: float | int | _Float32, series: str, total_min: float | int | _Float32, total_max: float | int | _Float32) -> list[Any]:
     """The f32 form of `divider_best_pair`. Example: `divider_best_pair_f32` uses the same arguments."""
     return cast('list[Any]', call(_NUMBER_FORMS['divider_best_pair']['f32'], (ratio, series, total_min, total_max)))
 
 
-def divider_best_pair_ratio(ratio: _Real, series: str, total_min: _Real, total_max: _Real) -> list[Any] | Fraction:
+def divider_best_pair_ratio(ratio: int | Fraction, series: str, total_min: int | Fraction, total_max: int | Fraction) -> list[Any]:
     """The ratio form of `divider_best_pair`. Example: `divider_best_pair_ratio` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['divider_best_pair']['ratio'], (ratio, series, total_min, total_max)))
+    return cast('list[Any]', call(_NUMBER_FORMS['divider_best_pair']['ratio'], (ratio, series, total_min, total_max)))
 
 
-def divider_best_pair_i64(ratio: _Real, series: str, total_min: _Real, total_max: _Real) -> list[Any] | Fraction:
+def divider_best_pair_i64(ratio: int, series: str, total_min: int, total_max: int) -> list[Any]:
     """The i64 form of `divider_best_pair`. Example: `divider_best_pair_i64` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['divider_best_pair']['i64'], (ratio, series, total_min, total_max)))
+    return cast('list[Any]', call(_NUMBER_FORMS['divider_best_pair']['i64'], (ratio, series, total_min, total_max)))
 
 
 def divider_from_e_series(v_in: _Real, v_out: _Real, series: str, total_min: _Real, total_max: _Real) -> list[float]:
@@ -955,19 +955,19 @@ def divider_from_e_series(v_in: _Real, v_out: _Real, series: str, total_min: _Re
     return cast('list[float]', dispatch(_SIGNATURES['divider_from_e_series'], (v_in, v_out, series, total_min, total_max), _NUMBER_FORMS['divider_from_e_series']))
 
 
-def divider_from_e_series_f32(v_in: _Real, v_out: _Real, series: str, total_min: _Real, total_max: _Real) -> list[float]:
+def divider_from_e_series_f32(v_in: float | int | _Float32, v_out: float | int | _Float32, series: str, total_min: float | int | _Float32, total_max: float | int | _Float32) -> list[float]:
     """The f32 form of `divider_from_e_series`. Example: `divider_from_e_series_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['divider_from_e_series']['f32'], (v_in, v_out, series, total_min, total_max)))
 
 
-def divider_from_e_series_ratio(v_in: _Real, v_out: _Real, series: str, total_min: _Real, total_max: _Real) -> list[float] | Fraction:
+def divider_from_e_series_ratio(v_in: int | Fraction, v_out: int | Fraction, series: str, total_min: int | Fraction, total_max: int | Fraction) -> list[float]:
     """The ratio form of `divider_from_e_series`. Example: `divider_from_e_series_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['divider_from_e_series']['ratio'], (v_in, v_out, series, total_min, total_max)))
+    return cast('list[float]', call(_NUMBER_FORMS['divider_from_e_series']['ratio'], (v_in, v_out, series, total_min, total_max)))
 
 
-def divider_from_e_series_i64(v_in: _Real, v_out: _Real, series: str, total_min: _Real, total_max: _Real) -> list[float] | Fraction:
+def divider_from_e_series_i64(v_in: int, v_out: int, series: str, total_min: int, total_max: int) -> list[float]:
     """The i64 form of `divider_from_e_series`. Example: `divider_from_e_series_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['divider_from_e_series']['i64'], (v_in, v_out, series, total_min, total_max)))
+    return cast('list[float]', call(_NUMBER_FORMS['divider_from_e_series']['i64'], (v_in, v_out, series, total_min, total_max)))
 
 
 def e_series_above(value: _Real, series: str) -> float:
@@ -986,19 +986,19 @@ def e_series_above(value: _Real, series: str) -> float:
     return cast('float', dispatch(_SIGNATURES['e_series_above'], (value, series), _NUMBER_FORMS['e_series_above']))
 
 
-def e_series_above_f32(value: _Real, series: str) -> float:
+def e_series_above_f32(value: float | int | _Float32, series: str) -> float:
     """The f32 form of `e_series_above`. Example: `e_series_above_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['e_series_above']['f32'], (value, series)))
 
 
-def e_series_above_ratio(value: _Real, series: str) -> float | Fraction:
+def e_series_above_ratio(value: int | Fraction, series: str) -> float:
     """The ratio form of `e_series_above`. Example: `e_series_above_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['e_series_above']['ratio'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['e_series_above']['ratio'], (value, series)))
 
 
-def e_series_above_i64(value: _Real, series: str) -> float | Fraction:
+def e_series_above_i64(value: int, series: str) -> float:
     """The i64 form of `e_series_above`. Example: `e_series_above_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['e_series_above']['i64'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['e_series_above']['i64'], (value, series)))
 
 
 def e_series_above_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1050,19 +1050,19 @@ def e_series_below(value: _Real, series: str) -> float:
     return cast('float', dispatch(_SIGNATURES['e_series_below'], (value, series), _NUMBER_FORMS['e_series_below']))
 
 
-def e_series_below_f32(value: _Real, series: str) -> float:
+def e_series_below_f32(value: float | int | _Float32, series: str) -> float:
     """The f32 form of `e_series_below`. Example: `e_series_below_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['e_series_below']['f32'], (value, series)))
 
 
-def e_series_below_ratio(value: _Real, series: str) -> float | Fraction:
+def e_series_below_ratio(value: int | Fraction, series: str) -> float:
     """The ratio form of `e_series_below`. Example: `e_series_below_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['e_series_below']['ratio'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['e_series_below']['ratio'], (value, series)))
 
 
-def e_series_below_i64(value: _Real, series: str) -> float | Fraction:
+def e_series_below_i64(value: int, series: str) -> float:
     """The i64 form of `e_series_below`. Example: `e_series_below_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['e_series_below']['i64'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['e_series_below']['i64'], (value, series)))
 
 
 def e_series_below_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1111,19 +1111,19 @@ def identity(value: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['identity'], (value,), _NUMBER_FORMS['identity']))
 
 
-def identity_f32(value: _Real) -> float:
+def identity_f32(value: float | int | _Float32) -> float:
     """The f32 form of `identity`. Example: `identity_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['identity']['f32'], (value,)))
 
 
-def identity_ratio(value: _Real) -> float | Fraction:
+def identity_ratio(value: int | Fraction) -> Fraction:
     """The ratio form of `identity`. Example: `identity_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['identity']['ratio'], (value,)))
+    return cast('Fraction', call(_NUMBER_FORMS['identity']['ratio'], (value,)))
 
 
-def identity_i64(value: _Real) -> float | Fraction:
+def identity_i64(value: int) -> Fraction:
     """The i64 form of `identity`. Example: `identity_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['identity']['i64'], (value,)))
+    return cast('Fraction', call(_NUMBER_FORMS['identity']['i64'], (value,)))
 
 
 def impedance_rlc_parallel(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex:
@@ -1142,19 +1142,19 @@ def impedance_rlc_parallel(frequency_hz: _Real, r: _Real, inductance_h: _Real, c
     return cast('complex', dispatch(_SIGNATURES['impedance_rlc_parallel'], (frequency_hz, r, inductance_h, capacitance_f), _NUMBER_FORMS['impedance_rlc_parallel']))
 
 
-def impedance_rlc_parallel_f32(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex:
+def impedance_rlc_parallel_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, inductance_h: float | int | _Float32, capacitance_f: float | int | _Float32) -> complex:
     """The f32 form of `impedance_rlc_parallel`. Example: `impedance_rlc_parallel_f32` uses the same arguments."""
     return cast('complex', call(_NUMBER_FORMS['impedance_rlc_parallel']['f32'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
-def impedance_rlc_parallel_ratio(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex | Fraction:
+def impedance_rlc_parallel_ratio(frequency_hz: int | Fraction, r: int | Fraction, inductance_h: int | Fraction, capacitance_f: int | Fraction) -> complex:
     """The ratio form of `impedance_rlc_parallel`. Example: `impedance_rlc_parallel_ratio` uses the same arguments."""
-    return cast('complex | Fraction', call(_NUMBER_FORMS['impedance_rlc_parallel']['ratio'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('complex', call(_NUMBER_FORMS['impedance_rlc_parallel']['ratio'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
-def impedance_rlc_parallel_i64(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex | Fraction:
+def impedance_rlc_parallel_i64(frequency_hz: int, r: int, inductance_h: int, capacitance_f: int) -> complex:
     """The i64 form of `impedance_rlc_parallel`. Example: `impedance_rlc_parallel_i64` uses the same arguments."""
-    return cast('complex | Fraction', call(_NUMBER_FORMS['impedance_rlc_parallel']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('complex', call(_NUMBER_FORMS['impedance_rlc_parallel']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
 def impedance_rlc_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1206,19 +1206,19 @@ def impedance_rlc_series(frequency_hz: _Real, r: _Real, inductance_h: _Real, cap
     return cast('complex', dispatch(_SIGNATURES['impedance_rlc_series'], (frequency_hz, r, inductance_h, capacitance_f), _NUMBER_FORMS['impedance_rlc_series']))
 
 
-def impedance_rlc_series_f32(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex:
+def impedance_rlc_series_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, inductance_h: float | int | _Float32, capacitance_f: float | int | _Float32) -> complex:
     """The f32 form of `impedance_rlc_series`. Example: `impedance_rlc_series_f32` uses the same arguments."""
     return cast('complex', call(_NUMBER_FORMS['impedance_rlc_series']['f32'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
-def impedance_rlc_series_ratio(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex | Fraction:
+def impedance_rlc_series_ratio(frequency_hz: int | Fraction, r: int | Fraction, inductance_h: int | Fraction, capacitance_f: int | Fraction) -> complex:
     """The ratio form of `impedance_rlc_series`. Example: `impedance_rlc_series_ratio` uses the same arguments."""
-    return cast('complex | Fraction', call(_NUMBER_FORMS['impedance_rlc_series']['ratio'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('complex', call(_NUMBER_FORMS['impedance_rlc_series']['ratio'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
-def impedance_rlc_series_i64(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex | Fraction:
+def impedance_rlc_series_i64(frequency_hz: int, r: int, inductance_h: int, capacitance_f: int) -> complex:
     """The i64 form of `impedance_rlc_series`. Example: `impedance_rlc_series_i64` uses the same arguments."""
-    return cast('complex | Fraction', call(_NUMBER_FORMS['impedance_rlc_series']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('complex', call(_NUMBER_FORMS['impedance_rlc_series']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
 def impedance_rlc_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1271,19 +1271,19 @@ def inductor_energy_j(inductance_h: _Real, current: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['inductor_energy_j'], (inductance_h, current), _NUMBER_FORMS['inductor_energy_j']))
 
 
-def inductor_energy_j_f32(inductance_h: _Real, current: _Real) -> float:
+def inductor_energy_j_f32(inductance_h: float | int | _Float32, current: float | int | _Float32) -> float:
     """The f32 form of `inductor_energy_j`. Example: `inductor_energy_j_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['inductor_energy_j']['f32'], (inductance_h, current)))
 
 
-def inductor_energy_j_ratio(inductance_h: _Real, current: _Real) -> float | Fraction:
+def inductor_energy_j_ratio(inductance_h: int | Fraction, current: int | Fraction) -> Fraction:
     """The ratio form of `inductor_energy_j`. Example: `inductor_energy_j_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['inductor_energy_j']['ratio'], (inductance_h, current)))
+    return cast('Fraction', call(_NUMBER_FORMS['inductor_energy_j']['ratio'], (inductance_h, current)))
 
 
-def inductor_energy_j_i64(inductance_h: _Real, current: _Real) -> float | Fraction:
+def inductor_energy_j_i64(inductance_h: int, current: int) -> Fraction:
     """The i64 form of `inductor_energy_j`. Example: `inductor_energy_j_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['inductor_energy_j']['i64'], (inductance_h, current)))
+    return cast('Fraction', call(_NUMBER_FORMS['inductor_energy_j']['i64'], (inductance_h, current)))
 
 
 def inductor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1335,14 +1335,14 @@ def is_e_series(value: _Real, series: str) -> bool:
     return cast('bool', dispatch(_SIGNATURES['is_e_series'], (value, series), _NUMBER_FORMS['is_e_series']))
 
 
-def is_e_series_ratio(value: _Real, series: str) -> bool | Fraction:
+def is_e_series_ratio(value: int | Fraction, series: str) -> bool:
     """The ratio form of `is_e_series`. Example: `is_e_series_ratio` uses the same arguments."""
-    return cast('bool | Fraction', call(_NUMBER_FORMS['is_e_series']['ratio'], (value, series)))
+    return cast('bool', call(_NUMBER_FORMS['is_e_series']['ratio'], (value, series)))
 
 
-def is_e_series_i64(value: _Real, series: str) -> bool | Fraction:
+def is_e_series_i64(value: int, series: str) -> bool:
     """The i64 form of `is_e_series`. Example: `is_e_series_i64` uses the same arguments."""
-    return cast('bool | Fraction', call(_NUMBER_FORMS['is_e_series']['i64'], (value, series)))
+    return cast('bool', call(_NUMBER_FORMS['is_e_series']['i64'], (value, series)))
 
 
 def lc_resonance_hz(inductance_h: _Real, capacitance_f: _Real) -> float:
@@ -1362,19 +1362,19 @@ def lc_resonance_hz(inductance_h: _Real, capacitance_f: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['lc_resonance_hz'], (inductance_h, capacitance_f), _NUMBER_FORMS['lc_resonance_hz']))
 
 
-def lc_resonance_hz_f32(inductance_h: _Real, capacitance_f: _Real) -> float:
+def lc_resonance_hz_f32(inductance_h: float | int | _Float32, capacitance_f: float | int | _Float32) -> float:
     """The f32 form of `lc_resonance_hz`. Example: `lc_resonance_hz_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['lc_resonance_hz']['f32'], (inductance_h, capacitance_f)))
 
 
-def lc_resonance_hz_ratio(inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def lc_resonance_hz_ratio(inductance_h: int | Fraction, capacitance_f: int | Fraction) -> float:
     """The ratio form of `lc_resonance_hz`. Example: `lc_resonance_hz_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['lc_resonance_hz']['ratio'], (inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['lc_resonance_hz']['ratio'], (inductance_h, capacitance_f)))
 
 
-def lc_resonance_hz_i64(inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def lc_resonance_hz_i64(inductance_h: int, capacitance_f: int) -> float:
     """The i64 form of `lc_resonance_hz`. Example: `lc_resonance_hz_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['lc_resonance_hz']['i64'], (inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['lc_resonance_hz']['i64'], (inductance_h, capacitance_f)))
 
 
 def lc_resonance_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1427,19 +1427,19 @@ def led_resistor(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float |
     return cast('float | Fraction', dispatch(_SIGNATURES['led_resistor'], (v_supply, v_forward, current_a), _NUMBER_FORMS['led_resistor']))
 
 
-def led_resistor_f32(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float:
+def led_resistor_f32(v_supply: float | int | _Float32, v_forward: float | int | _Float32, current_a: float | int | _Float32) -> float:
     """The f32 form of `led_resistor`. Example: `led_resistor_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['led_resistor']['f32'], (v_supply, v_forward, current_a)))
 
 
-def led_resistor_ratio(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
+def led_resistor_ratio(v_supply: int | Fraction, v_forward: int | Fraction, current_a: int | Fraction) -> Fraction:
     """The ratio form of `led_resistor`. Example: `led_resistor_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['led_resistor']['ratio'], (v_supply, v_forward, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['led_resistor']['ratio'], (v_supply, v_forward, current_a)))
 
 
-def led_resistor_i64(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
+def led_resistor_i64(v_supply: int, v_forward: int, current_a: int) -> Fraction:
     """The i64 form of `led_resistor`. Example: `led_resistor_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['led_resistor']['i64'], (v_supply, v_forward, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['led_resistor']['i64'], (v_supply, v_forward, current_a)))
 
 
 def led_resistor_from_e_series(v_supply: _Real, v_forward: _Real, current_a: _Real, leds_in_series: int, series: str) -> list[float]:
@@ -1458,19 +1458,19 @@ def led_resistor_from_e_series(v_supply: _Real, v_forward: _Real, current_a: _Re
     return cast('list[float]', dispatch(_SIGNATURES['led_resistor_from_e_series'], (v_supply, v_forward, current_a, leds_in_series, series), _NUMBER_FORMS['led_resistor_from_e_series']))
 
 
-def led_resistor_from_e_series_f32(v_supply: _Real, v_forward: _Real, current_a: _Real, leds_in_series: int, series: str) -> list[float]:
+def led_resistor_from_e_series_f32(v_supply: float | int | _Float32, v_forward: float | int | _Float32, current_a: float | int | _Float32, leds_in_series: int, series: str) -> list[float]:
     """The f32 form of `led_resistor_from_e_series`. Example: `led_resistor_from_e_series_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['led_resistor_from_e_series']['f32'], (v_supply, v_forward, current_a, leds_in_series, series)))
 
 
-def led_resistor_from_e_series_ratio(v_supply: _Real, v_forward: _Real, current_a: _Real, leds_in_series: int, series: str) -> list[float] | Fraction:
+def led_resistor_from_e_series_ratio(v_supply: int | Fraction, v_forward: int | Fraction, current_a: int | Fraction, leds_in_series: int, series: str) -> list[float]:
     """The ratio form of `led_resistor_from_e_series`. Example: `led_resistor_from_e_series_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['led_resistor_from_e_series']['ratio'], (v_supply, v_forward, current_a, leds_in_series, series)))
+    return cast('list[float]', call(_NUMBER_FORMS['led_resistor_from_e_series']['ratio'], (v_supply, v_forward, current_a, leds_in_series, series)))
 
 
-def led_resistor_from_e_series_i64(v_supply: _Real, v_forward: _Real, current_a: _Real, leds_in_series: int, series: str) -> list[float] | Fraction:
+def led_resistor_from_e_series_i64(v_supply: int, v_forward: int, current_a: int, leds_in_series: int, series: str) -> list[float]:
     """The i64 form of `led_resistor_from_e_series`. Example: `led_resistor_from_e_series_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['led_resistor_from_e_series']['i64'], (v_supply, v_forward, current_a, leds_in_series, series)))
+    return cast('list[float]', call(_NUMBER_FORMS['led_resistor_from_e_series']['i64'], (v_supply, v_forward, current_a, leds_in_series, series)))
 
 
 def led_resistor_power_w(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
@@ -1490,19 +1490,19 @@ def led_resistor_power_w(v_supply: _Real, v_forward: _Real, current_a: _Real) ->
     return cast('float | Fraction', dispatch(_SIGNATURES['led_resistor_power_w'], (v_supply, v_forward, current_a), _NUMBER_FORMS['led_resistor_power_w']))
 
 
-def led_resistor_power_w_f32(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float:
+def led_resistor_power_w_f32(v_supply: float | int | _Float32, v_forward: float | int | _Float32, current_a: float | int | _Float32) -> float:
     """The f32 form of `led_resistor_power_w`. Example: `led_resistor_power_w_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['led_resistor_power_w']['f32'], (v_supply, v_forward, current_a)))
 
 
-def led_resistor_power_w_ratio(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
+def led_resistor_power_w_ratio(v_supply: int | Fraction, v_forward: int | Fraction, current_a: int | Fraction) -> Fraction:
     """The ratio form of `led_resistor_power_w`. Example: `led_resistor_power_w_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['led_resistor_power_w']['ratio'], (v_supply, v_forward, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['led_resistor_power_w']['ratio'], (v_supply, v_forward, current_a)))
 
 
-def led_resistor_power_w_i64(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
+def led_resistor_power_w_i64(v_supply: int, v_forward: int, current_a: int) -> Fraction:
     """The i64 form of `led_resistor_power_w`. Example: `led_resistor_power_w_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['led_resistor_power_w']['i64'], (v_supply, v_forward, current_a)))
+    return cast('Fraction', call(_NUMBER_FORMS['led_resistor_power_w']['i64'], (v_supply, v_forward, current_a)))
 
 
 def led_resistor_power_w_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1587,19 +1587,19 @@ def nearest_e_series(value: _Real, series: str) -> float:
     return cast('float', dispatch(_SIGNATURES['nearest_e_series'], (value, series), _NUMBER_FORMS['nearest_e_series']))
 
 
-def nearest_e_series_f32(value: _Real, series: str) -> float:
+def nearest_e_series_f32(value: float | int | _Float32, series: str) -> float:
     """The f32 form of `nearest_e_series`. Example: `nearest_e_series_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['nearest_e_series']['f32'], (value, series)))
 
 
-def nearest_e_series_ratio(value: _Real, series: str) -> float | Fraction:
+def nearest_e_series_ratio(value: int | Fraction, series: str) -> float:
     """The ratio form of `nearest_e_series`. Example: `nearest_e_series_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['nearest_e_series']['ratio'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['nearest_e_series']['ratio'], (value, series)))
 
 
-def nearest_e_series_i64(value: _Real, series: str) -> float | Fraction:
+def nearest_e_series_i64(value: int, series: str) -> float:
     """The i64 form of `nearest_e_series`. Example: `nearest_e_series_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['nearest_e_series']['i64'], (value, series)))
+    return cast('float', call(_NUMBER_FORMS['nearest_e_series']['i64'], (value, series)))
 
 
 def nearest_e_series_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1652,19 +1652,19 @@ def ohms_law_current(voltage: _Real, resistance: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_current'], (voltage, resistance), _NUMBER_FORMS['ohms_law_current']))
 
 
-def ohms_law_current_f32(voltage: _Real, resistance: _Real) -> float:
+def ohms_law_current_f32(voltage: float | int | _Float32, resistance: float | int | _Float32) -> float:
     """The f32 form of `ohms_law_current`. Example: `ohms_law_current_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['ohms_law_current']['f32'], (voltage, resistance)))
 
 
-def ohms_law_current_ratio(voltage: _Real, resistance: _Real) -> float | Fraction:
+def ohms_law_current_ratio(voltage: int | Fraction, resistance: int | Fraction) -> Fraction:
     """The ratio form of `ohms_law_current`. Example: `ohms_law_current_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_current']['ratio'], (voltage, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_current']['ratio'], (voltage, resistance)))
 
 
-def ohms_law_current_i64(voltage: _Real, resistance: _Real) -> float | Fraction:
+def ohms_law_current_i64(voltage: int, resistance: int) -> Fraction:
     """The i64 form of `ohms_law_current`. Example: `ohms_law_current_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_current']['i64'], (voltage, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_current']['i64'], (voltage, resistance)))
 
 
 def ohms_law_current_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1717,19 +1717,19 @@ def ohms_law_resistance(voltage: _Real, current: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_resistance'], (voltage, current), _NUMBER_FORMS['ohms_law_resistance']))
 
 
-def ohms_law_resistance_f32(voltage: _Real, current: _Real) -> float:
+def ohms_law_resistance_f32(voltage: float | int | _Float32, current: float | int | _Float32) -> float:
     """The f32 form of `ohms_law_resistance`. Example: `ohms_law_resistance_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['ohms_law_resistance']['f32'], (voltage, current)))
 
 
-def ohms_law_resistance_ratio(voltage: _Real, current: _Real) -> float | Fraction:
+def ohms_law_resistance_ratio(voltage: int | Fraction, current: int | Fraction) -> Fraction:
     """The ratio form of `ohms_law_resistance`. Example: `ohms_law_resistance_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_resistance']['ratio'], (voltage, current)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_resistance']['ratio'], (voltage, current)))
 
 
-def ohms_law_resistance_i64(voltage: _Real, current: _Real) -> float | Fraction:
+def ohms_law_resistance_i64(voltage: int, current: int) -> Fraction:
     """The i64 form of `ohms_law_resistance`. Example: `ohms_law_resistance_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_resistance']['i64'], (voltage, current)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_resistance']['i64'], (voltage, current)))
 
 
 def ohms_law_resistance_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1782,19 +1782,19 @@ def ohms_law_voltage(current: _Real, resistance: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_voltage'], (current, resistance), _NUMBER_FORMS['ohms_law_voltage']))
 
 
-def ohms_law_voltage_f32(current: _Real, resistance: _Real) -> float:
+def ohms_law_voltage_f32(current: float | int | _Float32, resistance: float | int | _Float32) -> float:
     """The f32 form of `ohms_law_voltage`. Example: `ohms_law_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['ohms_law_voltage']['f32'], (current, resistance)))
 
 
-def ohms_law_voltage_ratio(current: _Real, resistance: _Real) -> float | Fraction:
+def ohms_law_voltage_ratio(current: int | Fraction, resistance: int | Fraction) -> Fraction:
     """The ratio form of `ohms_law_voltage`. Example: `ohms_law_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_voltage']['ratio'], (current, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_voltage']['ratio'], (current, resistance)))
 
 
-def ohms_law_voltage_i64(current: _Real, resistance: _Real) -> float | Fraction:
+def ohms_law_voltage_i64(current: int, resistance: int) -> Fraction:
     """The i64 form of `ohms_law_voltage`. Example: `ohms_law_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['ohms_law_voltage']['i64'], (current, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['ohms_law_voltage']['i64'], (current, resistance)))
 
 
 def ohms_law_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1847,19 +1847,19 @@ def opamp_bandwidth_hz(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float | F
     return cast('float | Fraction', dispatch(_SIGNATURES['opamp_bandwidth_hz'], (gain_bandwidth_hz, noise_gain), _NUMBER_FORMS['opamp_bandwidth_hz']))
 
 
-def opamp_bandwidth_hz_f32(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float:
+def opamp_bandwidth_hz_f32(gain_bandwidth_hz: float | int | _Float32, noise_gain: float | int | _Float32) -> float:
     """The f32 form of `opamp_bandwidth_hz`. Example: `opamp_bandwidth_hz_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['opamp_bandwidth_hz']['f32'], (gain_bandwidth_hz, noise_gain)))
 
 
-def opamp_bandwidth_hz_ratio(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float | Fraction:
+def opamp_bandwidth_hz_ratio(gain_bandwidth_hz: int | Fraction, noise_gain: int | Fraction) -> Fraction:
     """The ratio form of `opamp_bandwidth_hz`. Example: `opamp_bandwidth_hz_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_bandwidth_hz']['ratio'], (gain_bandwidth_hz, noise_gain)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_bandwidth_hz']['ratio'], (gain_bandwidth_hz, noise_gain)))
 
 
-def opamp_bandwidth_hz_i64(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float | Fraction:
+def opamp_bandwidth_hz_i64(gain_bandwidth_hz: int, noise_gain: int) -> Fraction:
     """The i64 form of `opamp_bandwidth_hz`. Example: `opamp_bandwidth_hz_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_bandwidth_hz']['i64'], (gain_bandwidth_hz, noise_gain)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_bandwidth_hz']['i64'], (gain_bandwidth_hz, noise_gain)))
 
 
 def opamp_bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1912,19 +1912,19 @@ def opamp_gain_inverting(r_f: _Real, r_in: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['opamp_gain_inverting'], (r_f, r_in), _NUMBER_FORMS['opamp_gain_inverting']))
 
 
-def opamp_gain_inverting_f32(r_f: _Real, r_in: _Real) -> float:
+def opamp_gain_inverting_f32(r_f: float | int | _Float32, r_in: float | int | _Float32) -> float:
     """The f32 form of `opamp_gain_inverting`. Example: `opamp_gain_inverting_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['opamp_gain_inverting']['f32'], (r_f, r_in)))
 
 
-def opamp_gain_inverting_ratio(r_f: _Real, r_in: _Real) -> float | Fraction:
+def opamp_gain_inverting_ratio(r_f: int | Fraction, r_in: int | Fraction) -> Fraction:
     """The ratio form of `opamp_gain_inverting`. Example: `opamp_gain_inverting_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_gain_inverting']['ratio'], (r_f, r_in)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_inverting']['ratio'], (r_f, r_in)))
 
 
-def opamp_gain_inverting_i64(r_f: _Real, r_in: _Real) -> float | Fraction:
+def opamp_gain_inverting_i64(r_f: int, r_in: int) -> Fraction:
     """The i64 form of `opamp_gain_inverting`. Example: `opamp_gain_inverting_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_gain_inverting']['i64'], (r_f, r_in)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_inverting']['i64'], (r_f, r_in)))
 
 
 def opamp_gain_inverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1977,19 +1977,19 @@ def opamp_gain_noninverting(r_f: _Real, r_g: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['opamp_gain_noninverting'], (r_f, r_g), _NUMBER_FORMS['opamp_gain_noninverting']))
 
 
-def opamp_gain_noninverting_f32(r_f: _Real, r_g: _Real) -> float:
+def opamp_gain_noninverting_f32(r_f: float | int | _Float32, r_g: float | int | _Float32) -> float:
     """The f32 form of `opamp_gain_noninverting`. Example: `opamp_gain_noninverting_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['opamp_gain_noninverting']['f32'], (r_f, r_g)))
 
 
-def opamp_gain_noninverting_ratio(r_f: _Real, r_g: _Real) -> float | Fraction:
+def opamp_gain_noninverting_ratio(r_f: int | Fraction, r_g: int | Fraction) -> Fraction:
     """The ratio form of `opamp_gain_noninverting`. Example: `opamp_gain_noninverting_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_gain_noninverting']['ratio'], (r_f, r_g)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_noninverting']['ratio'], (r_f, r_g)))
 
 
-def opamp_gain_noninverting_i64(r_f: _Real, r_g: _Real) -> float | Fraction:
+def opamp_gain_noninverting_i64(r_f: int, r_g: int) -> Fraction:
     """The i64 form of `opamp_gain_noninverting`. Example: `opamp_gain_noninverting_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_gain_noninverting']['i64'], (r_f, r_g)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_noninverting']['i64'], (r_f, r_g)))
 
 
 def opamp_gain_noninverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2042,19 +2042,19 @@ def opamp_output_difference(gain: _Real, v_plus: _Real, v_minus: _Real) -> float
     return cast('float | Fraction', dispatch(_SIGNATURES['opamp_output_difference'], (gain, v_plus, v_minus), _NUMBER_FORMS['opamp_output_difference']))
 
 
-def opamp_output_difference_f32(gain: _Real, v_plus: _Real, v_minus: _Real) -> float:
+def opamp_output_difference_f32(gain: float | int | _Float32, v_plus: float | int | _Float32, v_minus: float | int | _Float32) -> float:
     """The f32 form of `opamp_output_difference`. Example: `opamp_output_difference_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['opamp_output_difference']['f32'], (gain, v_plus, v_minus)))
 
 
-def opamp_output_difference_ratio(gain: _Real, v_plus: _Real, v_minus: _Real) -> float | Fraction:
+def opamp_output_difference_ratio(gain: int | Fraction, v_plus: int | Fraction, v_minus: int | Fraction) -> Fraction:
     """The ratio form of `opamp_output_difference`. Example: `opamp_output_difference_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_output_difference']['ratio'], (gain, v_plus, v_minus)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_output_difference']['ratio'], (gain, v_plus, v_minus)))
 
 
-def opamp_output_difference_i64(gain: _Real, v_plus: _Real, v_minus: _Real) -> float | Fraction:
+def opamp_output_difference_i64(gain: int, v_plus: int, v_minus: int) -> Fraction:
     """The i64 form of `opamp_output_difference`. Example: `opamp_output_difference_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['opamp_output_difference']['i64'], (gain, v_plus, v_minus)))
+    return cast('Fraction', call(_NUMBER_FORMS['opamp_output_difference']['i64'], (gain, v_plus, v_minus)))
 
 
 def opamp_output_difference_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2106,19 +2106,19 @@ def parallel(values: Sequence[_Real]) -> float:
     return cast('float', dispatch(_SIGNATURES['parallel'], (values,), _NUMBER_FORMS['parallel']))
 
 
-def parallel_f32(values: Sequence[_Real]) -> float:
+def parallel_f32(values: Sequence[float | int | _Float32]) -> float:
     """The f32 form of `parallel`. Example: `parallel_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['parallel']['f32'], (values,)))
 
 
-def parallel_ratio(values: Sequence[_Real]) -> float | Fraction:
+def parallel_ratio(values: Sequence[int | Fraction]) -> float:
     """The ratio form of `parallel`. Example: `parallel_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['parallel']['ratio'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['parallel']['ratio'], (values,)))
 
 
-def parallel_i64(values: Sequence[_Real]) -> float | Fraction:
+def parallel_i64(values: Sequence[int]) -> float:
     """The i64 form of `parallel`. Example: `parallel_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['parallel']['i64'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['parallel']['i64'], (values,)))
 
 
 def parallel_exact(values: Sequence[int]) -> Fraction:
@@ -2170,19 +2170,19 @@ def power_from_current(current: _Real, resistance: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['power_from_current'], (current, resistance), _NUMBER_FORMS['power_from_current']))
 
 
-def power_from_current_f32(current: _Real, resistance: _Real) -> float:
+def power_from_current_f32(current: float | int | _Float32, resistance: float | int | _Float32) -> float:
     """The f32 form of `power_from_current`. Example: `power_from_current_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['power_from_current']['f32'], (current, resistance)))
 
 
-def power_from_current_ratio(current: _Real, resistance: _Real) -> float | Fraction:
+def power_from_current_ratio(current: int | Fraction, resistance: int | Fraction) -> Fraction:
     """The ratio form of `power_from_current`. Example: `power_from_current_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_from_current']['ratio'], (current, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['power_from_current']['ratio'], (current, resistance)))
 
 
-def power_from_current_i64(current: _Real, resistance: _Real) -> float | Fraction:
+def power_from_current_i64(current: int, resistance: int) -> Fraction:
     """The i64 form of `power_from_current`. Example: `power_from_current_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_from_current']['i64'], (current, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['power_from_current']['i64'], (current, resistance)))
 
 
 def power_from_current_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2235,19 +2235,19 @@ def power_from_voltage(voltage: _Real, resistance: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['power_from_voltage'], (voltage, resistance), _NUMBER_FORMS['power_from_voltage']))
 
 
-def power_from_voltage_f32(voltage: _Real, resistance: _Real) -> float:
+def power_from_voltage_f32(voltage: float | int | _Float32, resistance: float | int | _Float32) -> float:
     """The f32 form of `power_from_voltage`. Example: `power_from_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['power_from_voltage']['f32'], (voltage, resistance)))
 
 
-def power_from_voltage_ratio(voltage: _Real, resistance: _Real) -> float | Fraction:
+def power_from_voltage_ratio(voltage: int | Fraction, resistance: int | Fraction) -> Fraction:
     """The ratio form of `power_from_voltage`. Example: `power_from_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_from_voltage']['ratio'], (voltage, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['power_from_voltage']['ratio'], (voltage, resistance)))
 
 
-def power_from_voltage_i64(voltage: _Real, resistance: _Real) -> float | Fraction:
+def power_from_voltage_i64(voltage: int, resistance: int) -> Fraction:
     """The i64 form of `power_from_voltage`. Example: `power_from_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_from_voltage']['i64'], (voltage, resistance)))
+    return cast('Fraction', call(_NUMBER_FORMS['power_from_voltage']['i64'], (voltage, resistance)))
 
 
 def power_from_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2300,19 +2300,19 @@ def power_ratio_from_db(db: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['power_ratio_from_db'], (db,), _NUMBER_FORMS['power_ratio_from_db']))
 
 
-def power_ratio_from_db_f32(db: _Real) -> float:
+def power_ratio_from_db_f32(db: float | int | _Float32) -> float:
     """The f32 form of `power_ratio_from_db`. Example: `power_ratio_from_db_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['power_ratio_from_db']['f32'], (db,)))
 
 
-def power_ratio_from_db_ratio(db: _Real) -> float | Fraction:
+def power_ratio_from_db_ratio(db: int | Fraction) -> float:
     """The ratio form of `power_ratio_from_db`. Example: `power_ratio_from_db_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_ratio_from_db']['ratio'], (db,)))
+    return cast('float', call(_NUMBER_FORMS['power_ratio_from_db']['ratio'], (db,)))
 
 
-def power_ratio_from_db_i64(db: _Real) -> float | Fraction:
+def power_ratio_from_db_i64(db: int) -> float:
     """The i64 form of `power_ratio_from_db`. Example: `power_ratio_from_db_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['power_ratio_from_db']['i64'], (db,)))
+    return cast('float', call(_NUMBER_FORMS['power_ratio_from_db']['i64'], (db,)))
 
 
 def power_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2365,19 +2365,19 @@ def quality_factor_parallel(r: _Real, inductance_h: _Real, capacitance_f: _Real)
     return cast('float', dispatch(_SIGNATURES['quality_factor_parallel'], (r, inductance_h, capacitance_f), _NUMBER_FORMS['quality_factor_parallel']))
 
 
-def quality_factor_parallel_f32(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float:
+def quality_factor_parallel_f32(r: float | int | _Float32, inductance_h: float | int | _Float32, capacitance_f: float | int | _Float32) -> float:
     """The f32 form of `quality_factor_parallel`. Example: `quality_factor_parallel_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['quality_factor_parallel']['f32'], (r, inductance_h, capacitance_f)))
 
 
-def quality_factor_parallel_ratio(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def quality_factor_parallel_ratio(r: int | Fraction, inductance_h: int | Fraction, capacitance_f: int | Fraction) -> float:
     """The ratio form of `quality_factor_parallel`. Example: `quality_factor_parallel_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['quality_factor_parallel']['ratio'], (r, inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['quality_factor_parallel']['ratio'], (r, inductance_h, capacitance_f)))
 
 
-def quality_factor_parallel_i64(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def quality_factor_parallel_i64(r: int, inductance_h: int, capacitance_f: int) -> float:
     """The i64 form of `quality_factor_parallel`. Example: `quality_factor_parallel_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['quality_factor_parallel']['i64'], (r, inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['quality_factor_parallel']['i64'], (r, inductance_h, capacitance_f)))
 
 
 def quality_factor_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2430,19 +2430,19 @@ def quality_factor_series(r: _Real, inductance_h: _Real, capacitance_f: _Real) -
     return cast('float', dispatch(_SIGNATURES['quality_factor_series'], (r, inductance_h, capacitance_f), _NUMBER_FORMS['quality_factor_series']))
 
 
-def quality_factor_series_f32(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float:
+def quality_factor_series_f32(r: float | int | _Float32, inductance_h: float | int | _Float32, capacitance_f: float | int | _Float32) -> float:
     """The f32 form of `quality_factor_series`. Example: `quality_factor_series_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['quality_factor_series']['f32'], (r, inductance_h, capacitance_f)))
 
 
-def quality_factor_series_ratio(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def quality_factor_series_ratio(r: int | Fraction, inductance_h: int | Fraction, capacitance_f: int | Fraction) -> float:
     """The ratio form of `quality_factor_series`. Example: `quality_factor_series_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['quality_factor_series']['ratio'], (r, inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['quality_factor_series']['ratio'], (r, inductance_h, capacitance_f)))
 
 
-def quality_factor_series_i64(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float | Fraction:
+def quality_factor_series_i64(r: int, inductance_h: int, capacitance_f: int) -> float:
     """The i64 form of `quality_factor_series`. Example: `quality_factor_series_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['quality_factor_series']['i64'], (r, inductance_h, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['quality_factor_series']['i64'], (r, inductance_h, capacitance_f)))
 
 
 def quality_factor_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2495,19 +2495,19 @@ def rc_charge_voltage(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_charge_voltage'], (v_in, r, c, time_s), _NUMBER_FORMS['rc_charge_voltage']))
 
 
-def rc_charge_voltage_f32(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
+def rc_charge_voltage_f32(v_in: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32, time_s: float | int | _Float32) -> float:
     """The f32 form of `rc_charge_voltage`. Example: `rc_charge_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_charge_voltage']['f32'], (v_in, r, c, time_s)))
 
 
-def rc_charge_voltage_ratio(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float | Fraction:
+def rc_charge_voltage_ratio(v_in: int | Fraction, r: int | Fraction, c: int | Fraction, time_s: int | Fraction) -> float:
     """The ratio form of `rc_charge_voltage`. Example: `rc_charge_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_charge_voltage']['ratio'], (v_in, r, c, time_s)))
+    return cast('float', call(_NUMBER_FORMS['rc_charge_voltage']['ratio'], (v_in, r, c, time_s)))
 
 
-def rc_charge_voltage_i64(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float | Fraction:
+def rc_charge_voltage_i64(v_in: int, r: int, c: int, time_s: int) -> float:
     """The i64 form of `rc_charge_voltage`. Example: `rc_charge_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_charge_voltage']['i64'], (v_in, r, c, time_s)))
+    return cast('float', call(_NUMBER_FORMS['rc_charge_voltage']['i64'], (v_in, r, c, time_s)))
 
 
 def rc_charge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2560,19 +2560,19 @@ def rc_cutoff_hz(r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_cutoff_hz'], (r, c), _NUMBER_FORMS['rc_cutoff_hz']))
 
 
-def rc_cutoff_hz_f32(r: _Real, c: _Real) -> float:
+def rc_cutoff_hz_f32(r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_cutoff_hz`. Example: `rc_cutoff_hz_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_cutoff_hz']['f32'], (r, c)))
 
 
-def rc_cutoff_hz_ratio(r: _Real, c: _Real) -> float | Fraction:
+def rc_cutoff_hz_ratio(r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `rc_cutoff_hz`. Example: `rc_cutoff_hz_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_cutoff_hz']['ratio'], (r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_cutoff_hz']['ratio'], (r, c)))
 
 
-def rc_cutoff_hz_i64(r: _Real, c: _Real) -> float | Fraction:
+def rc_cutoff_hz_i64(r: int, c: int) -> float:
     """The i64 form of `rc_cutoff_hz`. Example: `rc_cutoff_hz_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_cutoff_hz']['i64'], (r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_cutoff_hz']['i64'], (r, c)))
 
 
 def rc_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2625,19 +2625,19 @@ def rc_discharge_voltage(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> f
     return cast('float', dispatch(_SIGNATURES['rc_discharge_voltage'], (v_start, r, c, time_s), _NUMBER_FORMS['rc_discharge_voltage']))
 
 
-def rc_discharge_voltage_f32(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
+def rc_discharge_voltage_f32(v_start: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32, time_s: float | int | _Float32) -> float:
     """The f32 form of `rc_discharge_voltage`. Example: `rc_discharge_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_discharge_voltage']['f32'], (v_start, r, c, time_s)))
 
 
-def rc_discharge_voltage_ratio(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> float | Fraction:
+def rc_discharge_voltage_ratio(v_start: int | Fraction, r: int | Fraction, c: int | Fraction, time_s: int | Fraction) -> float:
     """The ratio form of `rc_discharge_voltage`. Example: `rc_discharge_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_discharge_voltage']['ratio'], (v_start, r, c, time_s)))
+    return cast('float', call(_NUMBER_FORMS['rc_discharge_voltage']['ratio'], (v_start, r, c, time_s)))
 
 
-def rc_discharge_voltage_i64(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> float | Fraction:
+def rc_discharge_voltage_i64(v_start: int, r: int, c: int, time_s: int) -> float:
     """The i64 form of `rc_discharge_voltage`. Example: `rc_discharge_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_discharge_voltage']['i64'], (v_start, r, c, time_s)))
+    return cast('float', call(_NUMBER_FORMS['rc_discharge_voltage']['i64'], (v_start, r, c, time_s)))
 
 
 def rc_discharge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2690,19 +2690,19 @@ def rc_highpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_highpass_gain'], (frequency_hz, r, c), _NUMBER_FORMS['rc_highpass_gain']))
 
 
-def rc_highpass_gain_f32(frequency_hz: _Real, r: _Real, c: _Real) -> float:
+def rc_highpass_gain_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_highpass_gain`. Example: `rc_highpass_gain_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_highpass_gain']['f32'], (frequency_hz, r, c)))
 
 
-def rc_highpass_gain_ratio(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_highpass_gain_ratio(frequency_hz: int | Fraction, r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `rc_highpass_gain`. Example: `rc_highpass_gain_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_highpass_gain']['ratio'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_highpass_gain']['ratio'], (frequency_hz, r, c)))
 
 
-def rc_highpass_gain_i64(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_highpass_gain_i64(frequency_hz: int, r: int, c: int) -> float:
     """The i64 form of `rc_highpass_gain`. Example: `rc_highpass_gain_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_highpass_gain']['i64'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_highpass_gain']['i64'], (frequency_hz, r, c)))
 
 
 def rc_highpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2755,19 +2755,19 @@ def rc_highpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_highpass_phase_rad'], (frequency_hz, r, c), _NUMBER_FORMS['rc_highpass_phase_rad']))
 
 
-def rc_highpass_phase_rad_f32(frequency_hz: _Real, r: _Real, c: _Real) -> float:
+def rc_highpass_phase_rad_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_highpass_phase_rad`. Example: `rc_highpass_phase_rad_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_highpass_phase_rad']['f32'], (frequency_hz, r, c)))
 
 
-def rc_highpass_phase_rad_ratio(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_highpass_phase_rad_ratio(frequency_hz: int | Fraction, r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `rc_highpass_phase_rad`. Example: `rc_highpass_phase_rad_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_highpass_phase_rad']['ratio'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_highpass_phase_rad']['ratio'], (frequency_hz, r, c)))
 
 
-def rc_highpass_phase_rad_i64(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_highpass_phase_rad_i64(frequency_hz: int, r: int, c: int) -> float:
     """The i64 form of `rc_highpass_phase_rad`. Example: `rc_highpass_phase_rad_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_highpass_phase_rad']['i64'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_highpass_phase_rad']['i64'], (frequency_hz, r, c)))
 
 
 def rc_highpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2820,19 +2820,19 @@ def rc_lowpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_lowpass_gain'], (frequency_hz, r, c), _NUMBER_FORMS['rc_lowpass_gain']))
 
 
-def rc_lowpass_gain_f32(frequency_hz: _Real, r: _Real, c: _Real) -> float:
+def rc_lowpass_gain_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_lowpass_gain`. Example: `rc_lowpass_gain_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_lowpass_gain']['f32'], (frequency_hz, r, c)))
 
 
-def rc_lowpass_gain_ratio(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_lowpass_gain_ratio(frequency_hz: int | Fraction, r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `rc_lowpass_gain`. Example: `rc_lowpass_gain_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_lowpass_gain']['ratio'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_lowpass_gain']['ratio'], (frequency_hz, r, c)))
 
 
-def rc_lowpass_gain_i64(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_lowpass_gain_i64(frequency_hz: int, r: int, c: int) -> float:
     """The i64 form of `rc_lowpass_gain`. Example: `rc_lowpass_gain_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_lowpass_gain']['i64'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_lowpass_gain']['i64'], (frequency_hz, r, c)))
 
 
 def rc_lowpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2885,19 +2885,19 @@ def rc_lowpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rc_lowpass_phase_rad'], (frequency_hz, r, c), _NUMBER_FORMS['rc_lowpass_phase_rad']))
 
 
-def rc_lowpass_phase_rad_f32(frequency_hz: _Real, r: _Real, c: _Real) -> float:
+def rc_lowpass_phase_rad_f32(frequency_hz: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_lowpass_phase_rad`. Example: `rc_lowpass_phase_rad_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['f32'], (frequency_hz, r, c)))
 
 
-def rc_lowpass_phase_rad_ratio(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_lowpass_phase_rad_ratio(frequency_hz: int | Fraction, r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `rc_lowpass_phase_rad`. Example: `rc_lowpass_phase_rad_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['ratio'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['ratio'], (frequency_hz, r, c)))
 
 
-def rc_lowpass_phase_rad_i64(frequency_hz: _Real, r: _Real, c: _Real) -> float | Fraction:
+def rc_lowpass_phase_rad_i64(frequency_hz: int, r: int, c: int) -> float:
     """The i64 form of `rc_lowpass_phase_rad`. Example: `rc_lowpass_phase_rad_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['i64'], (frequency_hz, r, c)))
+    return cast('float', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['i64'], (frequency_hz, r, c)))
 
 
 def rc_lowpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -2949,19 +2949,19 @@ def rc_pair_for_cutoff(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f
     return cast('list[Any]', dispatch(_SIGNATURES['rc_pair_for_cutoff'], (frequency_hz, series, c_min_f, c_max_f), _NUMBER_FORMS['rc_pair_for_cutoff']))
 
 
-def rc_pair_for_cutoff_f32(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f: _Real) -> list[Any]:
+def rc_pair_for_cutoff_f32(frequency_hz: float | int | _Float32, series: str, c_min_f: float | int | _Float32, c_max_f: float | int | _Float32) -> list[Any]:
     """The f32 form of `rc_pair_for_cutoff`. Example: `rc_pair_for_cutoff_f32` uses the same arguments."""
     return cast('list[Any]', call(_NUMBER_FORMS['rc_pair_for_cutoff']['f32'], (frequency_hz, series, c_min_f, c_max_f)))
 
 
-def rc_pair_for_cutoff_ratio(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f: _Real) -> list[Any] | Fraction:
+def rc_pair_for_cutoff_ratio(frequency_hz: int | Fraction, series: str, c_min_f: int | Fraction, c_max_f: int | Fraction) -> list[Any]:
     """The ratio form of `rc_pair_for_cutoff`. Example: `rc_pair_for_cutoff_ratio` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['rc_pair_for_cutoff']['ratio'], (frequency_hz, series, c_min_f, c_max_f)))
+    return cast('list[Any]', call(_NUMBER_FORMS['rc_pair_for_cutoff']['ratio'], (frequency_hz, series, c_min_f, c_max_f)))
 
 
-def rc_pair_for_cutoff_i64(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f: _Real) -> list[Any] | Fraction:
+def rc_pair_for_cutoff_i64(frequency_hz: int, series: str, c_min_f: int, c_max_f: int) -> list[Any]:
     """The i64 form of `rc_pair_for_cutoff`. Example: `rc_pair_for_cutoff_i64` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['rc_pair_for_cutoff']['i64'], (frequency_hz, series, c_min_f, c_max_f)))
+    return cast('list[Any]', call(_NUMBER_FORMS['rc_pair_for_cutoff']['i64'], (frequency_hz, series, c_min_f, c_max_f)))
 
 
 def rc_time_constant(r: _Real, c: _Real) -> float | Fraction:
@@ -2981,19 +2981,19 @@ def rc_time_constant(r: _Real, c: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['rc_time_constant'], (r, c), _NUMBER_FORMS['rc_time_constant']))
 
 
-def rc_time_constant_f32(r: _Real, c: _Real) -> float:
+def rc_time_constant_f32(r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `rc_time_constant`. Example: `rc_time_constant_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_time_constant']['f32'], (r, c)))
 
 
-def rc_time_constant_ratio(r: _Real, c: _Real) -> float | Fraction:
+def rc_time_constant_ratio(r: int | Fraction, c: int | Fraction) -> Fraction:
     """The ratio form of `rc_time_constant`. Example: `rc_time_constant_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_time_constant']['ratio'], (r, c)))
+    return cast('Fraction', call(_NUMBER_FORMS['rc_time_constant']['ratio'], (r, c)))
 
 
-def rc_time_constant_i64(r: _Real, c: _Real) -> float | Fraction:
+def rc_time_constant_i64(r: int, c: int) -> Fraction:
     """The i64 form of `rc_time_constant`. Example: `rc_time_constant_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_time_constant']['i64'], (r, c)))
+    return cast('Fraction', call(_NUMBER_FORMS['rc_time_constant']['i64'], (r, c)))
 
 
 def rc_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3046,19 +3046,19 @@ def rc_time_to_voltage(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> floa
     return cast('float', dispatch(_SIGNATURES['rc_time_to_voltage'], (v_in, r, c, v_target), _NUMBER_FORMS['rc_time_to_voltage']))
 
 
-def rc_time_to_voltage_f32(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> float:
+def rc_time_to_voltage_f32(v_in: float | int | _Float32, r: float | int | _Float32, c: float | int | _Float32, v_target: float | int | _Float32) -> float:
     """The f32 form of `rc_time_to_voltage`. Example: `rc_time_to_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rc_time_to_voltage']['f32'], (v_in, r, c, v_target)))
 
 
-def rc_time_to_voltage_ratio(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> float | Fraction:
+def rc_time_to_voltage_ratio(v_in: int | Fraction, r: int | Fraction, c: int | Fraction, v_target: int | Fraction) -> float:
     """The ratio form of `rc_time_to_voltage`. Example: `rc_time_to_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_time_to_voltage']['ratio'], (v_in, r, c, v_target)))
+    return cast('float', call(_NUMBER_FORMS['rc_time_to_voltage']['ratio'], (v_in, r, c, v_target)))
 
 
-def rc_time_to_voltage_i64(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> float | Fraction:
+def rc_time_to_voltage_i64(v_in: int, r: int, c: int, v_target: int) -> float:
     """The i64 form of `rc_time_to_voltage`. Example: `rc_time_to_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rc_time_to_voltage']['i64'], (v_in, r, c, v_target)))
+    return cast('float', call(_NUMBER_FORMS['rc_time_to_voltage']['i64'], (v_in, r, c, v_target)))
 
 
 def rc_time_to_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3111,19 +3111,19 @@ def reactance_capacitor(frequency_hz: _Real, capacitance_f: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['reactance_capacitor'], (frequency_hz, capacitance_f), _NUMBER_FORMS['reactance_capacitor']))
 
 
-def reactance_capacitor_f32(frequency_hz: _Real, capacitance_f: _Real) -> float:
+def reactance_capacitor_f32(frequency_hz: float | int | _Float32, capacitance_f: float | int | _Float32) -> float:
     """The f32 form of `reactance_capacitor`. Example: `reactance_capacitor_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['reactance_capacitor']['f32'], (frequency_hz, capacitance_f)))
 
 
-def reactance_capacitor_ratio(frequency_hz: _Real, capacitance_f: _Real) -> float | Fraction:
+def reactance_capacitor_ratio(frequency_hz: int | Fraction, capacitance_f: int | Fraction) -> float:
     """The ratio form of `reactance_capacitor`. Example: `reactance_capacitor_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['reactance_capacitor']['ratio'], (frequency_hz, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['reactance_capacitor']['ratio'], (frequency_hz, capacitance_f)))
 
 
-def reactance_capacitor_i64(frequency_hz: _Real, capacitance_f: _Real) -> float | Fraction:
+def reactance_capacitor_i64(frequency_hz: int, capacitance_f: int) -> float:
     """The i64 form of `reactance_capacitor`. Example: `reactance_capacitor_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['reactance_capacitor']['i64'], (frequency_hz, capacitance_f)))
+    return cast('float', call(_NUMBER_FORMS['reactance_capacitor']['i64'], (frequency_hz, capacitance_f)))
 
 
 def reactance_capacitor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3176,19 +3176,19 @@ def reactance_inductor(frequency_hz: _Real, inductance_h: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['reactance_inductor'], (frequency_hz, inductance_h), _NUMBER_FORMS['reactance_inductor']))
 
 
-def reactance_inductor_f32(frequency_hz: _Real, inductance_h: _Real) -> float:
+def reactance_inductor_f32(frequency_hz: float | int | _Float32, inductance_h: float | int | _Float32) -> float:
     """The f32 form of `reactance_inductor`. Example: `reactance_inductor_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['reactance_inductor']['f32'], (frequency_hz, inductance_h)))
 
 
-def reactance_inductor_ratio(frequency_hz: _Real, inductance_h: _Real) -> float | Fraction:
+def reactance_inductor_ratio(frequency_hz: int | Fraction, inductance_h: int | Fraction) -> float:
     """The ratio form of `reactance_inductor`. Example: `reactance_inductor_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['reactance_inductor']['ratio'], (frequency_hz, inductance_h)))
+    return cast('float', call(_NUMBER_FORMS['reactance_inductor']['ratio'], (frequency_hz, inductance_h)))
 
 
-def reactance_inductor_i64(frequency_hz: _Real, inductance_h: _Real) -> float | Fraction:
+def reactance_inductor_i64(frequency_hz: int, inductance_h: int) -> float:
     """The i64 form of `reactance_inductor`. Example: `reactance_inductor_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['reactance_inductor']['i64'], (frequency_hz, inductance_h)))
+    return cast('float', call(_NUMBER_FORMS['reactance_inductor']['i64'], (frequency_hz, inductance_h)))
 
 
 def reactance_inductor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3240,19 +3240,19 @@ def resistor_best_pair(value: _Real, series: str) -> list[Any]:
     return cast('list[Any]', dispatch(_SIGNATURES['resistor_best_pair'], (value, series), _NUMBER_FORMS['resistor_best_pair']))
 
 
-def resistor_best_pair_f32(value: _Real, series: str) -> list[Any]:
+def resistor_best_pair_f32(value: float | int | _Float32, series: str) -> list[Any]:
     """The f32 form of `resistor_best_pair`. Example: `resistor_best_pair_f32` uses the same arguments."""
     return cast('list[Any]', call(_NUMBER_FORMS['resistor_best_pair']['f32'], (value, series)))
 
 
-def resistor_best_pair_ratio(value: _Real, series: str) -> list[Any] | Fraction:
+def resistor_best_pair_ratio(value: int | Fraction, series: str) -> list[Any]:
     """The ratio form of `resistor_best_pair`. Example: `resistor_best_pair_ratio` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['resistor_best_pair']['ratio'], (value, series)))
+    return cast('list[Any]', call(_NUMBER_FORMS['resistor_best_pair']['ratio'], (value, series)))
 
 
-def resistor_best_pair_i64(value: _Real, series: str) -> list[Any] | Fraction:
+def resistor_best_pair_i64(value: int, series: str) -> list[Any]:
     """The i64 form of `resistor_best_pair`. Example: `resistor_best_pair_i64` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['resistor_best_pair']['i64'], (value, series)))
+    return cast('list[Any]', call(_NUMBER_FORMS['resistor_best_pair']['i64'], (value, series)))
 
 
 def resistor_color_code(value: _Real, tolerance_percent: _Real, bands: int) -> list[str]:
@@ -3271,19 +3271,19 @@ def resistor_color_code(value: _Real, tolerance_percent: _Real, bands: int) -> l
     return cast('list[str]', dispatch(_SIGNATURES['resistor_color_code'], (value, tolerance_percent, bands), _NUMBER_FORMS['resistor_color_code']))
 
 
-def resistor_color_code_f32(value: _Real, tolerance_percent: _Real, bands: int) -> list[str]:
+def resistor_color_code_f32(value: float | int | _Float32, tolerance_percent: float | int | _Float32, bands: int) -> list[str]:
     """The f32 form of `resistor_color_code`. Example: `resistor_color_code_f32` uses the same arguments."""
     return cast('list[str]', call(_NUMBER_FORMS['resistor_color_code']['f32'], (value, tolerance_percent, bands)))
 
 
-def resistor_color_code_ratio(value: _Real, tolerance_percent: _Real, bands: int) -> list[str] | Fraction:
+def resistor_color_code_ratio(value: int | Fraction, tolerance_percent: int | Fraction, bands: int) -> list[str]:
     """The ratio form of `resistor_color_code`. Example: `resistor_color_code_ratio` uses the same arguments."""
-    return cast('list[str] | Fraction', call(_NUMBER_FORMS['resistor_color_code']['ratio'], (value, tolerance_percent, bands)))
+    return cast('list[str]', call(_NUMBER_FORMS['resistor_color_code']['ratio'], (value, tolerance_percent, bands)))
 
 
-def resistor_color_code_i64(value: _Real, tolerance_percent: _Real, bands: int) -> list[str] | Fraction:
+def resistor_color_code_i64(value: int, tolerance_percent: int, bands: int) -> list[str]:
     """The i64 form of `resistor_color_code`. Example: `resistor_color_code_i64` uses the same arguments."""
-    return cast('list[str] | Fraction', call(_NUMBER_FORMS['resistor_color_code']['i64'], (value, tolerance_percent, bands)))
+    return cast('list[str]', call(_NUMBER_FORMS['resistor_color_code']['i64'], (value, tolerance_percent, bands)))
 
 
 def resistor_color_code_propagate(tolerance_percent: float, bands: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3373,19 +3373,19 @@ def rl_cutoff_hz(r: _Real, inductance_h: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['rl_cutoff_hz'], (r, inductance_h), _NUMBER_FORMS['rl_cutoff_hz']))
 
 
-def rl_cutoff_hz_f32(r: _Real, inductance_h: _Real) -> float:
+def rl_cutoff_hz_f32(r: float | int | _Float32, inductance_h: float | int | _Float32) -> float:
     """The f32 form of `rl_cutoff_hz`. Example: `rl_cutoff_hz_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rl_cutoff_hz']['f32'], (r, inductance_h)))
 
 
-def rl_cutoff_hz_ratio(r: _Real, inductance_h: _Real) -> float | Fraction:
+def rl_cutoff_hz_ratio(r: int | Fraction, inductance_h: int | Fraction) -> float:
     """The ratio form of `rl_cutoff_hz`. Example: `rl_cutoff_hz_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rl_cutoff_hz']['ratio'], (r, inductance_h)))
+    return cast('float', call(_NUMBER_FORMS['rl_cutoff_hz']['ratio'], (r, inductance_h)))
 
 
-def rl_cutoff_hz_i64(r: _Real, inductance_h: _Real) -> float | Fraction:
+def rl_cutoff_hz_i64(r: int, inductance_h: int) -> float:
     """The i64 form of `rl_cutoff_hz`. Example: `rl_cutoff_hz_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rl_cutoff_hz']['i64'], (r, inductance_h)))
+    return cast('float', call(_NUMBER_FORMS['rl_cutoff_hz']['i64'], (r, inductance_h)))
 
 
 def rl_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3438,19 +3438,19 @@ def rl_time_constant(inductance_h: _Real, r: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['rl_time_constant'], (inductance_h, r), _NUMBER_FORMS['rl_time_constant']))
 
 
-def rl_time_constant_f32(inductance_h: _Real, r: _Real) -> float:
+def rl_time_constant_f32(inductance_h: float | int | _Float32, r: float | int | _Float32) -> float:
     """The f32 form of `rl_time_constant`. Example: `rl_time_constant_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['rl_time_constant']['f32'], (inductance_h, r)))
 
 
-def rl_time_constant_ratio(inductance_h: _Real, r: _Real) -> float | Fraction:
+def rl_time_constant_ratio(inductance_h: int | Fraction, r: int | Fraction) -> Fraction:
     """The ratio form of `rl_time_constant`. Example: `rl_time_constant_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rl_time_constant']['ratio'], (inductance_h, r)))
+    return cast('Fraction', call(_NUMBER_FORMS['rl_time_constant']['ratio'], (inductance_h, r)))
 
 
-def rl_time_constant_i64(inductance_h: _Real, r: _Real) -> float | Fraction:
+def rl_time_constant_i64(inductance_h: int, r: int) -> Fraction:
     """The i64 form of `rl_time_constant`. Example: `rl_time_constant_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['rl_time_constant']['i64'], (inductance_h, r)))
+    return cast('Fraction', call(_NUMBER_FORMS['rl_time_constant']['i64'], (inductance_h, r)))
 
 
 def rl_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3502,19 +3502,19 @@ def series(values: Sequence[_Real]) -> float:
     return cast('float', dispatch(_SIGNATURES['series'], (values,), _NUMBER_FORMS['series']))
 
 
-def series_f32(values: Sequence[_Real]) -> float:
+def series_f32(values: Sequence[float | int | _Float32]) -> float:
     """The f32 form of `series`. Example: `series_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['series']['f32'], (values,)))
 
 
-def series_ratio(values: Sequence[_Real]) -> float | Fraction:
+def series_ratio(values: Sequence[int | Fraction]) -> float:
     """The ratio form of `series`. Example: `series_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['series']['ratio'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['series']['ratio'], (values,)))
 
 
-def series_i64(values: Sequence[_Real]) -> float | Fraction:
+def series_i64(values: Sequence[int]) -> float:
     """The i64 form of `series`. Example: `series_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['series']['i64'], (values,)))
+    return cast('float', call(_NUMBER_FORMS['series']['i64'], (values,)))
 
 
 def series_tolerance_percent(series: str) -> float:
@@ -3570,19 +3570,19 @@ def timer_555_astable(ra: _Real, rb: _Real, c: _Real) -> list[float]:
     return cast('list[float]', dispatch(_SIGNATURES['timer_555_astable'], (ra, rb, c), _NUMBER_FORMS['timer_555_astable']))
 
 
-def timer_555_astable_f32(ra: _Real, rb: _Real, c: _Real) -> list[float]:
+def timer_555_astable_f32(ra: float | int | _Float32, rb: float | int | _Float32, c: float | int | _Float32) -> list[float]:
     """The f32 form of `timer_555_astable`. Example: `timer_555_astable_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['timer_555_astable']['f32'], (ra, rb, c)))
 
 
-def timer_555_astable_ratio(ra: _Real, rb: _Real, c: _Real) -> list[float] | Fraction:
+def timer_555_astable_ratio(ra: int | Fraction, rb: int | Fraction, c: int | Fraction) -> list[float]:
     """The ratio form of `timer_555_astable`. Example: `timer_555_astable_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['timer_555_astable']['ratio'], (ra, rb, c)))
+    return cast('list[float]', call(_NUMBER_FORMS['timer_555_astable']['ratio'], (ra, rb, c)))
 
 
-def timer_555_astable_i64(ra: _Real, rb: _Real, c: _Real) -> list[float] | Fraction:
+def timer_555_astable_i64(ra: int, rb: int, c: int) -> list[float]:
     """The i64 form of `timer_555_astable`. Example: `timer_555_astable_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['timer_555_astable']['i64'], (ra, rb, c)))
+    return cast('list[float]', call(_NUMBER_FORMS['timer_555_astable']['i64'], (ra, rb, c)))
 
 
 def timer_555_astable_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3635,19 +3635,19 @@ def timer_555_monostable(r: _Real, c: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['timer_555_monostable'], (r, c), _NUMBER_FORMS['timer_555_monostable']))
 
 
-def timer_555_monostable_f32(r: _Real, c: _Real) -> float:
+def timer_555_monostable_f32(r: float | int | _Float32, c: float | int | _Float32) -> float:
     """The f32 form of `timer_555_monostable`. Example: `timer_555_monostable_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['timer_555_monostable']['f32'], (r, c)))
 
 
-def timer_555_monostable_ratio(r: _Real, c: _Real) -> float | Fraction:
+def timer_555_monostable_ratio(r: int | Fraction, c: int | Fraction) -> float:
     """The ratio form of `timer_555_monostable`. Example: `timer_555_monostable_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['timer_555_monostable']['ratio'], (r, c)))
+    return cast('float', call(_NUMBER_FORMS['timer_555_monostable']['ratio'], (r, c)))
 
 
-def timer_555_monostable_i64(r: _Real, c: _Real) -> float | Fraction:
+def timer_555_monostable_i64(r: int, c: int) -> float:
     """The i64 form of `timer_555_monostable`. Example: `timer_555_monostable_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['timer_555_monostable']['i64'], (r, c)))
+    return cast('float', call(_NUMBER_FORMS['timer_555_monostable']['i64'], (r, c)))
 
 
 def timer_555_monostable_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3699,19 +3699,19 @@ def timer_555_parts(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> 
     return cast('list[Any]', dispatch(_SIGNATURES['timer_555_parts'], (frequency_hz, duty, series, c), _NUMBER_FORMS['timer_555_parts']))
 
 
-def timer_555_parts_f32(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> list[Any]:
+def timer_555_parts_f32(frequency_hz: float | int | _Float32, duty: float | int | _Float32, series: str, c: float | int | _Float32) -> list[Any]:
     """The f32 form of `timer_555_parts`. Example: `timer_555_parts_f32` uses the same arguments."""
     return cast('list[Any]', call(_NUMBER_FORMS['timer_555_parts']['f32'], (frequency_hz, duty, series, c)))
 
 
-def timer_555_parts_ratio(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> list[Any] | Fraction:
+def timer_555_parts_ratio(frequency_hz: int | Fraction, duty: int | Fraction, series: str, c: int | Fraction) -> list[Any]:
     """The ratio form of `timer_555_parts`. Example: `timer_555_parts_ratio` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['timer_555_parts']['ratio'], (frequency_hz, duty, series, c)))
+    return cast('list[Any]', call(_NUMBER_FORMS['timer_555_parts']['ratio'], (frequency_hz, duty, series, c)))
 
 
-def timer_555_parts_i64(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> list[Any] | Fraction:
+def timer_555_parts_i64(frequency_hz: int, duty: int, series: str, c: int) -> list[Any]:
     """The i64 form of `timer_555_parts`. Example: `timer_555_parts_i64` uses the same arguments."""
-    return cast('list[Any] | Fraction', call(_NUMBER_FORMS['timer_555_parts']['i64'], (frequency_hz, duty, series, c)))
+    return cast('list[Any]', call(_NUMBER_FORMS['timer_555_parts']['i64'], (frequency_hz, duty, series, c)))
 
 
 def tolerance(value: _Real, percent: _Real) -> list[float]:
@@ -3730,19 +3730,19 @@ def tolerance(value: _Real, percent: _Real) -> list[float]:
     return cast('list[float]', dispatch(_SIGNATURES['tolerance'], (value, percent), _NUMBER_FORMS['tolerance']))
 
 
-def tolerance_f32(value: _Real, percent: _Real) -> list[float]:
+def tolerance_f32(value: float | int | _Float32, percent: float | int | _Float32) -> list[float]:
     """The f32 form of `tolerance`. Example: `tolerance_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['tolerance']['f32'], (value, percent)))
 
 
-def tolerance_ratio(value: _Real, percent: _Real) -> list[float] | Fraction:
+def tolerance_ratio(value: int | Fraction, percent: int | Fraction) -> list[float]:
     """The ratio form of `tolerance`. Example: `tolerance_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['tolerance']['ratio'], (value, percent)))
+    return cast('list[float]', call(_NUMBER_FORMS['tolerance']['ratio'], (value, percent)))
 
 
-def tolerance_i64(value: _Real, percent: _Real) -> list[float] | Fraction:
+def tolerance_i64(value: int, percent: int) -> list[float]:
     """The i64 form of `tolerance`. Example: `tolerance_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['tolerance']['i64'], (value, percent)))
+    return cast('list[float]', call(_NUMBER_FORMS['tolerance']['i64'], (value, percent)))
 
 
 def voltage_divider(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fraction:
@@ -3762,19 +3762,19 @@ def voltage_divider(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fract
     return cast('float | Fraction', dispatch(_SIGNATURES['voltage_divider'], (v_in, r_top, r_bottom), _NUMBER_FORMS['voltage_divider']))
 
 
-def voltage_divider_f32(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float:
+def voltage_divider_f32(v_in: float | int | _Float32, r_top: float | int | _Float32, r_bottom: float | int | _Float32) -> float:
     """The f32 form of `voltage_divider`. Example: `voltage_divider_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['voltage_divider']['f32'], (v_in, r_top, r_bottom)))
 
 
-def voltage_divider_ratio(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fraction:
+def voltage_divider_ratio(v_in: int | Fraction, r_top: int | Fraction, r_bottom: int | Fraction) -> Fraction:
     """The ratio form of `voltage_divider`. Example: `voltage_divider_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['voltage_divider']['ratio'], (v_in, r_top, r_bottom)))
+    return cast('Fraction', call(_NUMBER_FORMS['voltage_divider']['ratio'], (v_in, r_top, r_bottom)))
 
 
-def voltage_divider_i64(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fraction:
+def voltage_divider_i64(v_in: int, r_top: int, r_bottom: int) -> Fraction:
     """The i64 form of `voltage_divider`. Example: `voltage_divider_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['voltage_divider']['i64'], (v_in, r_top, r_bottom)))
+    return cast('Fraction', call(_NUMBER_FORMS['voltage_divider']['i64'], (v_in, r_top, r_bottom)))
 
 
 def voltage_divider_loaded(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _Real) -> float | Fraction:
@@ -3794,19 +3794,19 @@ def voltage_divider_loaded(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _
     return cast('float | Fraction', dispatch(_SIGNATURES['voltage_divider_loaded'], (v_in, r_top, r_bottom, r_load), _NUMBER_FORMS['voltage_divider_loaded']))
 
 
-def voltage_divider_loaded_f32(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _Real) -> float:
+def voltage_divider_loaded_f32(v_in: float | int | _Float32, r_top: float | int | _Float32, r_bottom: float | int | _Float32, r_load: float | int | _Float32) -> float:
     """The f32 form of `voltage_divider_loaded`. Example: `voltage_divider_loaded_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['voltage_divider_loaded']['f32'], (v_in, r_top, r_bottom, r_load)))
 
 
-def voltage_divider_loaded_ratio(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _Real) -> float | Fraction:
+def voltage_divider_loaded_ratio(v_in: int | Fraction, r_top: int | Fraction, r_bottom: int | Fraction, r_load: int | Fraction) -> Fraction:
     """The ratio form of `voltage_divider_loaded`. Example: `voltage_divider_loaded_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['voltage_divider_loaded']['ratio'], (v_in, r_top, r_bottom, r_load)))
+    return cast('Fraction', call(_NUMBER_FORMS['voltage_divider_loaded']['ratio'], (v_in, r_top, r_bottom, r_load)))
 
 
-def voltage_divider_loaded_i64(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _Real) -> float | Fraction:
+def voltage_divider_loaded_i64(v_in: int, r_top: int, r_bottom: int, r_load: int) -> Fraction:
     """The i64 form of `voltage_divider_loaded`. Example: `voltage_divider_loaded_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['voltage_divider_loaded']['i64'], (v_in, r_top, r_bottom, r_load)))
+    return cast('Fraction', call(_NUMBER_FORMS['voltage_divider_loaded']['i64'], (v_in, r_top, r_bottom, r_load)))
 
 
 def voltage_divider_loaded_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3892,19 +3892,19 @@ def watt_from_dbm(dbm: _Real) -> float:
     return cast('float', dispatch(_SIGNATURES['watt_from_dbm'], (dbm,), _NUMBER_FORMS['watt_from_dbm']))
 
 
-def watt_from_dbm_f32(dbm: _Real) -> float:
+def watt_from_dbm_f32(dbm: float | int | _Float32) -> float:
     """The f32 form of `watt_from_dbm`. Example: `watt_from_dbm_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['watt_from_dbm']['f32'], (dbm,)))
 
 
-def watt_from_dbm_ratio(dbm: _Real) -> float | Fraction:
+def watt_from_dbm_ratio(dbm: int | Fraction) -> float:
     """The ratio form of `watt_from_dbm`. Example: `watt_from_dbm_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['watt_from_dbm']['ratio'], (dbm,)))
+    return cast('float', call(_NUMBER_FORMS['watt_from_dbm']['ratio'], (dbm,)))
 
 
-def watt_from_dbm_i64(dbm: _Real) -> float | Fraction:
+def watt_from_dbm_i64(dbm: int) -> float:
     """The i64 form of `watt_from_dbm`. Example: `watt_from_dbm_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['watt_from_dbm']['i64'], (dbm,)))
+    return cast('float', call(_NUMBER_FORMS['watt_from_dbm']['i64'], (dbm,)))
 
 
 def watt_from_dbm_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3957,19 +3957,19 @@ def wheatstone_unknown(r1: _Real, r2: _Real, r3: _Real) -> float | Fraction:
     return cast('float | Fraction', dispatch(_SIGNATURES['wheatstone_unknown'], (r1, r2, r3), _NUMBER_FORMS['wheatstone_unknown']))
 
 
-def wheatstone_unknown_f32(r1: _Real, r2: _Real, r3: _Real) -> float:
+def wheatstone_unknown_f32(r1: float | int | _Float32, r2: float | int | _Float32, r3: float | int | _Float32) -> float:
     """The f32 form of `wheatstone_unknown`. Example: `wheatstone_unknown_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['wheatstone_unknown']['f32'], (r1, r2, r3)))
 
 
-def wheatstone_unknown_ratio(r1: _Real, r2: _Real, r3: _Real) -> float | Fraction:
+def wheatstone_unknown_ratio(r1: int | Fraction, r2: int | Fraction, r3: int | Fraction) -> Fraction:
     """The ratio form of `wheatstone_unknown`. Example: `wheatstone_unknown_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wheatstone_unknown']['ratio'], (r1, r2, r3)))
+    return cast('Fraction', call(_NUMBER_FORMS['wheatstone_unknown']['ratio'], (r1, r2, r3)))
 
 
-def wheatstone_unknown_i64(r1: _Real, r2: _Real, r3: _Real) -> float | Fraction:
+def wheatstone_unknown_i64(r1: int, r2: int, r3: int) -> Fraction:
     """The i64 form of `wheatstone_unknown`. Example: `wheatstone_unknown_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wheatstone_unknown']['i64'], (r1, r2, r3)))
+    return cast('Fraction', call(_NUMBER_FORMS['wheatstone_unknown']['i64'], (r1, r2, r3)))
 
 
 def wheatstone_unknown_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -4022,19 +4022,19 @@ def wheatstone_voltage(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) 
     return cast('float | Fraction', dispatch(_SIGNATURES['wheatstone_voltage'], (v_in, r1, r2, r3, r4), _NUMBER_FORMS['wheatstone_voltage']))
 
 
-def wheatstone_voltage_f32(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) -> float:
+def wheatstone_voltage_f32(v_in: float | int | _Float32, r1: float | int | _Float32, r2: float | int | _Float32, r3: float | int | _Float32, r4: float | int | _Float32) -> float:
     """The f32 form of `wheatstone_voltage`. Example: `wheatstone_voltage_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['wheatstone_voltage']['f32'], (v_in, r1, r2, r3, r4)))
 
 
-def wheatstone_voltage_ratio(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) -> float | Fraction:
+def wheatstone_voltage_ratio(v_in: int | Fraction, r1: int | Fraction, r2: int | Fraction, r3: int | Fraction, r4: int | Fraction) -> Fraction:
     """The ratio form of `wheatstone_voltage`. Example: `wheatstone_voltage_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wheatstone_voltage']['ratio'], (v_in, r1, r2, r3, r4)))
+    return cast('Fraction', call(_NUMBER_FORMS['wheatstone_voltage']['ratio'], (v_in, r1, r2, r3, r4)))
 
 
-def wheatstone_voltage_i64(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) -> float | Fraction:
+def wheatstone_voltage_i64(v_in: int, r1: int, r2: int, r3: int, r4: int) -> Fraction:
     """The i64 form of `wheatstone_voltage`. Example: `wheatstone_voltage_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wheatstone_voltage']['i64'], (v_in, r1, r2, r3, r4)))
+    return cast('Fraction', call(_NUMBER_FORMS['wheatstone_voltage']['i64'], (v_in, r1, r2, r3, r4)))
 
 
 def wheatstone_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -4086,19 +4086,19 @@ def wire_resistance(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -
     return cast('float | Fraction', dispatch(_SIGNATURES['wire_resistance'], (length_m, area_m2, resistivity_ohm_m), _NUMBER_FORMS['wire_resistance']))
 
 
-def wire_resistance_f32(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -> float:
+def wire_resistance_f32(length_m: float | int | _Float32, area_m2: float | int | _Float32, resistivity_ohm_m: float | int | _Float32) -> float:
     """The f32 form of `wire_resistance`. Example: `wire_resistance_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['wire_resistance']['f32'], (length_m, area_m2, resistivity_ohm_m)))
 
 
-def wire_resistance_ratio(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -> float | Fraction:
+def wire_resistance_ratio(length_m: int | Fraction, area_m2: int | Fraction, resistivity_ohm_m: int | Fraction) -> Fraction:
     """The ratio form of `wire_resistance`. Example: `wire_resistance_ratio` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wire_resistance']['ratio'], (length_m, area_m2, resistivity_ohm_m)))
+    return cast('Fraction', call(_NUMBER_FORMS['wire_resistance']['ratio'], (length_m, area_m2, resistivity_ohm_m)))
 
 
-def wire_resistance_i64(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -> float | Fraction:
+def wire_resistance_i64(length_m: int, area_m2: int, resistivity_ohm_m: int) -> Fraction:
     """The i64 form of `wire_resistance`. Example: `wire_resistance_i64` uses the same arguments."""
-    return cast('float | Fraction', call(_NUMBER_FORMS['wire_resistance']['i64'], (length_m, area_m2, resistivity_ohm_m)))
+    return cast('Fraction', call(_NUMBER_FORMS['wire_resistance']['i64'], (length_m, area_m2, resistivity_ohm_m)))
 
 
 def wire_resistance_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -4182,19 +4182,19 @@ def wye_to_delta(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float]:
     return cast('list[float]', dispatch(_SIGNATURES['wye_to_delta'], (r_a, r_b, r_c), _NUMBER_FORMS['wye_to_delta']))
 
 
-def wye_to_delta_f32(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float]:
+def wye_to_delta_f32(r_a: float | int | _Float32, r_b: float | int | _Float32, r_c: float | int | _Float32) -> list[float]:
     """The f32 form of `wye_to_delta`. Example: `wye_to_delta_f32` uses the same arguments."""
     return cast('list[float]', call(_NUMBER_FORMS['wye_to_delta']['f32'], (r_a, r_b, r_c)))
 
 
-def wye_to_delta_ratio(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float] | Fraction:
+def wye_to_delta_ratio(r_a: int | Fraction, r_b: int | Fraction, r_c: int | Fraction) -> list[float]:
     """The ratio form of `wye_to_delta`. Example: `wye_to_delta_ratio` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['wye_to_delta']['ratio'], (r_a, r_b, r_c)))
+    return cast('list[float]', call(_NUMBER_FORMS['wye_to_delta']['ratio'], (r_a, r_b, r_c)))
 
 
-def wye_to_delta_i64(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float] | Fraction:
+def wye_to_delta_i64(r_a: int, r_b: int, r_c: int) -> list[float]:
     """The i64 form of `wye_to_delta`. Example: `wye_to_delta_i64` uses the same arguments."""
-    return cast('list[float] | Fraction', call(_NUMBER_FORMS['wye_to_delta']['i64'], (r_a, r_b, r_c)))
+    return cast('list[float]', call(_NUMBER_FORMS['wye_to_delta']['i64'], (r_a, r_b, r_c)))
 
 
 def wye_to_delta_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
