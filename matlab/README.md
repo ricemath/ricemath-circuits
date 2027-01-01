@@ -718,6 +718,11 @@ Converts a wye network to the equivalent delta network.
 
 - 0.1.0: first release. One function for each plain function of the C interface.
 
+## Number types
+
+The C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here:
+the forms of this language come with its own task.
+
 ## Technical notes
 
 Run `tools/gate.sh` to build and test everything.

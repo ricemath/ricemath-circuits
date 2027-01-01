@@ -36,6 +36,11 @@ if ( !-d File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir, 'capi' 
 }
 open my $h, '<', $header or die "cannot read $header: $!";
 my @symbols = map { /\Aint32_t rm_circuits_(\w+)\(/ ? $1 : () } <$h>;
+# The forms of this language come with its own task: leave out the new _f32, _ratio and _i64 names.
+{
+    my %all = map { $_ => 1 } @symbols;
+    @symbols = grep { !( /\A(\w+)_(?:f32|ratio|i64)\z/ && $all{$1} ) } @symbols;
+}
 close $h or die "cannot close $header: $!";
 for my $name (@symbols) {
     ok( index( $text, "| `$name` |" ) >= 0, "the page lists $name" );

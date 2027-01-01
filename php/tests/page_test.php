@@ -13,7 +13,13 @@ foreach (['Maven Central', 'Packagist', 'NuGet', 'composer require ricemath/'] a
     check(!str_contains($page, $text), "the page says: $text");
 }
 check(str_contains($page, '## Release notes') && str_contains($page, '## Functions'), 'sections');
-foreach (headerFunctions() as $name) {
+$names = headerFunctions();
+foreach ($names as $name) {
+    // The forms of this language come with its own task; the plain function must exist.
+    if (preg_match('/^(\w+)_(?:f32|ratio|i64)$/', $name, $base) === 1
+        && in_array($base[1], $names, true)) {
+        continue;
+    }
     check(str_contains($page, '`' . camel($name) . '`'), 'the page does not list ' . camel($name));
 }
 

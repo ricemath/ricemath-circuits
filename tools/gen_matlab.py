@@ -195,6 +195,8 @@ def parse_header(text):
         structs[m.group(2)] = names
     funcs = []
     for m in re.finditer(r"int32_t rm_circuits_(\w+)\((.*?)\);", text):
+        if m.group(1).endswith(("_f32", "_ratio", "_i64")) and ("rm_circuits_" + m.group(1)).rsplit("_", 1)[0] + "(" in text:
+            continue  # Number forms are supplied by the MATLAB task.
         params = []
         for part in m.group(2).split(","):
             part = part.strip()
@@ -571,6 +573,9 @@ def page(funcs, structs):
         lines.append(f"- result: {RESULT_TEXT.get(name, 'array of the size of the inputs')}")
         lines.append("")
     lines += ["## Release notes", "", "- 0.1.0: first release. One function for each plain function of the C interface.", ""]
+    lines += ["## Number types", "",
+              "The C names ending in `_f32`, `_ratio` and `_i64` have no wrapper here:",
+              "the forms of this language come with its own task.", ""]
     lines += ["## Technical notes", "", "Run `tools/gate.sh` to build and test everything.", ""]
     lines += FOOTER.split("\n")
     return "\n".join(lines)

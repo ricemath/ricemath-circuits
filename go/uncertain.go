@@ -111,25 +111,71 @@ func checkProp(names []string, sds []float64, corr [][]float64) error {
 }
 
 // stdDev is sqrt(sum g_i g_j u_i u_j r_ij); r is the identity when corr is nil.
+// A term with a zero factor adds nothing. When the plain sum is not finite, the sum is taken on terms
+// scaled by the largest |g_i u_i|, and the result is that largest value times the root of the scaled sum.
 func stdDev(g, sds []float64, corr [][]float64) (float64, error) {
-	variance := 0.0
-	for i := range g {
-		for j := range g {
-			r := 0.0
-			switch {
-			case corr != nil:
-				r = corr[i][j]
-			case i == j:
-				r = 1
+	sd := plainStdDev(g, sds, corr)
+	if math.IsNaN(sd) || math.IsInf(sd, 0) {
+		m := 0.0
+		for i := range g {
+			p := math.Abs(g[i] * sds[i])
+			if math.IsNaN(p) || math.IsInf(p, 0) {
+				m = math.Inf(1)
+				break
 			}
-			variance += g[i] * g[j] * sds[i] * sds[j] * r
+			if p > m {
+				m = p
+			}
+		}
+		if m > 0 && !math.IsInf(m, 0) {
+			sd = m * math.Sqrt(math.Max(scaledSum(g, sds, corr, m), 0))
 		}
 	}
-	sd := math.Sqrt(math.Max(variance, 0))
 	if math.IsNaN(sd) || math.IsInf(sd, 0) {
 		return 0, &Error{ErrResult, "std_dev", "gives a result standard deviation that is not finite"}
 	}
 	return sd, nil
+}
+
+// corrAt is the correlation of inputs i and j.
+func corrAt(corr [][]float64, i, j int) float64 {
+	switch {
+	case corr != nil:
+		return corr[i][j]
+	case i == j:
+		return 1
+	}
+	return 0
+}
+
+// plainStdDev is the root of the variance sum as written, with zero terms skipped.
+func plainStdDev(g, sds []float64, corr [][]float64) float64 {
+	variance := 0.0
+	for i := range g {
+		for j := range g {
+			r := corrAt(corr, i, j)
+			if g[i] == 0 || sds[i] == 0 || g[j] == 0 || sds[j] == 0 || r == 0 {
+				continue
+			}
+			variance += g[i] * g[j] * sds[i] * sds[j] * r
+		}
+	}
+	return math.Sqrt(math.Max(variance, 0))
+}
+
+// scaledSum is the variance sum of (g_i u_i / m)(g_j u_j / m) r_ij.
+func scaledSum(g, sds []float64, corr [][]float64, m float64) float64 {
+	variance := 0.0
+	for i := range g {
+		for j := range g {
+			r := corrAt(corr, i, j)
+			if g[i] == 0 || sds[i] == 0 || g[j] == 0 || sds[j] == 0 || r == 0 {
+				continue
+			}
+			variance += (g[i] * sds[i] / m) * (g[j] * sds[j] / m) * r
+		}
+	}
+	return variance
 }
 
 // nearLimit finds the first input within 2 standard deviations of its lower limit.
