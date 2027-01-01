@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import ctypes
+import math
 import os
 import sys
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, TypeAlias
 
 from .errors import make_error
 
@@ -16,6 +17,23 @@ COLORS = ("black", "brown", "red", "orange", "yellow", "green", "blue", "violet"
           "silver", "none")
 WARNINGS = ("none", "near_limit", "outside_calibration")
 PAIR_KINDS = ("single", "series", "parallel")
+
+
+class _Float32(Protocol):
+    """Structural hint for a NumPy float32 without importing NumPy."""
+
+    def __float__(self) -> float:
+        """Return the value as a Python float."""
+
+    def item(self) -> float:
+        """Return the corresponding Python scalar."""
+
+
+_Real: TypeAlias = float | int | Fraction | _Float32
+
+
+class _Ratio(ctypes.Structure):
+    _fields_ = [("num", ctypes.c_int64), ("den", ctypes.c_int64)]
 
 
 class _Detail(ctypes.Structure):
@@ -67,7 +85,15 @@ _SCALAR_OUT = {"f64": ctypes.c_double, "u32": ctypes.c_uint32, "i32": ctypes.c_i
                "u64": ctypes.c_uint64, "measured": _Measured, "uncertain": _Uncertain, "astable": _Astable,
                "ledchoice": _LedChoice, "wiredrop": _WireDrop, "dividerchoice": _DividerChoice,
                "impedance": _Impedance, "pair": _Pair, "rcolors": _RColors}
-_RANGE = {"u32": (0, 2**32 - 1), "i32": (-(2**31), 2**31 - 1), "usize": (0, 2**64 - 1), "u64": (0, 2**64 - 1)}
+_SCALAR_OUT.update({"ratio": _Ratio, "f32": ctypes.c_float})
+for _kind, _record in list(_SCALAR_OUT.items()):
+    if _kind in ("measured", "astable", "ledchoice", "dividerchoice", "wiredrop", "impedance", "pair", "rcolors"):
+        _SCALAR_OUT[_kind + "_f32"] = type(
+            "_" + _kind + "F32", (ctypes.Structure,),
+            {"_fields_": [(n, ctypes.c_float if t is ctypes.c_double else t) for n, t in _record._fields_]},
+        )
+
+_RANGE = {"i64": (-(2**63), 2**63 - 1), "u32": (0, 2**32 - 1), "i32": (-(2**31), 2**31 - 1), "usize": (0, 2**64 - 1), "u64": (0, 2**64 - 1)}
 
 _lib: ctypes.CDLL | None = None
 
@@ -98,7 +124,13 @@ def library() -> ctypes.CDLL:
 def _number(value: Any, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise make_error(1, name, "must be a number")
-    return float(value)
+    try:
+        result = float(value)
+    except OverflowError:
+        raise make_error(3, name, "cannot be held by a float") from None
+    if isinstance(value, int) and (not math.isfinite(result) or int(result) != value):
+        raise make_error(3, name, "integer cannot be held exactly by a float")
+    return result
 
 
 def _integer(value: Any, name: str, kind: str) -> int:
@@ -139,11 +171,86 @@ def _doubles(value: Any, name: str) -> Any:
     return (ctypes.c_double * max(1, len(items)))(*items), len(items)
 
 
+def _is_float32(value: Any) -> bool:
+    numpy = sys.modules.get("numpy")
+    scalar = getattr(numpy, "float32", None)
+    return scalar is not None and isinstance(value, scalar)
+
+
+def _single(value: Any, name: str) -> float:
+    if _is_float32(value):
+        value = float(value)
+    result = _number(value, name)
+    rounded = ctypes.c_float(result).value
+    if math.isfinite(result) and not math.isfinite(rounded):
+        raise make_error(3, name, "value is outside the range of f32")
+    return rounded
+
+
+def _ratio(value: Any, name: str) -> _Ratio:
+    if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+        raise make_error(1, name, "must be an integer or Fraction")
+    fraction = Fraction(value)
+    if not -(2**63) <= fraction.numerator < 2**63 or not 0 < fraction.denominator < 2**63:
+        raise make_error(3, name, "numerator and positive denominator must fit signed 64 bits")
+    return _Ratio(fraction.numerator, fraction.denominator)
+
+
+def dispatch(sig: dict[str, Any], given: Sequence[Any], forms: dict[str, Any]) -> Any:
+    """Choose a number form from real arguments only; preserve the plain float path."""
+    real = []
+    for spec, value in zip(sig["args"], given):
+        if spec["t"] == "f64":
+            real.append(value)
+        elif spec["t"] == "f64s":
+            real.extend(_sequence(value, spec["n"]))
+    if any(isinstance(x, bool) for x in real):
+        raise make_error(1, "input", "bool is not a real number")
+    if real and all(_is_float32(x) for x in real) and "f32" in forms:
+        return call(forms["f32"], given)
+    if any(isinstance(x, (int, Fraction)) for x in real):
+        if all(isinstance(x, (int, Fraction)) for x in real) and "ratio" in forms:
+            return call(forms["ratio"], given)
+        # A float among exact arguments selects the plain form, after checked conversion.
+        converted = []
+        for spec, value in zip(sig["args"], given):
+            if spec["t"] == "f64":
+                value = _mixed_number(value, spec["n"])
+            elif spec["t"] == "f64s":
+                value = [_mixed_number(x, spec["n"]) for x in _sequence(value, spec["n"])]
+            converted.append(value)
+        return call(sig, converted)
+    return call(sig, given)
+
+
+def _mixed_number(value: Any, name: str) -> float:
+    if isinstance(value, Fraction) or _is_float32(value):
+        try:
+            result = float(value)
+        except OverflowError:
+            raise make_error(3, name, "cannot be held by a float") from None
+        if not math.isfinite(result):
+            raise make_error(3, name, "cannot be held by a float")
+        return result
+    return _number(value, name)
+
+
 def _put(spec: dict[str, Any], value: Any) -> list[Any]:
     """Converts one Python argument to the C arguments."""
     kind, name = spec["t"], spec["n"]
     if kind == "f64":
         return [ctypes.c_double(_number(value, name))]
+    if kind == "f32":
+        return [ctypes.c_float(_single(value, name))]
+    if kind == "ratio":
+        return [_ratio(value, name)]
+    if kind == "i64":
+        return [ctypes.c_int64(_integer(value, name, "i64"))]
+    if kind in ("f32s", "ratios", "i64s"):
+        convert, ctype = {"f32s": (_single, ctypes.c_float), "ratios": (_ratio, _Ratio),
+                          "i64s": (lambda x, n: _integer(x, n, "i64"), ctypes.c_int64)}[kind]
+        items = [convert(x, name) for x in _sequence(value, name)]
+        return [(ctype * max(1, len(items)))(*items), ctypes.c_size_t(len(items))]
     if kind in ("i32", "u32", "u64"):
         ctype = {"i32": ctypes.c_int32, "u32": ctypes.c_uint32, "u64": ctypes.c_uint64}[kind]
         return [ctype(_integer(value, name, kind))]
@@ -212,7 +319,11 @@ _SIMPLE: dict[str, Callable[[Any], Any]] = {
 
 
 def _read(spec: dict[str, Any], buffer: Any, count: int) -> Any:
-    kind = spec["t"]
+    kind = spec["t"].removesuffix("_f32")
+    if kind == "ratio":
+        return Fraction(buffer.num, buffer.den)
+    if kind == "f32":
+        return buffer.value
     if kind in _FIELDS:
         return [getattr(buffer, name) for name in _FIELDS[kind]]
     if kind in _SIMPLE:
@@ -222,7 +333,7 @@ def _read(spec: dict[str, Any], buffer: Any, count: int) -> Any:
                 buffer.value]
     if kind == "rcolors":
         return [buffer.value, buffer.tolerance_percent, buffer.temp_coeff_ppm if buffer.has_temp_coeff else None]
-    if kind == "f64sOut":
+    if kind in ("f64sOut", "f32sOut"):
         return list(buffer[:count])
     if kind == "colors":
         return [COLORS[c] if 0 <= c < len(COLORS) else "none" for c in buffer[:count]]
@@ -266,8 +377,9 @@ def call(sig: dict[str, Any], given: Sequence[Any]) -> Any:
         kind = spec["t"]
         if kind == "uncertains":
             buffer = (_Uncertain * count)()
-        elif kind == "f64sOut":
-            buffer = (ctypes.c_double * max(1, count))()
+        elif kind in ("f64sOut", "f32sOut"):
+            ctype = ctypes.c_float if kind == "f32sOut" else ctypes.c_double
+            buffer = (ctype * max(1, count))()
         elif kind == "colors":
             buffer = (ctypes.c_int32 * max(1, count))()
         else:
@@ -276,7 +388,7 @@ def call(sig: dict[str, Any], given: Sequence[Any]) -> Any:
     detail = _Detail()
     function = getattr(library(), sig["sym"])
     function.restype = ctypes.c_int32
-    status = function(*c_args, *[ctypes.byref(b) if spec["t"] not in ("uncertains", "f64sOut", "colors") else b
+    status = function(*c_args, *[ctypes.byref(b) if spec["t"] not in ("uncertains", "f64sOut", "f32sOut", "colors") else b
                                  for spec, b, _ in outs], ctypes.byref(detail))
     if status != 0:
         raise _fail(status, detail)
