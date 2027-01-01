@@ -1,3 +1,4 @@
 - Add six caller-buffer batch calls in Rust, C and Python, with scalar-identical results, isolated row errors and SIMD suitability notes.
 - Preserve Python scalar and batch exports with module-qualified lists that static type checkers can resolve.
 - Locate the Python batch test library through Cargo artifact metadata and build it before testing, including custom target layouts.
+- Add plain-word descriptions for the RC cutoff and LC resonance batch calls.
