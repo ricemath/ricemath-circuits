@@ -15,3 +15,4 @@ Assistant validation now normalizes Fraction results to JSON numbers, keeping ex
 Separated the Rust index check from the native-library behavior runner so a clean cargo test does not depend on the later C build step. Added a focused Node runner for the existing Python tests and list-memory boundary tests.
 Final focused validation is running: index generation, Python behavior and fixture replay, related C/Fortran API coverage, assistant metadata, and the required lint commands. Full gate remains reserved for merge tests.
 Focused Rust and Node tests passed; Clippy, format, lint-standard, Ruff and mypy checks passed. The implementation and documentation are complete; final checks retain the Excel exclusions and remove only Python's deferred-form rows.
+Completed: final behavior test, language coverage, page checks, assistant checks and diff whitespace checks pass. No full gate was run, as required by the session; merge testing must confirm GATE GREEN.
