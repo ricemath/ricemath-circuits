@@ -31,3 +31,20 @@ try {
   }
 }
 void [cutoff, unc, exact, kind, colors, duty, grad, values, flag, bytes, ready];
+
+// Number-form inputs and exact outputs retain their public types.
+import { identityF32, identityRatio, identityI64, rcCutoffHzRatio, seriesRatio,
+  type Ratio, type RatioInput } from "../index.js";
+const fraction: RatioInput = { num: 1n, den: 2n };
+const singleValue: number = identityF32(2);
+const ratioValue: Ratio = identityRatio(fraction);
+const integerValue: Ratio = identityI64(2n);
+const roundedValue: number = rcCutoffHzRatio(1000n, fraction);
+const listValue: number = seriesRatio([1n, fraction]);
+// @ts-expect-error ratio inputs use bigint parts
+identityRatio({ num: 1, den: 2 });
+// @ts-expect-error plain numbers are not exact inputs
+identityRatio(2);
+// @ts-expect-error I64 accepts only bigint
+identityI64(fraction);
+void [singleValue, ratioValue, integerValue, roundedValue, listValue];

@@ -4,9 +4,6 @@ Each language folder of this library offers the functions of the C header. A fun
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | *_f32 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
 | go | *_f32 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |

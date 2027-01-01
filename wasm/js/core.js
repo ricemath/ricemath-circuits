@@ -91,6 +91,44 @@ function colorCode(value, name) {
   return code;
 }
 
+function signed64(value, name) {
+  if (typeof value !== "bigint" || value < -(1n << 63n) || value >= (1n << 63n)) {
+    throw new CircuitsError(1, name, "must be a bigint in the signed 64-bit range");
+  }
+  return value;
+}
+
+function ratioParts(value, name) {
+  const pair = typeof value === "bigint" ? { num: value, den: 1n } : value;
+  if (pair === null || typeof pair !== "object") {
+    throw new CircuitsError(1, name, "must be a bigint or { num, den } with bigint parts");
+  }
+  const num = signed64(pair.num, name), den = signed64(pair.den, name);
+  if (den === 0n) throw new CircuitsError(1, name, "denominator must not be zero");
+  return { num, den };
+}
+
+function writeRatio(view, ptr, value, name) {
+  const { num, den } = ratioParts(value, name);
+  view.setBigInt64(ptr, num, true);
+  view.setBigInt64(ptr + 8, den, true);
+}
+
+function single(value) {
+  if (typeof value === "number") {
+    const rounded = Math.fround(value);
+    if (Number.isFinite(value) && !Number.isFinite(rounded)) {
+      throw new CircuitsError(3, "value", "value is outside the single precision range");
+    }
+    return rounded;
+  }
+  if (Array.isArray(value)) return value.map(single);
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, single(item)]));
+  }
+  return value;
+}
+
 function measuredIn(frame, value, name) {
   if (value === null || typeof value !== "object") throw new CircuitsError(1, name, "must be { value, stdDev }");
   const ptr = frame.alloc(SIZE.measured);
@@ -118,6 +156,20 @@ function putArg(frame, spec, value) {
   const name = spec.n;
   switch (spec.t) {
     case "f64": return [number(value, name)];
+    case "i64": return [signed64(value, name)];
+    case "ratio": {
+      const ptr = frame.alloc(16);
+      writeRatio(frame.view(), ptr, value, name);
+      return [ptr];
+    }
+    case "i64s": case "ratios": {
+      const ratios = spec.t === "ratios";
+      const ptr = listIn(frame, value, name, ratios ? 16 : 8, (v, p, x) => {
+        if (ratios) writeRatio(v, p, x, name);
+        else v.setBigInt64(p, signed64(x, name), true);
+      });
+      return [ptr, value.length];
+    }
     case "i32": return [integer(value, name)];
     case "u32": return [integer(value, name)];
     case "usize": return [integer(value, name)];
@@ -180,6 +232,7 @@ function getOut(view, spec, p, count) {
   const f64 = (o) => view.getFloat64(p + o, true);
   switch (spec.t) {
     case "f64": return f64(0);
+    case "ratio": return { num: view.getBigInt64(p, true), den: view.getBigInt64(p + 8, true) };
     case "u32": return view.getUint32(p, true);
     case "i32": return view.getInt32(p, true);
     case "bool": return view.getInt32(p, true) !== 0;
@@ -208,6 +261,7 @@ function getOut(view, spec, p, count) {
 
 function outSize(spec, count) {
   switch (spec.t) {
+    case "ratio": return 16;
     case "f64": case "u64": return 8;
     case "u32": case "i32": case "bool": return 4;
     case "uncertains": return spec.count * SIZE.uncertain;
@@ -231,6 +285,15 @@ export function call(sig, given) {
   if (!wasm) throw new CircuitsError(5, "init", "call init() before any function");
   if (given.length !== sig.args.length) {
     throw new CircuitsError(2, "arguments", `expected ${sig.args.length} arguments, got ${given.length}`);
+  }
+  if (sig.form === "f32") {
+    const rounded = given.map((value, i) => {
+      const type = sig.args[i].t;
+      if (type === "f64") return single(number(value, sig.args[i].n));
+      if (type === "f64s") return Array.from(value, (x) => single(number(x, sig.args[i].n)));
+      return value;
+    });
+    return single(call(sig.plain, rounded));
   }
   const frame = new Frame();
   try {
