@@ -22,9 +22,6 @@ row error in the same call. Their scalar functions remain available for loops.
 | wasm | *_f32 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-| python | *_f32 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
 | go | *_f32 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |

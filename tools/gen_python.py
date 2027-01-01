@@ -5,6 +5,7 @@ It reuses the call table of tools/gen_wasm.py, takes units from spec/functions/*
 inputs from tests/data/*.tsv (generated fixtures), and writes the function list of python/README.md
 between the two marker lines.
 """
+import csv
 import importlib.util
 import pprint
 import re
@@ -102,7 +103,7 @@ def decamel(name):
 def fix_names(items):
     out = []
     for item in items:
-        item = dict(item, n=decamel(item["n"]))
+        item = item | {"n": decamel(item["n"])}
         if isinstance(item.get("count"), str):
             item["count"] = decamel(item["count"])
         out.append(item)
@@ -116,11 +117,11 @@ def snake(sym):
 def example(name, base, args, fx):
     """One example line for the docstring. Inputs come from the generated fixture when there is one."""
     kinds = [a for a in args if a["t"] in ("f64", "u32", "i32", "usize", "u64", "series")]
-    if base in fx and len(fx[base][0]) == len(args) and len(kinds) == len(args):
+    if base in fx and len(fx[base][0]) == len(args) == len(kinds):
         ins = fx[base][0]
         pieces = []
         for a, v in zip(args, ins):
-            if a["t"] in ("f64",):
+            if a["t"] == "f64":
                 pieces.append(f"{a['n']}={float(v)!r}")
             elif a["t"] == "series":
                 pieces.append(f"{a['n']}={v!r}")
@@ -130,7 +131,65 @@ def example(name, base, args, fx):
     return None
 
 
-def build_function(name, sym, sig, fx, table):
+def form_outputs(outs, suffix, ratio):
+    """Translate plain output kinds to the C layouts of a number form."""
+    if suffix != "f32":
+        return [o | {"t": "ratio" if ratio == "exact" else o["t"]} for o in outs]
+    kinds = {"f64": "f32", "f64sOut": "f32sOut"}
+    kinds.update({kind: kind + "_f32" for kind in
+                  ("measured", "astable", "ledchoice", "dividerchoice", "wiredrop", "impedance", "pair", "rcolors")})
+    return [o | {"t": kinds.get(o["t"], o["t"])} for o in outs]
+
+
+def number_forms(sigs):
+    """Read the authoritative index and derive each form from its plain binding."""
+    forms = {}
+    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            name = row["function"]
+            if name not in sigs:
+                continue
+            entry = forms.setdefault(name, {})
+            for suffix, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
+                if row[column] == "-":
+                    continue
+                plain = sigs[name]
+                kinds = {"f64": suffix, "f64s": suffix + "s"}
+                args = [a | {"t": kinds.get(a["t"], a["t"])} for a in plain["args"]]
+                outs = form_outputs(plain["outs"], suffix, row["ratio"])
+                entry[suffix] = {"sym": plain["sym"] + "_" + suffix, "args": args, "outs": outs}
+    return forms
+
+
+def form_function(name, sig, suffix, form):
+    """Write a typed wrapper without duplicating the shared marshalling code."""
+    real_hint = {"f32": "float | _Float32", "ratio": "int | Fraction", "i64": "int"}[suffix]
+    kinds = {"f64": real_hint, "f64s": f"Sequence[{real_hint}]"}
+    ps = ", ".join(f"{a['n']}: {kinds.get(a['t'], HINT[a['t']])}" for a in sig["args"])
+    result = ret_hint(sig["sym"], sig["outs"])
+    if form["outs"][0]["t"] == "ratio":
+        result = "Fraction"
+    given = ", ".join(a["n"] for a in sig["args"])
+    return (f"def {name}_{suffix}({ps}) -> {result}:\n"
+            f'    """The {suffix} form of `{name}`. Example: `{name}_{suffix}` uses the same arguments."""\n'
+            f"    return cast({result!r}, call(_NUMBER_FORMS[{name!r}][{suffix!r}], "
+            f"({given}{',' if len(sig['args']) == 1 else ''})))")
+
+
+def function_hints(name, sig, forms):
+    """Widen the real input and exact result hints only for available forms."""
+    ps = params(sig["args"])
+    if name in forms:
+        kinds = {"float": "_Real", "Sequence[float]": "Sequence[_Real]"}
+        ps = [(n, kinds.get(h, h), d) for n, h, d in ps]
+    result = ret_hint(sig["sym"], sig["outs"])
+    if forms.get(name, {}).get("ratio", {}).get("outs", [{}])[0].get("t") == "ratio":
+        result += " | Fraction"
+    return ps, result
+
+
+def build_function(name, sig, fx, table, forms):
+    sym = sig["sym"]
     base = name
     suffix = ""
     for tail in ("_u", "_propagate"):
@@ -139,9 +198,12 @@ def build_function(name, sym, sig, fx, table):
             break
     fields = spec_fields(base)
     args, outs = sig["args"], sig["outs"]
-    ps = params(args)
+    ps, result_hint = function_hints(name, sig, forms)
     plain = ", ".join(f"{n}: {h}" + (" = None" if d else "") for n, h, d in ps)
-    lines = [f"def {name}({plain}) -> {ret_hint(sym, outs)}:"]
+    dispatcher = "dispatch" if name in forms else "call"
+    extra = f", forms=_NUMBER_FORMS[{name!r}]" if name in forms else ""
+    lines = [f"_call_{name} = partial({dispatcher}, _SIGNATURES[{name!r}]{extra})",
+             "", "", f"def {name}({plain}) -> {result_hint}:"]
     doc = []
     if suffix == "_u":
         doc.append(f"Like `{base}`, but each input is a pair (value, std_dev) and the result has a spread.")
@@ -174,7 +236,7 @@ def build_function(name, sym, sig, fx, table):
     lines += [("    " + d).rstrip() for d in doc[1:]]
     lines.append('    """')
     given = ", ".join(a["n"] if a["t"] != "group" else "(values, std_devs, correlation)" for a in args)
-    lines.append(f"    return cast({ret_hint(sym, outs)!r}, call(_SIGNATURES[{name!r}], ({given}{',' if len(args) == 1 else ''})))")
+    lines.append(f"    return cast({result_hint!r}, _call_{name}(({given}{',' if len(args) == 1 else ''})))")
     return "\n".join(lines)
 
 
@@ -208,19 +270,23 @@ def build():
     sigs = {}
     for camel_name, sig in table.items():
         sigs[snake(sig["sym"])] = {"sym": sig["sym"], "args": fix_names(sig["args"]), "outs": fix_names(sig["outs"])}
-    head = ('"""The call table of pyrmathcircuits. Written by tools/gen_python.py. Do not edit by hand."""\n'
-            "from typing import Any\n\nSIGNATURES: dict[str, dict[str, Any]] = " + pprint.pformat(sigs, width=110) + "\n")
-    body = ['"""One Python function for each C function. Written by tools/gen_python.py. Do not edit by hand."""',
-            "from __future__ import annotations", "", "from fractions import Fraction",
-            "from typing import Any, Sequence, cast", "", "from ._core import call, e_series_values as _e_series_values",
-            "from ._signatures import SIGNATURES as _SIGNATURES", "", ""]
+    forms = number_forms(sigs)
+    head = ('"""@generated by tools/gen_python.py. The call table of pyrmathcircuits. Written by tools/gen_python.py. Do not edit by hand."""\n'
+            "from typing import Any\n\nSIGNATURES: dict[str, dict[str, Any]] = " + pprint.pformat(sigs, width=110) + "\n\nNUMBER_FORMS: dict[str, dict[str, Any]] = " + pprint.pformat(forms, width=110) + "\n")
+    body = ['"""@generated by tools/gen_python.py. One Python function for each C function. Written by tools/gen_python.py. Do not edit by hand."""',
+            "from __future__ import annotations", "", "from fractions import Fraction", "from functools import partial",
+            "from typing import Any, Sequence, cast", "", "from ._core import _Float32, _Real, call, dispatch, e_series_values as _e_series_values",
+            "from ._signatures import SIGNATURES as _SIGNATURES, NUMBER_FORMS as _NUMBER_FORMS", "", ""]
     names = []
     for name, sig in sigs.items():
         if name == "e_series_values":
             continue
-        body.append(build_function(name, sig["sym"], sig, fx, table))
+        body.append(build_function(name, sig, fx, table, forms))
         body += ["", ""]
         names.append(name)
+        for suffix in forms.get(name, {}):
+            body += [form_function(name, sig, suffix, forms[name][suffix]), "", ""]
+            names.append(name + "_" + suffix)
     body.append('''def e_series_values(series: str) -> list[int]:
     """Calls `e_series_values` of the Rust crate: the values of a series as integers.
 
@@ -238,7 +304,7 @@ def build():
     body += ["", f"__all__ = {sorted(names)!r}".replace("[", "[\n    ").replace("', '", "',\n    '").replace("]", ",\n]"), ""]
     functions = "\n".join(body)
     rows = ["| Function | Arguments | Result |", "| --- | --- | --- |"]
-    for name in sorted(names):
+    for name in sorted(sigs):
         if name == "e_series_values":
             rows.append("| `e_series_values` | `series` | `list[int]` |")
             continue
