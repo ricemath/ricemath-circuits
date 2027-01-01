@@ -54,6 +54,8 @@ def parse_header():
     funcs = {}
     text = HEADER.read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
+        if m.group(1).endswith(("_f32", "_ratio", "_i64")) and (m.group(1)).rsplit("_", 1)[0] + "(" in text:
+            continue  # Number forms are supplied by each language task.
         params = []
         for part in m.group(2).split(", "):
             const = part.startswith("const ")

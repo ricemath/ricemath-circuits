@@ -7,6 +7,9 @@ header_symbols <- function() {
 
 test_that("every function of the C header has an R function", {
   symbols <- header_symbols()
+  # Number forms are supplied by the R task, as the page explains.
+  bases <- sub("_(f32|ratio|i64)$", "", symbols)
+  symbols <- symbols[!(bases != symbols & bases %in% symbols)]
   expect_gt(length(symbols), 150)
   for (name in symbols) {
     if (name == "identity") name <- "circuits_identity"

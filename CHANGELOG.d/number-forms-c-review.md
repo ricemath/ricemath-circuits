@@ -1,0 +1,5 @@
+- Keep Kotlin deferred C number forms and their reasons on the generated user page.
+- Preserve XLL coverage omissions and text-input checks when joining C number forms.
+- Let the PHP page check defer C number forms only when the plain function exists.
+- Generate documentation and pointer safety contracts for C number forms under the stricter lint rules.
+- Use bare function names in the PHP omission list so C header coverage recognizes deferred number forms.

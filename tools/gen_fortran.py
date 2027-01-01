@@ -1,8 +1,9 @@
 """Writes fortran/src/ricemath_circuits.f90 and fortran/test/fixture_calls.f90 from capi/include/ricemath_circuits.h.
 
 Usage: python3 -I tools/gen_fortran.py [--check]   (--check fails when a committed file differs)
-The module has one `bind(C)` interface for each C function, and for each plain function (only `double`
-inputs and one `double` result) a short routine `circuits_<name>(inputs, result, status)`.
+Number forms belong to the Fortran task; this module binds the existing C functions.
+For each plain function (only `double` inputs and one `double` result), it also writes
+a short routine `circuits_<name>(inputs, result, status)`.
 """
 import re
 import sys
@@ -69,6 +70,11 @@ TYPES = """  integer(c_int32_t), parameter :: CIRCUITS_OK = 0, CIRCUITS_INVALID 
 def parse(text):
     out = []
     for m in re.finditer(r"^int32_t rm_circuits_(\w+)\((.*)\);$", text, re.MULTILINE):
+        name = m.group(1)
+        if name.endswith(("_f32", "_ratio", "_i64")):
+            base = name.rsplit("_", 1)[0]
+            if f"int32_t rm_circuits_{base}(" in text:
+                continue  # Number forms are supplied by the Fortran task.
         args = []
         for a in m.group(2).split(", "):
             a = a.strip()

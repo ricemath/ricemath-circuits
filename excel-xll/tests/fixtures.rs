@@ -396,7 +396,15 @@ mod fixtures {
             .lines()
             .filter_map(|l| l.strip_prefix("int32_t rm_circuits_"))
             .filter_map(|l| l.split('(').next())
-            .filter(|n| !n.ends_with("_u") && !n.ends_with("_propagate"))
+            .filter(|n| {
+                !["_u", "_propagate", "_f32", "_ratio", "_i64"]
+                    .iter()
+                    .any(|ending| {
+                        n.strip_suffix(ending).is_some_and(|base| {
+                            HEADER.contains(&format!("int32_t rm_circuits_{base}("))
+                        })
+                    })
+            })
             .collect()
     }
 

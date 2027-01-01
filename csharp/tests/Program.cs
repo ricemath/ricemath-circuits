@@ -80,6 +80,12 @@ internal static class Program
         var methods = typeof(Circuits).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (var name in names)
         {
+            var baseName = Regex.Replace(name, @"_(f32|ratio|i64)$", "");
+            if (baseName != name && names.Contains(baseName))
+            {
+                Check(readme.Contains("Number types", StringComparison.Ordinal), "page explains number forms");
+                continue;
+            }
             var method = Pascal(name);
             if (NotCallable.Contains(name))
             {
