@@ -24,7 +24,7 @@ IN_TYPE = {"f64": "number", "i32": "number", "u32": "number", "usize": "number",
 MATRIX_IN = {"f64s", "colors"}
 # Results that flatten to numbers, text or booleans.
 OUT_OK = {"f64", "u32", "i32", "bool", "u16s", "f64sOut", "colors", "measured", "uncertain", "uncertains",
-          "astable", "impedance", "pair", "rcolors"}
+          "astable", "impedance", "pair", "rcolors", "dividerchoice", "ledchoice", "wiredrop"}
 REASON = {"measured": "takes a number with a standard deviation", "measureds": "takes numbers with standard deviations",
           "group": "takes a group of values with standard deviations and a correlation",
           "u64": "takes whole numbers beyond 2^53", "u64s": "takes whole numbers beyond 2^53"}
