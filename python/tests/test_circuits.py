@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 import pyrmathcircuits as pm
-from pyrmathcircuits._core import call, dispatch
+from pyrmathcircuits._core import call
 from pyrmathcircuits._signatures import NUMBER_FORMS, SIGNATURES
 
 
@@ -377,10 +377,29 @@ class NumberForms(unittest.TestCase):
             given = real_map(sig, example(row), np.float32)
             with self.subTest(name=name):
                 with patch("pyrmathcircuits._core.call", wraps=call) as called:
-                    got = dispatch(sig, given, NUMBER_FORMS[name])
+                    got = getattr(pm, name)(*given)
                     self.assertEqual(called.call_args.args[0], NUMBER_FORMS[name]["f32"])
                 self.assertEqual(got, getattr(pm, name + "_f32")(*given))
         self.assertTrue(math.isfinite(pm.identity(np.float32(2))))
+
+    def test_list_work_memory_limits_and_output_overflow(self):
+        for suffix in ("f32", "ratio", "i64"):
+            with self.subTest(form=suffix):
+                function = getattr(pm, "series_" + suffix)
+                self.assertEqual(function([1] * 64), 64)
+                with self.assertRaises(pm.CircuitsError):
+                    function([1] * 65)
+                with self.assertRaises(pm.CircuitsError):
+                    function([])
+                with self.assertRaises(pm.CircuitsError):
+                    function([True])
+        with self.assertRaises(pm.CircuitsError):
+            pm.series([2**53 + 1])
+        with self.assertRaises(pm.CircuitsOverflowError):
+            pm.series([1.0, 2**53 + 1])
+        with self.assertRaises(pm.CircuitsOverflowError):
+            pm.ohms_law_voltage_f32(2.0**127, 2.0)
+        self.assertEqual(math.copysign(1.0, pm.identity(-0.0)), -1.0)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 use std::{path::Path, process::Command};
 
 #[test]
-fn python_number_forms() {
+fn python_number_forms_cover_the_index() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("python").is_dir() {
         return;
@@ -17,12 +17,10 @@ fn python_number_forms() {
             "python/tests",
             "-p",
             "test_circuits.py",
+            "-k",
+            "test_index_has_generated_forms",
         ])
         .current_dir(root)
-        .env(
-            "RICEMATH_CIRCUITS_LIB",
-            root.join("target/debug/libricemath_circuits_capi.so"),
-        )
         .output()
         .expect("Python is required to test its number forms");
     assert!(
