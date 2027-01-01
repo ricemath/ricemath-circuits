@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-led_resistor_from_e_series	yes	rounded	-	rounded	yes		12.0, 3.2, 0.02, 1, Series::E12	uncertain: to do
-divider_from_e_series	yes	rounded	-	rounded	yes		12.0, 5.0, Series::E12, 10_000.0, 50_000.0	uncertain: to do
+led_resistor_from_e_series	yes	rounded	-	rounded	yes		12.0, 3.2, 0.02, 1, Series::E12	uncertain: selects a discrete class of standard series values, not measured component values
+divider_from_e_series	yes	rounded	-	rounded	yes		12.0, 5.0, Series::E12, 10_000.0, 50_000.0	uncertain: selects a discrete class of standard series values, not measured component values
 wire_voltage_drop	yes	-	yes	-	-		10.0, 25.0, 2.5, 1.7e-8, 230.0, WireCircuit::TwoWire	f32 and ratio: generator does not import the WireCircuit input type
