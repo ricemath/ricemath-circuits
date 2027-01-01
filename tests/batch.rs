@@ -141,6 +141,33 @@ fn benchmark_page_explains_each_batch_and_simd_decision() {
 }
 
 #[test]
+fn batch_benchmark_page_is_in_crate_archive() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gate.sh").is_file() {
+        return;
+    }
+    let output = std::process::Command::new(env!("CARGO"))
+        .args([
+            "package", "--list", "--allow-dirty", "--offline", "--locked",
+            "-p", "ricemath-circuits",
+        ])
+        .current_dir(root)
+        .output()
+        .expect("list the crate archive files");
+    assert!(
+        output.status.success(),
+        "crate file list failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .any(|path| path == "docs/benchmarks.md"),
+        "the packaged batch tests need docs/benchmarks.md"
+    );
+}
+
+#[test]
 fn batch_index_keeps_c_generation_current() {
     // Given batch rows with no scalar number forms, generation must retain both C headers.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
