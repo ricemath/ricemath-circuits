@@ -6,3 +6,4 @@
 - Keep the completed Ada circuit functions and document the distinct batch interface when checking scalar coverage.
 - Check that the benchmark page gives a selection reason and SIMD decision for every Rust batch.
 - Split WebAssembly output descriptors from signature assembly to keep generator complexity within the lint limit without changing generated bindings.
+- Keep C number-form generation compatible with batch-only index rows, retain both language coverage exclusions after merges, and refresh the Excel function page.
