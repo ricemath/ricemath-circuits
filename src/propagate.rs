@@ -1,8 +1,4 @@
 //! Helpers for the `_propagate` forms with correlated inputs.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code with fixed-size and checked-length arrays"
-)]
 
 use crate::{Error, UncertainError};
 
@@ -18,19 +14,20 @@ pub(crate) fn check<const N: usize>(
         }
     }
     if let Some(r) = correlation {
-        for i in 0..N {
-            if r[i][i].to_bits() != 1.0_f64.to_bits() {
+        for (i, row) in r.iter().enumerate() {
+            if row.get(i).map(|d| d.to_bits()) != Some(1.0_f64.to_bits()) {
                 return Err(UncertainError::BadCorrelation {
                     reason: "has a diagonal other than 1",
                 });
             }
-            for j in 0..i {
-                if r[i][j].to_bits() != r[j][i].to_bits() {
+            for (j, &x) in row.iter().enumerate().take(i) {
+                let mirror = r.get(j).and_then(|other| other.get(i)).copied();
+                if mirror.map(f64::to_bits) != Some(x.to_bits()) {
                     return Err(UncertainError::BadCorrelation {
                         reason: "is not symmetric",
                     });
                 }
-                if !(r[i][j] >= -1.0 && r[i][j] <= 1.0) {
+                if !(-1.0..=1.0).contains(&x) {
                     return Err(UncertainError::BadCorrelation {
                         reason: "has an entry outside -1 to 1",
                     });
@@ -48,14 +45,14 @@ pub(crate) fn std_dev<const N: usize>(
     correlation: Option<&[[f64; N]; N]>,
 ) -> Result<f64, UncertainError> {
     let mut variance = 0.0;
-    for i in 0..N {
-        for j in 0..N {
+    for (i, (gi, si)) in gradient.iter().zip(std_devs).enumerate() {
+        for (j, (gj, sj)) in gradient.iter().zip(std_devs).enumerate() {
             let r = match correlation {
-                Some(r) => r[i][j],
+                Some(r) => r.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            variance += gradient[i] * gradient[j] * std_devs[i] * std_devs[j] * r;
+            variance += gi * gj * si * sj * r;
         }
     }
     let sd = libm::sqrt(variance.max(0.0));

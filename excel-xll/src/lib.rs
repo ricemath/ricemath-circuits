@@ -5,31 +5,14 @@
 //! documentation of the interface. Unsafe code is only at the boundary, and each use has a `// SAFETY:` comment.
 //! An error of the library gives `#NUM!`; an argument that is not a number (or not text) gives `#VALUE!`. A panic
 //! never goes through the boundary. `RM.CIRCUITS.LAST_ERROR()` gives the kind and the argument name of the last error.
-#![expect(clippy::indexing_slicing, reason = "numeric code with checked lengths")]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "one block per C interface call"
-)]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "the crate uses the standard library here"
-)]
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    reason = "the safety rules are in the C header"
-)]
-#![expect(unreachable_pub, reason = "items of the C interface are public")]
-#![expect(
-    missing_debug_implementations,
-    reason = "the type has a union and cannot derive Debug"
-)]
 
 mod table;
 
+use core::cell::RefCell;
+use core::panic::AssertUnwindSafe;
 use core::ptr;
 use ricemath_circuits_capi as capi;
-use std::cell::RefCell;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 
 pub use table::NUMERIC;
 
@@ -62,9 +45,15 @@ pub union Val {
     pub raw: u64,
 }
 
+impl core::fmt::Debug for Val {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("Val").finish_non_exhaustive()
+    }
+}
+
 /// The value type of the Excel add-in interface (16 bytes on 64-bit Windows).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Xloper12 {
     /// The value.
     pub val: Val,
@@ -106,7 +95,10 @@ impl Xloper12 {
         buffer.clear();
         buffer.push(0);
         buffer.extend(s.encode_utf16().take(usize::from(u16::MAX)));
-        buffer[0] = u16::try_from(buffer.len() - 1).unwrap_or(u16::MAX);
+        let len = u16::try_from(buffer.len() - 1).unwrap_or(u16::MAX);
+        if let Some(first) = buffer.first_mut() {
+            *first = len;
+        }
         Self {
             val: Val {
                 str_: buffer.as_mut_ptr(),
@@ -120,6 +112,7 @@ impl Xloper12 {
     pub fn as_err(&self) -> Option<i32> {
         // SAFETY: the type says that the value is an error code.
         if self.xltype & 0x0fff == XLTYPE_ERR {
+            // SAFETY: the type tag selects the error union field.
             Some(unsafe { self.val.err })
         } else {
             None
@@ -131,6 +124,7 @@ impl Xloper12 {
     pub fn as_num(&self) -> Option<f64> {
         // SAFETY: the type says that the value is a number.
         if self.xltype & 0x0fff == XLTYPE_NUM {
+            // SAFETY: the type tag selects the numeric union field.
             Some(unsafe { self.val.num })
         } else {
             None
@@ -139,6 +133,7 @@ impl Xloper12 {
 }
 
 /// The name and the help text of an argument.
+#[derive(Debug)]
 pub struct ArgInfo {
     /// The name (the same as in the C function).
     pub name: &'static str,
@@ -147,6 +142,7 @@ pub struct ArgInfo {
 }
 
 /// A worksheet function.
+#[derive(Debug)]
 pub struct Func {
     /// The name of the exported symbol.
     pub symbol: &'static str,
@@ -161,6 +157,7 @@ pub struct Func {
 }
 
 /// An error that goes back to the worksheet: the Excel error code and the text for `LAST_ERROR`.
+#[derive(Debug)]
 pub struct Failure {
     /// `XLERR_VALUE` or `XLERR_NUM`.
     pub err: i32,
@@ -209,7 +206,7 @@ pub(crate) fn whole(p: *const Xloper12, name: &'static str) -> Result<i32, Failu
     if x.fract() == 0.0 && x >= f64::from(i32::MIN) && x <= f64::from(i32::MAX) {
         #[expect(
             clippy::cast_possible_truncation,
-            reason = "value is checked and in range"
+            reason = "the C interface requires i32 and Rust provides no checked conversion from an integral f64"
         )]
         return Ok(x as i32);
     }
@@ -228,14 +225,15 @@ pub(crate) fn string(p: *const Xloper12, name: &'static str) -> Result<String, F
     if x.xltype & 0x0fff != XLTYPE_STR {
         return Err(bad_value(name, "must be text"));
     }
-    // SAFETY: the type says text: the pointer is valid and the first unit is the length.
-    let units = unsafe {
-        let s = x.val.str_;
-        if s.is_null() {
-            &[][..]
-        } else {
-            core::slice::from_raw_parts(s.add(1), usize::from(*s))
-        }
+    // SAFETY: the checked type tag selects the string pointer field.
+    let text = unsafe { x.val.str_ };
+    let units = if text.is_null() {
+        &[]
+    } else {
+        // SAFETY: a non-null Excel text pointer starts with its length.
+        let len = usize::from(unsafe { *text });
+        // SAFETY: the text pointer contains len UTF-16 units after its length.
+        unsafe { core::slice::from_raw_parts(text.wrapping_add(1), len) }
     };
     String::from_utf16(units).map_err(|_| bad_value(name, "is not valid text"))
 }
@@ -252,7 +250,7 @@ fn kind_name(kind: i32) -> &'static str {
 
 fn c_text(bytes: &[u8]) -> String {
     let end = bytes.iter().position(|b| *b == 0).unwrap_or(bytes.len());
-    String::from_utf8_lossy(&bytes[..end]).into_owned()
+    String::from_utf8_lossy(bytes.get(..end).unwrap_or(bytes)).into_owned()
 }
 
 /// Turns the status of a C function into a result.
@@ -312,7 +310,10 @@ pub fn guard(body: impl FnOnce() -> Result<f64, Failure>) -> *mut Xloper12 {
 fn give_text(s: &str) -> *mut Xloper12 {
     let mut units: Vec<u16> = vec![0];
     units.extend(s.encode_utf16().take(usize::from(u16::MAX)));
-    units[0] = u16::try_from(units.len() - 1).unwrap_or(u16::MAX);
+    let len = u16::try_from(units.len() - 1).unwrap_or(u16::MAX);
+    if let Some(first) = units.first_mut() {
+        *first = len;
+    }
     let raw = Box::into_raw(units.into_boxed_slice()).cast::<u16>();
     give(Xloper12 {
         val: Val { str_: raw },
@@ -430,12 +431,12 @@ pub unsafe extern "system" fn xlAutoFree12(p: *mut Xloper12) {
     // SAFETY: the value came from `give`, a `Box`.
     let x = unsafe { Box::from_raw(p) };
     if x.xltype & 0x0fff == XLTYPE_STR {
-        // SAFETY: a text value of this add-in is a boxed slice of length (first unit) + 1.
-        unsafe {
-            let s = x.val.str_;
-            let len = usize::from(*s) + 1;
-            drop(Box::from_raw(ptr::slice_from_raw_parts_mut(s, len)));
-        }
+        // SAFETY: the type tag selects the string pointer field.
+        let text = unsafe { x.val.str_ };
+        // SAFETY: give_text allocates a length followed by its UTF-16 text.
+        let len = usize::from(unsafe { *text }) + 1;
+        // SAFETY: the pointer and length reconstruct the boxed allocation made by give_text.
+        unsafe { drop(Box::from_raw(ptr::slice_from_raw_parts_mut(text, len))) };
     }
 }
 
@@ -474,13 +475,13 @@ mod register {
     }
 
     #[cfg(not(windows))]
-    pub fn register_all() -> i32 {
+    pub(super) fn register_all() -> i32 {
         let _ = (all, Xloper12::missing);
         0
     }
 
     #[cfg(windows)]
-    pub fn register_all() -> i32 {
+    pub(super) fn register_all() -> i32 {
         use core::ffi::{c_char, c_void};
         use core::ptr;
 

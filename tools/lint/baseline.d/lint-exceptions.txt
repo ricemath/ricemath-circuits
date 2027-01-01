@@ -6,3 +6,6 @@
 -tests/color_wire.rs
 -src/series.rs
 -src/marks.rs
+-src/propagate.rs
+-src/network.rs
+-src/reactance.rs

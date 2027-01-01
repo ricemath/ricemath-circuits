@@ -1,10 +1,5 @@
 //! The table of worksheet functions that take and give numbers. Each row: the export name, the worksheet name, the
 //! C function, the help text and the arguments (name, type, help). The C function has the same argument names.
-#![expect(unreachable_pub, reason = "items of the C interface are public")]
-#![expect(
-    clippy::doc_markdown,
-    reason = "help text keeps the names of the arguments"
-)]
 
 use crate::{ArgInfo, Failure, Func, Xloper12, finish, guard, number, whole};
 use core::ptr;
@@ -27,6 +22,14 @@ impl Arg for i32 {
     }
 }
 
+impl Arg for u32 {
+    fn get(p: *const Xloper12, name: &'static str) -> Result<Self, Failure> {
+        // Valid ADC codes and bit counts fit i32; reject other integers before the C call.
+        u32::try_from(whole(p, name)?)
+            .map_err(|_| crate::bad_value(name, "must be a nonnegative whole number"))
+    }
+}
+
 macro_rules! functions {
     ($($sym:ident $name:literal $capi:ident $help:literal [$(($a:ident $t:ident $ah:literal)),+];)*) => {
         $(
@@ -35,14 +38,14 @@ macro_rules! functions {
             /// # Safety
             /// Each argument is null or points to a valid `Xloper12` that Excel owns.
             #[unsafe(no_mangle)]
-            pub unsafe extern "system" fn $sym($($a: *const Xloper12),+) -> *mut Xloper12 {
+            pub(crate) unsafe extern "system" fn $sym($($a: *const Xloper12),+) -> *mut Xloper12 {
                 guard(|| {
                     $(let $a = <$t as Arg>::get($a, stringify!($a))?;)+
-                    let mut out = 0.0_f64;
+                    let mut out = Default::default();
                     let mut detail = capi::RmCircuitsDetail { kind: 0, argument: [0; 32], reason: [0; 96] };
                     // SAFETY: `out` and `detail` are live locals; the C function writes only through them.
                     let status = unsafe { capi::$capi($($a,)+ &raw mut out, &raw mut detail) };
-                    finish(status, &detail, out)
+                    finish(status, &detail, f64::from(out))
                 })
             }
         )*
@@ -68,6 +71,22 @@ macro_rules! functions {
 }
 
 functions! {
+    xll_adc_code "RM.CIRCUITS.ADC_CODE" rm_circuits_adc_code
+        "Whole number code of an analog-to-digital converter."
+        [(v_in f64 "Input voltage, from zero to the reference voltage"),
+         (v_ref f64 "Reference voltage, above zero"), (bits u32 "Resolution in bits, 1 to 24")];
+    xll_adc_voltage "RM.CIRCUITS.ADC_VOLTAGE" rm_circuits_adc_voltage
+        "Voltage at the lower edge of an analog-to-digital converter code."
+        [(code u32 "Whole number code, from zero to 2^bits - 1"),
+         (v_ref f64 "Reference voltage, above zero"), (bits u32 "Resolution in bits, 1 to 24")];
+    xll_is_e_series "RM.CIRCUITS.IS_E_SERIES" rm_circuits_is_e_series
+        "One if the value belongs to the E series, otherwise zero."
+        [(value f64 "Value to test"),
+         (series i32 "Series code: 0 E3, 1 E6, 2 E12, 3 E24, 4 E48, 5 E96, 6 E192")];
+    xll_identity "RM.CIRCUITS.IDENTITY" rm_circuits_identity
+        "Returns the input number unchanged; non-finite results give #NUM!."
+        [(value f64 "A finite number")];
+
     xll_reactance_capacitor "RM.CIRCUITS.REACTANCE_CAPACITOR" rm_circuits_reactance_capacitor
         "Reactance of a capacitor in ohm: 1 / (2 pi f C)."
         [(frequency_hz f64 "Frequency in hertz"), (capacitance_f f64 "Capacitance in farad")];
@@ -204,7 +223,7 @@ functions! {
         "Gain of a non-inverting amplifier (no unit)."
         [(r_f f64 "Feedback resistance in ohm"), (r_g f64 "Resistance to ground in ohm")];
     xll_opamp_output_difference "RM.CIRCUITS.OPAMP_OUTPUT_DIFFERENCE" rm_circuits_opamp_output_difference
-        "Output of an amplifier in volt: gain (v_plus - v_minus), not clipped to the supply."
+        "Output of an amplifier in volt: gain (`v_plus` - `v_minus`), not clipped to the supply."
         [(gain f64 "Open-loop gain"), (v_plus f64 "Voltage at + input in volt"), (v_minus f64 "Voltage at - input in volt")];
     xll_opamp_bandwidth_hz "RM.CIRCUITS.OPAMP_BANDWIDTH_HZ" rm_circuits_opamp_bandwidth_hz
         "Bandwidth of an amplifier stage in hertz."
