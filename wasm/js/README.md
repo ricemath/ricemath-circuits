@@ -100,6 +100,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `dbFromAmplitudeRatioPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `dbFromAmplitudeRatioU` | `ratio` | `Uncertain` |
 | `dbFromPowerRatio` | `ratio` | `number` |
+| `dbFromPowerRatioBatch` | `ratio, out` | `void` |
 | `dbFromPowerRatioPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `dbFromPowerRatioU` | `ratio` | `Uncertain` |
 | `dbmFromWatt` | `watt` | `number` |
@@ -129,9 +130,11 @@ Every function is a named export. The list is the same as the functions of the R
 | `inductorEnergyJU` | `inductanceH, current` | `Uncertain` |
 | `isESeries` | `value, series` | `boolean` |
 | `lcResonanceHz` | `inductanceH, capacitanceF` | `number` |
+| `lcResonanceHzBatch` | `inductanceH, capacitanceF, out` | `void` |
 | `lcResonanceHzPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `lcResonanceHzU` | `inductanceH, capacitanceF` | `Uncertain` |
 | `ledResistor` | `vSupply, vForward, currentA` | `number` |
+| `ledResistorBatch` | `vSupply, vForward, currentA, out` | `void` |
 | `ledResistorFromESeries` | `vSupply, vForward, currentA, ledsInSeries, series` | `LedResistorChoice` |
 | `ledResistorPowerW` | `vSupply, vForward, currentA` | `number` |
 | `ledResistorPowerWPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
@@ -148,6 +151,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `ohmsLawResistancePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `ohmsLawResistanceU` | `voltage, current` | `Uncertain` |
 | `ohmsLawVoltage` | `current, resistance` | `number` |
+| `ohmsLawVoltageBatch` | `current, resistance, out` | `void` |
 | `ohmsLawVoltagePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `ohmsLawVoltageU` | `current, resistance` | `Uncertain` |
 | `opampBandwidthHz` | `gainBandwidthHz, noiseGain` | `number` |
@@ -184,6 +188,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `rcChargeVoltagePropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `rcChargeVoltageU` | `vIn, r, c, timeS` | `Uncertain` |
 | `rcCutoffHz` | `r, c` | `number` |
+| `rcCutoffHzBatch` | `r, c, out` | `void` |
 | `rcCutoffHzPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `rcCutoffHzU` | `r, c` | `Uncertain` |
 | `rcDischargeVoltage` | `vStart, r, c, timeS` | `number` |
@@ -238,6 +243,7 @@ Every function is a named export. The list is the same as the functions of the R
 | `timer555Parts` | `frequencyHz, duty, series, c` | `{ ra: number; rb: number }` |
 | `tolerance` | `value, percent` | `Measured` |
 | `voltageDivider` | `vIn, rTop, rBottom` | `number` |
+| `voltageDividerBatch` | `vIn, rTop, rBottom, out` | `void` |
 | `voltageDividerLoaded` | `vIn, rTop, rBottom, rLoad` | `number` |
 | `voltageDividerLoadedPropagate` | `input` | `{ result: Uncertain; gradient: number[] }` |
 | `voltageDividerLoadedU` | `vIn, rTop, rBottom, rLoad` | `Uncertain` |

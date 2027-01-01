@@ -32,6 +32,8 @@ export class CircuitsError extends Error {
   readonly argument: string;
   readonly reason: string;
   readonly status: number;
+  /** First invalid row for a batch call, or null for a batch shape error. */
+  readonly index?: number | null;
 }
 
 /** The wasm file of the package, as bytes. */
@@ -77,6 +79,7 @@ export function dbFromAmplitudeRatio(ratio: number): number;
 export function dbFromAmplitudeRatioPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function dbFromAmplitudeRatioU(ratio: Measured): Uncertain;
 export function dbFromPowerRatio(ratio: number): number;
+export function dbFromPowerRatioBatch(ratio: ArrayLike<number>, out: Float64Array): void;
 export function dbFromPowerRatioPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function dbFromPowerRatioU(ratio: Measured): Uncertain;
 export function dbmFromWatt(watt: number): number;
@@ -106,9 +109,11 @@ export function inductorEnergyJPropagate(input: PropagateInput): { result: Uncer
 export function inductorEnergyJU(inductanceH: Measured, current: Measured): Uncertain;
 export function isESeries(value: number, series: Series): boolean;
 export function lcResonanceHz(inductanceH: number, capacitanceF: number): number;
+export function lcResonanceHzBatch(inductanceH: ArrayLike<number>, capacitanceF: ArrayLike<number>, out: Float64Array): void;
 export function lcResonanceHzPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function lcResonanceHzU(inductanceH: Measured, capacitanceF: Measured): Uncertain;
 export function ledResistor(vSupply: number, vForward: number, currentA: number): number;
+export function ledResistorBatch(vSupply: ArrayLike<number>, vForward: ArrayLike<number>, currentA: ArrayLike<number>, out: Float64Array): void;
 export function ledResistorFromESeries(vSupply: number, vForward: number, currentA: number, ledsInSeries: number, series: Series): LedResistorChoice;
 export function ledResistorPowerW(vSupply: number, vForward: number, currentA: number): number;
 export function ledResistorPowerWPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
@@ -125,6 +130,7 @@ export function ohmsLawResistance(voltage: number, current: number): number;
 export function ohmsLawResistancePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function ohmsLawResistanceU(voltage: Measured, current: Measured): Uncertain;
 export function ohmsLawVoltage(current: number, resistance: number): number;
+export function ohmsLawVoltageBatch(current: ArrayLike<number>, resistance: ArrayLike<number>, out: Float64Array): void;
 export function ohmsLawVoltagePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function ohmsLawVoltageU(current: Measured, resistance: Measured): Uncertain;
 export function opampBandwidthHz(gainBandwidthHz: number, noiseGain: number): number;
@@ -161,6 +167,7 @@ export function rcChargeVoltage(vIn: number, r: number, c: number, timeS: number
 export function rcChargeVoltagePropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function rcChargeVoltageU(vIn: Measured, r: Measured, c: Measured, timeS: Measured): Uncertain;
 export function rcCutoffHz(r: number, c: number): number;
+export function rcCutoffHzBatch(r: ArrayLike<number>, c: ArrayLike<number>, out: Float64Array): void;
 export function rcCutoffHzPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function rcCutoffHzU(r: Measured, c: Measured): Uncertain;
 export function rcDischargeVoltage(vStart: number, r: number, c: number, timeS: number): number;
@@ -215,6 +222,7 @@ export function timer555MonostableU(r: Measured, c: Measured): Uncertain;
 export function timer555Parts(frequencyHz: number, duty: number, series: Series, c: number): { ra: number; rb: number };
 export function tolerance(value: number, percent: number): Measured;
 export function voltageDivider(vIn: number, rTop: number, rBottom: number): number;
+export function voltageDividerBatch(vIn: ArrayLike<number>, rTop: ArrayLike<number>, rBottom: ArrayLike<number>, out: Float64Array): void;
 export function voltageDividerLoaded(vIn: number, rTop: number, rBottom: number, rLoad: number): number;
 export function voltageDividerLoadedPropagate(input: PropagateInput): { result: Uncertain; gradient: number[] };
 export function voltageDividerLoadedU(vIn: Measured, rTop: Measured, rBottom: Measured, rLoad: Measured): Uncertain;

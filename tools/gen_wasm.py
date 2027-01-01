@@ -32,7 +32,7 @@ TS = {"f64": "number", "i32": "number", "u32": "number", "usize": "number", "u64
       "bool": "boolean", "uncertain": "Uncertain", "astable": "Astable555", "impedance": "Impedance",
       "pair": "ResistorPair", "rcolors": "ResistorColors", "ledchoice": "LedResistorChoice",
       "wiredrop": "WireVoltageDrop", "dividerchoice": "DividerChoice", "u16s": "number[]",
-      "f64sOut": "number[]", "uncertains": "Uncertain[]"}
+      "f64sOut": "number[]", "uncertains": "Uncertain[]", "batchOut": "Float64Array"}
 
 
 def camel(name):
@@ -52,7 +52,7 @@ def multi_sizes():
 
 def parse_header():
     funcs = {}
-    text = HEADER.read_text(encoding="utf-8")
+    text = HEADER.read_text(encoding="utf-8") + "\n" + (HEADER.parent / "ricemath_circuits_batch.h").read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
         params = []
         for part in m.group(2).split(", "):
@@ -70,6 +70,10 @@ def signature(sym, params, funcs, sizes):
     """Returns (args, outs) for one export."""
     base = sym.removeprefix("rm_circuits_")
     args, outs = [], []
+    if base.endswith("_batch"):
+        args = [{"n": camel(name), "t": "f64s"}
+                for name, _ctype, ptr, const in params if ptr and const]
+        return args + [{"n": "out", "t": "batchOut"}], []
     is_prop = sym.endswith("_propagate")
     n = 0
     if is_prop:
@@ -130,10 +134,14 @@ def build_signatures(funcs, sizes):
         name = camel(sym.removeprefix("rm_circuits_"))
         args, outs = signature(sym, params, funcs, sizes)
         table[name] = {"sym": sym, "args": args, "outs": outs}
+        if sym.endswith("_batch"):
+            table[name]["batch"] = True
     return table
 
 
 def ts_out(outs):
+    if not outs:
+        return "void"
     def one(o):
         t = o["t"]
         if o["t"] == "colors":
@@ -178,6 +186,8 @@ export class CircuitsError extends Error {
   readonly argument: string;
   readonly reason: string;
   readonly status: number;
+  /** First invalid row for a batch call, or null for a batch shape error. */
+  readonly index?: number | null;
 }
 
 /** The wasm file of the package, as bytes. */
