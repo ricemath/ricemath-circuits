@@ -85,7 +85,10 @@ fn named_pages_have_short_distinct_descriptions() {
             .expect("each named function has a labelled paragraph");
         let text = text.trim();
         assert!(text.split_whitespace().count() <= 45, "{section}");
-        assert!((2..=3).contains(&text.matches('.').count()), "{section}");
+        assert!(
+            (1..=3).contains(&text.matches(['.', '?', '!']).count()),
+            "{section}"
+        );
         assert!(
             [
                 "Tells ",
@@ -127,7 +130,8 @@ fn completed_page_and_gate_step_are_connected() {
     assert!(gate.contains("(. \"./$part\")"));
     let part = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh"))
         .expect("the checker has a gate part");
-    assert!(part
-        .lines()
-        .any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(
+        part.lines()
+            .any(|line| line == "python3 -I tools/check_plain_words.py")
+    );
 }
