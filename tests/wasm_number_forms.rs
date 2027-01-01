@@ -1,9 +1,33 @@
 //! The JavaScript forms must cover the shared number-form list.
+fn repository_files_available(root: &std::path::Path) -> bool {
+    root.join("wasm").is_dir() || root.join("docs").is_dir()
+}
+
+#[test]
+fn archive_with_benchmark_docs_needs_no_javascript_bindings() {
+    // Given packaged benchmark docs, when classified, then the archive needs no JavaScript bindings.
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("wasm-forms-archive");
+    std::fs::create_dir_all(root.join("docs")).expect("the archive docs folder exists");
+    std::fs::write(root.join("Cargo.toml.orig"), "").expect("the archive marker exists");
+    assert!(!repository_files_available(&root));
+}
+
+#[test]
+#[should_panic(expected = "repository tools are missing outside an unpacked crate archive")]
+fn missing_checkout_tools_are_an_error() {
+    // Given missing checkout tools, when classified, then the coverage check cannot silently skip.
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("wasm-forms-missing-tools");
+    std::fs::create_dir_all(&root).expect("the missing-tools test folder exists");
+    repository_files_available(&root);
+}
+
 #[test]
 fn javascript_forms_cover_the_number_form_list() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    // The crate archive has no language bindings or repository documentation.
-    if !root.join("wasm").is_dir() && !root.join("docs").is_dir() {
+    // The crate archive has benchmark documentation, but no language bindings.
+    if !repository_files_available(root) {
         eprintln!("SKIP: JavaScript bindings are absent from the crate archive");
         return;
     }
