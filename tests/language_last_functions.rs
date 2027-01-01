@@ -4,6 +4,10 @@ use std::{fs, path::Path};
 #[test]
 fn last_functions_have_callable_names_or_technical_reasons() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("ada").is_dir() {
+        eprintln!("SKIP: language folders are absent from the crate package");
+        return;
+    }
     let ada = fs::read_to_string(root.join("ada/src/ricemath_circuits.ads")).unwrap();
     for name in [
         "Divider_From_E_Series",
@@ -38,6 +42,10 @@ fn last_functions_have_callable_names_or_technical_reasons() {
 #[test]
 fn named_gaps_are_removed() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/language_gaps").is_dir() {
+        eprintln!("SKIP: language gap lists are absent from the crate package");
+        return;
+    }
     for language in ["ada", "excel", "go"] {
         let path = root.join(format!("tools/language_gaps/{language}.txt"));
         let text = if path.exists() {
