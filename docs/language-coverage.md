@@ -8,6 +8,7 @@ row error in the same call. Their scalar functions remain available for loops.
 
 | language | function | reason |
 | --- | --- | --- |
+<<<<<<< HEAD
 | wasm | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | ada | `*_batch` | The native scalar API returns a value or an error; caller-owned output with a row error requires a distinct slice interface. |
 | cobol | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
@@ -20,6 +21,10 @@ row error in the same call. Their scalar functions remain available for loops.
 | matlab | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | perl | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | r | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
+=======
+| excel | parallel_exact | Excel numeric cells cannot preserve all u64 integers above 2^53; the wrapper has no exact integer range input. |
+| excel | wire_voltage_drop_u | The cell wrapper accepts numeric scalars and ranges, not Measured input records containing a value and standard deviation. |
+>>>>>>> 1a08ef70ef8857bb5d3aa5fb65f9bd9c8b2af665
 | excel-xll | adc_voltage_propagate | Requires correlation arrays and returns uncertainty and gradient outputs; this scalar XLL has no array or record handling. |
 | excel-xll | adc_voltage_u | Returns a value, standard deviation and warning record; this scalar XLL has no record result handling. |
 | excel-xll | capacitors_parallel | Takes a list of capacitances; this scalar XLL has no range input handling. |

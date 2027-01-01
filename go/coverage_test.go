@@ -75,15 +75,9 @@ var reason = regexp.MustCompile("(?m)^- `([a-z0-9_]+)`: \\S")
 
 // missing returns the Rust functions with neither a Go function nor a reason in readme.
 func missing(rust []string, have map[string]bool, readme string) []string {
-	why := map[string]bool{}
-	for _, m := range reason.FindAllStringSubmatch(readme, -1) {
-		if m[1] == "divider_from_e_series" || m[1] == "led_resistor_from_e_series" || m[1] == "wire_voltage_drop" {
-			why[m[1]] = true
-		}
-	}
 	var out []string
 	for _, n := range rust {
-		if !have[camel(n)] && !why[n] {
+		if !have[camel(n)] {
 			out = append(out, n)
 		}
 	}
@@ -125,15 +119,15 @@ func TestMissingFunctionIsNamed(t *testing.T) {
 	}
 }
 
-// The three record omissions require a reason; all other omissions fail even
-// when the page supplies a reason.
-func TestOnlyThreeRecordOmissionsAreAllowed(t *testing.T) {
+// Whole circuit record functions must be exported, with no page exception.
+func TestWholeTaskFunctionsArePresent(t *testing.T) {
+	have := goFunctions(t, ".")
 	for _, name := range []string{"divider_from_e_series", "led_resistor_from_e_series", "wire_voltage_drop"} {
-		if got := missing([]string{name}, nil, "- `"+name+"`: record result\n"); len(got) != 0 {
-			t.Errorf("documented record omission rejected: %v", got)
+		if !have[camel(name)] {
+			t.Errorf("missing whole circuit function %s", name)
 		}
-		if got := missing([]string{name}, nil, ""); len(got) != 1 {
-			t.Errorf("undocumented record omission accepted: %s", name)
+		if got := missing([]string{name}, nil, "- `"+name+"`: record result\n"); len(got) != 1 {
+			t.Errorf("record omission accepted: %s", name)
 		}
 	}
 }

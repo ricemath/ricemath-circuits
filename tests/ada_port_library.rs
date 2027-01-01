@@ -8,6 +8,7 @@ use std::sync::OnceLock;
 mod tool_present;
 use tool_present::tool_present;
 
+<<<<<<< HEAD
 /// Rust functions that give a record of several results; the Ada port has the single functions that
 /// they join. No other Rust function may be missing.
 const NOT_YET_IN_ADA: [&str; 9] = [
@@ -22,6 +23,8 @@ const NOT_YET_IN_ADA: [&str; 9] = [
     "wire_voltage_drop",
 ];
 
+=======
+>>>>>>> 1a08ef70ef8857bb5d3aa5fb65f9bd9c8b2af665
 /// Ada types that carry the reals or the whole numbers of the functions that have no `Long_Float` in
 /// their declaration (a list of digits, a record of reals, a fraction, a measured number).
 const CARRIER_TYPES: [&str; 4] = ["Real_Array", "Resistor_Colors", "Fraction", "Measured"];
@@ -147,9 +150,6 @@ fn each_rust_function_has_an_ada_function_on_long_float() {
             .unwrap()
             .to_string_lossy()
             .to_string();
-        if NOT_YET_IN_ADA.contains(&name.as_str()) {
-            continue;
-        }
         let head = format!("function {} ", camel(&name));
         let decl = flat
             .iter()

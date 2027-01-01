@@ -446,6 +446,50 @@
       }
     },
     {
+      "id": "DIVIDER_FROM_E_SERIES",
+      "name": "DIVIDER_FROM_E_SERIES",
+      "description": "Function divider_from_e_series of the library.",
+      "parameters": [
+        {
+          "name": "v_in",
+          "description": "v_in (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_out",
+          "description": "v_out (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_min",
+          "description": "total_min (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_max",
+          "description": "total_max (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
       "id": "E_SERIES_ABOVE",
       "name": "E_SERIES_ABOVE",
       "description": "the smallest series value at least value",
@@ -718,6 +762,50 @@
       "result": {
         "type": "any",
         "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "LED_RESISTOR_FROM_E_SERIES",
+      "name": "LED_RESISTOR_FROM_E_SERIES",
+      "description": "Function led_resistor_from_e_series of the library.",
+      "parameters": [
+        {
+          "name": "v_supply",
+          "description": "v_supply (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_forward",
+          "description": "v_forward (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "current_a",
+          "description": "current_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leds_in_series",
+          "description": "leds_in_series (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "series",
+          "description": "series (series)",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       },
       "options": {
         "requiresAddress": false
@@ -2014,6 +2102,56 @@
       "result": {
         "type": "any",
         "dimensionality": "scalar"
+      },
+      "options": {
+        "requiresAddress": false
+      }
+    },
+    {
+      "id": "WIRE_VOLTAGE_DROP",
+      "name": "WIRE_VOLTAGE_DROP",
+      "description": "Function wire_voltage_drop of the library.",
+      "parameters": [
+        {
+          "name": "current_a",
+          "description": "current_a (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_m",
+          "description": "length_m (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_mm2",
+          "description": "area_mm2 (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "resistivity_ohm_m",
+          "description": "resistivity_ohm_m (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_supply",
+          "description": "v_supply (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circuit",
+          "description": "circuit (number)",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       },
       "options": {
         "requiresAddress": false
