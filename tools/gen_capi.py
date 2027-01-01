@@ -261,12 +261,14 @@ def form_params(params, form, exact):
 def choices():
     """Select forms that the existing binding can carry."""
     plain = dict(exports(SRC.read_text(encoding="utf-8")))
+    batch_header = build_batch()
     for row in index_rows():
-        # Batch and other non-scalar rows have no C number forms to generate.
-        if all(row[column] == "-" for column in ("f32", "ratio", "integer")):
-            continue
         name = "rm_circuits_" + row["function"]
         if name not in plain:
+            # Validate batch-only rows against their own ABI before omitting number forms.
+            if (f"int32_t {name}(" in batch_header
+                    and all(row[column] == "-" for column in ("f32", "ratio", "integer"))):
+                continue
             sys.exit(f"no plain C export for {name}")
         for form, column in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
             if row[column] != "-":
