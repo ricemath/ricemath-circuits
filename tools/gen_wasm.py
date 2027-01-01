@@ -3,9 +3,11 @@
 Usage: python3 -I tools/gen_wasm.py [--check]   (--check fails when a committed file differs)
 It also writes the function list of wasm/js/README.md between the two marker lines.
 """
+import csv
 import json
 import re
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,22 +19,24 @@ BEGIN = "<!-- functions:begin (written by tools/gen_wasm.py) -->"
 END = "<!-- functions:end -->"
 
 SCALAR = {"double": "f64", "int32_t": "i32", "uint32_t": "u32", "uint64_t": "u64", "size_t": "usize",
-          "rm_circuits_measured_t": "measured"}
+          "rm_circuits_measured_t": "measured", "int64_t": "i64", "rm_ratio": "ratio"}
 ARRAY = {"double": "f64s", "uint64_t": "u64s", "int32_t": "colors", "rm_circuits_measured_t": "measureds",
-         "uint8_t": "text"}
+         "uint8_t": "text", "int64_t": "i64s", "rm_ratio": "ratios"}
 OUT = {"double": "f64", "uint32_t": "u32", "uint64_t": "u64", "int32_t": "i32", "uint16_t": "u16s",
        "rm_circuits_measured_t": "measured", "rm_circuits_uncertain_t": "uncertain",
        "rm_circuits_astable555_t": "astable", "rm_circuits_impedance_t": "impedance",
        "rm_circuits_pair_t": "pair", "rm_circuits_resistor_colors_t": "rcolors",
        "rm_circuits_led_resistor_choice_t": "ledchoice", "rm_circuits_wire_voltage_drop_t": "wiredrop",
-       "rm_circuits_divider_choice_t": "dividerchoice"}
+       "rm_circuits_divider_choice_t": "dividerchoice", "rm_ratio": "ratio"}
 TS = {"f64": "number", "i32": "number", "u32": "number", "usize": "number", "u64": "bigint",
       "measured": "Measured", "series": "Series", "f64s": "ArrayLike<number>", "u64s": "ArrayLike<bigint>",
       "measureds": "Measured[]", "colors": "Color[]", "text": "string", "group": "PropagateInput",
       "bool": "boolean", "uncertain": "Uncertain", "astable": "Astable555", "impedance": "Impedance",
       "pair": "ResistorPair", "rcolors": "ResistorColors", "ledchoice": "LedResistorChoice",
       "wiredrop": "WireVoltageDrop", "dividerchoice": "DividerChoice", "u16s": "number[]",
-      "f64sOut": "number[]", "uncertains": "Uncertain[]", "batchOut": "Float64Array"}
+      "f64sOut": "number[]", "uncertains": "Uncertain[]", "batchOut": "Float64Array",
+      "i64": "bigint", "i64s": "ArrayLike<bigint>", "ratio": "RatioInput",
+      "ratios": "ArrayLike<RatioInput>"}
 
 
 def camel(name):
@@ -50,13 +54,13 @@ def multi_sizes():
     return sizes
 
 
-def parse_header(*, include_batch=False):
+def parse_header(*, forms=False, include_batch=False):
     funcs = {}
     text = HEADER.read_text(encoding="utf-8")
     if include_batch:
         text += "\n" + (HEADER.parent / "ricemath_circuits_batch.h").read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_circuits_\w+)\((.*)\);$", text, re.MULTILINE):
-        if m.group(1).endswith(("_f32", "_ratio", "_i64")) and (m.group(1)).rsplit("_", 1)[0] + "(" in text:
+        if not forms and m.group(1).endswith(("_f32", "_ratio", "_i64")) and (m.group(1)).rsplit("_", 1)[0] + "(" in text:
             continue  # Number forms are supplied by each language task.
         params = []
         for part in m.group(2).split(", "):
@@ -95,7 +99,7 @@ def output_signature(sym, name, ctype, n, sizes):
 
 def signature(sym, params, funcs, sizes):
     """Returns (args, outs) for one export."""
-    base = sym.removeprefix("rm_circuits_")
+    base = re.sub(r"_(f32|ratio|i64)$", "", sym.removeprefix("rm_circuits_"))
     args, outs = [], []
     if base.endswith("_batch"):
         args = [{"n": camel(name), "t": "f64s"}
@@ -150,13 +154,13 @@ def ts_out(outs):
         t = o["t"]
         if o["t"] == "colors":
             return "Color[]"
-        return TS[t]
+        return "Ratio" if t == "ratio" else TS[t]
     if len(outs) == 1:
         return one(outs[0])
     return "{ " + "; ".join(f"{o['n']}: {one(o)}" for o in outs) + " }"
 
 
-DTS_HEAD = """// index.d.ts: types of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.
+DTS_HEAD = """// @generated index.d.ts: types of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.
 
 export type Series = "E3" | "E6" | "E12" | "E24" | "E48" | "E96" | "E192";
 export type Color =
@@ -165,6 +169,9 @@ export type Color =
 export type ErrorKind = "invalid" | "length" | "overflow" | "null" | "internal";
 
 /** A value with its standard deviation. */
+export interface Ratio { num: bigint; den: bigint }
+export type RatioInput = bigint | Ratio;
+
 export interface Measured { value: number; stdDev: number }
 /** A result with its standard deviation and a warning. */
 export interface Uncertain { value: number; stdDev: number; warning: "none" | "nearLimit" | "outsideCalibration" }
@@ -220,18 +227,46 @@ def build_dts(table):
 def readme_functions(table):
     rows = ["| Function | Arguments | Result |", "| --- | --- | --- |"]
     for name, sig in table.items():
+        if "form" in sig:
+            continue
         args = ", ".join(a["n"] for a in sig["args"])
         res = ts_out(sig["outs"]).replace("|", "\\|")
         rows.append(f"| `{name}` | `{args}` | `{res}` |")
     return "\n".join(rows)
 
 
+def add_forms(table, funcs):
+    """Generate the forms present in the shared index, retaining the plain signatures."""
+    header = parse_header(forms=True)
+    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
+        rows = list(csv.DictReader(source, delimiter="\t"))
+    for row in rows:
+        base = camel(row["function"])
+        for column, ending in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")):
+            if row[column] == "-":
+                continue
+            suffix = {"f32": "f32", "ratio": "ratio", "integer": "i64"}[column]
+            sym = "rm_circuits_" + row["function"] + "_" + suffix
+            if sym not in header:
+                msg = f"no C form for {sym}"
+                raise ValueError(msg)
+            if column == "f32":
+                sig = deepcopy(table[base])
+                sig["plain"] = deepcopy(table[base])
+            else:
+                args, outs = signature(sym, header[sym], funcs, {})
+                sig = {"args": args, "outs": outs}
+            sig.update(sym=sym, form=suffix, base=base)
+            table[base + ending] = sig
+
+
 def build():
     funcs = parse_header(include_batch=True)
     table = build_signatures(funcs, multi_sizes())
-    js = ("// signatures.js: the call table of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.\n"
+    add_forms(table, funcs)
+    js = ("// @generated signatures.js: the call table of @ricemath/circuits. Written by tools/gen_wasm.py. Do not edit by hand.\n"
           "export const signatures = " + json.dumps(table, indent=1) + ";\n")
-    fns = ("// functions.js: one exported function for each export of the wasm file. Written by tools/gen_wasm.py.\n"
+    fns = ("// @generated functions.js: one exported function for each export of the wasm file. Written by tools/gen_wasm.py.\n"
            "// Do not edit by hand.\nimport { call } from \"./core.js\";\nimport { signatures } from \"./signatures.js\";\n\n")
     fns += "".join(f"export const {n} = (...given) => call(signatures.{n}, given);\n"
                    for n in table if n != "eSeriesValues")

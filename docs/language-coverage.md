@@ -19,9 +19,6 @@ row error in the same call. Their scalar functions remain available for loops.
 | matlab | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | perl | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
 | r | `*_batch` | The scalar wrapper stops on a C error and discards results; the batch ABI requires retaining caller-owned output and a first-error index. |
-| wasm | *_f32 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
 | go | *_f32 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |

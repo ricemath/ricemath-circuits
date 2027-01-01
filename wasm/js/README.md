@@ -52,6 +52,38 @@ invalid r must be above 0
 - A function with one result returns it. A function with several results returns an object with a name for each.
 - The functions use no global state. Work memory is given back after each call, also after an error (`liveBytes()` is 0 between calls).
 
+## Number types
+
+The plain functions take JavaScript numbers. Add `F32` to round each real input
+with `Math.fround` and round each real result to single precision. A finite value
+outside that range throws `CircuitsError`. Lists and result fields follow the
+same rule; counts, series names and colour names keep their types.
+
+Add `Ratio` to pass integers as `bigint`, or fractions as `{ num, den }` with
+`bigint` parts. You can mix them in one call. Add `I64` for bigint inputs only.
+Each integer part must fit a signed 64-bit integer. A zero denominator is an
+error. Exact arithmetic returns `{ num, den }` in lowest terms. Other calls
+return the same number, list or record as the plain function. A rounded call
+refuses an integer that cannot be converted to a number without losing precision,
+including `2n ** 53n + 1n`.
+
+```js
+console.log(identity(2));                    // 2
+console.log(identityF32(2));                 // 2
+console.log(identityI64(2n));                // { num: 2n, den: 1n }
+console.log(identityRatio({ num: 2n, den: 1n })); // { num: 2n, den: 1n }
+```
+
+`resistorFromColors`, `parallelExact` and `eSeriesValues` have none of these
+suffixes: they have no real number input or result in the number-form list.
+`isESeries` has no `F32` form because its boolean result has no single-precision
+form in that list. `wireVoltageDrop` has no suffix forms because the list has
+none for its circuit type input. `resistorFromMark`, `capacitorFromMark`,
+`seriesTolerancePercent`, `awgDiameterMm` and `awgAreaMm2` have only `F32`:
+their inputs are text, a series name or an integer count, rather than real numbers.
+All listed forms for arrays and records use the binding's existing caller work
+memory; the core library does not allocate it.
+
 ## Errors
 
 A rejected input throws a `CircuitsError`. It has `kind`, `argument` and `reason` (and `message` with all three):
