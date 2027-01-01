@@ -208,6 +208,7 @@ class Threads(unittest.TestCase):
 
 # Reuse the number-form parser so example arguments come only from the index.
 spec = importlib.util.spec_from_file_location("number_form_generator", ROOT / "tools/gen_number_forms.py")
+assert spec is not None and spec.loader is not None
 generator = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = generator
 spec.loader.exec_module(generator)
@@ -260,7 +261,7 @@ def flattened(value):
     return [value]
 
 
-class NumberForms(unittest.TestCase):
+class TestNumberForms(unittest.TestCase):
     def test_index_has_generated_forms(self):
         header = (ROOT / "capi/include/ricemath_circuits.h").read_text(encoding="utf-8")
         for row in index():

@@ -1,3 +1,4 @@
 I will resolve the language coverage merge conflict and inspect the existing Python number forms.
 I will fix the reported typing, lint and duplicated dispatch issues in their generator and tests.
 I will run focused Python tests and relevant lint checks without invoking the whole gate.
+The existing coverage document has no conflict markers. Fixed protocol stubs, checked the dynamic import, and updated the generator to bind shared dispatch with functools.partial.

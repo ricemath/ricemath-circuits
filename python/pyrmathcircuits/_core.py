@@ -24,9 +24,11 @@ class _Float32(Protocol):
 
     def __float__(self) -> float:
         """Return the value as a Python float."""
+        ...
 
     def item(self) -> float:
         """Return the corresponding Python scalar."""
+        ...
 
 
 _Real: TypeAlias = float | Fraction | _Float32

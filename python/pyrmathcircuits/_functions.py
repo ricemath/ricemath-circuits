@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from functools import partial
 from typing import Any, Sequence, cast
 
 from ._core import _Float32, _Real, call, dispatch, e_series_values as _e_series_values
 from ._signatures import SIGNATURES as _SIGNATURES, NUMBER_FORMS as _NUMBER_FORMS
+
+
+_call_adc_code = partial(dispatch, _SIGNATURES['adc_code'], forms=_NUMBER_FORMS['adc_code'])
 
 
 def adc_code(v_in: _Real, v_ref: _Real, bits: int) -> int:
@@ -21,7 +25,7 @@ def adc_code(v_in: _Real, v_ref: _Real, bits: int) -> int:
     Example:
         >>> adc_code(v_in=..., v_ref=..., bits=...)
     """
-    return cast('int', dispatch(_SIGNATURES['adc_code'], (v_in, v_ref, bits), _NUMBER_FORMS['adc_code']))
+    return cast('int', _call_adc_code((v_in, v_ref, bits)))
 
 
 def adc_code_f32(v_in: float | _Float32, v_ref: float | _Float32, bits: int) -> int:
@@ -39,6 +43,9 @@ def adc_code_i64(v_in: int, v_ref: int, bits: int) -> int:
     return cast('int', call(_NUMBER_FORMS['adc_code']['i64'], (v_in, v_ref, bits)))
 
 
+_call_adc_voltage = partial(dispatch, _SIGNATURES['adc_voltage'], forms=_NUMBER_FORMS['adc_voltage'])
+
+
 def adc_voltage(code: int, v_ref: _Real, bits: int) -> float:
     """Calls `adc_voltage` of the Rust crate.
 
@@ -52,7 +59,7 @@ def adc_voltage(code: int, v_ref: _Real, bits: int) -> float:
     Example:
         >>> adc_voltage(code=..., v_ref=..., bits=...)
     """
-    return cast('float', dispatch(_SIGNATURES['adc_voltage'], (code, v_ref, bits), _NUMBER_FORMS['adc_voltage']))
+    return cast('float', _call_adc_voltage((code, v_ref, bits)))
 
 
 def adc_voltage_f32(code: int, v_ref: float | _Float32, bits: int) -> float:
@@ -70,6 +77,9 @@ def adc_voltage_i64(code: int, v_ref: int, bits: int) -> float:
     return cast('float', call(_NUMBER_FORMS['adc_voltage']['i64'], (code, v_ref, bits)))
 
 
+_call_adc_voltage_propagate = partial(call, _SIGNATURES['adc_voltage_propagate'])
+
+
 def adc_voltage_propagate(code: int, bits: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `adc_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -84,7 +94,10 @@ def adc_voltage_propagate(code: int, bits: int, values: Sequence[float], std_dev
     Example:
         >>> adc_voltage_propagate(code=..., bits=..., values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['adc_voltage_propagate'], (code, bits, (values, std_devs, correlation))))
+    return cast('list[Any]', _call_adc_voltage_propagate((code, bits, (values, std_devs, correlation))))
+
+
+_call_adc_voltage_u = partial(call, _SIGNATURES['adc_voltage_u'])
 
 
 def adc_voltage_u(code: int, v_ref: tuple[float, float], bits: int) -> list[Any]:
@@ -100,7 +113,10 @@ def adc_voltage_u(code: int, v_ref: tuple[float, float], bits: int) -> list[Any]
     Example:
         >>> adc_voltage_u(code=..., v_ref=..., bits=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['adc_voltage_u'], (code, v_ref, bits)))
+    return cast('list[Any]', _call_adc_voltage_u((code, v_ref, bits)))
+
+
+_call_amplitude_ratio_from_db = partial(dispatch, _SIGNATURES['amplitude_ratio_from_db'], forms=_NUMBER_FORMS['amplitude_ratio_from_db'])
 
 
 def amplitude_ratio_from_db(db: _Real) -> float:
@@ -117,7 +133,7 @@ def amplitude_ratio_from_db(db: _Real) -> float:
         >>> amplitude_ratio_from_db(db=11.5367609758014)
         # about 3.77431
     """
-    return cast('float', dispatch(_SIGNATURES['amplitude_ratio_from_db'], (db,), _NUMBER_FORMS['amplitude_ratio_from_db']))
+    return cast('float', _call_amplitude_ratio_from_db((db,)))
 
 
 def amplitude_ratio_from_db_f32(db: float | _Float32) -> float:
@@ -135,6 +151,9 @@ def amplitude_ratio_from_db_i64(db: int) -> float:
     return cast('float', call(_NUMBER_FORMS['amplitude_ratio_from_db']['i64'], (db,)))
 
 
+_call_amplitude_ratio_from_db_propagate = partial(call, _SIGNATURES['amplitude_ratio_from_db_propagate'])
+
+
 def amplitude_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `amplitude_ratio_from_db`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -149,7 +168,10 @@ def amplitude_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequenc
     Example:
         >>> amplitude_ratio_from_db_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['amplitude_ratio_from_db_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_amplitude_ratio_from_db_propagate(((values, std_devs, correlation),)))
+
+
+_call_amplitude_ratio_from_db_u = partial(call, _SIGNATURES['amplitude_ratio_from_db_u'])
 
 
 def amplitude_ratio_from_db_u(db: tuple[float, float]) -> list[Any]:
@@ -165,7 +187,10 @@ def amplitude_ratio_from_db_u(db: tuple[float, float]) -> list[Any]:
     Example:
         >>> amplitude_ratio_from_db_u(db=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['amplitude_ratio_from_db_u'], (db,)))
+    return cast('list[Any]', _call_amplitude_ratio_from_db_u((db,)))
+
+
+_call_awg_area_mm2 = partial(dispatch, _SIGNATURES['awg_area_mm2'], forms=_NUMBER_FORMS['awg_area_mm2'])
 
 
 def awg_area_mm2(gauge: int) -> float:
@@ -181,12 +206,15 @@ def awg_area_mm2(gauge: int) -> float:
     Example:
         >>> awg_area_mm2(gauge=...)
     """
-    return cast('float', dispatch(_SIGNATURES['awg_area_mm2'], (gauge,), _NUMBER_FORMS['awg_area_mm2']))
+    return cast('float', _call_awg_area_mm2((gauge,)))
 
 
 def awg_area_mm2_f32(gauge: int) -> float:
     """The f32 form of `awg_area_mm2`. Example: `awg_area_mm2_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['awg_area_mm2']['f32'], (gauge,)))
+
+
+_call_awg_diameter_mm = partial(dispatch, _SIGNATURES['awg_diameter_mm'], forms=_NUMBER_FORMS['awg_diameter_mm'])
 
 
 def awg_diameter_mm(gauge: int) -> float:
@@ -202,12 +230,15 @@ def awg_diameter_mm(gauge: int) -> float:
     Example:
         >>> awg_diameter_mm(gauge=...)
     """
-    return cast('float', dispatch(_SIGNATURES['awg_diameter_mm'], (gauge,), _NUMBER_FORMS['awg_diameter_mm']))
+    return cast('float', _call_awg_diameter_mm((gauge,)))
 
 
 def awg_diameter_mm_f32(gauge: int) -> float:
     """The f32 form of `awg_diameter_mm`. Example: `awg_diameter_mm_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['awg_diameter_mm']['f32'], (gauge,)))
+
+
+_call_awg_from_diameter_mm = partial(dispatch, _SIGNATURES['awg_from_diameter_mm'], forms=_NUMBER_FORMS['awg_from_diameter_mm'])
 
 
 def awg_from_diameter_mm(diameter_mm: _Real) -> float:
@@ -223,7 +254,7 @@ def awg_from_diameter_mm(diameter_mm: _Real) -> float:
     Example:
         >>> awg_from_diameter_mm(diameter_mm=...)
     """
-    return cast('float', dispatch(_SIGNATURES['awg_from_diameter_mm'], (diameter_mm,), _NUMBER_FORMS['awg_from_diameter_mm']))
+    return cast('float', _call_awg_from_diameter_mm((diameter_mm,)))
 
 
 def awg_from_diameter_mm_f32(diameter_mm: float | _Float32) -> float:
@@ -241,6 +272,9 @@ def awg_from_diameter_mm_i64(diameter_mm: int) -> float:
     return cast('float', call(_NUMBER_FORMS['awg_from_diameter_mm']['i64'], (diameter_mm,)))
 
 
+_call_awg_from_diameter_mm_propagate = partial(call, _SIGNATURES['awg_from_diameter_mm_propagate'])
+
+
 def awg_from_diameter_mm_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `awg_from_diameter_mm`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -255,7 +289,10 @@ def awg_from_diameter_mm_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> awg_from_diameter_mm_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['awg_from_diameter_mm_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_awg_from_diameter_mm_propagate(((values, std_devs, correlation),)))
+
+
+_call_awg_from_diameter_mm_u = partial(call, _SIGNATURES['awg_from_diameter_mm_u'])
 
 
 def awg_from_diameter_mm_u(diameter_mm: tuple[float, float]) -> list[Any]:
@@ -271,7 +308,10 @@ def awg_from_diameter_mm_u(diameter_mm: tuple[float, float]) -> list[Any]:
     Example:
         >>> awg_from_diameter_mm_u(diameter_mm=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['awg_from_diameter_mm_u'], (diameter_mm,)))
+    return cast('list[Any]', _call_awg_from_diameter_mm_u((diameter_mm,)))
+
+
+_call_bandwidth_hz = partial(dispatch, _SIGNATURES['bandwidth_hz'], forms=_NUMBER_FORMS['bandwidth_hz'])
 
 
 def bandwidth_hz(center_hz: _Real, q: _Real) -> float | Fraction:
@@ -288,7 +328,7 @@ def bandwidth_hz(center_hz: _Real, q: _Real) -> float | Fraction:
         >>> bandwidth_hz(center_hz=344183.2411654799, q=0.11186618348569054)
         # about 3.07674e+06
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['bandwidth_hz'], (center_hz, q), _NUMBER_FORMS['bandwidth_hz']))
+    return cast('float | Fraction', _call_bandwidth_hz((center_hz, q)))
 
 
 def bandwidth_hz_f32(center_hz: float | _Float32, q: float | _Float32) -> float:
@@ -306,6 +346,9 @@ def bandwidth_hz_i64(center_hz: int, q: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['bandwidth_hz']['i64'], (center_hz, q)))
 
 
+_call_bandwidth_hz_propagate = partial(call, _SIGNATURES['bandwidth_hz_propagate'])
+
+
 def bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `bandwidth_hz`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -320,7 +363,10 @@ def bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> bandwidth_hz_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['bandwidth_hz_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_bandwidth_hz_propagate(((values, std_devs, correlation),)))
+
+
+_call_bandwidth_hz_u = partial(call, _SIGNATURES['bandwidth_hz_u'])
 
 
 def bandwidth_hz_u(center_hz: tuple[float, float], q: tuple[float, float]) -> list[Any]:
@@ -336,7 +382,10 @@ def bandwidth_hz_u(center_hz: tuple[float, float], q: tuple[float, float]) -> li
     Example:
         >>> bandwidth_hz_u(center_hz=..., q=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['bandwidth_hz_u'], (center_hz, q)))
+    return cast('list[Any]', _call_bandwidth_hz_u((center_hz, q)))
+
+
+_call_battery_life_h = partial(dispatch, _SIGNATURES['battery_life_h'], forms=_NUMBER_FORMS['battery_life_h'])
 
 
 def battery_life_h(capacity_ah: _Real, current_a: _Real) -> float | Fraction:
@@ -353,7 +402,7 @@ def battery_life_h(capacity_ah: _Real, current_a: _Real) -> float | Fraction:
         >>> battery_life_h(capacity_ah=0.1254087541333676, current_a=2.9418921444602367e-06)
         # about 42628.6
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['battery_life_h'], (capacity_ah, current_a), _NUMBER_FORMS['battery_life_h']))
+    return cast('float | Fraction', _call_battery_life_h((capacity_ah, current_a)))
 
 
 def battery_life_h_f32(capacity_ah: float | _Float32, current_a: float | _Float32) -> float:
@@ -371,6 +420,9 @@ def battery_life_h_i64(capacity_ah: int, current_a: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['battery_life_h']['i64'], (capacity_ah, current_a)))
 
 
+_call_battery_life_h_propagate = partial(call, _SIGNATURES['battery_life_h_propagate'])
+
+
 def battery_life_h_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `battery_life_h`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -385,7 +437,10 @@ def battery_life_h_propagate(values: Sequence[float], std_devs: Sequence[float],
     Example:
         >>> battery_life_h_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['battery_life_h_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_battery_life_h_propagate(((values, std_devs, correlation),)))
+
+
+_call_battery_life_h_u = partial(call, _SIGNATURES['battery_life_h_u'])
 
 
 def battery_life_h_u(capacity_ah: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
@@ -401,7 +456,10 @@ def battery_life_h_u(capacity_ah: tuple[float, float], current_a: tuple[float, f
     Example:
         >>> battery_life_h_u(capacity_ah=..., current_a=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['battery_life_h_u'], (capacity_ah, current_a)))
+    return cast('list[Any]', _call_battery_life_h_u((capacity_ah, current_a)))
+
+
+_call_capacitor_energy_j = partial(dispatch, _SIGNATURES['capacitor_energy_j'], forms=_NUMBER_FORMS['capacitor_energy_j'])
 
 
 def capacitor_energy_j(capacitance_f: _Real, voltage: _Real) -> float | Fraction:
@@ -418,7 +476,7 @@ def capacitor_energy_j(capacitance_f: _Real, voltage: _Real) -> float | Fraction
         >>> capacitor_energy_j(capacitance_f=1.087384018648048e-08, voltage=0.8576841191412661)
         # about 3.99952e-09
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['capacitor_energy_j'], (capacitance_f, voltage), _NUMBER_FORMS['capacitor_energy_j']))
+    return cast('float | Fraction', _call_capacitor_energy_j((capacitance_f, voltage)))
 
 
 def capacitor_energy_j_f32(capacitance_f: float | _Float32, voltage: float | _Float32) -> float:
@@ -436,6 +494,9 @@ def capacitor_energy_j_i64(capacitance_f: int, voltage: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['capacitor_energy_j']['i64'], (capacitance_f, voltage)))
 
 
+_call_capacitor_energy_j_propagate = partial(call, _SIGNATURES['capacitor_energy_j_propagate'])
+
+
 def capacitor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `capacitor_energy_j`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -450,7 +511,10 @@ def capacitor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> capacitor_energy_j_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['capacitor_energy_j_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_capacitor_energy_j_propagate(((values, std_devs, correlation),)))
+
+
+_call_capacitor_energy_j_u = partial(call, _SIGNATURES['capacitor_energy_j_u'])
 
 
 def capacitor_energy_j_u(capacitance_f: tuple[float, float], voltage: tuple[float, float]) -> list[Any]:
@@ -466,7 +530,10 @@ def capacitor_energy_j_u(capacitance_f: tuple[float, float], voltage: tuple[floa
     Example:
         >>> capacitor_energy_j_u(capacitance_f=..., voltage=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['capacitor_energy_j_u'], (capacitance_f, voltage)))
+    return cast('list[Any]', _call_capacitor_energy_j_u((capacitance_f, voltage)))
+
+
+_call_capacitor_from_mark = partial(dispatch, _SIGNATURES['capacitor_from_mark'], forms=_NUMBER_FORMS['capacitor_from_mark'])
 
 
 def capacitor_from_mark(text: str) -> float:
@@ -482,12 +549,15 @@ def capacitor_from_mark(text: str) -> float:
     Example:
         >>> capacitor_from_mark(text=...)
     """
-    return cast('float', dispatch(_SIGNATURES['capacitor_from_mark'], (text,), _NUMBER_FORMS['capacitor_from_mark']))
+    return cast('float', _call_capacitor_from_mark((text,)))
 
 
 def capacitor_from_mark_f32(text: str) -> float:
     """The f32 form of `capacitor_from_mark`. Example: `capacitor_from_mark_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['capacitor_from_mark']['f32'], (text,)))
+
+
+_call_capacitors_parallel = partial(dispatch, _SIGNATURES['capacitors_parallel'], forms=_NUMBER_FORMS['capacitors_parallel'])
 
 
 def capacitors_parallel(values: Sequence[_Real]) -> float:
@@ -503,7 +573,7 @@ def capacitors_parallel(values: Sequence[_Real]) -> float:
     Example:
         >>> capacitors_parallel(values=...)
     """
-    return cast('float', dispatch(_SIGNATURES['capacitors_parallel'], (values,), _NUMBER_FORMS['capacitors_parallel']))
+    return cast('float', _call_capacitors_parallel((values,)))
 
 
 def capacitors_parallel_f32(values: Sequence[float | _Float32]) -> float:
@@ -521,6 +591,9 @@ def capacitors_parallel_i64(values: Sequence[int]) -> float:
     return cast('float', call(_NUMBER_FORMS['capacitors_parallel']['i64'], (values,)))
 
 
+_call_capacitors_parallel_u = partial(call, _SIGNATURES['capacitors_parallel_u'])
+
+
 def capacitors_parallel_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     """Like `capacitors_parallel`, but each input is a pair (value, std_dev) and the result has a spread.
 
@@ -534,7 +607,10 @@ def capacitors_parallel_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     Example:
         >>> capacitors_parallel_u(values=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['capacitors_parallel_u'], (values,)))
+    return cast('list[Any]', _call_capacitors_parallel_u((values,)))
+
+
+_call_capacitors_series = partial(dispatch, _SIGNATURES['capacitors_series'], forms=_NUMBER_FORMS['capacitors_series'])
 
 
 def capacitors_series(values: Sequence[_Real]) -> float:
@@ -550,7 +626,7 @@ def capacitors_series(values: Sequence[_Real]) -> float:
     Example:
         >>> capacitors_series(values=...)
     """
-    return cast('float', dispatch(_SIGNATURES['capacitors_series'], (values,), _NUMBER_FORMS['capacitors_series']))
+    return cast('float', _call_capacitors_series((values,)))
 
 
 def capacitors_series_f32(values: Sequence[float | _Float32]) -> float:
@@ -568,6 +644,9 @@ def capacitors_series_i64(values: Sequence[int]) -> float:
     return cast('float', call(_NUMBER_FORMS['capacitors_series']['i64'], (values,)))
 
 
+_call_capacitors_series_u = partial(call, _SIGNATURES['capacitors_series_u'])
+
+
 def capacitors_series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     """Like `capacitors_series`, but each input is a pair (value, std_dev) and the result has a spread.
 
@@ -581,7 +660,10 @@ def capacitors_series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     Example:
         >>> capacitors_series_u(values=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['capacitors_series_u'], (values,)))
+    return cast('list[Any]', _call_capacitors_series_u((values,)))
+
+
+_call_current_divider = partial(dispatch, _SIGNATURES['current_divider'], forms=_NUMBER_FORMS['current_divider'])
 
 
 def current_divider(i_in: _Real, r_branch: _Real, r_other: _Real) -> float | Fraction:
@@ -598,7 +680,7 @@ def current_divider(i_in: _Real, r_branch: _Real, r_other: _Real) -> float | Fra
         >>> current_divider(i_in=-0.9681076954857035, r_branch=2.3396706372927834, r_other=36.706175311723094)
         # about -0.910098
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['current_divider'], (i_in, r_branch, r_other), _NUMBER_FORMS['current_divider']))
+    return cast('float | Fraction', _call_current_divider((i_in, r_branch, r_other)))
 
 
 def current_divider_f32(i_in: float | _Float32, r_branch: float | _Float32, r_other: float | _Float32) -> float:
@@ -616,6 +698,9 @@ def current_divider_i64(i_in: int, r_branch: int, r_other: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['current_divider']['i64'], (i_in, r_branch, r_other)))
 
 
+_call_current_divider_propagate = partial(call, _SIGNATURES['current_divider_propagate'])
+
+
 def current_divider_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `current_divider`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -630,7 +715,10 @@ def current_divider_propagate(values: Sequence[float], std_devs: Sequence[float]
     Example:
         >>> current_divider_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['current_divider_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_current_divider_propagate(((values, std_devs, correlation),)))
+
+
+_call_current_divider_u = partial(call, _SIGNATURES['current_divider_u'])
 
 
 def current_divider_u(i_in: tuple[float, float], r_branch: tuple[float, float], r_other: tuple[float, float]) -> list[Any]:
@@ -646,7 +734,10 @@ def current_divider_u(i_in: tuple[float, float], r_branch: tuple[float, float], 
     Example:
         >>> current_divider_u(i_in=..., r_branch=..., r_other=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['current_divider_u'], (i_in, r_branch, r_other)))
+    return cast('list[Any]', _call_current_divider_u((i_in, r_branch, r_other)))
+
+
+_call_db_from_amplitude_ratio = partial(dispatch, _SIGNATURES['db_from_amplitude_ratio'], forms=_NUMBER_FORMS['db_from_amplitude_ratio'])
 
 
 def db_from_amplitude_ratio(ratio: _Real) -> float:
@@ -663,7 +754,7 @@ def db_from_amplitude_ratio(ratio: _Real) -> float:
         >>> db_from_amplitude_ratio(ratio=1.2440691005630522e-06)
         # about -118.103
     """
-    return cast('float', dispatch(_SIGNATURES['db_from_amplitude_ratio'], (ratio,), _NUMBER_FORMS['db_from_amplitude_ratio']))
+    return cast('float', _call_db_from_amplitude_ratio((ratio,)))
 
 
 def db_from_amplitude_ratio_f32(ratio: float | _Float32) -> float:
@@ -681,6 +772,9 @@ def db_from_amplitude_ratio_i64(ratio: int) -> float:
     return cast('float', call(_NUMBER_FORMS['db_from_amplitude_ratio']['i64'], (ratio,)))
 
 
+_call_db_from_amplitude_ratio_propagate = partial(call, _SIGNATURES['db_from_amplitude_ratio_propagate'])
+
+
 def db_from_amplitude_ratio_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `db_from_amplitude_ratio`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -695,7 +789,10 @@ def db_from_amplitude_ratio_propagate(values: Sequence[float], std_devs: Sequenc
     Example:
         >>> db_from_amplitude_ratio_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['db_from_amplitude_ratio_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_db_from_amplitude_ratio_propagate(((values, std_devs, correlation),)))
+
+
+_call_db_from_amplitude_ratio_u = partial(call, _SIGNATURES['db_from_amplitude_ratio_u'])
 
 
 def db_from_amplitude_ratio_u(ratio: tuple[float, float]) -> list[Any]:
@@ -711,7 +808,10 @@ def db_from_amplitude_ratio_u(ratio: tuple[float, float]) -> list[Any]:
     Example:
         >>> db_from_amplitude_ratio_u(ratio=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['db_from_amplitude_ratio_u'], (ratio,)))
+    return cast('list[Any]', _call_db_from_amplitude_ratio_u((ratio,)))
+
+
+_call_db_from_power_ratio = partial(dispatch, _SIGNATURES['db_from_power_ratio'], forms=_NUMBER_FORMS['db_from_power_ratio'])
 
 
 def db_from_power_ratio(ratio: _Real) -> float:
@@ -728,7 +828,7 @@ def db_from_power_ratio(ratio: _Real) -> float:
         >>> db_from_power_ratio(ratio=0.0005591006212401645)
         # about -32.5251
     """
-    return cast('float', dispatch(_SIGNATURES['db_from_power_ratio'], (ratio,), _NUMBER_FORMS['db_from_power_ratio']))
+    return cast('float', _call_db_from_power_ratio((ratio,)))
 
 
 def db_from_power_ratio_f32(ratio: float | _Float32) -> float:
@@ -746,6 +846,9 @@ def db_from_power_ratio_i64(ratio: int) -> float:
     return cast('float', call(_NUMBER_FORMS['db_from_power_ratio']['i64'], (ratio,)))
 
 
+_call_db_from_power_ratio_propagate = partial(call, _SIGNATURES['db_from_power_ratio_propagate'])
+
+
 def db_from_power_ratio_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `db_from_power_ratio`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -760,7 +863,10 @@ def db_from_power_ratio_propagate(values: Sequence[float], std_devs: Sequence[fl
     Example:
         >>> db_from_power_ratio_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['db_from_power_ratio_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_db_from_power_ratio_propagate(((values, std_devs, correlation),)))
+
+
+_call_db_from_power_ratio_u = partial(call, _SIGNATURES['db_from_power_ratio_u'])
 
 
 def db_from_power_ratio_u(ratio: tuple[float, float]) -> list[Any]:
@@ -776,7 +882,10 @@ def db_from_power_ratio_u(ratio: tuple[float, float]) -> list[Any]:
     Example:
         >>> db_from_power_ratio_u(ratio=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['db_from_power_ratio_u'], (ratio,)))
+    return cast('list[Any]', _call_db_from_power_ratio_u((ratio,)))
+
+
+_call_dbm_from_watt = partial(dispatch, _SIGNATURES['dbm_from_watt'], forms=_NUMBER_FORMS['dbm_from_watt'])
 
 
 def dbm_from_watt(watt: _Real) -> float:
@@ -793,7 +902,7 @@ def dbm_from_watt(watt: _Real) -> float:
         >>> dbm_from_watt(watt=0.06106952108856223)
         # about 17.8582
     """
-    return cast('float', dispatch(_SIGNATURES['dbm_from_watt'], (watt,), _NUMBER_FORMS['dbm_from_watt']))
+    return cast('float', _call_dbm_from_watt((watt,)))
 
 
 def dbm_from_watt_f32(watt: float | _Float32) -> float:
@@ -811,6 +920,9 @@ def dbm_from_watt_i64(watt: int) -> float:
     return cast('float', call(_NUMBER_FORMS['dbm_from_watt']['i64'], (watt,)))
 
 
+_call_dbm_from_watt_propagate = partial(call, _SIGNATURES['dbm_from_watt_propagate'])
+
+
 def dbm_from_watt_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `dbm_from_watt`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -825,7 +937,10 @@ def dbm_from_watt_propagate(values: Sequence[float], std_devs: Sequence[float], 
     Example:
         >>> dbm_from_watt_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['dbm_from_watt_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_dbm_from_watt_propagate(((values, std_devs, correlation),)))
+
+
+_call_dbm_from_watt_u = partial(call, _SIGNATURES['dbm_from_watt_u'])
 
 
 def dbm_from_watt_u(watt: tuple[float, float]) -> list[Any]:
@@ -841,7 +956,10 @@ def dbm_from_watt_u(watt: tuple[float, float]) -> list[Any]:
     Example:
         >>> dbm_from_watt_u(watt=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['dbm_from_watt_u'], (watt,)))
+    return cast('list[Any]', _call_dbm_from_watt_u((watt,)))
+
+
+_call_delta_to_wye = partial(dispatch, _SIGNATURES['delta_to_wye'], forms=_NUMBER_FORMS['delta_to_wye'])
 
 
 def delta_to_wye(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float]:
@@ -857,7 +975,7 @@ def delta_to_wye(r_ab: _Real, r_bc: _Real, r_ca: _Real) -> list[float]:
     Example:
         >>> delta_to_wye(r_ab=0.0289652915185589, r_bc=906.7509049944778, r_ca=130.22327203108446)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['delta_to_wye'], (r_ab, r_bc, r_ca), _NUMBER_FORMS['delta_to_wye']))
+    return cast('list[float]', _call_delta_to_wye((r_ab, r_bc, r_ca)))
 
 
 def delta_to_wye_f32(r_ab: float | _Float32, r_bc: float | _Float32, r_ca: float | _Float32) -> list[float]:
@@ -875,6 +993,9 @@ def delta_to_wye_i64(r_ab: int, r_bc: int, r_ca: int) -> list[float]:
     return cast('list[float]', call(_NUMBER_FORMS['delta_to_wye']['i64'], (r_ab, r_bc, r_ca)))
 
 
+_call_delta_to_wye_propagate = partial(call, _SIGNATURES['delta_to_wye_propagate'])
+
+
 def delta_to_wye_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `delta_to_wye`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -889,7 +1010,10 @@ def delta_to_wye_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> delta_to_wye_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['delta_to_wye_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_delta_to_wye_propagate(((values, std_devs, correlation),)))
+
+
+_call_delta_to_wye_u = partial(call, _SIGNATURES['delta_to_wye_u'])
 
 
 def delta_to_wye_u(r_ab: tuple[float, float], r_bc: tuple[float, float], r_ca: tuple[float, float]) -> list[list[Any]]:
@@ -905,7 +1029,10 @@ def delta_to_wye_u(r_ab: tuple[float, float], r_bc: tuple[float, float], r_ca: t
     Example:
         >>> delta_to_wye_u(r_ab=..., r_bc=..., r_ca=...)
     """
-    return cast('list[list[Any]]', call(_SIGNATURES['delta_to_wye_u'], (r_ab, r_bc, r_ca)))
+    return cast('list[list[Any]]', _call_delta_to_wye_u((r_ab, r_bc, r_ca)))
+
+
+_call_divider_best_pair = partial(dispatch, _SIGNATURES['divider_best_pair'], forms=_NUMBER_FORMS['divider_best_pair'])
 
 
 def divider_best_pair(ratio: _Real, series: str, total_min: _Real, total_max: _Real) -> list[Any]:
@@ -921,7 +1048,7 @@ def divider_best_pair(ratio: _Real, series: str, total_min: _Real, total_max: _R
     Example:
         >>> divider_best_pair(ratio=..., series=..., total_min=..., total_max=...)
     """
-    return cast('list[Any]', dispatch(_SIGNATURES['divider_best_pair'], (ratio, series, total_min, total_max), _NUMBER_FORMS['divider_best_pair']))
+    return cast('list[Any]', _call_divider_best_pair((ratio, series, total_min, total_max)))
 
 
 def divider_best_pair_f32(ratio: float | _Float32, series: str, total_min: float | _Float32, total_max: float | _Float32) -> list[Any]:
@@ -939,6 +1066,9 @@ def divider_best_pair_i64(ratio: int, series: str, total_min: int, total_max: in
     return cast('list[Any]', call(_NUMBER_FORMS['divider_best_pair']['i64'], (ratio, series, total_min, total_max)))
 
 
+_call_divider_from_e_series = partial(dispatch, _SIGNATURES['divider_from_e_series'], forms=_NUMBER_FORMS['divider_from_e_series'])
+
+
 def divider_from_e_series(v_in: _Real, v_out: _Real, series: str, total_min: _Real, total_max: _Real) -> list[float]:
     """Calls `divider_from_e_series` of the Rust crate.
 
@@ -952,7 +1082,7 @@ def divider_from_e_series(v_in: _Real, v_out: _Real, series: str, total_min: _Re
     Example:
         >>> divider_from_e_series(v_in=..., v_out=..., series=..., total_min=..., total_max=...)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['divider_from_e_series'], (v_in, v_out, series, total_min, total_max), _NUMBER_FORMS['divider_from_e_series']))
+    return cast('list[float]', _call_divider_from_e_series((v_in, v_out, series, total_min, total_max)))
 
 
 def divider_from_e_series_f32(v_in: float | _Float32, v_out: float | _Float32, series: str, total_min: float | _Float32, total_max: float | _Float32) -> list[float]:
@@ -970,6 +1100,9 @@ def divider_from_e_series_i64(v_in: int, v_out: int, series: str, total_min: int
     return cast('list[float]', call(_NUMBER_FORMS['divider_from_e_series']['i64'], (v_in, v_out, series, total_min, total_max)))
 
 
+_call_e_series_above = partial(dispatch, _SIGNATURES['e_series_above'], forms=_NUMBER_FORMS['e_series_above'])
+
+
 def e_series_above(value: _Real, series: str) -> float:
     """Calls `e_series_above` of the Rust crate.
 
@@ -983,7 +1116,7 @@ def e_series_above(value: _Real, series: str) -> float:
     Example:
         >>> e_series_above(value=..., series=...)
     """
-    return cast('float', dispatch(_SIGNATURES['e_series_above'], (value, series), _NUMBER_FORMS['e_series_above']))
+    return cast('float', _call_e_series_above((value, series)))
 
 
 def e_series_above_f32(value: float | _Float32, series: str) -> float:
@@ -1001,6 +1134,9 @@ def e_series_above_i64(value: int, series: str) -> float:
     return cast('float', call(_NUMBER_FORMS['e_series_above']['i64'], (value, series)))
 
 
+_call_e_series_above_propagate = partial(call, _SIGNATURES['e_series_above_propagate'])
+
+
 def e_series_above_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `e_series_above`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1015,7 +1151,10 @@ def e_series_above_propagate(series: str, values: Sequence[float], std_devs: Seq
     Example:
         >>> e_series_above_propagate(series=..., values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['e_series_above_propagate'], (series, (values, std_devs, correlation))))
+    return cast('list[Any]', _call_e_series_above_propagate((series, (values, std_devs, correlation))))
+
+
+_call_e_series_above_u = partial(call, _SIGNATURES['e_series_above_u'])
 
 
 def e_series_above_u(value: tuple[float, float], series: str) -> list[Any]:
@@ -1031,7 +1170,10 @@ def e_series_above_u(value: tuple[float, float], series: str) -> list[Any]:
     Example:
         >>> e_series_above_u(value=..., series=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['e_series_above_u'], (value, series)))
+    return cast('list[Any]', _call_e_series_above_u((value, series)))
+
+
+_call_e_series_below = partial(dispatch, _SIGNATURES['e_series_below'], forms=_NUMBER_FORMS['e_series_below'])
 
 
 def e_series_below(value: _Real, series: str) -> float:
@@ -1047,7 +1189,7 @@ def e_series_below(value: _Real, series: str) -> float:
     Example:
         >>> e_series_below(value=..., series=...)
     """
-    return cast('float', dispatch(_SIGNATURES['e_series_below'], (value, series), _NUMBER_FORMS['e_series_below']))
+    return cast('float', _call_e_series_below((value, series)))
 
 
 def e_series_below_f32(value: float | _Float32, series: str) -> float:
@@ -1065,6 +1207,9 @@ def e_series_below_i64(value: int, series: str) -> float:
     return cast('float', call(_NUMBER_FORMS['e_series_below']['i64'], (value, series)))
 
 
+_call_e_series_below_propagate = partial(call, _SIGNATURES['e_series_below_propagate'])
+
+
 def e_series_below_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `e_series_below`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1079,7 +1224,10 @@ def e_series_below_propagate(series: str, values: Sequence[float], std_devs: Seq
     Example:
         >>> e_series_below_propagate(series=..., values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['e_series_below_propagate'], (series, (values, std_devs, correlation))))
+    return cast('list[Any]', _call_e_series_below_propagate((series, (values, std_devs, correlation))))
+
+
+_call_e_series_below_u = partial(call, _SIGNATURES['e_series_below_u'])
 
 
 def e_series_below_u(value: tuple[float, float], series: str) -> list[Any]:
@@ -1095,7 +1243,10 @@ def e_series_below_u(value: tuple[float, float], series: str) -> list[Any]:
     Example:
         >>> e_series_below_u(value=..., series=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['e_series_below_u'], (value, series)))
+    return cast('list[Any]', _call_e_series_below_u((value, series)))
+
+
+_call_identity = partial(dispatch, _SIGNATURES['identity'], forms=_NUMBER_FORMS['identity'])
 
 
 def identity(value: _Real) -> float | Fraction:
@@ -1108,7 +1259,7 @@ def identity(value: _Real) -> float | Fraction:
     Example:
         >>> identity(value=...)
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['identity'], (value,), _NUMBER_FORMS['identity']))
+    return cast('float | Fraction', _call_identity((value,)))
 
 
 def identity_f32(value: float | _Float32) -> float:
@@ -1126,6 +1277,9 @@ def identity_i64(value: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['identity']['i64'], (value,)))
 
 
+_call_impedance_rlc_parallel = partial(dispatch, _SIGNATURES['impedance_rlc_parallel'], forms=_NUMBER_FORMS['impedance_rlc_parallel'])
+
+
 def impedance_rlc_parallel(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex:
     """Calls `impedance_rlc_parallel` of the Rust crate.
 
@@ -1139,7 +1293,7 @@ def impedance_rlc_parallel(frequency_hz: _Real, r: _Real, inductance_h: _Real, c
     Example:
         >>> impedance_rlc_parallel(frequency_hz=58274.8875294549, r=157.43857802200708, inductance_h=0.00028918575530316644, capacitance_f=8.263486853464202e-06)
     """
-    return cast('complex', dispatch(_SIGNATURES['impedance_rlc_parallel'], (frequency_hz, r, inductance_h, capacitance_f), _NUMBER_FORMS['impedance_rlc_parallel']))
+    return cast('complex', _call_impedance_rlc_parallel((frequency_hz, r, inductance_h, capacitance_f)))
 
 
 def impedance_rlc_parallel_f32(frequency_hz: float | _Float32, r: float | _Float32, inductance_h: float | _Float32, capacitance_f: float | _Float32) -> complex:
@@ -1157,6 +1311,9 @@ def impedance_rlc_parallel_i64(frequency_hz: int, r: int, inductance_h: int, cap
     return cast('complex', call(_NUMBER_FORMS['impedance_rlc_parallel']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
+_call_impedance_rlc_parallel_propagate = partial(call, _SIGNATURES['impedance_rlc_parallel_propagate'])
+
+
 def impedance_rlc_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `impedance_rlc_parallel`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1171,7 +1328,10 @@ def impedance_rlc_parallel_propagate(values: Sequence[float], std_devs: Sequence
     Example:
         >>> impedance_rlc_parallel_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['impedance_rlc_parallel_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_impedance_rlc_parallel_propagate(((values, std_devs, correlation),)))
+
+
+_call_impedance_rlc_parallel_u = partial(call, _SIGNATURES['impedance_rlc_parallel_u'])
 
 
 def impedance_rlc_parallel_u(frequency_hz: tuple[float, float], r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[list[Any]]:
@@ -1187,7 +1347,10 @@ def impedance_rlc_parallel_u(frequency_hz: tuple[float, float], r: tuple[float, 
     Example:
         >>> impedance_rlc_parallel_u(frequency_hz=..., r=..., inductance_h=..., capacitance_f=...)
     """
-    return cast('list[list[Any]]', call(_SIGNATURES['impedance_rlc_parallel_u'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('list[list[Any]]', _call_impedance_rlc_parallel_u((frequency_hz, r, inductance_h, capacitance_f)))
+
+
+_call_impedance_rlc_series = partial(dispatch, _SIGNATURES['impedance_rlc_series'], forms=_NUMBER_FORMS['impedance_rlc_series'])
 
 
 def impedance_rlc_series(frequency_hz: _Real, r: _Real, inductance_h: _Real, capacitance_f: _Real) -> complex:
@@ -1203,7 +1366,7 @@ def impedance_rlc_series(frequency_hz: _Real, r: _Real, inductance_h: _Real, cap
     Example:
         >>> impedance_rlc_series(frequency_hz=9186.440974952444, r=1049.174165990761, inductance_h=0.0735214618323661, capacitance_f=1.0387416068680933e-07)
     """
-    return cast('complex', dispatch(_SIGNATURES['impedance_rlc_series'], (frequency_hz, r, inductance_h, capacitance_f), _NUMBER_FORMS['impedance_rlc_series']))
+    return cast('complex', _call_impedance_rlc_series((frequency_hz, r, inductance_h, capacitance_f)))
 
 
 def impedance_rlc_series_f32(frequency_hz: float | _Float32, r: float | _Float32, inductance_h: float | _Float32, capacitance_f: float | _Float32) -> complex:
@@ -1221,6 +1384,9 @@ def impedance_rlc_series_i64(frequency_hz: int, r: int, inductance_h: int, capac
     return cast('complex', call(_NUMBER_FORMS['impedance_rlc_series']['i64'], (frequency_hz, r, inductance_h, capacitance_f)))
 
 
+_call_impedance_rlc_series_propagate = partial(call, _SIGNATURES['impedance_rlc_series_propagate'])
+
+
 def impedance_rlc_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `impedance_rlc_series`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1235,7 +1401,10 @@ def impedance_rlc_series_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> impedance_rlc_series_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['impedance_rlc_series_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_impedance_rlc_series_propagate(((values, std_devs, correlation),)))
+
+
+_call_impedance_rlc_series_u = partial(call, _SIGNATURES['impedance_rlc_series_u'])
 
 
 def impedance_rlc_series_u(frequency_hz: tuple[float, float], r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[list[Any]]:
@@ -1251,7 +1420,10 @@ def impedance_rlc_series_u(frequency_hz: tuple[float, float], r: tuple[float, fl
     Example:
         >>> impedance_rlc_series_u(frequency_hz=..., r=..., inductance_h=..., capacitance_f=...)
     """
-    return cast('list[list[Any]]', call(_SIGNATURES['impedance_rlc_series_u'], (frequency_hz, r, inductance_h, capacitance_f)))
+    return cast('list[list[Any]]', _call_impedance_rlc_series_u((frequency_hz, r, inductance_h, capacitance_f)))
+
+
+_call_inductor_energy_j = partial(dispatch, _SIGNATURES['inductor_energy_j'], forms=_NUMBER_FORMS['inductor_energy_j'])
 
 
 def inductor_energy_j(inductance_h: _Real, current: _Real) -> float | Fraction:
@@ -1268,7 +1440,7 @@ def inductor_energy_j(inductance_h: _Real, current: _Real) -> float | Fraction:
         >>> inductor_energy_j(inductance_h=0.07409862859784098, current=0.0013108007589873452)
         # about 6.36581e-08
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['inductor_energy_j'], (inductance_h, current), _NUMBER_FORMS['inductor_energy_j']))
+    return cast('float | Fraction', _call_inductor_energy_j((inductance_h, current)))
 
 
 def inductor_energy_j_f32(inductance_h: float | _Float32, current: float | _Float32) -> float:
@@ -1286,6 +1458,9 @@ def inductor_energy_j_i64(inductance_h: int, current: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['inductor_energy_j']['i64'], (inductance_h, current)))
 
 
+_call_inductor_energy_j_propagate = partial(call, _SIGNATURES['inductor_energy_j_propagate'])
+
+
 def inductor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `inductor_energy_j`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1300,7 +1475,10 @@ def inductor_energy_j_propagate(values: Sequence[float], std_devs: Sequence[floa
     Example:
         >>> inductor_energy_j_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['inductor_energy_j_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_inductor_energy_j_propagate(((values, std_devs, correlation),)))
+
+
+_call_inductor_energy_j_u = partial(call, _SIGNATURES['inductor_energy_j_u'])
 
 
 def inductor_energy_j_u(inductance_h: tuple[float, float], current: tuple[float, float]) -> list[Any]:
@@ -1316,7 +1494,10 @@ def inductor_energy_j_u(inductance_h: tuple[float, float], current: tuple[float,
     Example:
         >>> inductor_energy_j_u(inductance_h=..., current=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['inductor_energy_j_u'], (inductance_h, current)))
+    return cast('list[Any]', _call_inductor_energy_j_u((inductance_h, current)))
+
+
+_call_is_e_series = partial(dispatch, _SIGNATURES['is_e_series'], forms=_NUMBER_FORMS['is_e_series'])
 
 
 def is_e_series(value: _Real, series: str) -> bool:
@@ -1332,7 +1513,7 @@ def is_e_series(value: _Real, series: str) -> bool:
     Example:
         >>> is_e_series(value=..., series=...)
     """
-    return cast('bool', dispatch(_SIGNATURES['is_e_series'], (value, series), _NUMBER_FORMS['is_e_series']))
+    return cast('bool', _call_is_e_series((value, series)))
 
 
 def is_e_series_ratio(value: int | Fraction, series: str) -> bool:
@@ -1343,6 +1524,9 @@ def is_e_series_ratio(value: int | Fraction, series: str) -> bool:
 def is_e_series_i64(value: int, series: str) -> bool:
     """The i64 form of `is_e_series`. Example: `is_e_series_i64` uses the same arguments."""
     return cast('bool', call(_NUMBER_FORMS['is_e_series']['i64'], (value, series)))
+
+
+_call_lc_resonance_hz = partial(dispatch, _SIGNATURES['lc_resonance_hz'], forms=_NUMBER_FORMS['lc_resonance_hz'])
 
 
 def lc_resonance_hz(inductance_h: _Real, capacitance_f: _Real) -> float:
@@ -1359,7 +1543,7 @@ def lc_resonance_hz(inductance_h: _Real, capacitance_f: _Real) -> float:
         >>> lc_resonance_hz(inductance_h=0.40095277826496045, capacitance_f=1.3433273681360338e-08)
         # about 2168.62
     """
-    return cast('float', dispatch(_SIGNATURES['lc_resonance_hz'], (inductance_h, capacitance_f), _NUMBER_FORMS['lc_resonance_hz']))
+    return cast('float', _call_lc_resonance_hz((inductance_h, capacitance_f)))
 
 
 def lc_resonance_hz_f32(inductance_h: float | _Float32, capacitance_f: float | _Float32) -> float:
@@ -1377,6 +1561,9 @@ def lc_resonance_hz_i64(inductance_h: int, capacitance_f: int) -> float:
     return cast('float', call(_NUMBER_FORMS['lc_resonance_hz']['i64'], (inductance_h, capacitance_f)))
 
 
+_call_lc_resonance_hz_propagate = partial(call, _SIGNATURES['lc_resonance_hz_propagate'])
+
+
 def lc_resonance_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `lc_resonance_hz`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1391,7 +1578,10 @@ def lc_resonance_hz_propagate(values: Sequence[float], std_devs: Sequence[float]
     Example:
         >>> lc_resonance_hz_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['lc_resonance_hz_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_lc_resonance_hz_propagate(((values, std_devs, correlation),)))
+
+
+_call_lc_resonance_hz_u = partial(call, _SIGNATURES['lc_resonance_hz_u'])
 
 
 def lc_resonance_hz_u(inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
@@ -1407,7 +1597,10 @@ def lc_resonance_hz_u(inductance_h: tuple[float, float], capacitance_f: tuple[fl
     Example:
         >>> lc_resonance_hz_u(inductance_h=..., capacitance_f=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['lc_resonance_hz_u'], (inductance_h, capacitance_f)))
+    return cast('list[Any]', _call_lc_resonance_hz_u((inductance_h, capacitance_f)))
+
+
+_call_led_resistor = partial(dispatch, _SIGNATURES['led_resistor'], forms=_NUMBER_FORMS['led_resistor'])
 
 
 def led_resistor(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
@@ -1424,7 +1617,7 @@ def led_resistor(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float |
         >>> led_resistor(v_supply=21.58722293521695, v_forward=3.3556932302979234, current_a=0.04272395276582588)
         # about 426.729
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['led_resistor'], (v_supply, v_forward, current_a), _NUMBER_FORMS['led_resistor']))
+    return cast('float | Fraction', _call_led_resistor((v_supply, v_forward, current_a)))
 
 
 def led_resistor_f32(v_supply: float | _Float32, v_forward: float | _Float32, current_a: float | _Float32) -> float:
@@ -1442,6 +1635,9 @@ def led_resistor_i64(v_supply: int, v_forward: int, current_a: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['led_resistor']['i64'], (v_supply, v_forward, current_a)))
 
 
+_call_led_resistor_from_e_series = partial(dispatch, _SIGNATURES['led_resistor_from_e_series'], forms=_NUMBER_FORMS['led_resistor_from_e_series'])
+
+
 def led_resistor_from_e_series(v_supply: _Real, v_forward: _Real, current_a: _Real, leds_in_series: int, series: str) -> list[float]:
     """Calls `led_resistor_from_e_series` of the Rust crate.
 
@@ -1455,7 +1651,7 @@ def led_resistor_from_e_series(v_supply: _Real, v_forward: _Real, current_a: _Re
     Example:
         >>> led_resistor_from_e_series(v_supply=..., v_forward=..., current_a=..., leds_in_series=..., series=...)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['led_resistor_from_e_series'], (v_supply, v_forward, current_a, leds_in_series, series), _NUMBER_FORMS['led_resistor_from_e_series']))
+    return cast('list[float]', _call_led_resistor_from_e_series((v_supply, v_forward, current_a, leds_in_series, series)))
 
 
 def led_resistor_from_e_series_f32(v_supply: float | _Float32, v_forward: float | _Float32, current_a: float | _Float32, leds_in_series: int, series: str) -> list[float]:
@@ -1473,6 +1669,9 @@ def led_resistor_from_e_series_i64(v_supply: int, v_forward: int, current_a: int
     return cast('list[float]', call(_NUMBER_FORMS['led_resistor_from_e_series']['i64'], (v_supply, v_forward, current_a, leds_in_series, series)))
 
 
+_call_led_resistor_power_w = partial(dispatch, _SIGNATURES['led_resistor_power_w'], forms=_NUMBER_FORMS['led_resistor_power_w'])
+
+
 def led_resistor_power_w(v_supply: _Real, v_forward: _Real, current_a: _Real) -> float | Fraction:
     """Calls `led_resistor_power_w` of the Rust crate.
 
@@ -1487,7 +1686,7 @@ def led_resistor_power_w(v_supply: _Real, v_forward: _Real, current_a: _Real) ->
         >>> led_resistor_power_w(v_supply=12.315880551090324, v_forward=2.5471572792854156, current_a=0.06750065638697449)
         # about 0.659395
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['led_resistor_power_w'], (v_supply, v_forward, current_a), _NUMBER_FORMS['led_resistor_power_w']))
+    return cast('float | Fraction', _call_led_resistor_power_w((v_supply, v_forward, current_a)))
 
 
 def led_resistor_power_w_f32(v_supply: float | _Float32, v_forward: float | _Float32, current_a: float | _Float32) -> float:
@@ -1505,6 +1704,9 @@ def led_resistor_power_w_i64(v_supply: int, v_forward: int, current_a: int) -> F
     return cast('Fraction', call(_NUMBER_FORMS['led_resistor_power_w']['i64'], (v_supply, v_forward, current_a)))
 
 
+_call_led_resistor_power_w_propagate = partial(call, _SIGNATURES['led_resistor_power_w_propagate'])
+
+
 def led_resistor_power_w_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `led_resistor_power_w`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1519,7 +1721,10 @@ def led_resistor_power_w_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> led_resistor_power_w_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['led_resistor_power_w_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_led_resistor_power_w_propagate(((values, std_devs, correlation),)))
+
+
+_call_led_resistor_power_w_u = partial(call, _SIGNATURES['led_resistor_power_w_u'])
 
 
 def led_resistor_power_w_u(v_supply: tuple[float, float], v_forward: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
@@ -1535,7 +1740,10 @@ def led_resistor_power_w_u(v_supply: tuple[float, float], v_forward: tuple[float
     Example:
         >>> led_resistor_power_w_u(v_supply=..., v_forward=..., current_a=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['led_resistor_power_w_u'], (v_supply, v_forward, current_a)))
+    return cast('list[Any]', _call_led_resistor_power_w_u((v_supply, v_forward, current_a)))
+
+
+_call_led_resistor_propagate = partial(call, _SIGNATURES['led_resistor_propagate'])
 
 
 def led_resistor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -1552,7 +1760,10 @@ def led_resistor_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> led_resistor_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['led_resistor_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_led_resistor_propagate(((values, std_devs, correlation),)))
+
+
+_call_led_resistor_u = partial(call, _SIGNATURES['led_resistor_u'])
 
 
 def led_resistor_u(v_supply: tuple[float, float], v_forward: tuple[float, float], current_a: tuple[float, float]) -> list[Any]:
@@ -1568,7 +1779,10 @@ def led_resistor_u(v_supply: tuple[float, float], v_forward: tuple[float, float]
     Example:
         >>> led_resistor_u(v_supply=..., v_forward=..., current_a=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['led_resistor_u'], (v_supply, v_forward, current_a)))
+    return cast('list[Any]', _call_led_resistor_u((v_supply, v_forward, current_a)))
+
+
+_call_nearest_e_series = partial(dispatch, _SIGNATURES['nearest_e_series'], forms=_NUMBER_FORMS['nearest_e_series'])
 
 
 def nearest_e_series(value: _Real, series: str) -> float:
@@ -1584,7 +1798,7 @@ def nearest_e_series(value: _Real, series: str) -> float:
     Example:
         >>> nearest_e_series(value=..., series=...)
     """
-    return cast('float', dispatch(_SIGNATURES['nearest_e_series'], (value, series), _NUMBER_FORMS['nearest_e_series']))
+    return cast('float', _call_nearest_e_series((value, series)))
 
 
 def nearest_e_series_f32(value: float | _Float32, series: str) -> float:
@@ -1602,6 +1816,9 @@ def nearest_e_series_i64(value: int, series: str) -> float:
     return cast('float', call(_NUMBER_FORMS['nearest_e_series']['i64'], (value, series)))
 
 
+_call_nearest_e_series_propagate = partial(call, _SIGNATURES['nearest_e_series_propagate'])
+
+
 def nearest_e_series_propagate(series: str, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `nearest_e_series`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1616,7 +1833,10 @@ def nearest_e_series_propagate(series: str, values: Sequence[float], std_devs: S
     Example:
         >>> nearest_e_series_propagate(series=..., values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['nearest_e_series_propagate'], (series, (values, std_devs, correlation))))
+    return cast('list[Any]', _call_nearest_e_series_propagate((series, (values, std_devs, correlation))))
+
+
+_call_nearest_e_series_u = partial(call, _SIGNATURES['nearest_e_series_u'])
 
 
 def nearest_e_series_u(value: tuple[float, float], series: str) -> list[Any]:
@@ -1632,7 +1852,10 @@ def nearest_e_series_u(value: tuple[float, float], series: str) -> list[Any]:
     Example:
         >>> nearest_e_series_u(value=..., series=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['nearest_e_series_u'], (value, series)))
+    return cast('list[Any]', _call_nearest_e_series_u((value, series)))
+
+
+_call_ohms_law_current = partial(dispatch, _SIGNATURES['ohms_law_current'], forms=_NUMBER_FORMS['ohms_law_current'])
 
 
 def ohms_law_current(voltage: _Real, resistance: _Real) -> float | Fraction:
@@ -1649,7 +1872,7 @@ def ohms_law_current(voltage: _Real, resistance: _Real) -> float | Fraction:
         >>> ohms_law_current(voltage=549482.847171017, resistance=140.71379540506737)
         # about 3904.97
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_current'], (voltage, resistance), _NUMBER_FORMS['ohms_law_current']))
+    return cast('float | Fraction', _call_ohms_law_current((voltage, resistance)))
 
 
 def ohms_law_current_f32(voltage: float | _Float32, resistance: float | _Float32) -> float:
@@ -1667,6 +1890,9 @@ def ohms_law_current_i64(voltage: int, resistance: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['ohms_law_current']['i64'], (voltage, resistance)))
 
 
+_call_ohms_law_current_propagate = partial(call, _SIGNATURES['ohms_law_current_propagate'])
+
+
 def ohms_law_current_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `ohms_law_current`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1681,7 +1907,10 @@ def ohms_law_current_propagate(values: Sequence[float], std_devs: Sequence[float
     Example:
         >>> ohms_law_current_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_current_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_ohms_law_current_propagate(((values, std_devs, correlation),)))
+
+
+_call_ohms_law_current_u = partial(call, _SIGNATURES['ohms_law_current_u'])
 
 
 def ohms_law_current_u(voltage: tuple[float, float], resistance: tuple[float, float]) -> list[Any]:
@@ -1697,7 +1926,10 @@ def ohms_law_current_u(voltage: tuple[float, float], resistance: tuple[float, fl
     Example:
         >>> ohms_law_current_u(voltage=..., resistance=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_current_u'], (voltage, resistance)))
+    return cast('list[Any]', _call_ohms_law_current_u((voltage, resistance)))
+
+
+_call_ohms_law_resistance = partial(dispatch, _SIGNATURES['ohms_law_resistance'], forms=_NUMBER_FORMS['ohms_law_resistance'])
 
 
 def ohms_law_resistance(voltage: _Real, current: _Real) -> float | Fraction:
@@ -1714,7 +1946,7 @@ def ohms_law_resistance(voltage: _Real, current: _Real) -> float | Fraction:
         >>> ohms_law_resistance(voltage=0.010829205778072113, current=53.708089706547185)
         # about 0.000201631
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_resistance'], (voltage, current), _NUMBER_FORMS['ohms_law_resistance']))
+    return cast('float | Fraction', _call_ohms_law_resistance((voltage, current)))
 
 
 def ohms_law_resistance_f32(voltage: float | _Float32, current: float | _Float32) -> float:
@@ -1732,6 +1964,9 @@ def ohms_law_resistance_i64(voltage: int, current: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['ohms_law_resistance']['i64'], (voltage, current)))
 
 
+_call_ohms_law_resistance_propagate = partial(call, _SIGNATURES['ohms_law_resistance_propagate'])
+
+
 def ohms_law_resistance_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `ohms_law_resistance`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1746,7 +1981,10 @@ def ohms_law_resistance_propagate(values: Sequence[float], std_devs: Sequence[fl
     Example:
         >>> ohms_law_resistance_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_resistance_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_ohms_law_resistance_propagate(((values, std_devs, correlation),)))
+
+
+_call_ohms_law_resistance_u = partial(call, _SIGNATURES['ohms_law_resistance_u'])
 
 
 def ohms_law_resistance_u(voltage: tuple[float, float], current: tuple[float, float]) -> list[Any]:
@@ -1762,7 +2000,10 @@ def ohms_law_resistance_u(voltage: tuple[float, float], current: tuple[float, fl
     Example:
         >>> ohms_law_resistance_u(voltage=..., current=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_resistance_u'], (voltage, current)))
+    return cast('list[Any]', _call_ohms_law_resistance_u((voltage, current)))
+
+
+_call_ohms_law_voltage = partial(dispatch, _SIGNATURES['ohms_law_voltage'], forms=_NUMBER_FORMS['ohms_law_voltage'])
 
 
 def ohms_law_voltage(current: _Real, resistance: _Real) -> float | Fraction:
@@ -1779,7 +2020,7 @@ def ohms_law_voltage(current: _Real, resistance: _Real) -> float | Fraction:
         >>> ohms_law_voltage(current=105296.68609402422, resistance=917015.0126097716)
         # about 9.65586e+10
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['ohms_law_voltage'], (current, resistance), _NUMBER_FORMS['ohms_law_voltage']))
+    return cast('float | Fraction', _call_ohms_law_voltage((current, resistance)))
 
 
 def ohms_law_voltage_f32(current: float | _Float32, resistance: float | _Float32) -> float:
@@ -1797,6 +2038,9 @@ def ohms_law_voltage_i64(current: int, resistance: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['ohms_law_voltage']['i64'], (current, resistance)))
 
 
+_call_ohms_law_voltage_propagate = partial(call, _SIGNATURES['ohms_law_voltage_propagate'])
+
+
 def ohms_law_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `ohms_law_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1811,7 +2055,10 @@ def ohms_law_voltage_propagate(values: Sequence[float], std_devs: Sequence[float
     Example:
         >>> ohms_law_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_ohms_law_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_ohms_law_voltage_u = partial(call, _SIGNATURES['ohms_law_voltage_u'])
 
 
 def ohms_law_voltage_u(current: tuple[float, float], resistance: tuple[float, float]) -> list[Any]:
@@ -1827,7 +2074,10 @@ def ohms_law_voltage_u(current: tuple[float, float], resistance: tuple[float, fl
     Example:
         >>> ohms_law_voltage_u(current=..., resistance=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['ohms_law_voltage_u'], (current, resistance)))
+    return cast('list[Any]', _call_ohms_law_voltage_u((current, resistance)))
+
+
+_call_opamp_bandwidth_hz = partial(dispatch, _SIGNATURES['opamp_bandwidth_hz'], forms=_NUMBER_FORMS['opamp_bandwidth_hz'])
 
 
 def opamp_bandwidth_hz(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float | Fraction:
@@ -1844,7 +2094,7 @@ def opamp_bandwidth_hz(gain_bandwidth_hz: _Real, noise_gain: _Real) -> float | F
         >>> opamp_bandwidth_hz(gain_bandwidth_hz=129112.20634776208, noise_gain=599.9585053237778)
         # about 215.202
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['opamp_bandwidth_hz'], (gain_bandwidth_hz, noise_gain), _NUMBER_FORMS['opamp_bandwidth_hz']))
+    return cast('float | Fraction', _call_opamp_bandwidth_hz((gain_bandwidth_hz, noise_gain)))
 
 
 def opamp_bandwidth_hz_f32(gain_bandwidth_hz: float | _Float32, noise_gain: float | _Float32) -> float:
@@ -1862,6 +2112,9 @@ def opamp_bandwidth_hz_i64(gain_bandwidth_hz: int, noise_gain: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['opamp_bandwidth_hz']['i64'], (gain_bandwidth_hz, noise_gain)))
 
 
+_call_opamp_bandwidth_hz_propagate = partial(call, _SIGNATURES['opamp_bandwidth_hz_propagate'])
+
+
 def opamp_bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `opamp_bandwidth_hz`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1876,7 +2129,10 @@ def opamp_bandwidth_hz_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> opamp_bandwidth_hz_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_bandwidth_hz_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_opamp_bandwidth_hz_propagate(((values, std_devs, correlation),)))
+
+
+_call_opamp_bandwidth_hz_u = partial(call, _SIGNATURES['opamp_bandwidth_hz_u'])
 
 
 def opamp_bandwidth_hz_u(gain_bandwidth_hz: tuple[float, float], noise_gain: tuple[float, float]) -> list[Any]:
@@ -1892,7 +2148,10 @@ def opamp_bandwidth_hz_u(gain_bandwidth_hz: tuple[float, float], noise_gain: tup
     Example:
         >>> opamp_bandwidth_hz_u(gain_bandwidth_hz=..., noise_gain=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_bandwidth_hz_u'], (gain_bandwidth_hz, noise_gain)))
+    return cast('list[Any]', _call_opamp_bandwidth_hz_u((gain_bandwidth_hz, noise_gain)))
+
+
+_call_opamp_gain_inverting = partial(dispatch, _SIGNATURES['opamp_gain_inverting'], forms=_NUMBER_FORMS['opamp_gain_inverting'])
 
 
 def opamp_gain_inverting(r_f: _Real, r_in: _Real) -> float | Fraction:
@@ -1909,7 +2168,7 @@ def opamp_gain_inverting(r_f: _Real, r_in: _Real) -> float | Fraction:
         >>> opamp_gain_inverting(r_f=26856.925289506224, r_in=194.263739298426)
         # about -138.25
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['opamp_gain_inverting'], (r_f, r_in), _NUMBER_FORMS['opamp_gain_inverting']))
+    return cast('float | Fraction', _call_opamp_gain_inverting((r_f, r_in)))
 
 
 def opamp_gain_inverting_f32(r_f: float | _Float32, r_in: float | _Float32) -> float:
@@ -1927,6 +2186,9 @@ def opamp_gain_inverting_i64(r_f: int, r_in: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_inverting']['i64'], (r_f, r_in)))
 
 
+_call_opamp_gain_inverting_propagate = partial(call, _SIGNATURES['opamp_gain_inverting_propagate'])
+
+
 def opamp_gain_inverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `opamp_gain_inverting`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -1941,7 +2203,10 @@ def opamp_gain_inverting_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> opamp_gain_inverting_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_gain_inverting_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_opamp_gain_inverting_propagate(((values, std_devs, correlation),)))
+
+
+_call_opamp_gain_inverting_u = partial(call, _SIGNATURES['opamp_gain_inverting_u'])
 
 
 def opamp_gain_inverting_u(r_f: tuple[float, float], r_in: tuple[float, float]) -> list[Any]:
@@ -1957,7 +2222,10 @@ def opamp_gain_inverting_u(r_f: tuple[float, float], r_in: tuple[float, float]) 
     Example:
         >>> opamp_gain_inverting_u(r_f=..., r_in=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_gain_inverting_u'], (r_f, r_in)))
+    return cast('list[Any]', _call_opamp_gain_inverting_u((r_f, r_in)))
+
+
+_call_opamp_gain_noninverting = partial(dispatch, _SIGNATURES['opamp_gain_noninverting'], forms=_NUMBER_FORMS['opamp_gain_noninverting'])
 
 
 def opamp_gain_noninverting(r_f: _Real, r_g: _Real) -> float | Fraction:
@@ -1974,7 +2242,7 @@ def opamp_gain_noninverting(r_f: _Real, r_g: _Real) -> float | Fraction:
         >>> opamp_gain_noninverting(r_f=3309.231484229686, r_g=1395.508932359904)
         # about 3.37134
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['opamp_gain_noninverting'], (r_f, r_g), _NUMBER_FORMS['opamp_gain_noninverting']))
+    return cast('float | Fraction', _call_opamp_gain_noninverting((r_f, r_g)))
 
 
 def opamp_gain_noninverting_f32(r_f: float | _Float32, r_g: float | _Float32) -> float:
@@ -1992,6 +2260,9 @@ def opamp_gain_noninverting_i64(r_f: int, r_g: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['opamp_gain_noninverting']['i64'], (r_f, r_g)))
 
 
+_call_opamp_gain_noninverting_propagate = partial(call, _SIGNATURES['opamp_gain_noninverting_propagate'])
+
+
 def opamp_gain_noninverting_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `opamp_gain_noninverting`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2006,7 +2277,10 @@ def opamp_gain_noninverting_propagate(values: Sequence[float], std_devs: Sequenc
     Example:
         >>> opamp_gain_noninverting_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_gain_noninverting_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_opamp_gain_noninverting_propagate(((values, std_devs, correlation),)))
+
+
+_call_opamp_gain_noninverting_u = partial(call, _SIGNATURES['opamp_gain_noninverting_u'])
 
 
 def opamp_gain_noninverting_u(r_f: tuple[float, float], r_g: tuple[float, float]) -> list[Any]:
@@ -2022,7 +2296,10 @@ def opamp_gain_noninverting_u(r_f: tuple[float, float], r_g: tuple[float, float]
     Example:
         >>> opamp_gain_noninverting_u(r_f=..., r_g=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_gain_noninverting_u'], (r_f, r_g)))
+    return cast('list[Any]', _call_opamp_gain_noninverting_u((r_f, r_g)))
+
+
+_call_opamp_output_difference = partial(dispatch, _SIGNATURES['opamp_output_difference'], forms=_NUMBER_FORMS['opamp_output_difference'])
 
 
 def opamp_output_difference(gain: _Real, v_plus: _Real, v_minus: _Real) -> float | Fraction:
@@ -2039,7 +2316,7 @@ def opamp_output_difference(gain: _Real, v_plus: _Real, v_minus: _Real) -> float
         >>> opamp_output_difference(gain=1.6646640892243072, v_plus=-0.929522533266895, v_minus=-0.8310721952742459)
         # about -0.163887
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['opamp_output_difference'], (gain, v_plus, v_minus), _NUMBER_FORMS['opamp_output_difference']))
+    return cast('float | Fraction', _call_opamp_output_difference((gain, v_plus, v_minus)))
 
 
 def opamp_output_difference_f32(gain: float | _Float32, v_plus: float | _Float32, v_minus: float | _Float32) -> float:
@@ -2057,6 +2334,9 @@ def opamp_output_difference_i64(gain: int, v_plus: int, v_minus: int) -> Fractio
     return cast('Fraction', call(_NUMBER_FORMS['opamp_output_difference']['i64'], (gain, v_plus, v_minus)))
 
 
+_call_opamp_output_difference_propagate = partial(call, _SIGNATURES['opamp_output_difference_propagate'])
+
+
 def opamp_output_difference_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `opamp_output_difference`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2071,7 +2351,10 @@ def opamp_output_difference_propagate(values: Sequence[float], std_devs: Sequenc
     Example:
         >>> opamp_output_difference_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_output_difference_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_opamp_output_difference_propagate(((values, std_devs, correlation),)))
+
+
+_call_opamp_output_difference_u = partial(call, _SIGNATURES['opamp_output_difference_u'])
 
 
 def opamp_output_difference_u(gain: tuple[float, float], v_plus: tuple[float, float], v_minus: tuple[float, float]) -> list[Any]:
@@ -2087,7 +2370,10 @@ def opamp_output_difference_u(gain: tuple[float, float], v_plus: tuple[float, fl
     Example:
         >>> opamp_output_difference_u(gain=..., v_plus=..., v_minus=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['opamp_output_difference_u'], (gain, v_plus, v_minus)))
+    return cast('list[Any]', _call_opamp_output_difference_u((gain, v_plus, v_minus)))
+
+
+_call_parallel = partial(dispatch, _SIGNATURES['parallel'], forms=_NUMBER_FORMS['parallel'])
 
 
 def parallel(values: Sequence[_Real]) -> float:
@@ -2103,7 +2389,7 @@ def parallel(values: Sequence[_Real]) -> float:
     Example:
         >>> parallel(values=...)
     """
-    return cast('float', dispatch(_SIGNATURES['parallel'], (values,), _NUMBER_FORMS['parallel']))
+    return cast('float', _call_parallel((values,)))
 
 
 def parallel_f32(values: Sequence[float | _Float32]) -> float:
@@ -2121,6 +2407,9 @@ def parallel_i64(values: Sequence[int]) -> float:
     return cast('float', call(_NUMBER_FORMS['parallel']['i64'], (values,)))
 
 
+_call_parallel_exact = partial(dispatch, _SIGNATURES['parallel_exact'], forms=_NUMBER_FORMS['parallel_exact'])
+
+
 def parallel_exact(values: Sequence[int]) -> Fraction:
     """Calls `parallel_exact` of the Rust crate.
 
@@ -2134,7 +2423,10 @@ def parallel_exact(values: Sequence[int]) -> Fraction:
     Example:
         >>> parallel_exact(values=...)
     """
-    return cast('Fraction', dispatch(_SIGNATURES['parallel_exact'], (values,), _NUMBER_FORMS['parallel_exact']))
+    return cast('Fraction', _call_parallel_exact((values,)))
+
+
+_call_parallel_u = partial(call, _SIGNATURES['parallel_u'])
 
 
 def parallel_u(values: Sequence[tuple[float, float]]) -> list[Any]:
@@ -2150,7 +2442,10 @@ def parallel_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     Example:
         >>> parallel_u(values=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['parallel_u'], (values,)))
+    return cast('list[Any]', _call_parallel_u((values,)))
+
+
+_call_power_from_current = partial(dispatch, _SIGNATURES['power_from_current'], forms=_NUMBER_FORMS['power_from_current'])
 
 
 def power_from_current(current: _Real, resistance: _Real) -> float | Fraction:
@@ -2167,7 +2462,7 @@ def power_from_current(current: _Real, resistance: _Real) -> float | Fraction:
         >>> power_from_current(current=-0.007226515923387539, resistance=514.4856089584478)
         # about 0.0268677
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['power_from_current'], (current, resistance), _NUMBER_FORMS['power_from_current']))
+    return cast('float | Fraction', _call_power_from_current((current, resistance)))
 
 
 def power_from_current_f32(current: float | _Float32, resistance: float | _Float32) -> float:
@@ -2185,6 +2480,9 @@ def power_from_current_i64(current: int, resistance: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['power_from_current']['i64'], (current, resistance)))
 
 
+_call_power_from_current_propagate = partial(call, _SIGNATURES['power_from_current_propagate'])
+
+
 def power_from_current_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `power_from_current`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2199,7 +2497,10 @@ def power_from_current_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> power_from_current_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_from_current_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_power_from_current_propagate(((values, std_devs, correlation),)))
+
+
+_call_power_from_current_u = partial(call, _SIGNATURES['power_from_current_u'])
 
 
 def power_from_current_u(current: tuple[float, float], resistance: tuple[float, float]) -> list[Any]:
@@ -2215,7 +2516,10 @@ def power_from_current_u(current: tuple[float, float], resistance: tuple[float, 
     Example:
         >>> power_from_current_u(current=..., resistance=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_from_current_u'], (current, resistance)))
+    return cast('list[Any]', _call_power_from_current_u((current, resistance)))
+
+
+_call_power_from_voltage = partial(dispatch, _SIGNATURES['power_from_voltage'], forms=_NUMBER_FORMS['power_from_voltage'])
 
 
 def power_from_voltage(voltage: _Real, resistance: _Real) -> float | Fraction:
@@ -2232,7 +2536,7 @@ def power_from_voltage(voltage: _Real, resistance: _Real) -> float | Fraction:
         >>> power_from_voltage(voltage=387.91979033013814, resistance=16.3975606367524)
         # about 9177.08
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['power_from_voltage'], (voltage, resistance), _NUMBER_FORMS['power_from_voltage']))
+    return cast('float | Fraction', _call_power_from_voltage((voltage, resistance)))
 
 
 def power_from_voltage_f32(voltage: float | _Float32, resistance: float | _Float32) -> float:
@@ -2250,6 +2554,9 @@ def power_from_voltage_i64(voltage: int, resistance: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['power_from_voltage']['i64'], (voltage, resistance)))
 
 
+_call_power_from_voltage_propagate = partial(call, _SIGNATURES['power_from_voltage_propagate'])
+
+
 def power_from_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `power_from_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2264,7 +2571,10 @@ def power_from_voltage_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> power_from_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_from_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_power_from_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_power_from_voltage_u = partial(call, _SIGNATURES['power_from_voltage_u'])
 
 
 def power_from_voltage_u(voltage: tuple[float, float], resistance: tuple[float, float]) -> list[Any]:
@@ -2280,7 +2590,10 @@ def power_from_voltage_u(voltage: tuple[float, float], resistance: tuple[float, 
     Example:
         >>> power_from_voltage_u(voltage=..., resistance=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_from_voltage_u'], (voltage, resistance)))
+    return cast('list[Any]', _call_power_from_voltage_u((voltage, resistance)))
+
+
+_call_power_ratio_from_db = partial(dispatch, _SIGNATURES['power_ratio_from_db'], forms=_NUMBER_FORMS['power_ratio_from_db'])
 
 
 def power_ratio_from_db(db: _Real) -> float:
@@ -2297,7 +2610,7 @@ def power_ratio_from_db(db: _Real) -> float:
         >>> power_ratio_from_db(db=-12.736375555987614)
         # about 0.0532553
     """
-    return cast('float', dispatch(_SIGNATURES['power_ratio_from_db'], (db,), _NUMBER_FORMS['power_ratio_from_db']))
+    return cast('float', _call_power_ratio_from_db((db,)))
 
 
 def power_ratio_from_db_f32(db: float | _Float32) -> float:
@@ -2315,6 +2628,9 @@ def power_ratio_from_db_i64(db: int) -> float:
     return cast('float', call(_NUMBER_FORMS['power_ratio_from_db']['i64'], (db,)))
 
 
+_call_power_ratio_from_db_propagate = partial(call, _SIGNATURES['power_ratio_from_db_propagate'])
+
+
 def power_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `power_ratio_from_db`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2329,7 +2645,10 @@ def power_ratio_from_db_propagate(values: Sequence[float], std_devs: Sequence[fl
     Example:
         >>> power_ratio_from_db_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_ratio_from_db_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_power_ratio_from_db_propagate(((values, std_devs, correlation),)))
+
+
+_call_power_ratio_from_db_u = partial(call, _SIGNATURES['power_ratio_from_db_u'])
 
 
 def power_ratio_from_db_u(db: tuple[float, float]) -> list[Any]:
@@ -2345,7 +2664,10 @@ def power_ratio_from_db_u(db: tuple[float, float]) -> list[Any]:
     Example:
         >>> power_ratio_from_db_u(db=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['power_ratio_from_db_u'], (db,)))
+    return cast('list[Any]', _call_power_ratio_from_db_u((db,)))
+
+
+_call_quality_factor_parallel = partial(dispatch, _SIGNATURES['quality_factor_parallel'], forms=_NUMBER_FORMS['quality_factor_parallel'])
 
 
 def quality_factor_parallel(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float:
@@ -2362,7 +2684,7 @@ def quality_factor_parallel(r: _Real, inductance_h: _Real, capacitance_f: _Real)
         >>> quality_factor_parallel(r=2613.8021075231172, inductance_h=0.0004941535369864977, capacitance_f=1.6594559193161864e-06)
         # about 151.469
     """
-    return cast('float', dispatch(_SIGNATURES['quality_factor_parallel'], (r, inductance_h, capacitance_f), _NUMBER_FORMS['quality_factor_parallel']))
+    return cast('float', _call_quality_factor_parallel((r, inductance_h, capacitance_f)))
 
 
 def quality_factor_parallel_f32(r: float | _Float32, inductance_h: float | _Float32, capacitance_f: float | _Float32) -> float:
@@ -2380,6 +2702,9 @@ def quality_factor_parallel_i64(r: int, inductance_h: int, capacitance_f: int) -
     return cast('float', call(_NUMBER_FORMS['quality_factor_parallel']['i64'], (r, inductance_h, capacitance_f)))
 
 
+_call_quality_factor_parallel_propagate = partial(call, _SIGNATURES['quality_factor_parallel_propagate'])
+
+
 def quality_factor_parallel_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `quality_factor_parallel`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2394,7 +2719,10 @@ def quality_factor_parallel_propagate(values: Sequence[float], std_devs: Sequenc
     Example:
         >>> quality_factor_parallel_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['quality_factor_parallel_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_quality_factor_parallel_propagate(((values, std_devs, correlation),)))
+
+
+_call_quality_factor_parallel_u = partial(call, _SIGNATURES['quality_factor_parallel_u'])
 
 
 def quality_factor_parallel_u(r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
@@ -2410,7 +2738,10 @@ def quality_factor_parallel_u(r: tuple[float, float], inductance_h: tuple[float,
     Example:
         >>> quality_factor_parallel_u(r=..., inductance_h=..., capacitance_f=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['quality_factor_parallel_u'], (r, inductance_h, capacitance_f)))
+    return cast('list[Any]', _call_quality_factor_parallel_u((r, inductance_h, capacitance_f)))
+
+
+_call_quality_factor_series = partial(dispatch, _SIGNATURES['quality_factor_series'], forms=_NUMBER_FORMS['quality_factor_series'])
 
 
 def quality_factor_series(r: _Real, inductance_h: _Real, capacitance_f: _Real) -> float:
@@ -2427,7 +2758,7 @@ def quality_factor_series(r: _Real, inductance_h: _Real, capacitance_f: _Real) -
         >>> quality_factor_series(r=19.22424274227747, inductance_h=2.437294567036155e-05, capacitance_f=2.998165895151421e-08)
         # about 1.48312
     """
-    return cast('float', dispatch(_SIGNATURES['quality_factor_series'], (r, inductance_h, capacitance_f), _NUMBER_FORMS['quality_factor_series']))
+    return cast('float', _call_quality_factor_series((r, inductance_h, capacitance_f)))
 
 
 def quality_factor_series_f32(r: float | _Float32, inductance_h: float | _Float32, capacitance_f: float | _Float32) -> float:
@@ -2445,6 +2776,9 @@ def quality_factor_series_i64(r: int, inductance_h: int, capacitance_f: int) -> 
     return cast('float', call(_NUMBER_FORMS['quality_factor_series']['i64'], (r, inductance_h, capacitance_f)))
 
 
+_call_quality_factor_series_propagate = partial(call, _SIGNATURES['quality_factor_series_propagate'])
+
+
 def quality_factor_series_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `quality_factor_series`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2459,7 +2793,10 @@ def quality_factor_series_propagate(values: Sequence[float], std_devs: Sequence[
     Example:
         >>> quality_factor_series_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['quality_factor_series_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_quality_factor_series_propagate(((values, std_devs, correlation),)))
+
+
+_call_quality_factor_series_u = partial(call, _SIGNATURES['quality_factor_series_u'])
 
 
 def quality_factor_series_u(r: tuple[float, float], inductance_h: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
@@ -2475,7 +2812,10 @@ def quality_factor_series_u(r: tuple[float, float], inductance_h: tuple[float, f
     Example:
         >>> quality_factor_series_u(r=..., inductance_h=..., capacitance_f=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['quality_factor_series_u'], (r, inductance_h, capacitance_f)))
+    return cast('list[Any]', _call_quality_factor_series_u((r, inductance_h, capacitance_f)))
+
+
+_call_rc_charge_voltage = partial(dispatch, _SIGNATURES['rc_charge_voltage'], forms=_NUMBER_FORMS['rc_charge_voltage'])
 
 
 def rc_charge_voltage(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
@@ -2492,7 +2832,7 @@ def rc_charge_voltage(v_in: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
         >>> rc_charge_voltage(v_in=0.5758286978909273, r=483.9225580541407, c=5.096873179999664e-08, time_s=0.00011341893033222928)
         # about 0.570031
     """
-    return cast('float', dispatch(_SIGNATURES['rc_charge_voltage'], (v_in, r, c, time_s), _NUMBER_FORMS['rc_charge_voltage']))
+    return cast('float', _call_rc_charge_voltage((v_in, r, c, time_s)))
 
 
 def rc_charge_voltage_f32(v_in: float | _Float32, r: float | _Float32, c: float | _Float32, time_s: float | _Float32) -> float:
@@ -2510,6 +2850,9 @@ def rc_charge_voltage_i64(v_in: int, r: int, c: int, time_s: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_charge_voltage']['i64'], (v_in, r, c, time_s)))
 
 
+_call_rc_charge_voltage_propagate = partial(call, _SIGNATURES['rc_charge_voltage_propagate'])
+
+
 def rc_charge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_charge_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2524,7 +2867,10 @@ def rc_charge_voltage_propagate(values: Sequence[float], std_devs: Sequence[floa
     Example:
         >>> rc_charge_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_charge_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_charge_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_charge_voltage_u = partial(call, _SIGNATURES['rc_charge_voltage_u'])
 
 
 def rc_charge_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: tuple[float, float], time_s: tuple[float, float]) -> list[Any]:
@@ -2540,7 +2886,10 @@ def rc_charge_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: tu
     Example:
         >>> rc_charge_voltage_u(v_in=..., r=..., c=..., time_s=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_charge_voltage_u'], (v_in, r, c, time_s)))
+    return cast('list[Any]', _call_rc_charge_voltage_u((v_in, r, c, time_s)))
+
+
+_call_rc_cutoff_hz = partial(dispatch, _SIGNATURES['rc_cutoff_hz'], forms=_NUMBER_FORMS['rc_cutoff_hz'])
 
 
 def rc_cutoff_hz(r: _Real, c: _Real) -> float:
@@ -2557,7 +2906,7 @@ def rc_cutoff_hz(r: _Real, c: _Real) -> float:
         >>> rc_cutoff_hz(r=10366.892469596512, c=2.7198401071996222e-11)
         # about 564453
     """
-    return cast('float', dispatch(_SIGNATURES['rc_cutoff_hz'], (r, c), _NUMBER_FORMS['rc_cutoff_hz']))
+    return cast('float', _call_rc_cutoff_hz((r, c)))
 
 
 def rc_cutoff_hz_f32(r: float | _Float32, c: float | _Float32) -> float:
@@ -2575,6 +2924,9 @@ def rc_cutoff_hz_i64(r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_cutoff_hz']['i64'], (r, c)))
 
 
+_call_rc_cutoff_hz_propagate = partial(call, _SIGNATURES['rc_cutoff_hz_propagate'])
+
+
 def rc_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_cutoff_hz`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2589,7 +2941,10 @@ def rc_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> rc_cutoff_hz_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_cutoff_hz_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_cutoff_hz_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_cutoff_hz_u = partial(call, _SIGNATURES['rc_cutoff_hz_u'])
 
 
 def rc_cutoff_hz_u(r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -2605,7 +2960,10 @@ def rc_cutoff_hz_u(r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
     Example:
         >>> rc_cutoff_hz_u(r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_cutoff_hz_u'], (r, c)))
+    return cast('list[Any]', _call_rc_cutoff_hz_u((r, c)))
+
+
+_call_rc_discharge_voltage = partial(dispatch, _SIGNATURES['rc_discharge_voltage'], forms=_NUMBER_FORMS['rc_discharge_voltage'])
 
 
 def rc_discharge_voltage(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> float:
@@ -2622,7 +2980,7 @@ def rc_discharge_voltage(v_start: _Real, r: _Real, c: _Real, time_s: _Real) -> f
         >>> rc_discharge_voltage(v_start=2.3887474793994463, r=1010.5900344034848, c=2.6668400515201586e-07, time_s=0.0006365497968268964)
         # about 0.225119
     """
-    return cast('float', dispatch(_SIGNATURES['rc_discharge_voltage'], (v_start, r, c, time_s), _NUMBER_FORMS['rc_discharge_voltage']))
+    return cast('float', _call_rc_discharge_voltage((v_start, r, c, time_s)))
 
 
 def rc_discharge_voltage_f32(v_start: float | _Float32, r: float | _Float32, c: float | _Float32, time_s: float | _Float32) -> float:
@@ -2640,6 +2998,9 @@ def rc_discharge_voltage_i64(v_start: int, r: int, c: int, time_s: int) -> float
     return cast('float', call(_NUMBER_FORMS['rc_discharge_voltage']['i64'], (v_start, r, c, time_s)))
 
 
+_call_rc_discharge_voltage_propagate = partial(call, _SIGNATURES['rc_discharge_voltage_propagate'])
+
+
 def rc_discharge_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_discharge_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2654,7 +3015,10 @@ def rc_discharge_voltage_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> rc_discharge_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_discharge_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_discharge_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_discharge_voltage_u = partial(call, _SIGNATURES['rc_discharge_voltage_u'])
 
 
 def rc_discharge_voltage_u(v_start: tuple[float, float], r: tuple[float, float], c: tuple[float, float], time_s: tuple[float, float]) -> list[Any]:
@@ -2670,7 +3034,10 @@ def rc_discharge_voltage_u(v_start: tuple[float, float], r: tuple[float, float],
     Example:
         >>> rc_discharge_voltage_u(v_start=..., r=..., c=..., time_s=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_discharge_voltage_u'], (v_start, r, c, time_s)))
+    return cast('list[Any]', _call_rc_discharge_voltage_u((v_start, r, c, time_s)))
+
+
+_call_rc_highpass_gain = partial(dispatch, _SIGNATURES['rc_highpass_gain'], forms=_NUMBER_FORMS['rc_highpass_gain'])
 
 
 def rc_highpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
@@ -2687,7 +3054,7 @@ def rc_highpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
         >>> rc_highpass_gain(frequency_hz=355.38563607652424, r=384.94690632324813, c=1.7201250080015434e-07)
         # about 0.146266
     """
-    return cast('float', dispatch(_SIGNATURES['rc_highpass_gain'], (frequency_hz, r, c), _NUMBER_FORMS['rc_highpass_gain']))
+    return cast('float', _call_rc_highpass_gain((frequency_hz, r, c)))
 
 
 def rc_highpass_gain_f32(frequency_hz: float | _Float32, r: float | _Float32, c: float | _Float32) -> float:
@@ -2705,6 +3072,9 @@ def rc_highpass_gain_i64(frequency_hz: int, r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_highpass_gain']['i64'], (frequency_hz, r, c)))
 
 
+_call_rc_highpass_gain_propagate = partial(call, _SIGNATURES['rc_highpass_gain_propagate'])
+
+
 def rc_highpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_highpass_gain`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2719,7 +3089,10 @@ def rc_highpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float
     Example:
         >>> rc_highpass_gain_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_highpass_gain_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_highpass_gain_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_highpass_gain_u = partial(call, _SIGNATURES['rc_highpass_gain_u'])
 
 
 def rc_highpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -2735,7 +3108,10 @@ def rc_highpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float]
     Example:
         >>> rc_highpass_gain_u(frequency_hz=..., r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_highpass_gain_u'], (frequency_hz, r, c)))
+    return cast('list[Any]', _call_rc_highpass_gain_u((frequency_hz, r, c)))
+
+
+_call_rc_highpass_phase_rad = partial(dispatch, _SIGNATURES['rc_highpass_phase_rad'], forms=_NUMBER_FORMS['rc_highpass_phase_rad'])
 
 
 def rc_highpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
@@ -2752,7 +3128,7 @@ def rc_highpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
         >>> rc_highpass_phase_rad(frequency_hz=165.93066258480314, r=56074.92018312795, c=2.559337444670375e-07)
         # about 0.0667347
     """
-    return cast('float', dispatch(_SIGNATURES['rc_highpass_phase_rad'], (frequency_hz, r, c), _NUMBER_FORMS['rc_highpass_phase_rad']))
+    return cast('float', _call_rc_highpass_phase_rad((frequency_hz, r, c)))
 
 
 def rc_highpass_phase_rad_f32(frequency_hz: float | _Float32, r: float | _Float32, c: float | _Float32) -> float:
@@ -2770,6 +3146,9 @@ def rc_highpass_phase_rad_i64(frequency_hz: int, r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_highpass_phase_rad']['i64'], (frequency_hz, r, c)))
 
 
+_call_rc_highpass_phase_rad_propagate = partial(call, _SIGNATURES['rc_highpass_phase_rad_propagate'])
+
+
 def rc_highpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_highpass_phase_rad`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2784,7 +3163,10 @@ def rc_highpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[
     Example:
         >>> rc_highpass_phase_rad_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_highpass_phase_rad_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_highpass_phase_rad_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_highpass_phase_rad_u = partial(call, _SIGNATURES['rc_highpass_phase_rad_u'])
 
 
 def rc_highpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -2800,7 +3182,10 @@ def rc_highpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, f
     Example:
         >>> rc_highpass_phase_rad_u(frequency_hz=..., r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_highpass_phase_rad_u'], (frequency_hz, r, c)))
+    return cast('list[Any]', _call_rc_highpass_phase_rad_u((frequency_hz, r, c)))
+
+
+_call_rc_lowpass_gain = partial(dispatch, _SIGNATURES['rc_lowpass_gain'], forms=_NUMBER_FORMS['rc_lowpass_gain'])
 
 
 def rc_lowpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
@@ -2817,7 +3202,7 @@ def rc_lowpass_gain(frequency_hz: _Real, r: _Real, c: _Real) -> float:
         >>> rc_lowpass_gain(frequency_hz=17.139365029017572, r=3304.0216373577064, c=3.9690578928721246e-06)
         # about 0.577891
     """
-    return cast('float', dispatch(_SIGNATURES['rc_lowpass_gain'], (frequency_hz, r, c), _NUMBER_FORMS['rc_lowpass_gain']))
+    return cast('float', _call_rc_lowpass_gain((frequency_hz, r, c)))
 
 
 def rc_lowpass_gain_f32(frequency_hz: float | _Float32, r: float | _Float32, c: float | _Float32) -> float:
@@ -2835,6 +3220,9 @@ def rc_lowpass_gain_i64(frequency_hz: int, r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_lowpass_gain']['i64'], (frequency_hz, r, c)))
 
 
+_call_rc_lowpass_gain_propagate = partial(call, _SIGNATURES['rc_lowpass_gain_propagate'])
+
+
 def rc_lowpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_lowpass_gain`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2849,7 +3237,10 @@ def rc_lowpass_gain_propagate(values: Sequence[float], std_devs: Sequence[float]
     Example:
         >>> rc_lowpass_gain_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_lowpass_gain_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_lowpass_gain_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_lowpass_gain_u = partial(call, _SIGNATURES['rc_lowpass_gain_u'])
 
 
 def rc_lowpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -2865,7 +3256,10 @@ def rc_lowpass_gain_u(frequency_hz: tuple[float, float], r: tuple[float, float],
     Example:
         >>> rc_lowpass_gain_u(frequency_hz=..., r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_lowpass_gain_u'], (frequency_hz, r, c)))
+    return cast('list[Any]', _call_rc_lowpass_gain_u((frequency_hz, r, c)))
+
+
+_call_rc_lowpass_phase_rad = partial(dispatch, _SIGNATURES['rc_lowpass_phase_rad'], forms=_NUMBER_FORMS['rc_lowpass_phase_rad'])
 
 
 def rc_lowpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
@@ -2882,7 +3276,7 @@ def rc_lowpass_phase_rad(frequency_hz: _Real, r: _Real, c: _Real) -> float:
         >>> rc_lowpass_phase_rad(frequency_hz=5.410330573794889, r=17351.006632458066, c=2.982347606455243e-08)
         # about -0.017589
     """
-    return cast('float', dispatch(_SIGNATURES['rc_lowpass_phase_rad'], (frequency_hz, r, c), _NUMBER_FORMS['rc_lowpass_phase_rad']))
+    return cast('float', _call_rc_lowpass_phase_rad((frequency_hz, r, c)))
 
 
 def rc_lowpass_phase_rad_f32(frequency_hz: float | _Float32, r: float | _Float32, c: float | _Float32) -> float:
@@ -2900,6 +3294,9 @@ def rc_lowpass_phase_rad_i64(frequency_hz: int, r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_lowpass_phase_rad']['i64'], (frequency_hz, r, c)))
 
 
+_call_rc_lowpass_phase_rad_propagate = partial(call, _SIGNATURES['rc_lowpass_phase_rad_propagate'])
+
+
 def rc_lowpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_lowpass_phase_rad`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -2914,7 +3311,10 @@ def rc_lowpass_phase_rad_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> rc_lowpass_phase_rad_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_lowpass_phase_rad_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_lowpass_phase_rad_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_lowpass_phase_rad_u = partial(call, _SIGNATURES['rc_lowpass_phase_rad_u'])
 
 
 def rc_lowpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -2930,7 +3330,10 @@ def rc_lowpass_phase_rad_u(frequency_hz: tuple[float, float], r: tuple[float, fl
     Example:
         >>> rc_lowpass_phase_rad_u(frequency_hz=..., r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_lowpass_phase_rad_u'], (frequency_hz, r, c)))
+    return cast('list[Any]', _call_rc_lowpass_phase_rad_u((frequency_hz, r, c)))
+
+
+_call_rc_pair_for_cutoff = partial(dispatch, _SIGNATURES['rc_pair_for_cutoff'], forms=_NUMBER_FORMS['rc_pair_for_cutoff'])
 
 
 def rc_pair_for_cutoff(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f: _Real) -> list[Any]:
@@ -2946,7 +3349,7 @@ def rc_pair_for_cutoff(frequency_hz: _Real, series: str, c_min_f: _Real, c_max_f
     Example:
         >>> rc_pair_for_cutoff(frequency_hz=..., series=..., c_min_f=..., c_max_f=...)
     """
-    return cast('list[Any]', dispatch(_SIGNATURES['rc_pair_for_cutoff'], (frequency_hz, series, c_min_f, c_max_f), _NUMBER_FORMS['rc_pair_for_cutoff']))
+    return cast('list[Any]', _call_rc_pair_for_cutoff((frequency_hz, series, c_min_f, c_max_f)))
 
 
 def rc_pair_for_cutoff_f32(frequency_hz: float | _Float32, series: str, c_min_f: float | _Float32, c_max_f: float | _Float32) -> list[Any]:
@@ -2964,6 +3367,9 @@ def rc_pair_for_cutoff_i64(frequency_hz: int, series: str, c_min_f: int, c_max_f
     return cast('list[Any]', call(_NUMBER_FORMS['rc_pair_for_cutoff']['i64'], (frequency_hz, series, c_min_f, c_max_f)))
 
 
+_call_rc_time_constant = partial(dispatch, _SIGNATURES['rc_time_constant'], forms=_NUMBER_FORMS['rc_time_constant'])
+
+
 def rc_time_constant(r: _Real, c: _Real) -> float | Fraction:
     """Calls `rc_time_constant` of the Rust crate.
 
@@ -2978,7 +3384,7 @@ def rc_time_constant(r: _Real, c: _Real) -> float | Fraction:
         >>> rc_time_constant(r=381.7417336588072, c=2.3399689611950055e-10)
         # about 8.93264e-08
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['rc_time_constant'], (r, c), _NUMBER_FORMS['rc_time_constant']))
+    return cast('float | Fraction', _call_rc_time_constant((r, c)))
 
 
 def rc_time_constant_f32(r: float | _Float32, c: float | _Float32) -> float:
@@ -2996,6 +3402,9 @@ def rc_time_constant_i64(r: int, c: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['rc_time_constant']['i64'], (r, c)))
 
 
+_call_rc_time_constant_propagate = partial(call, _SIGNATURES['rc_time_constant_propagate'])
+
+
 def rc_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_time_constant`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3010,7 +3419,10 @@ def rc_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float
     Example:
         >>> rc_time_constant_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_time_constant_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_time_constant_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_time_constant_u = partial(call, _SIGNATURES['rc_time_constant_u'])
 
 
 def rc_time_constant_u(r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -3026,7 +3438,10 @@ def rc_time_constant_u(r: tuple[float, float], c: tuple[float, float]) -> list[A
     Example:
         >>> rc_time_constant_u(r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_time_constant_u'], (r, c)))
+    return cast('list[Any]', _call_rc_time_constant_u((r, c)))
+
+
+_call_rc_time_to_voltage = partial(dispatch, _SIGNATURES['rc_time_to_voltage'], forms=_NUMBER_FORMS['rc_time_to_voltage'])
 
 
 def rc_time_to_voltage(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> float:
@@ -3043,7 +3458,7 @@ def rc_time_to_voltage(v_in: _Real, r: _Real, c: _Real, v_target: _Real) -> floa
         >>> rc_time_to_voltage(v_in=0.44724446466751766, r=3236.5919669604714, c=4.362762469029434e-06, v_target=0.42205847751045944)
         # about 0.0406221
     """
-    return cast('float', dispatch(_SIGNATURES['rc_time_to_voltage'], (v_in, r, c, v_target), _NUMBER_FORMS['rc_time_to_voltage']))
+    return cast('float', _call_rc_time_to_voltage((v_in, r, c, v_target)))
 
 
 def rc_time_to_voltage_f32(v_in: float | _Float32, r: float | _Float32, c: float | _Float32, v_target: float | _Float32) -> float:
@@ -3061,6 +3476,9 @@ def rc_time_to_voltage_i64(v_in: int, r: int, c: int, v_target: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rc_time_to_voltage']['i64'], (v_in, r, c, v_target)))
 
 
+_call_rc_time_to_voltage_propagate = partial(call, _SIGNATURES['rc_time_to_voltage_propagate'])
+
+
 def rc_time_to_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rc_time_to_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3075,7 +3493,10 @@ def rc_time_to_voltage_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> rc_time_to_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_time_to_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rc_time_to_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_rc_time_to_voltage_u = partial(call, _SIGNATURES['rc_time_to_voltage_u'])
 
 
 def rc_time_to_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: tuple[float, float], v_target: tuple[float, float]) -> list[Any]:
@@ -3091,7 +3512,10 @@ def rc_time_to_voltage_u(v_in: tuple[float, float], r: tuple[float, float], c: t
     Example:
         >>> rc_time_to_voltage_u(v_in=..., r=..., c=..., v_target=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rc_time_to_voltage_u'], (v_in, r, c, v_target)))
+    return cast('list[Any]', _call_rc_time_to_voltage_u((v_in, r, c, v_target)))
+
+
+_call_reactance_capacitor = partial(dispatch, _SIGNATURES['reactance_capacitor'], forms=_NUMBER_FORMS['reactance_capacitor'])
 
 
 def reactance_capacitor(frequency_hz: _Real, capacitance_f: _Real) -> float:
@@ -3108,7 +3532,7 @@ def reactance_capacitor(frequency_hz: _Real, capacitance_f: _Real) -> float:
         >>> reactance_capacitor(frequency_hz=721320.4201790034, capacitance_f=3.580725133701327e-07)
         # about 0.616199
     """
-    return cast('float', dispatch(_SIGNATURES['reactance_capacitor'], (frequency_hz, capacitance_f), _NUMBER_FORMS['reactance_capacitor']))
+    return cast('float', _call_reactance_capacitor((frequency_hz, capacitance_f)))
 
 
 def reactance_capacitor_f32(frequency_hz: float | _Float32, capacitance_f: float | _Float32) -> float:
@@ -3126,6 +3550,9 @@ def reactance_capacitor_i64(frequency_hz: int, capacitance_f: int) -> float:
     return cast('float', call(_NUMBER_FORMS['reactance_capacitor']['i64'], (frequency_hz, capacitance_f)))
 
 
+_call_reactance_capacitor_propagate = partial(call, _SIGNATURES['reactance_capacitor_propagate'])
+
+
 def reactance_capacitor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `reactance_capacitor`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3140,7 +3567,10 @@ def reactance_capacitor_propagate(values: Sequence[float], std_devs: Sequence[fl
     Example:
         >>> reactance_capacitor_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['reactance_capacitor_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_reactance_capacitor_propagate(((values, std_devs, correlation),)))
+
+
+_call_reactance_capacitor_u = partial(call, _SIGNATURES['reactance_capacitor_u'])
 
 
 def reactance_capacitor_u(frequency_hz: tuple[float, float], capacitance_f: tuple[float, float]) -> list[Any]:
@@ -3156,7 +3586,10 @@ def reactance_capacitor_u(frequency_hz: tuple[float, float], capacitance_f: tupl
     Example:
         >>> reactance_capacitor_u(frequency_hz=..., capacitance_f=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['reactance_capacitor_u'], (frequency_hz, capacitance_f)))
+    return cast('list[Any]', _call_reactance_capacitor_u((frequency_hz, capacitance_f)))
+
+
+_call_reactance_inductor = partial(dispatch, _SIGNATURES['reactance_inductor'], forms=_NUMBER_FORMS['reactance_inductor'])
 
 
 def reactance_inductor(frequency_hz: _Real, inductance_h: _Real) -> float:
@@ -3173,7 +3606,7 @@ def reactance_inductor(frequency_hz: _Real, inductance_h: _Real) -> float:
         >>> reactance_inductor(frequency_hz=3.319160894183645, inductance_h=0.12381391771971496)
         # about 2.58213
     """
-    return cast('float', dispatch(_SIGNATURES['reactance_inductor'], (frequency_hz, inductance_h), _NUMBER_FORMS['reactance_inductor']))
+    return cast('float', _call_reactance_inductor((frequency_hz, inductance_h)))
 
 
 def reactance_inductor_f32(frequency_hz: float | _Float32, inductance_h: float | _Float32) -> float:
@@ -3191,6 +3624,9 @@ def reactance_inductor_i64(frequency_hz: int, inductance_h: int) -> float:
     return cast('float', call(_NUMBER_FORMS['reactance_inductor']['i64'], (frequency_hz, inductance_h)))
 
 
+_call_reactance_inductor_propagate = partial(call, _SIGNATURES['reactance_inductor_propagate'])
+
+
 def reactance_inductor_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `reactance_inductor`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3205,7 +3641,10 @@ def reactance_inductor_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> reactance_inductor_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['reactance_inductor_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_reactance_inductor_propagate(((values, std_devs, correlation),)))
+
+
+_call_reactance_inductor_u = partial(call, _SIGNATURES['reactance_inductor_u'])
 
 
 def reactance_inductor_u(frequency_hz: tuple[float, float], inductance_h: tuple[float, float]) -> list[Any]:
@@ -3221,7 +3660,10 @@ def reactance_inductor_u(frequency_hz: tuple[float, float], inductance_h: tuple[
     Example:
         >>> reactance_inductor_u(frequency_hz=..., inductance_h=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['reactance_inductor_u'], (frequency_hz, inductance_h)))
+    return cast('list[Any]', _call_reactance_inductor_u((frequency_hz, inductance_h)))
+
+
+_call_resistor_best_pair = partial(dispatch, _SIGNATURES['resistor_best_pair'], forms=_NUMBER_FORMS['resistor_best_pair'])
 
 
 def resistor_best_pair(value: _Real, series: str) -> list[Any]:
@@ -3237,7 +3679,7 @@ def resistor_best_pair(value: _Real, series: str) -> list[Any]:
     Example:
         >>> resistor_best_pair(value=..., series=...)
     """
-    return cast('list[Any]', dispatch(_SIGNATURES['resistor_best_pair'], (value, series), _NUMBER_FORMS['resistor_best_pair']))
+    return cast('list[Any]', _call_resistor_best_pair((value, series)))
 
 
 def resistor_best_pair_f32(value: float | _Float32, series: str) -> list[Any]:
@@ -3255,6 +3697,9 @@ def resistor_best_pair_i64(value: int, series: str) -> list[Any]:
     return cast('list[Any]', call(_NUMBER_FORMS['resistor_best_pair']['i64'], (value, series)))
 
 
+_call_resistor_color_code = partial(dispatch, _SIGNATURES['resistor_color_code'], forms=_NUMBER_FORMS['resistor_color_code'])
+
+
 def resistor_color_code(value: _Real, tolerance_percent: _Real, bands: int) -> list[str]:
     """Calls `resistor_color_code` of the Rust crate.
 
@@ -3268,7 +3713,7 @@ def resistor_color_code(value: _Real, tolerance_percent: _Real, bands: int) -> l
     Example:
         >>> resistor_color_code(value=..., tolerance_percent=..., bands=...)
     """
-    return cast('list[str]', dispatch(_SIGNATURES['resistor_color_code'], (value, tolerance_percent, bands), _NUMBER_FORMS['resistor_color_code']))
+    return cast('list[str]', _call_resistor_color_code((value, tolerance_percent, bands)))
 
 
 def resistor_color_code_f32(value: float | _Float32, tolerance_percent: float | _Float32, bands: int) -> list[str]:
@@ -3286,6 +3731,9 @@ def resistor_color_code_i64(value: int, tolerance_percent: int, bands: int) -> l
     return cast('list[str]', call(_NUMBER_FORMS['resistor_color_code']['i64'], (value, tolerance_percent, bands)))
 
 
+_call_resistor_color_code_propagate = partial(call, _SIGNATURES['resistor_color_code_propagate'])
+
+
 def resistor_color_code_propagate(tolerance_percent: float, bands: int, values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `resistor_color_code`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3300,7 +3748,10 @@ def resistor_color_code_propagate(tolerance_percent: float, bands: int, values: 
     Example:
         >>> resistor_color_code_propagate(tolerance_percent=..., bands=..., values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['resistor_color_code_propagate'], (tolerance_percent, bands, (values, std_devs, correlation))))
+    return cast('list[Any]', _call_resistor_color_code_propagate((tolerance_percent, bands, (values, std_devs, correlation))))
+
+
+_call_resistor_color_code_u = partial(call, _SIGNATURES['resistor_color_code_u'])
 
 
 def resistor_color_code_u(value: tuple[float, float], tolerance_percent: float, bands: int) -> list[Any]:
@@ -3316,7 +3767,10 @@ def resistor_color_code_u(value: tuple[float, float], tolerance_percent: float, 
     Example:
         >>> resistor_color_code_u(value=..., tolerance_percent=..., bands=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['resistor_color_code_u'], (value, tolerance_percent, bands)))
+    return cast('list[Any]', _call_resistor_color_code_u((value, tolerance_percent, bands)))
+
+
+_call_resistor_from_colors = partial(dispatch, _SIGNATURES['resistor_from_colors'], forms=_NUMBER_FORMS['resistor_from_colors'])
 
 
 def resistor_from_colors(bands: Sequence[str]) -> list[Any]:
@@ -3332,7 +3786,10 @@ def resistor_from_colors(bands: Sequence[str]) -> list[Any]:
     Example:
         >>> resistor_from_colors(bands=...)
     """
-    return cast('list[Any]', dispatch(_SIGNATURES['resistor_from_colors'], (bands,), _NUMBER_FORMS['resistor_from_colors']))
+    return cast('list[Any]', _call_resistor_from_colors((bands,)))
+
+
+_call_resistor_from_mark = partial(dispatch, _SIGNATURES['resistor_from_mark'], forms=_NUMBER_FORMS['resistor_from_mark'])
 
 
 def resistor_from_mark(text: str) -> float:
@@ -3348,12 +3805,15 @@ def resistor_from_mark(text: str) -> float:
     Example:
         >>> resistor_from_mark(text=...)
     """
-    return cast('float', dispatch(_SIGNATURES['resistor_from_mark'], (text,), _NUMBER_FORMS['resistor_from_mark']))
+    return cast('float', _call_resistor_from_mark((text,)))
 
 
 def resistor_from_mark_f32(text: str) -> float:
     """The f32 form of `resistor_from_mark`. Example: `resistor_from_mark_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['resistor_from_mark']['f32'], (text,)))
+
+
+_call_rl_cutoff_hz = partial(dispatch, _SIGNATURES['rl_cutoff_hz'], forms=_NUMBER_FORMS['rl_cutoff_hz'])
 
 
 def rl_cutoff_hz(r: _Real, inductance_h: _Real) -> float:
@@ -3370,7 +3830,7 @@ def rl_cutoff_hz(r: _Real, inductance_h: _Real) -> float:
         >>> rl_cutoff_hz(r=4.493723423491685, inductance_h=0.27494211352603115)
         # about 2.60127
     """
-    return cast('float', dispatch(_SIGNATURES['rl_cutoff_hz'], (r, inductance_h), _NUMBER_FORMS['rl_cutoff_hz']))
+    return cast('float', _call_rl_cutoff_hz((r, inductance_h)))
 
 
 def rl_cutoff_hz_f32(r: float | _Float32, inductance_h: float | _Float32) -> float:
@@ -3388,6 +3848,9 @@ def rl_cutoff_hz_i64(r: int, inductance_h: int) -> float:
     return cast('float', call(_NUMBER_FORMS['rl_cutoff_hz']['i64'], (r, inductance_h)))
 
 
+_call_rl_cutoff_hz_propagate = partial(call, _SIGNATURES['rl_cutoff_hz_propagate'])
+
+
 def rl_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rl_cutoff_hz`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3402,7 +3865,10 @@ def rl_cutoff_hz_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> rl_cutoff_hz_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rl_cutoff_hz_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rl_cutoff_hz_propagate(((values, std_devs, correlation),)))
+
+
+_call_rl_cutoff_hz_u = partial(call, _SIGNATURES['rl_cutoff_hz_u'])
 
 
 def rl_cutoff_hz_u(r: tuple[float, float], inductance_h: tuple[float, float]) -> list[Any]:
@@ -3418,7 +3884,10 @@ def rl_cutoff_hz_u(r: tuple[float, float], inductance_h: tuple[float, float]) ->
     Example:
         >>> rl_cutoff_hz_u(r=..., inductance_h=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rl_cutoff_hz_u'], (r, inductance_h)))
+    return cast('list[Any]', _call_rl_cutoff_hz_u((r, inductance_h)))
+
+
+_call_rl_time_constant = partial(dispatch, _SIGNATURES['rl_time_constant'], forms=_NUMBER_FORMS['rl_time_constant'])
 
 
 def rl_time_constant(inductance_h: _Real, r: _Real) -> float | Fraction:
@@ -3435,7 +3904,7 @@ def rl_time_constant(inductance_h: _Real, r: _Real) -> float | Fraction:
         >>> rl_time_constant(inductance_h=0.15541514358279532, r=1.572414985137464)
         # about 0.0988385
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['rl_time_constant'], (inductance_h, r), _NUMBER_FORMS['rl_time_constant']))
+    return cast('float | Fraction', _call_rl_time_constant((inductance_h, r)))
 
 
 def rl_time_constant_f32(inductance_h: float | _Float32, r: float | _Float32) -> float:
@@ -3453,6 +3922,9 @@ def rl_time_constant_i64(inductance_h: int, r: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['rl_time_constant']['i64'], (inductance_h, r)))
 
 
+_call_rl_time_constant_propagate = partial(call, _SIGNATURES['rl_time_constant_propagate'])
+
+
 def rl_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `rl_time_constant`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3467,7 +3939,10 @@ def rl_time_constant_propagate(values: Sequence[float], std_devs: Sequence[float
     Example:
         >>> rl_time_constant_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rl_time_constant_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_rl_time_constant_propagate(((values, std_devs, correlation),)))
+
+
+_call_rl_time_constant_u = partial(call, _SIGNATURES['rl_time_constant_u'])
 
 
 def rl_time_constant_u(inductance_h: tuple[float, float], r: tuple[float, float]) -> list[Any]:
@@ -3483,7 +3958,10 @@ def rl_time_constant_u(inductance_h: tuple[float, float], r: tuple[float, float]
     Example:
         >>> rl_time_constant_u(inductance_h=..., r=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['rl_time_constant_u'], (inductance_h, r)))
+    return cast('list[Any]', _call_rl_time_constant_u((inductance_h, r)))
+
+
+_call_series = partial(dispatch, _SIGNATURES['series'], forms=_NUMBER_FORMS['series'])
 
 
 def series(values: Sequence[_Real]) -> float:
@@ -3499,7 +3977,7 @@ def series(values: Sequence[_Real]) -> float:
     Example:
         >>> series(values=...)
     """
-    return cast('float', dispatch(_SIGNATURES['series'], (values,), _NUMBER_FORMS['series']))
+    return cast('float', _call_series((values,)))
 
 
 def series_f32(values: Sequence[float | _Float32]) -> float:
@@ -3517,6 +3995,9 @@ def series_i64(values: Sequence[int]) -> float:
     return cast('float', call(_NUMBER_FORMS['series']['i64'], (values,)))
 
 
+_call_series_tolerance_percent = partial(dispatch, _SIGNATURES['series_tolerance_percent'], forms=_NUMBER_FORMS['series_tolerance_percent'])
+
+
 def series_tolerance_percent(series: str) -> float:
     """Calls `series_tolerance_percent` of the Rust crate.
 
@@ -3530,12 +4011,15 @@ def series_tolerance_percent(series: str) -> float:
     Example:
         >>> series_tolerance_percent(series=...)
     """
-    return cast('float', dispatch(_SIGNATURES['series_tolerance_percent'], (series,), _NUMBER_FORMS['series_tolerance_percent']))
+    return cast('float', _call_series_tolerance_percent((series,)))
 
 
 def series_tolerance_percent_f32(series: str) -> float:
     """The f32 form of `series_tolerance_percent`. Example: `series_tolerance_percent_f32` uses the same arguments."""
     return cast('float', call(_NUMBER_FORMS['series_tolerance_percent']['f32'], (series,)))
+
+
+_call_series_u = partial(call, _SIGNATURES['series_u'])
 
 
 def series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
@@ -3551,7 +4035,10 @@ def series_u(values: Sequence[tuple[float, float]]) -> list[Any]:
     Example:
         >>> series_u(values=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['series_u'], (values,)))
+    return cast('list[Any]', _call_series_u((values,)))
+
+
+_call_timer_555_astable = partial(dispatch, _SIGNATURES['timer_555_astable'], forms=_NUMBER_FORMS['timer_555_astable'])
 
 
 def timer_555_astable(ra: _Real, rb: _Real, c: _Real) -> list[float]:
@@ -3567,7 +4054,7 @@ def timer_555_astable(ra: _Real, rb: _Real, c: _Real) -> list[float]:
     Example:
         >>> timer_555_astable(ra=22991.2406265076, rb=659860.1415533979, c=3.7684057295188005e-07)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['timer_555_astable'], (ra, rb, c), _NUMBER_FORMS['timer_555_astable']))
+    return cast('list[float]', _call_timer_555_astable((ra, rb, c)))
 
 
 def timer_555_astable_f32(ra: float | _Float32, rb: float | _Float32, c: float | _Float32) -> list[float]:
@@ -3585,6 +4072,9 @@ def timer_555_astable_i64(ra: int, rb: int, c: int) -> list[float]:
     return cast('list[float]', call(_NUMBER_FORMS['timer_555_astable']['i64'], (ra, rb, c)))
 
 
+_call_timer_555_astable_propagate = partial(call, _SIGNATURES['timer_555_astable_propagate'])
+
+
 def timer_555_astable_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `timer_555_astable`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3599,7 +4089,10 @@ def timer_555_astable_propagate(values: Sequence[float], std_devs: Sequence[floa
     Example:
         >>> timer_555_astable_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['timer_555_astable_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_timer_555_astable_propagate(((values, std_devs, correlation),)))
+
+
+_call_timer_555_astable_u = partial(call, _SIGNATURES['timer_555_astable_u'])
 
 
 def timer_555_astable_u(ra: tuple[float, float], rb: tuple[float, float], c: tuple[float, float]) -> list[list[Any]]:
@@ -3615,7 +4108,10 @@ def timer_555_astable_u(ra: tuple[float, float], rb: tuple[float, float], c: tup
     Example:
         >>> timer_555_astable_u(ra=..., rb=..., c=...)
     """
-    return cast('list[list[Any]]', call(_SIGNATURES['timer_555_astable_u'], (ra, rb, c)))
+    return cast('list[list[Any]]', _call_timer_555_astable_u((ra, rb, c)))
+
+
+_call_timer_555_monostable = partial(dispatch, _SIGNATURES['timer_555_monostable'], forms=_NUMBER_FORMS['timer_555_monostable'])
 
 
 def timer_555_monostable(r: _Real, c: _Real) -> float:
@@ -3632,7 +4128,7 @@ def timer_555_monostable(r: _Real, c: _Real) -> float:
         >>> timer_555_monostable(r=6029.545004078133, c=1.8052092288717798e-07)
         # about 0.00119579
     """
-    return cast('float', dispatch(_SIGNATURES['timer_555_monostable'], (r, c), _NUMBER_FORMS['timer_555_monostable']))
+    return cast('float', _call_timer_555_monostable((r, c)))
 
 
 def timer_555_monostable_f32(r: float | _Float32, c: float | _Float32) -> float:
@@ -3650,6 +4146,9 @@ def timer_555_monostable_i64(r: int, c: int) -> float:
     return cast('float', call(_NUMBER_FORMS['timer_555_monostable']['i64'], (r, c)))
 
 
+_call_timer_555_monostable_propagate = partial(call, _SIGNATURES['timer_555_monostable_propagate'])
+
+
 def timer_555_monostable_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `timer_555_monostable`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3664,7 +4163,10 @@ def timer_555_monostable_propagate(values: Sequence[float], std_devs: Sequence[f
     Example:
         >>> timer_555_monostable_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['timer_555_monostable_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_timer_555_monostable_propagate(((values, std_devs, correlation),)))
+
+
+_call_timer_555_monostable_u = partial(call, _SIGNATURES['timer_555_monostable_u'])
 
 
 def timer_555_monostable_u(r: tuple[float, float], c: tuple[float, float]) -> list[Any]:
@@ -3680,7 +4182,10 @@ def timer_555_monostable_u(r: tuple[float, float], c: tuple[float, float]) -> li
     Example:
         >>> timer_555_monostable_u(r=..., c=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['timer_555_monostable_u'], (r, c)))
+    return cast('list[Any]', _call_timer_555_monostable_u((r, c)))
+
+
+_call_timer_555_parts = partial(dispatch, _SIGNATURES['timer_555_parts'], forms=_NUMBER_FORMS['timer_555_parts'])
 
 
 def timer_555_parts(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> list[Any]:
@@ -3696,7 +4201,7 @@ def timer_555_parts(frequency_hz: _Real, duty: _Real, series: str, c: _Real) -> 
     Example:
         >>> timer_555_parts(frequency_hz=..., duty=..., series=..., c=...)
     """
-    return cast('list[Any]', dispatch(_SIGNATURES['timer_555_parts'], (frequency_hz, duty, series, c), _NUMBER_FORMS['timer_555_parts']))
+    return cast('list[Any]', _call_timer_555_parts((frequency_hz, duty, series, c)))
 
 
 def timer_555_parts_f32(frequency_hz: float | _Float32, duty: float | _Float32, series: str, c: float | _Float32) -> list[Any]:
@@ -3714,6 +4219,9 @@ def timer_555_parts_i64(frequency_hz: int, duty: int, series: str, c: int) -> li
     return cast('list[Any]', call(_NUMBER_FORMS['timer_555_parts']['i64'], (frequency_hz, duty, series, c)))
 
 
+_call_tolerance = partial(dispatch, _SIGNATURES['tolerance'], forms=_NUMBER_FORMS['tolerance'])
+
+
 def tolerance(value: _Real, percent: _Real) -> list[float]:
     """Calls `tolerance` of the Rust crate.
 
@@ -3727,7 +4235,7 @@ def tolerance(value: _Real, percent: _Real) -> list[float]:
     Example:
         >>> tolerance(value=..., percent=...)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['tolerance'], (value, percent), _NUMBER_FORMS['tolerance']))
+    return cast('list[float]', _call_tolerance((value, percent)))
 
 
 def tolerance_f32(value: float | _Float32, percent: float | _Float32) -> list[float]:
@@ -3745,6 +4253,9 @@ def tolerance_i64(value: int, percent: int) -> list[float]:
     return cast('list[float]', call(_NUMBER_FORMS['tolerance']['i64'], (value, percent)))
 
 
+_call_voltage_divider = partial(dispatch, _SIGNATURES['voltage_divider'], forms=_NUMBER_FORMS['voltage_divider'])
+
+
 def voltage_divider(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fraction:
     """Calls `voltage_divider` of the Rust crate.
 
@@ -3759,7 +4270,7 @@ def voltage_divider(v_in: _Real, r_top: _Real, r_bottom: _Real) -> float | Fract
         >>> voltage_divider(v_in=-857591.8173796142, r_top=4.565144820764146, r_bottom=3.641549892785962)
         # about -380539
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['voltage_divider'], (v_in, r_top, r_bottom), _NUMBER_FORMS['voltage_divider']))
+    return cast('float | Fraction', _call_voltage_divider((v_in, r_top, r_bottom)))
 
 
 def voltage_divider_f32(v_in: float | _Float32, r_top: float | _Float32, r_bottom: float | _Float32) -> float:
@@ -3777,6 +4288,9 @@ def voltage_divider_i64(v_in: int, r_top: int, r_bottom: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['voltage_divider']['i64'], (v_in, r_top, r_bottom)))
 
 
+_call_voltage_divider_loaded = partial(dispatch, _SIGNATURES['voltage_divider_loaded'], forms=_NUMBER_FORMS['voltage_divider_loaded'])
+
+
 def voltage_divider_loaded(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _Real) -> float | Fraction:
     """Calls `voltage_divider_loaded` of the Rust crate.
 
@@ -3791,7 +4305,7 @@ def voltage_divider_loaded(v_in: _Real, r_top: _Real, r_bottom: _Real, r_load: _
         >>> voltage_divider_loaded(v_in=-0.11822795490676204, r_top=0.011401444495026777, r_bottom=7.211547747500812, r_load=405511.5866735033)
         # about -0.118041
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['voltage_divider_loaded'], (v_in, r_top, r_bottom, r_load), _NUMBER_FORMS['voltage_divider_loaded']))
+    return cast('float | Fraction', _call_voltage_divider_loaded((v_in, r_top, r_bottom, r_load)))
 
 
 def voltage_divider_loaded_f32(v_in: float | _Float32, r_top: float | _Float32, r_bottom: float | _Float32, r_load: float | _Float32) -> float:
@@ -3809,6 +4323,9 @@ def voltage_divider_loaded_i64(v_in: int, r_top: int, r_bottom: int, r_load: int
     return cast('Fraction', call(_NUMBER_FORMS['voltage_divider_loaded']['i64'], (v_in, r_top, r_bottom, r_load)))
 
 
+_call_voltage_divider_loaded_propagate = partial(call, _SIGNATURES['voltage_divider_loaded_propagate'])
+
+
 def voltage_divider_loaded_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `voltage_divider_loaded`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3823,7 +4340,10 @@ def voltage_divider_loaded_propagate(values: Sequence[float], std_devs: Sequence
     Example:
         >>> voltage_divider_loaded_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['voltage_divider_loaded_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_voltage_divider_loaded_propagate(((values, std_devs, correlation),)))
+
+
+_call_voltage_divider_loaded_u = partial(call, _SIGNATURES['voltage_divider_loaded_u'])
 
 
 def voltage_divider_loaded_u(v_in: tuple[float, float], r_top: tuple[float, float], r_bottom: tuple[float, float], r_load: tuple[float, float]) -> list[Any]:
@@ -3839,7 +4359,10 @@ def voltage_divider_loaded_u(v_in: tuple[float, float], r_top: tuple[float, floa
     Example:
         >>> voltage_divider_loaded_u(v_in=..., r_top=..., r_bottom=..., r_load=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['voltage_divider_loaded_u'], (v_in, r_top, r_bottom, r_load)))
+    return cast('list[Any]', _call_voltage_divider_loaded_u((v_in, r_top, r_bottom, r_load)))
+
+
+_call_voltage_divider_propagate = partial(call, _SIGNATURES['voltage_divider_propagate'])
 
 
 def voltage_divider_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
@@ -3856,7 +4379,10 @@ def voltage_divider_propagate(values: Sequence[float], std_devs: Sequence[float]
     Example:
         >>> voltage_divider_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['voltage_divider_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_voltage_divider_propagate(((values, std_devs, correlation),)))
+
+
+_call_voltage_divider_u = partial(call, _SIGNATURES['voltage_divider_u'])
 
 
 def voltage_divider_u(v_in: tuple[float, float], r_top: tuple[float, float], r_bottom: tuple[float, float]) -> list[Any]:
@@ -3872,7 +4398,10 @@ def voltage_divider_u(v_in: tuple[float, float], r_top: tuple[float, float], r_b
     Example:
         >>> voltage_divider_u(v_in=..., r_top=..., r_bottom=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['voltage_divider_u'], (v_in, r_top, r_bottom)))
+    return cast('list[Any]', _call_voltage_divider_u((v_in, r_top, r_bottom)))
+
+
+_call_watt_from_dbm = partial(dispatch, _SIGNATURES['watt_from_dbm'], forms=_NUMBER_FORMS['watt_from_dbm'])
 
 
 def watt_from_dbm(dbm: _Real) -> float:
@@ -3889,7 +4418,7 @@ def watt_from_dbm(dbm: _Real) -> float:
         >>> watt_from_dbm(dbm=-4.7827599466587145)
         # about 0.000332448
     """
-    return cast('float', dispatch(_SIGNATURES['watt_from_dbm'], (dbm,), _NUMBER_FORMS['watt_from_dbm']))
+    return cast('float', _call_watt_from_dbm((dbm,)))
 
 
 def watt_from_dbm_f32(dbm: float | _Float32) -> float:
@@ -3907,6 +4436,9 @@ def watt_from_dbm_i64(dbm: int) -> float:
     return cast('float', call(_NUMBER_FORMS['watt_from_dbm']['i64'], (dbm,)))
 
 
+_call_watt_from_dbm_propagate = partial(call, _SIGNATURES['watt_from_dbm_propagate'])
+
+
 def watt_from_dbm_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `watt_from_dbm`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3921,7 +4453,10 @@ def watt_from_dbm_propagate(values: Sequence[float], std_devs: Sequence[float], 
     Example:
         >>> watt_from_dbm_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['watt_from_dbm_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_watt_from_dbm_propagate(((values, std_devs, correlation),)))
+
+
+_call_watt_from_dbm_u = partial(call, _SIGNATURES['watt_from_dbm_u'])
 
 
 def watt_from_dbm_u(dbm: tuple[float, float]) -> list[Any]:
@@ -3937,7 +4472,10 @@ def watt_from_dbm_u(dbm: tuple[float, float]) -> list[Any]:
     Example:
         >>> watt_from_dbm_u(dbm=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['watt_from_dbm_u'], (dbm,)))
+    return cast('list[Any]', _call_watt_from_dbm_u((dbm,)))
+
+
+_call_wheatstone_unknown = partial(dispatch, _SIGNATURES['wheatstone_unknown'], forms=_NUMBER_FORMS['wheatstone_unknown'])
 
 
 def wheatstone_unknown(r1: _Real, r2: _Real, r3: _Real) -> float | Fraction:
@@ -3954,7 +4492,7 @@ def wheatstone_unknown(r1: _Real, r2: _Real, r3: _Real) -> float | Fraction:
         >>> wheatstone_unknown(r1=266515.65142784675, r2=0.7779866800885463, r3=0.009189867743985126)
         # about 2.68262e-08
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['wheatstone_unknown'], (r1, r2, r3), _NUMBER_FORMS['wheatstone_unknown']))
+    return cast('float | Fraction', _call_wheatstone_unknown((r1, r2, r3)))
 
 
 def wheatstone_unknown_f32(r1: float | _Float32, r2: float | _Float32, r3: float | _Float32) -> float:
@@ -3972,6 +4510,9 @@ def wheatstone_unknown_i64(r1: int, r2: int, r3: int) -> Fraction:
     return cast('Fraction', call(_NUMBER_FORMS['wheatstone_unknown']['i64'], (r1, r2, r3)))
 
 
+_call_wheatstone_unknown_propagate = partial(call, _SIGNATURES['wheatstone_unknown_propagate'])
+
+
 def wheatstone_unknown_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `wheatstone_unknown`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -3986,7 +4527,10 @@ def wheatstone_unknown_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> wheatstone_unknown_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wheatstone_unknown_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_wheatstone_unknown_propagate(((values, std_devs, correlation),)))
+
+
+_call_wheatstone_unknown_u = partial(call, _SIGNATURES['wheatstone_unknown_u'])
 
 
 def wheatstone_unknown_u(r1: tuple[float, float], r2: tuple[float, float], r3: tuple[float, float]) -> list[Any]:
@@ -4002,7 +4546,10 @@ def wheatstone_unknown_u(r1: tuple[float, float], r2: tuple[float, float], r3: t
     Example:
         >>> wheatstone_unknown_u(r1=..., r2=..., r3=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wheatstone_unknown_u'], (r1, r2, r3)))
+    return cast('list[Any]', _call_wheatstone_unknown_u((r1, r2, r3)))
+
+
+_call_wheatstone_voltage = partial(dispatch, _SIGNATURES['wheatstone_voltage'], forms=_NUMBER_FORMS['wheatstone_voltage'])
 
 
 def wheatstone_voltage(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) -> float | Fraction:
@@ -4019,7 +4566,7 @@ def wheatstone_voltage(v_in: _Real, r1: _Real, r2: _Real, r3: _Real, r4: _Real) 
         >>> wheatstone_voltage(v_in=0.3082459686355659, r1=6349.2678920159115, r2=32154.613637179795, r3=0.012207720951224332, r4=568002.6581994941)
         # about -0.29173
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['wheatstone_voltage'], (v_in, r1, r2, r3, r4), _NUMBER_FORMS['wheatstone_voltage']))
+    return cast('float | Fraction', _call_wheatstone_voltage((v_in, r1, r2, r3, r4)))
 
 
 def wheatstone_voltage_f32(v_in: float | _Float32, r1: float | _Float32, r2: float | _Float32, r3: float | _Float32, r4: float | _Float32) -> float:
@@ -4037,6 +4584,9 @@ def wheatstone_voltage_i64(v_in: int, r1: int, r2: int, r3: int, r4: int) -> Fra
     return cast('Fraction', call(_NUMBER_FORMS['wheatstone_voltage']['i64'], (v_in, r1, r2, r3, r4)))
 
 
+_call_wheatstone_voltage_propagate = partial(call, _SIGNATURES['wheatstone_voltage_propagate'])
+
+
 def wheatstone_voltage_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `wheatstone_voltage`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -4051,7 +4601,10 @@ def wheatstone_voltage_propagate(values: Sequence[float], std_devs: Sequence[flo
     Example:
         >>> wheatstone_voltage_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wheatstone_voltage_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_wheatstone_voltage_propagate(((values, std_devs, correlation),)))
+
+
+_call_wheatstone_voltage_u = partial(call, _SIGNATURES['wheatstone_voltage_u'])
 
 
 def wheatstone_voltage_u(v_in: tuple[float, float], r1: tuple[float, float], r2: tuple[float, float], r3: tuple[float, float], r4: tuple[float, float]) -> list[Any]:
@@ -4067,7 +4620,10 @@ def wheatstone_voltage_u(v_in: tuple[float, float], r1: tuple[float, float], r2:
     Example:
         >>> wheatstone_voltage_u(v_in=..., r1=..., r2=..., r3=..., r4=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wheatstone_voltage_u'], (v_in, r1, r2, r3, r4)))
+    return cast('list[Any]', _call_wheatstone_voltage_u((v_in, r1, r2, r3, r4)))
+
+
+_call_wire_resistance = partial(dispatch, _SIGNATURES['wire_resistance'], forms=_NUMBER_FORMS['wire_resistance'])
 
 
 def wire_resistance(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -> float | Fraction:
@@ -4083,7 +4639,7 @@ def wire_resistance(length_m: _Real, area_m2: _Real, resistivity_ohm_m: _Real) -
     Example:
         >>> wire_resistance(length_m=..., area_m2=..., resistivity_ohm_m=...)
     """
-    return cast('float | Fraction', dispatch(_SIGNATURES['wire_resistance'], (length_m, area_m2, resistivity_ohm_m), _NUMBER_FORMS['wire_resistance']))
+    return cast('float | Fraction', _call_wire_resistance((length_m, area_m2, resistivity_ohm_m)))
 
 
 def wire_resistance_f32(length_m: float | _Float32, area_m2: float | _Float32, resistivity_ohm_m: float | _Float32) -> float:
@@ -4101,6 +4657,9 @@ def wire_resistance_i64(length_m: int, area_m2: int, resistivity_ohm_m: int) -> 
     return cast('Fraction', call(_NUMBER_FORMS['wire_resistance']['i64'], (length_m, area_m2, resistivity_ohm_m)))
 
 
+_call_wire_resistance_propagate = partial(call, _SIGNATURES['wire_resistance_propagate'])
+
+
 def wire_resistance_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `wire_resistance`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -4115,7 +4674,10 @@ def wire_resistance_propagate(values: Sequence[float], std_devs: Sequence[float]
     Example:
         >>> wire_resistance_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wire_resistance_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_wire_resistance_propagate(((values, std_devs, correlation),)))
+
+
+_call_wire_resistance_u = partial(call, _SIGNATURES['wire_resistance_u'])
 
 
 def wire_resistance_u(length_m: tuple[float, float], area_m2: tuple[float, float], resistivity_ohm_m: tuple[float, float]) -> list[Any]:
@@ -4131,7 +4693,10 @@ def wire_resistance_u(length_m: tuple[float, float], area_m2: tuple[float, float
     Example:
         >>> wire_resistance_u(length_m=..., area_m2=..., resistivity_ohm_m=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wire_resistance_u'], (length_m, area_m2, resistivity_ohm_m)))
+    return cast('list[Any]', _call_wire_resistance_u((length_m, area_m2, resistivity_ohm_m)))
+
+
+_call_wire_voltage_drop = partial(dispatch, _SIGNATURES['wire_voltage_drop'], forms=_NUMBER_FORMS['wire_voltage_drop'])
 
 
 def wire_voltage_drop(current_a: _Real, length_m: _Real, area_mm2: _Real, resistivity_ohm_m: _Real, v_supply: _Real, circuit: int) -> list[float]:
@@ -4147,7 +4712,10 @@ def wire_voltage_drop(current_a: _Real, length_m: _Real, area_mm2: _Real, resist
     Example:
         >>> wire_voltage_drop(current_a=..., length_m=..., area_mm2=..., resistivity_ohm_m=..., v_supply=..., circuit=...)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['wire_voltage_drop'], (current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit), _NUMBER_FORMS['wire_voltage_drop']))
+    return cast('list[float]', _call_wire_voltage_drop((current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)))
+
+
+_call_wire_voltage_drop_u = partial(call, _SIGNATURES['wire_voltage_drop_u'])
 
 
 def wire_voltage_drop_u(current_a: tuple[float, float], length_m: tuple[float, float], area_mm2: tuple[float, float], resistivity_ohm_m: tuple[float, float], v_supply: tuple[float, float], circuit: int) -> list[Any]:
@@ -4163,7 +4731,10 @@ def wire_voltage_drop_u(current_a: tuple[float, float], length_m: tuple[float, f
     Example:
         >>> wire_voltage_drop_u(current_a=..., length_m=..., area_mm2=..., resistivity_ohm_m=..., v_supply=..., circuit=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wire_voltage_drop_u'], (current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)))
+    return cast('list[Any]', _call_wire_voltage_drop_u((current_a, length_m, area_mm2, resistivity_ohm_m, v_supply, circuit)))
+
+
+_call_wye_to_delta = partial(dispatch, _SIGNATURES['wye_to_delta'], forms=_NUMBER_FORMS['wye_to_delta'])
 
 
 def wye_to_delta(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float]:
@@ -4179,7 +4750,7 @@ def wye_to_delta(r_a: _Real, r_b: _Real, r_c: _Real) -> list[float]:
     Example:
         >>> wye_to_delta(r_a=1285.1163477029165, r_b=0.06885520807893324, r_c=604158.307567403)
     """
-    return cast('list[float]', dispatch(_SIGNATURES['wye_to_delta'], (r_a, r_b, r_c), _NUMBER_FORMS['wye_to_delta']))
+    return cast('list[float]', _call_wye_to_delta((r_a, r_b, r_c)))
 
 
 def wye_to_delta_f32(r_a: float | _Float32, r_b: float | _Float32, r_c: float | _Float32) -> list[float]:
@@ -4197,6 +4768,9 @@ def wye_to_delta_i64(r_a: int, r_b: int, r_c: int) -> list[float]:
     return cast('list[float]', call(_NUMBER_FORMS['wye_to_delta']['i64'], (r_a, r_b, r_c)))
 
 
+_call_wye_to_delta_propagate = partial(call, _SIGNATURES['wye_to_delta_propagate'])
+
+
 def wye_to_delta_propagate(values: Sequence[float], std_devs: Sequence[float], correlation: Sequence[float] | Sequence[Sequence[float]] | None = None) -> list[Any]:
     """Like `wye_to_delta`, with a list of values, a list of standard deviations and an optional
     correlation matrix (row by row). Gives [result, gradient].
@@ -4211,7 +4785,10 @@ def wye_to_delta_propagate(values: Sequence[float], std_devs: Sequence[float], c
     Example:
         >>> wye_to_delta_propagate(values=..., std_devs=...)
     """
-    return cast('list[Any]', call(_SIGNATURES['wye_to_delta_propagate'], ((values, std_devs, correlation),)))
+    return cast('list[Any]', _call_wye_to_delta_propagate(((values, std_devs, correlation),)))
+
+
+_call_wye_to_delta_u = partial(call, _SIGNATURES['wye_to_delta_u'])
 
 
 def wye_to_delta_u(r_a: tuple[float, float], r_b: tuple[float, float], r_c: tuple[float, float]) -> list[list[Any]]:
@@ -4227,7 +4804,7 @@ def wye_to_delta_u(r_a: tuple[float, float], r_b: tuple[float, float], r_c: tupl
     Example:
         >>> wye_to_delta_u(r_a=..., r_b=..., r_c=...)
     """
-    return cast('list[list[Any]]', call(_SIGNATURES['wye_to_delta_u'], (r_a, r_b, r_c)))
+    return cast('list[list[Any]]', _call_wye_to_delta_u((r_a, r_b, r_c)))
 
 
 def e_series_values(series: str) -> list[int]:
