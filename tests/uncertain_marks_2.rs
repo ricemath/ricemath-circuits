@@ -1,4 +1,4 @@
-//! The two e-series functions of whole_task carry a reason, not `to do`, in the number-forms list.
+//! The two e-series functions of `whole_task` carry a reason, not `to do`, in the number-forms list.
 #![cfg(test)]
 
 #[test]
@@ -20,6 +20,9 @@ fn no_to_do_mark_for_task_functions() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line is absent"));
         let reason = line.split('\t').nth(8).unwrap_or("");
-        assert!(!reason.contains("to do"), "{module}::{name}: reason has `to do`");
+        assert!(
+            !reason.contains("to do"),
+            "{module}::{name}: reason has `to do`"
+        );
     }
 }
