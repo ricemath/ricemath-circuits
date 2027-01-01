@@ -1,0 +1,3 @@
+- Base already has the sum fix (src/propagate.rs sum_plain/sum_scaled, Go scaledSum) and the three tests.
+- Only open item: rustfmt finding in std_dev fold block. Reflowed it; cargo fmt --check OK, clippy -D warnings OK, cargo test --lib propagate 3/3 pass.
+- Not run: tools/gate.sh (refused for this run).
