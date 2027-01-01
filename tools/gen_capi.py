@@ -279,8 +279,9 @@ def single_structs():
     for rust, c in STRUCTS.items():
         if rust.endswith("F32"):
             fields = structs()[c.removesuffix("_f32_t") + "_t"]
-            body = ", ".join("pub " + n + ": " + ("f32" if t == "double" else "i32") for t, n in fields)
-            lines += ["#[repr(C)]", "#[derive(Clone, Copy, Debug)]", f"pub struct {rust} {{ {body} }}"]
+            body = "\n".join("/// " + n.replace("_", " ").capitalize() + ".\npub " + n + ": " + ("f32" if t == "double" else "i32") + "," for t, n in fields)
+            lines += [f"/// Single precision layout of `{rust.removesuffix('F32')}`.",
+                      "#[repr(C)]", "#[derive(Clone, Copy, Debug)]", f"pub struct {rust} {{\n{body}\n}}"]
     return lines
 
 
@@ -349,7 +350,12 @@ def form_wrapper(row, name, params, form):
     """Generate the boundary wrapper for a single indexed form."""
     exact = form != "f32" and row["ratio"] == "exact"
     signature = ", ".join(f"{n}: {t}" for n, t in form_params(params, form, exact))
-    lines = ["#[unsafe(no_mangle)]", f'pub unsafe extern "C" fn {name}_{form}({signature}) -> i32 {{',
+    lines = [f"/// The `{form}` form of `{name}`.", "///", "/// # Safety",
+             "/// Input pointers must cover their stated lengths; output pointers must be writable",
+             "/// for the same element counts as the plain function. All pointers must be aligned",
+             "/// and valid for their types. A non-null `detail` must be writable. Output buffers",
+             "/// and error details must not overlap each other or input storage.",
+             "#[unsafe(no_mangle)]", f'pub unsafe extern "C" fn {name}_{form}({signature}) -> i32 {{',
              "    guard(detail, || {"]
     outputs = output_params(params)
     lines += [f'        nn({n}.cast_const(), "{n}")?;' for n, _ in outputs]
