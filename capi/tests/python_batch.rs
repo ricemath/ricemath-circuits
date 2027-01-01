@@ -8,24 +8,35 @@ fn python_double_buffers() -> Result<(), Box<dyn Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("repository")?;
-    let filename = format!(
-        "{}ricemath_circuits_capi{}",
-        std::env::consts::DLL_PREFIX,
-        std::env::consts::DLL_SUFFIX
+    // Cargo reports the current cdylib path, including custom target/profile layouts.
+    // Building it here also makes this test work before any separate library build.
+    let build = Command::new("nice")
+        .args(["-n", "10"])
+        .arg(env!("CARGO"))
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-circuits-capi",
+            "--lib",
+            "--message-format=json",
+        ])
+        .current_dir(root)
+        .output()?;
+    assert!(
+        build.status.success(),
+        "shared library build failed: {}",
+        String::from_utf8_lossy(&build.stderr)
     );
-    let executable = std::env::current_exe()?;
-    let beside = executable.parent().ok_or("test directory")?.join(&filename);
-    let library = if beside.is_file() {
-        beside
-    } else {
-        root.join("target/debug").join(filename)
-    };
     let result = Command::new("python3")
         .arg("-I")
         .arg("-c")
         .arg(PYTHON_BATCH)
+        .arg(String::from_utf8(build.stdout)?)
         .current_dir(root)
-        .env("RICEMATH_CIRCUITS_LIB", library)
         .output()?;
     assert!(
         result.status.success(),
@@ -37,7 +48,16 @@ fn python_double_buffers() -> Result<(), Box<dyn Error>> {
 }
 
 const PYTHON_BATCH: &str = r"
-import array, ctypes, math, pathlib, struct, sys
+import array, ctypes, json, math, os, pathlib, struct, sys
+artifacts = [json.loads(line) for line in sys.argv[1].splitlines()]
+libraries = [pathlib.Path(filename)
+             for artifact in artifacts
+             if artifact.get('reason') == 'compiler-artifact'
+             and artifact['target']['name'] == 'ricemath_circuits_capi'
+             for filename in artifact['filenames']
+             if pathlib.Path(filename).suffix in ('.so', '.dylib', '.dll')]
+assert len(libraries) == 1 and libraries[0].is_file(), libraries
+os.environ['RICEMATH_CIRCUITS_LIB'] = str(libraries[0])
 sys.path.insert(0, str(pathlib.Path.cwd() / 'python'))
 import pyrmathcircuits as api
 from pyrmathcircuits._batch import __all__ as names
