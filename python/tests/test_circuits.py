@@ -52,10 +52,6 @@ class Coverage(unittest.TestCase):
         symbols = re.findall(r"^int32_t rm_circuits_(\w+)\(", header, re.MULTILINE)
         self.assertGreater(len(symbols), 150)
         for name in symbols:
-            # The forms of this language come with its own task.
-            base, _, suffix = name.rpartition("_")
-            if suffix in ("f32", "ratio", "i64") and base in symbols:
-                continue
             function = getattr(pm, name, None)
             self.assertTrue(callable(function), f"no Python function {name}")
             self.assertTrue(function.__doc__ and "Example:" in function.__doc__, f"no docstring for {name}")
