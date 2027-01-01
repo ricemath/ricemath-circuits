@@ -68,3 +68,23 @@ fn php_deferred_c_forms_use_coverage_names() {
         }
     }
 }
+
+#[test]
+fn php_coverage_accepts_deferred_c_forms() {
+    // Given the extended C header, when PHP coverage runs, then deferred forms have valid reasons.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("php").is_dir() {
+        return;
+    }
+    let output = std::process::Command::new("php")
+        .arg("php/tests/coverage_test.php")
+        .current_dir(root)
+        .output()
+        .expect("run the PHP header coverage test");
+    assert!(
+        output.status.success(),
+        "PHP coverage must accept deferred C number forms: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
