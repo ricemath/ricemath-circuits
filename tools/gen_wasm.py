@@ -68,6 +68,29 @@ def parse_header(*, include_batch=False):
     return funcs
 
 
+def output_signature(sym, name, ctype, n, sizes):
+    """Return an output descriptor and the number of following ABI slots to skip."""
+    base = sym.removeprefix("rm_circuits_")
+    kind = OUT[ctype]
+    out = {"n": camel(name), "t": kind}
+    if name == "colors" or (name == "out" and ctype == "int32_t" and "color_code" in base):
+        return {"n": "colors", "t": "colors", "count": "bands"}, 0
+    if name == "out" and base == "is_e_series":
+        out["t"] = "bool"
+    elif name == "out" and base in ("delta_to_wye", "wye_to_delta"):
+        out = {"n": "out", "t": "f64sOut", "count": 3}
+    elif name == "gradient":
+        out = {"n": "gradient", "t": "f64sOut", "count": n}
+    elif name == "jacobian":
+        out = {"n": "jacobian", "t": "f64sOut", "count": sizes[sym][0] * n}
+    elif kind == "uncertain" and sym in sizes:
+        out["count"] = sizes[sym][0]
+        out["t"] = "uncertains"
+    elif base == "e_series_values":
+        return {"n": "values", "t": "u16s"}, 2
+    return out, 0
+
+
 def signature(sym, params, funcs, sizes):
     """Returns (args, outs) for one export."""
     base = sym.removeprefix("rm_circuits_")
@@ -75,7 +98,7 @@ def signature(sym, params, funcs, sizes):
     if base.endswith("_batch"):
         args = [{"n": camel(name), "t": "f64s"}
                 for name, _ctype, ptr, const in params if ptr and const]
-        return args + [{"n": "out", "t": "batchOut"}], []
+        return [*args, {"n": "out", "t": "batchOut"}], []
     is_prop = sym.endswith("_propagate")
     n = 0
     if is_prop:
@@ -96,37 +119,14 @@ def signature(sym, params, funcs, sizes):
             kind = "series" if name == "series" else SCALAR[ctype]
             args.append({"n": js, "t": kind})
         else:
-            kind = OUT[ctype]
-            out = {"n": js, "t": kind}
-            if name == "colors" or (name == "out" and ctype == "int32_t" and "color_code" in base):
-                out = {"n": "colors", "t": "colors", "count": "bands"}
-            elif name == "out" and base == "is_e_series":
-                out["t"] = "bool"
-            elif name == "out" and base in ("delta_to_wye", "wye_to_delta"):
-                out = {"n": "out", "t": "f64sOut", "count": 3}
-            elif name in ("gradient",):
-                out = {"n": "gradient", "t": "f64sOut", "count": n}
-            elif name == "jacobian":
-                out = {"n": "jacobian", "t": "f64sOut", "count": sizes[sym][0] * n}
-            elif kind == "uncertain" and sym in sizes:
-                out["count"] = sizes[sym][0]
-                out["t"] = "uncertains"
-            elif base == "e_series_values":
-                outs.append({"n": "values", "t": "u16s"})
-                i += 3
-                continue
+            out, skip = output_signature(sym, name, ctype, n, sizes)
             outs.append(out)
+            i += skip
         i += 1
     group = [a for a in args if a["t"] == "group"]
     args = [a for a in args if a["t"] != "group"] + group
-    if is_prop:
-        for o in outs:
-            if o["n"] == "out":
-                o["n"] = "result"
-    elif len(outs) > 1:
-        for o in outs:
-            if o["n"] == "out":
-                o["n"] = "result"
+    if is_prop or len(outs) > 1:
+        outs = [{**o, "n": "result"} if o["n"] == "out" else o for o in outs]
     return args, outs
 
 
