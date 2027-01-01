@@ -139,3 +139,23 @@ fn benchmark_page_explains_each_batch_and_simd_decision() {
         "expected 1 to 12 selected batches"
     );
 }
+
+#[test]
+fn batch_index_keeps_c_generation_current() {
+    // Given batch rows with no scalar number forms, generation must retain both C headers.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gen_capi.py").is_file() {
+        return;
+    }
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_capi.py", "--check"])
+        .current_dir(root)
+        .output()
+        .expect("run the C generator against scalar and batch index rows");
+    assert!(
+        output.status.success(),
+        "C generation must accept batch index rows: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
