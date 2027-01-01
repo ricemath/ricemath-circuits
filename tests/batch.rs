@@ -170,6 +170,12 @@ fn batch_benchmark_page_is_in_crate_archive() {
             .any(|path| path == "docs/benchmarks.md"),
         "the packaged batch tests need docs/benchmarks.md"
     );
+    assert!(
+        !String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .any(|path| path == "tests/page_links_words_pictures.rs"),
+        "repository page tests need documentation omitted from the crate archive"
+    );
 }
 
 #[test]
