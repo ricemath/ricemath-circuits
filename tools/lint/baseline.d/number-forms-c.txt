@@ -1,1 +1,2 @@
+capi/src/lib.rs 1
 capi/tests/number_form_examples.rs 1

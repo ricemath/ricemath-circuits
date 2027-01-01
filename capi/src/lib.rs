@@ -2028,7 +2028,9 @@ pub use number_forms::*;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RmRatio {
+    /// Signed numerator of the fraction.
     pub num: i64,
+    /// Nonzero denominator of the fraction.
     pub den: i64,
 }
 

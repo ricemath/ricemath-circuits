@@ -388,7 +388,7 @@ def forms_text():
     for old, new in (("ra_value", "first_output"), ("rb_value", "second_output"), ("ra_single", "first_single"), ("rb_single", "second_single")):
         text = text.replace(old, new)
     candidates = set(STRUCTS) | {"guard", "nn", "input", "put", "single", "ratio_real", "integer_real", "rc", "Fail", "STATUS_OK", "STATUS_LENGTH"} | {name for _, name, _, _ in choices()}
-    used = sorted(word for word in candidates if re.search(r"\b" + word + r"\b", text) and not word.endswith("F32"))
+    used = sorted(word for word in candidates if re.search(r"\b" + word + r"\b", re.sub(r"///[^\n]*", "", text)) and not word.endswith("F32"))
     text = text.replace("\n\n", "\nuse super::{" + ", ".join(used) + "};\n", 1)
     return format_rust(text)
 
