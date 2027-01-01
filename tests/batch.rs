@@ -148,8 +148,13 @@ fn batch_benchmark_page_is_in_crate_archive() {
     }
     let output = std::process::Command::new(env!("CARGO"))
         .args([
-            "package", "--list", "--allow-dirty", "--offline", "--locked",
-            "-p", "ricemath-circuits",
+            "package",
+            "--list",
+            "--allow-dirty",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-circuits",
         ])
         .current_dir(root)
         .output()
